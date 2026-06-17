@@ -1,0 +1,209 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Warsha.API.Application.DTOs.Workshop;
+using Warsha.API.Application.Interfaces;
+using Warsha.API.Domain.Entities;
+using Warsha.API.Domain.Enums;
+using Warsha.API.Infrastructure.Data;
+
+namespace Warsha.API.API.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class WorkshopController : ControllerBase
+{
+    private readonly WarshaDbContext _context;
+    private readonly ICurrentUserService _currentUser;
+
+    public WorkshopController(WarshaDbContext context, ICurrentUserService currentUser)
+    {
+        _context = context;
+        _currentUser = currentUser;
+    }
+
+    [Authorize]
+    [HttpPost]
+    public async Task<ActionResult<WorkshopDto>> Create([FromBody] CreateWorkshopRequest request)
+    {
+        if (_currentUser.Role != "WORKSHOP_OWNER")
+            throw new UnauthorizedAccessException("Only workshop owners can create workshops.");
+
+        if (await _context.Workshops.AnyAsync(w => w.OwnerId == _currentUser.UserId))
+            throw new InvalidOperationException("You already have a workshop.");
+
+        var workshop = new Workshop
+        {
+            OwnerId = _currentUser.UserId,
+            Name = request.Name,
+            Description = request.Description,
+            Phone = request.Phone,
+            Address = request.Address,
+            Latitude = request.Latitude,
+            Longitude = request.Longitude,
+            ApprovalStatus = ApprovalStatus.PENDING,
+            IsActive = true
+        };
+
+        _context.Workshops.Add(workshop);
+        await _context.SaveChangesAsync();
+
+        foreach (var serviceId in request.ServiceIds)
+        {
+            _context.WorkshopServices.Add(new WorkshopService
+            {
+                WorkshopId = workshop.Id,
+                ServiceId = serviceId
+            });
+        }
+        await _context.SaveChangesAsync();
+
+        return Ok(await GetWorkshopDto(workshop.Id));
+    }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<WorkshopDto>> GetWorkshop(Guid id)
+    {
+        return Ok(await GetWorkshopDto(id));
+    }
+
+    [Authorize]
+    [HttpGet("my")]
+    public async Task<ActionResult<WorkshopDto>> GetMyWorkshop()
+    {
+        var workshop = await _context.Workshops
+            .FirstOrDefaultAsync(w => w.OwnerId == _currentUser.UserId)
+            ?? throw new KeyNotFoundException("You don't have a workshop.");
+
+        return Ok(await GetWorkshopDto(workshop.Id));
+    }
+
+    [Authorize]
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateWorkshop(Guid id, [FromBody] UpdateWorkshopRequest request)
+    {
+        var workshop = await _context.Workshops.FindAsync(id)
+            ?? throw new KeyNotFoundException("Workshop not found.");
+
+        if (workshop.OwnerId != _currentUser.UserId)
+            throw new UnauthorizedAccessException("Access denied.");
+
+        if (request.Name != null)
+            AddPendingUpdate(workshop.Id, "Name", workshop.Name, request.Name);
+        if (request.Description != null)
+            AddPendingUpdate(workshop.Id, "Description", workshop.Description, request.Description);
+        if (request.Phone != null)
+            AddPendingUpdate(workshop.Id, "Phone", workshop.Phone, request.Phone);
+        if (request.Address != null)
+            AddPendingUpdate(workshop.Id, "Address", workshop.Address, request.Address);
+
+        await _context.SaveChangesAsync();
+        return Ok(new { message = "Update submitted for admin approval." });
+    }
+
+    [HttpGet("search")]
+    public async Task<ActionResult<List<WorkshopDto>>> SearchWorkshops([FromQuery] string? query)
+    {
+        var workshops = _context.Workshops
+            .Include(w => w.Owner)
+            .Include(w => w.WorkshopServices).ThenInclude(ws => ws.Service)
+            .Include(w => w.Photos)
+            .Where(w => w.ApprovalStatus == ApprovalStatus.APPROVED && w.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(query))
+        {
+            workshops = workshops.Where(w =>
+                w.Name.Contains(query) ||
+                (w.Address != null && w.Address.Contains(query)) ||
+                w.WorkshopServices.Any(ws => ws.Service.Name.Contains(query)));
+        }
+
+        var result = await workshops.Select(w => new WorkshopDto
+        {
+            Id = w.Id, OwnerId = w.OwnerId, OwnerName = w.Owner.FullName,
+            Name = w.Name, Description = w.Description, Phone = w.Phone,
+            Address = w.Address, Latitude = w.Latitude, Longitude = w.Longitude,
+            RatingAverage = w.RatingAverage, ReviewCount = w.ReviewCount,
+            ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive,
+            Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
+            Photos = w.Photos.Select(p => p.Url).ToList(),
+            CreatedAt = w.CreatedAt
+        }).ToListAsync();
+
+        return Ok(result);
+    }
+
+    [HttpGet("nearby")]
+    public async Task<ActionResult<List<WorkshopDto>>> NearbyWorkshops(
+        [FromQuery] double latitude, [FromQuery] double longitude, [FromQuery] double radiusKm = 10)
+    {
+        var workshops = await _context.Workshops
+            .Include(w => w.Owner)
+            .Include(w => w.WorkshopServices).ThenInclude(ws => ws.Service)
+            .Include(w => w.Photos)
+            .Where(w => w.ApprovalStatus == ApprovalStatus.APPROVED && w.IsActive
+                && w.Latitude.HasValue && w.Longitude.HasValue)
+            .ToListAsync();
+
+        var nearby = workshops
+            .Where(w => GetDistanceKm(latitude, longitude, w.Latitude!.Value, w.Longitude!.Value) <= radiusKm)
+            .Select(w => new WorkshopDto
+            {
+                Id = w.Id, OwnerId = w.OwnerId, OwnerName = w.Owner.FullName,
+                Name = w.Name, Description = w.Description, Phone = w.Phone,
+                Address = w.Address, Latitude = w.Latitude, Longitude = w.Longitude,
+                RatingAverage = w.RatingAverage, ReviewCount = w.ReviewCount,
+                ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive,
+                Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
+                Photos = w.Photos.Select(p => p.Url).ToList(),
+                CreatedAt = w.CreatedAt
+            }).ToList();
+
+        return Ok(nearby);
+    }
+
+    private void AddPendingUpdate(Guid workshopId, string field, string? oldValue, string? newValue)
+    {
+        _context.WorkshopPendingUpdates.Add(new WorkshopPendingUpdate
+        {
+            WorkshopId = workshopId,
+            FieldName = field,
+            OldValue = oldValue,
+            NewValue = newValue,
+            Status = ApprovalStatus.PENDING
+        });
+    }
+
+    private async Task<WorkshopDto> GetWorkshopDto(Guid id)
+    {
+        var w = await _context.Workshops
+            .Include(w => w.Owner)
+            .Include(w => w.WorkshopServices).ThenInclude(ws => ws.Service)
+            .Include(w => w.Photos)
+            .FirstOrDefaultAsync(w => w.Id == id)
+            ?? throw new KeyNotFoundException("Workshop not found.");
+
+        return new WorkshopDto
+        {
+            Id = w.Id, OwnerId = w.OwnerId, OwnerName = w.Owner.FullName,
+            Name = w.Name, Description = w.Description, Phone = w.Phone,
+            Address = w.Address, Latitude = w.Latitude, Longitude = w.Longitude,
+            RatingAverage = w.RatingAverage, ReviewCount = w.ReviewCount,
+            ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive,
+            Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
+            Photos = w.Photos.Select(p => p.Url).ToList(),
+            CreatedAt = w.CreatedAt
+        };
+    }
+
+    private static double GetDistanceKm(double lat1, double lon1, double lat2, double lon2)
+    {
+        const double R = 6371;
+        var dLat = (lat2 - lat1) * Math.PI / 180;
+        var dLon = (lon2 - lon1) * Math.PI / 180;
+        var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
+                Math.Cos(lat1 * Math.PI / 180) * Math.Cos(lat2 * Math.PI / 180) *
+                Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
+        return R * 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+    }
+}

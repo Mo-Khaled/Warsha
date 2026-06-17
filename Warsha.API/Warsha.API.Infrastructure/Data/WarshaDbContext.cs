@@ -1,0 +1,77 @@
+using Microsoft.EntityFrameworkCore;
+using Warsha.API.Domain.Entities;
+using Warsha.API.Infrastructure.Data.Seed;
+
+namespace Warsha.API.Infrastructure.Data;
+
+public class WarshaDbContext : DbContext
+{
+    public WarshaDbContext(DbContextOptions<WarshaDbContext> options) : base(options) { }
+
+    public DbSet<Role> Roles => Set<Role>();
+    public DbSet<Language> Languages => Set<Language>();
+    public DbSet<User> Users => Set<User>();
+    public DbSet<UserPreference> UserPreferences => Set<UserPreference>();
+    public DbSet<UserSession> UserSessions => Set<UserSession>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    public DbSet<VehicleBrand> VehicleBrands => Set<VehicleBrand>();
+    public DbSet<VehicleModel> VehicleModels => Set<VehicleModel>();
+    public DbSet<FuelType> FuelTypes => Set<FuelType>();
+    public DbSet<TransmissionType> TransmissionTypes => Set<TransmissionType>();
+    public DbSet<VehicleColor> VehicleColors => Set<VehicleColor>();
+    public DbSet<ServiceCategory> ServiceCategories => Set<ServiceCategory>();
+    public DbSet<Service> Services => Set<Service>();
+    public DbSet<ReminderType> ReminderTypes => Set<ReminderType>();
+
+    public DbSet<Vehicle> Vehicles => Set<Vehicle>();
+    public DbSet<VehiclePhoto> VehiclePhotos => Set<VehiclePhoto>();
+
+    public DbSet<Workshop> Workshops => Set<Workshop>();
+    public DbSet<WorkshopPhoto> WorkshopPhotos => Set<WorkshopPhoto>();
+    public DbSet<WorkshopService> WorkshopServices => Set<WorkshopService>();
+    public DbSet<WorkshopPendingUpdate> WorkshopPendingUpdates => Set<WorkshopPendingUpdate>();
+    public DbSet<WorkshopApproval> WorkshopApprovals => Set<WorkshopApproval>();
+
+    public DbSet<Booking> Bookings => Set<Booking>();
+
+    public DbSet<Job> Jobs => Set<Job>();
+    public DbSet<JobNote> JobNotes => Set<JobNote>();
+    public DbSet<JobPhoto> JobPhotos => Set<JobPhoto>();
+
+    public DbSet<Review> Reviews => Set<Review>();
+    public DbSet<ReviewReply> ReviewReplies => Set<ReviewReply>();
+
+    public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<Reminder> Reminders => Set<Reminder>();
+
+    public DbSet<AiConversation> AiConversations => Set<AiConversation>();
+    public DbSet<AiMessage> AiMessages => Set<AiMessage>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(WarshaDbContext).Assembly);
+        SeedData.SeedAll(modelBuilder);
+    }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        foreach (var entry in ChangeTracker.Entries<Domain.Common.BaseEntity>())
+        {
+            switch (entry.State)
+            {
+                case EntityState.Added:
+                    entry.Entity.Id = entry.Entity.Id == Guid.Empty ? Guid.NewGuid() : entry.Entity.Id;
+                    entry.Entity.CreatedAt = DateTime.UtcNow;
+                    entry.Entity.UpdatedAt = DateTime.UtcNow;
+                    break;
+                case EntityState.Modified:
+                    entry.Entity.UpdatedAt = DateTime.UtcNow;
+                    break;
+            }
+        }
+
+        return base.SaveChangesAsync(cancellationToken);
+    }
+}

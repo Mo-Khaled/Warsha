@@ -1,0 +1,15 @@
+/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/bin/Debug/net8.0/Warsha.API.Application.deps.json
+/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/bin/Debug/net8.0/Warsha.API.Application.dll
+/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/bin/Debug/net8.0/Warsha.API.Application.pdb
+/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/bin/Debug/net8.0/Warsha.API.Domain.dll
+/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/bin/Debug/net8.0/Warsha.API.Domain.pdb
+/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/obj/Debug/net8.0/Warsha.API.Application.csproj.AssemblyReference.cache
+/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/obj/Debug/net8.0/Warsha.API.Application.GeneratedMSBuildEditorConfig.editorconfig
+/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/obj/Debug/net8.0/Warsha.API.Application.AssemblyInfoInputs.cache
+/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/obj/Debug/net8.0/Warsha.API.Application.AssemblyInfo.cs
+/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/obj/Debug/net8.0/Warsha.API.Application.csproj.CoreCompileInputs.cache
+/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/obj/Debug/net8.0/Warsha.API.Application.csproj.CopyComplete
+/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/obj/Debug/net8.0/Warsha.API.Application.dll
+/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/obj/Debug/net8.0/refint/Warsha.API.Application.dll
+/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/obj/Debug/net8.0/Warsha.API.Application.pdb
+/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/obj/Debug/net8.0/ref/Warsha.API.Application.dll

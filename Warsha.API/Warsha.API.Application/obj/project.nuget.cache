@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "fODaDBVmr+LDM0itjfXjyB4f8Hhzk//D0kmLRdF+0aNIbEEHN8DJK0CYkSeiczxo0NUUctcs112e0zYUVeT4yg==",
+  "success": true,
+  "projectFilePath": "/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/Warsha.API.Application.csproj",
+  "expectedPackageFiles": [
+    "/Users/yahiaabdellrahman/.nuget/packages/fluentvalidation/11.12.0/fluentvalidation.11.12.0.nupkg.sha512",
+    "/Users/yahiaabdellrahman/.nuget/packages/fluentvalidation.dependencyinjectionextensions/11.12.0/fluentvalidation.dependencyinjectionextensions.11.12.0.nupkg.sha512",
+    "/Users/yahiaabdellrahman/.nuget/packages/microsoft.extensions.dependencyinjection.abstractions/2.1.0/microsoft.extensions.dependencyinjection.abstractions.2.1.0.nupkg.sha512"
+  ],
+  "logs": []
+}

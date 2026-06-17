@@ -1,0 +1,128 @@
+{
+  "format": 1,
+  "restore": {
+    "/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/Warsha.API.Application.csproj": {}
+  },
+  "projects": {
+    "/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/Warsha.API.Application.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/Warsha.API.Application.csproj",
+        "projectName": "Warsha.API.Application",
+        "projectPath": "/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/Warsha.API.Application.csproj",
+        "packagesPath": "/Users/yahiaabdellrahman/.nuget/packages/",
+        "outputPath": "/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/Users/yahiaabdellrahman/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "targetAlias": "net8.0",
+            "projectReferences": {
+              "/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Domain/Warsha.API.Domain.csproj": {
+                "projectPath": "/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Domain/Warsha.API.Domain.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        }
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "dependencies": {
+            "FluentValidation": {
+              "target": "Package",
+              "version": "[11.*, )"
+            },
+            "FluentValidation.DependencyInjectionExtensions": {
+              "target": "Package",
+              "version": "[11.*, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/opt/homebrew/Cellar/dotnet@8/8.0.128/libexec/sdk/8.0.128/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Domain/Warsha.API.Domain.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Domain/Warsha.API.Domain.csproj",
+        "projectName": "Warsha.API.Domain",
+        "projectPath": "/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Domain/Warsha.API.Domain.csproj",
+        "packagesPath": "/Users/yahiaabdellrahman/.nuget/packages/",
+        "outputPath": "/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Domain/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/Users/yahiaabdellrahman/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "targetAlias": "net8.0",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        }
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/opt/homebrew/Cellar/dotnet@8/8.0.128/libexec/sdk/8.0.128/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,137 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Warsha.API.Application.DTOs.Job;
+using Warsha.API.Application.Interfaces;
+using Warsha.API.Domain.Entities;
+using Warsha.API.Domain.Enums;
+using Warsha.API.Infrastructure.Data;
+
+namespace Warsha.API.API.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+[Authorize]
+public class JobController : ControllerBase
+{
+    private readonly WarshaDbContext _context;
+    private readonly ICurrentUserService _currentUser;
+
+    public JobController(WarshaDbContext context, ICurrentUserService currentUser)
+    {
+        _context = context;
+        _currentUser = currentUser;
+    }
+
+    [HttpGet("workshop")]
+    public async Task<ActionResult<List<JobDto>>> WorkshopJobs([FromQuery] string? status)
+    {
+        var workshop = await _context.Workshops.FirstOrDefaultAsync(w => w.OwnerId == _currentUser.UserId)
+            ?? throw new KeyNotFoundException("Workshop not found.");
+
+        var query = JobQuery().Where(j => j.WorkshopId == workshop.Id);
+
+        if (!string.IsNullOrEmpty(status) && Enum.TryParse<JobStatus>(status, true, out var jobStatus))
+            query = query.Where(j => j.Status == jobStatus.ToString());
+
+        return Ok(await query.ToListAsync());
+    }
+
+    [HttpGet("my")]
+    public async Task<ActionResult<List<JobDto>>> MyJobs()
+    {
+        var jobs = await JobQuery()
+            .Where(j => j.CustomerId == _currentUser.UserId)
+            .ToListAsync();
+        return Ok(jobs);
+    }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<JobDto>> GetJob(Guid id)
+    {
+        var job = await _context.Jobs.FindAsync(id)
+            ?? throw new KeyNotFoundException("Job not found.");
+
+        if (job.CustomerId != _currentUser.UserId)
+        {
+            var workshop = await _context.Workshops.FirstOrDefaultAsync(w => w.OwnerId == _currentUser.UserId);
+            if (workshop == null || job.WorkshopId != workshop.Id)
+                throw new UnauthorizedAccessException("Access denied.");
+        }
+
+        return Ok(await JobQuery().FirstOrDefaultAsync(j => j.Id == id));
+    }
+
+    [HttpPatch("{id}/status")]
+    public async Task<IActionResult> UpdateStatus(Guid id, [FromBody] UpdateJobStatusRequest request)
+    {
+        var job = await GetJobForWorkshopOwner(id);
+
+        if (!Enum.TryParse<JobStatus>(request.Status, true, out var newStatus))
+            throw new InvalidOperationException("Invalid status.");
+
+        var validTransitions = new Dictionary<JobStatus, JobStatus[]>
+        {
+            [JobStatus.WAITING] = new[] { JobStatus.IN_PROGRESS, JobStatus.CANCELLED },
+            [JobStatus.IN_PROGRESS] = new[] { JobStatus.COMPLETED }
+        };
+
+        if (!validTransitions.ContainsKey(job.Status) || !validTransitions[job.Status].Contains(newStatus))
+            throw new InvalidOperationException($"Cannot transition from {job.Status} to {newStatus}.");
+
+        job.Status = newStatus;
+        if (newStatus == JobStatus.IN_PROGRESS) job.StartedAt = DateTime.UtcNow;
+        if (newStatus == JobStatus.COMPLETED)
+        {
+            job.CompletedAt = DateTime.UtcNow;
+            var booking = await _context.Bookings.FindAsync(job.BookingId);
+            if (booking != null) booking.Status = BookingStatus.COMPLETED;
+        }
+
+        await _context.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [HttpPost("{id}/notes")]
+    public async Task<IActionResult> AddNote(Guid id, [FromBody] AddJobNoteRequest request)
+    {
+        var job = await GetJobForWorkshopOwner(id);
+
+        _context.JobNotes.Add(new JobNote { JobId = job.Id, Content = request.Content });
+        await _context.SaveChangesAsync();
+        return NoContent();
+    }
+
+    private async Task<Job> GetJobForWorkshopOwner(Guid jobId)
+    {
+        var workshop = await _context.Workshops.FirstOrDefaultAsync(w => w.OwnerId == _currentUser.UserId)
+            ?? throw new KeyNotFoundException("Workshop not found.");
+
+        var job = await _context.Jobs.FindAsync(jobId)
+            ?? throw new KeyNotFoundException("Job not found.");
+
+        if (job.WorkshopId != workshop.Id)
+            throw new UnauthorizedAccessException("Access denied.");
+
+        return job;
+    }
+
+    private IQueryable<JobDto> JobQuery() => _context.Jobs
+        .Include(j => j.Vehicle).ThenInclude(v => v.Brand)
+        .Include(j => j.Vehicle).ThenInclude(v => v.Model)
+        .Include(j => j.Customer)
+        .Include(j => j.Notes)
+        .Include(j => j.Photos)
+        .OrderByDescending(j => j.CreatedAt)
+        .Select(j => new JobDto
+        {
+            Id = j.Id, BookingId = j.BookingId,
+            VehicleId = j.VehicleId, VehicleInfo = j.Vehicle.Brand.Name + " " + j.Vehicle.Model.Name + " " + j.Vehicle.Year,
+            CustomerId = j.CustomerId, CustomerName = j.Customer.FullName,
+            WorkshopId = j.WorkshopId, Status = j.Status.ToString(),
+            StartedAt = j.StartedAt, CompletedAt = j.CompletedAt,
+            Notes = j.Notes.Select(n => new JobNoteDto { Id = n.Id, Content = n.Content, CreatedAt = n.CreatedAt }).ToList(),
+            Photos = j.Photos.Select(p => p.Url).ToList(),
+            CreatedAt = j.CreatedAt
+        });
+}

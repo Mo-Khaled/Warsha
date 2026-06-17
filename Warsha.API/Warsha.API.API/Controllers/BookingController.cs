@@ -1,0 +1,178 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Warsha.API.Application.DTOs.Booking;
+using Warsha.API.Application.Interfaces;
+using Warsha.API.Domain.Entities;
+using Warsha.API.Domain.Enums;
+using Warsha.API.Infrastructure.Data;
+
+namespace Warsha.API.API.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+[Authorize]
+public class BookingController : ControllerBase
+{
+    private readonly WarshaDbContext _context;
+    private readonly ICurrentUserService _currentUser;
+
+    public BookingController(WarshaDbContext context, ICurrentUserService currentUser)
+    {
+        _context = context;
+        _currentUser = currentUser;
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<BookingDto>> Create([FromBody] CreateBookingRequest request)
+    {
+        var vehicle = await _context.Vehicles.FindAsync(request.VehicleId)
+            ?? throw new InvalidOperationException("Vehicle not found.");
+        if (vehicle.OwnerId != _currentUser.UserId)
+            throw new InvalidOperationException("Vehicle does not belong to you.");
+
+        var workshop = await _context.Workshops.FindAsync(request.WorkshopId)
+            ?? throw new InvalidOperationException("Workshop not found.");
+        if (workshop.ApprovalStatus != ApprovalStatus.APPROVED || !workshop.IsActive)
+            throw new InvalidOperationException("Workshop is not available for booking.");
+
+        var workshopHasService = await _context.WorkshopServices
+            .AnyAsync(ws => ws.WorkshopId == request.WorkshopId && ws.ServiceId == request.ServiceId);
+        if (!workshopHasService)
+            throw new InvalidOperationException("Service is not offered by this workshop.");
+
+        var booking = new Booking
+        {
+            CustomerId = _currentUser.UserId,
+            VehicleId = request.VehicleId,
+            WorkshopId = request.WorkshopId,
+            ServiceId = request.ServiceId,
+            BookingDate = DateOnly.Parse(request.BookingDate),
+            BookingTime = TimeOnly.Parse(request.BookingTime),
+            Status = BookingStatus.PENDING,
+            Notes = request.Notes
+        };
+
+        _context.Bookings.Add(booking);
+        await _context.SaveChangesAsync();
+        return Ok(await GetBookingDto(booking.Id));
+    }
+
+    [HttpGet("my")]
+    public async Task<ActionResult<List<BookingDto>>> MyBookings()
+    {
+        var bookings = await BookingQuery()
+            .Where(b => b.CustomerId == _currentUser.UserId)
+            .ToListAsync();
+        return Ok(bookings);
+    }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<BookingDto>> GetBooking(Guid id)
+    {
+        var booking = await GetBookingDto(id);
+        if (booking.CustomerId != _currentUser.UserId)
+        {
+            var workshop = await _context.Workshops.FirstOrDefaultAsync(w => w.OwnerId == _currentUser.UserId);
+            if (workshop == null || booking.WorkshopId != workshop.Id)
+                throw new UnauthorizedAccessException("Access denied.");
+        }
+        return Ok(booking);
+    }
+
+    [HttpPost("{id}/cancel")]
+    public async Task<IActionResult> Cancel(Guid id)
+    {
+        var booking = await _context.Bookings.FindAsync(id)
+            ?? throw new KeyNotFoundException("Booking not found.");
+        if (booking.CustomerId != _currentUser.UserId)
+            throw new UnauthorizedAccessException("Access denied.");
+        if (booking.Status == BookingStatus.COMPLETED)
+            throw new InvalidOperationException("Cannot cancel a completed booking.");
+
+        booking.Status = BookingStatus.CANCELLED;
+        await _context.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [HttpGet("workshop/requests")]
+    public async Task<ActionResult<List<BookingDto>>> WorkshopBookingRequests()
+    {
+        var workshop = await _context.Workshops.FirstOrDefaultAsync(w => w.OwnerId == _currentUser.UserId)
+            ?? throw new KeyNotFoundException("Workshop not found.");
+
+        var bookings = await BookingQuery()
+            .Where(b => b.WorkshopId == workshop.Id)
+            .ToListAsync();
+        return Ok(bookings);
+    }
+
+    [HttpPost("{id}/confirm")]
+    public async Task<IActionResult> Confirm(Guid id)
+    {
+        var booking = await GetBookingForWorkshopOwner(id);
+        if (booking.Status != BookingStatus.PENDING)
+            throw new InvalidOperationException("Only pending bookings can be confirmed.");
+
+        booking.Status = BookingStatus.CONFIRMED;
+
+        var job = new Job
+        {
+            BookingId = booking.Id,
+            VehicleId = booking.VehicleId,
+            CustomerId = booking.CustomerId,
+            WorkshopId = booking.WorkshopId,
+            Status = JobStatus.WAITING
+        };
+        _context.Jobs.Add(job);
+
+        await _context.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [HttpPost("{id}/reject")]
+    public async Task<IActionResult> Reject(Guid id)
+    {
+        var booking = await GetBookingForWorkshopOwner(id);
+        if (booking.Status != BookingStatus.PENDING)
+            throw new InvalidOperationException("Only pending bookings can be rejected.");
+
+        booking.Status = BookingStatus.REJECTED;
+        await _context.SaveChangesAsync();
+        return NoContent();
+    }
+
+    private async Task<Booking> GetBookingForWorkshopOwner(Guid bookingId)
+    {
+        var workshop = await _context.Workshops.FirstOrDefaultAsync(w => w.OwnerId == _currentUser.UserId)
+            ?? throw new KeyNotFoundException("Workshop not found.");
+
+        var booking = await _context.Bookings.FindAsync(bookingId)
+            ?? throw new KeyNotFoundException("Booking not found.");
+
+        if (booking.WorkshopId != workshop.Id)
+            throw new UnauthorizedAccessException("Access denied.");
+
+        return booking;
+    }
+
+    private IQueryable<BookingDto> BookingQuery() => _context.Bookings
+        .Include(b => b.Customer).Include(b => b.Vehicle).ThenInclude(v => v.Brand)
+        .Include(b => b.Vehicle).ThenInclude(v => v.Model)
+        .Include(b => b.Workshop).Include(b => b.Service)
+        .OrderByDescending(b => b.CreatedAt)
+        .Select(b => new BookingDto
+        {
+            Id = b.Id, CustomerId = b.CustomerId, CustomerName = b.Customer.FullName,
+            VehicleId = b.VehicleId, VehicleInfo = b.Vehicle.Brand.Name + " " + b.Vehicle.Model.Name + " " + b.Vehicle.Year,
+            WorkshopId = b.WorkshopId, WorkshopName = b.Workshop.Name,
+            ServiceId = b.ServiceId, ServiceName = b.Service.Name,
+            BookingDate = b.BookingDate.ToString("yyyy-MM-dd"),
+            BookingTime = b.BookingTime.ToString("HH:mm"),
+            Status = b.Status.ToString(), Notes = b.Notes, CreatedAt = b.CreatedAt
+        });
+
+    private async Task<BookingDto> GetBookingDto(Guid id) =>
+        await BookingQuery().FirstOrDefaultAsync(b => b.Id == id)
+        ?? throw new KeyNotFoundException("Booking not found.");
+}

@@ -1,0 +1,224 @@
+{
+  "main": {
+    "id": "79294bff4b62eb0d",
+    "type": "split",
+    "children": [
+      {
+        "id": "ce05714f634b20a0",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "c69157c9b5728e2e",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "00_Project/Business Rules.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Business Rules"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "7c14025ff43b740d",
+    "type": "split",
+    "children": [
+      {
+        "id": "c0b7511e0cd17cb7",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "7d0c0d609c9e4223",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "66a52067560d7382",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "d80ca33795bb7fdc",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "1a786df9df19754e",
+    "type": "split",
+    "children": [
+      {
+        "id": "d1f4bf921b7b4add",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "646fa0d2c75fde43",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "00_Project/Business Rules.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": true,
+                "unlinkedCollapsed": false
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks for Business Rules"
+            }
+          },
+          {
+            "id": "3262c1a2632ddf34",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "00_Project/Business Rules.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links from Business Rules"
+            }
+          },
+          {
+            "id": "6aaaf7cb4fadb7f2",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "f1e5e9c424c0e137",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "dbe38b38a00be23d",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "00_Project/Business Rules.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline of Business Rules"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "c69157c9b5728e2e",
+  "lastOpenFiles": [
+    "Untitled.md",
+    "99_Claude/Development Tracker.md",
+    "00_Project/Warsha Index.md",
+    "99_Claude/Claude Session Template.md",
+    "99_Claude/Implementation Status.md",
+    "99_Claude/Decisions Log.md",
+    "99_Claude/Future Ideas.md",
+    "99_Claude/Current Phase.md",
+    "99_Claude/Claude Context.md",
+    "07_Backend/Deployment.md",
+    "07_Backend/Storage Structure.md",
+    "07_Backend/Edge Functions.md",
+    "07_Backend/Supabase Structure.md",
+    "06_Frontend/UI Rules.md",
+    "06_Frontend/Localization.md",
+    "06_Frontend/Navigation.md",
+    "06_Frontend/Workshop App.md",
+    "06_Frontend/Customer App.md",
+    "05_Seeds/Demo Data.md",
+    "05_Seeds/Demo Bookings.md",
+    "05_Seeds/Demo Vehicles.md",
+    "05_Seeds/Demo Workshops.md",
+    "05_Seeds/Demo Users.md",
+    "05_Seeds/Vehicle Colors.md",
+    "05_Seeds/Transmission Types.md",
+    "05_Seeds/Fuel Types.md",
+    "99_Claude",
+    "07_Backend",
+    "06_Frontend",
+    "05_Seeds",
+    "04_Entities",
+    "03_APIs",
+    "02_Database",
+    "01_Roadmap",
+    "00_Project"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(brew list *)",
+      "Read(//opt/homebrew/bin/**)",
+      "Bash(brew install *)",
+      "Bash(brew services *)",
+      "Bash(curl -s http://localhost:5056/api/Auth/register -H 'Content-Type: application/json' -d '{\"fullName\":\"Test User\",\"email\":\"test@warsha.app\",\"password\":\"Password@123\",\"role\":\"CUSTOMER\"}')",
+      "Bash(python3 -m json.tool)",
+      "Bash(curl -s http://localhost:5056/api/Auth/login -H 'Content-Type: application/json' -d '{\"email\":\"test@warsha.app\",\"password\":\"Password@123\"}')",
+      "Bash(curl -s http://localhost:5056/api/User/me -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiNWQ3YzMyYmMtOGU3Zi00ZjgwLWI0NjgtOTViZjhlMTM0ZjcyIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvZW1haWxhZGRyZXNzIjoidGVzdEB3YXJzaGEuYXBwIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiQ1VTVE9NRVIiLCJleHAiOjE3ODE3MjAyMTEsImlzcyI6IldhcnNoYS5BUEkiLCJhdWQiOiJXYXJzaGEuQ2xpZW50In0.khOcarNbkzLC8cKQ0w8htQy3JN8LkbTQAWa01JrcYgE')",
+      "Bash(curl -s http://localhost:5056/api/Lookup/brands)",
+      "Bash(curl -s \"http://localhost:5056/api/Lookup/brands/70000000-0000-0000-0000-000000000001/models\")",
+      "Bash(curl -s http://localhost:5056/api/Lookup/services)",
+      "Bash(curl -s http://localhost:5056/api/Vehicle -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiNWQ3YzMyYmMtOGU3Zi00ZjgwLWI0NjgtOTViZjhlMTM0ZjcyIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvZW1haWxhZGRyZXNzIjoidGVzdEB3YXJzaGEuYXBwIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiQ1VTVE9NRVIiLCJleHAiOjE3ODE3MjAyMTEsImlzcyI6IldhcnNoYS5BUEkiLCJhdWQiOiJXYXJzaGEuQ2xpZW50In0.khOcarNbkzLC8cKQ0w8htQy3JN8LkbTQAWa01JrcYgE' -H 'Content-Type: application/json' -d '{ *)",
+      "Bash(curl -s \"http://localhost:5056/api/Workshop/search\")",
+      "Bash(curl -s http://localhost:5056/api/Booking -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiNWQ3YzMyYmMtOGU3Zi00ZjgwLWI0NjgtOTViZjhlMTM0ZjcyIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvZW1haWxhZGRyZXNzIjoidGVzdEB3YXJzaGEuYXBwIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiQ1VTVE9NRVIiLCJleHAiOjE3ODE3MjAyMTEsImlzcyI6IldhcnNoYS5BUEkiLCJhdWQiOiJXYXJzaGEuQ2xpZW50In0.khOcarNbkzLC8cKQ0w8htQy3JN8LkbTQAWa01JrcYgE' -H 'Content-Type: application/json' -d '{ *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5056/swagger/index.html)"
+    ]
+  }
+}
