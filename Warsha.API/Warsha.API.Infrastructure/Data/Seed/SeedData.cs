@@ -225,7 +225,7 @@ public static class SeedData
     {
         var now = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         // BCrypt hash of "Password@123"
-        var passwordHash = "$2a$11$K7rXyQKZ9p5Qj5Q8Z5Q5Qu5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5";
+        var passwordHash = "$2a$11$502Rtj7ngXhA5KasCHYN3OwuIVmqFYqscypS.9UiRpf8xvN9Qu6w6";
 
         modelBuilder.Entity<User>().HasData(
             new User { Id = AdminUserId, Email = "admin@warsha.app", EmailVerified = true, PasswordHash = passwordHash, Provider = AuthProvider.EMAIL, FullName = "System Admin", RoleId = AdminRoleId, IsActive = true, CreatedAt = now, UpdatedAt = now },

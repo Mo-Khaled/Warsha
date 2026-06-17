@@ -1403,7 +1403,7 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                             EmailVerified = true,
                             FullName = "System Admin",
                             IsActive = true,
-                            PasswordHash = "$2a$11$K7rXyQKZ9p5Qj5Q8Z5Q5Qu5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5",
+                            PasswordHash = "$2a$11$502Rtj7ngXhA5KasCHYN3OwuIVmqFYqscypS.9UiRpf8xvN9Qu6w6",
                             Provider = "EMAIL",
                             RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
                             UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
@@ -1416,7 +1416,7 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                             EmailVerified = true,
                             FullName = "Ahmed Hassan",
                             IsActive = true,
-                            PasswordHash = "$2a$11$K7rXyQKZ9p5Qj5Q8Z5Q5Qu5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5",
+                            PasswordHash = "$2a$11$502Rtj7ngXhA5KasCHYN3OwuIVmqFYqscypS.9UiRpf8xvN9Qu6w6",
                             Provider = "EMAIL",
                             RoleId = new Guid("10000000-0000-0000-0000-000000000002"),
                             UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
@@ -1429,7 +1429,7 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                             EmailVerified = true,
                             FullName = "Mohamed Ali",
                             IsActive = true,
-                            PasswordHash = "$2a$11$K7rXyQKZ9p5Qj5Q8Z5Q5Qu5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5",
+                            PasswordHash = "$2a$11$502Rtj7ngXhA5KasCHYN3OwuIVmqFYqscypS.9UiRpf8xvN9Qu6w6",
                             Provider = "EMAIL",
                             RoleId = new Guid("10000000-0000-0000-0000-000000000002"),
                             UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
@@ -1442,7 +1442,7 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                             EmailVerified = true,
                             FullName = "Omar Khaled",
                             IsActive = true,
-                            PasswordHash = "$2a$11$K7rXyQKZ9p5Qj5Q8Z5Q5Qu5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5",
+                            PasswordHash = "$2a$11$502Rtj7ngXhA5KasCHYN3OwuIVmqFYqscypS.9UiRpf8xvN9Qu6w6",
                             Provider = "EMAIL",
                             RoleId = new Guid("10000000-0000-0000-0000-000000000002"),
                             UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
@@ -1455,7 +1455,7 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                             EmailVerified = true,
                             FullName = "Mahmoud Ibrahim",
                             IsActive = true,
-                            PasswordHash = "$2a$11$K7rXyQKZ9p5Qj5Q8Z5Q5Qu5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5",
+                            PasswordHash = "$2a$11$502Rtj7ngXhA5KasCHYN3OwuIVmqFYqscypS.9UiRpf8xvN9Qu6w6",
                             Provider = "EMAIL",
                             RoleId = new Guid("10000000-0000-0000-0000-000000000003"),
                             UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
@@ -1468,7 +1468,7 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                             EmailVerified = true,
                             FullName = "Youssef Adel",
                             IsActive = true,
-                            PasswordHash = "$2a$11$K7rXyQKZ9p5Qj5Q8Z5Q5Qu5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5",
+                            PasswordHash = "$2a$11$502Rtj7ngXhA5KasCHYN3OwuIVmqFYqscypS.9UiRpf8xvN9Qu6w6",
                             Provider = "EMAIL",
                             RoleId = new Guid("10000000-0000-0000-0000-000000000003"),
                             UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
@@ -1481,7 +1481,7 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                             EmailVerified = true,
                             FullName = "Karim Tarek",
                             IsActive = true,
-                            PasswordHash = "$2a$11$K7rXyQKZ9p5Qj5Q8Z5Q5Qu5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5",
+                            PasswordHash = "$2a$11$502Rtj7ngXhA5KasCHYN3OwuIVmqFYqscypS.9UiRpf8xvN9Qu6w6",
                             Provider = "EMAIL",
                             RoleId = new Guid("10000000-0000-0000-0000-000000000003"),
                             UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)

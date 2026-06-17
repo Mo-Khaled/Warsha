@@ -46,7 +46,10 @@
       },
       "Warsha.API.Domain/1.0.0": {
         "runtime": {
-          "Warsha.API.Domain.dll": {}
+          "Warsha.API.Domain.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
         }
       }
     }

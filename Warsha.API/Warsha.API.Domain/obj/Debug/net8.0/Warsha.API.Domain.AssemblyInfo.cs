@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Warsha.API.Domain")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+06e33c27cd7d247d1b10d9dfc0ab10f6969cde50")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+20aba55970d75bc94b017f99c58361ebf4281726")]
 [assembly: System.Reflection.AssemblyProductAttribute("Warsha.API.Domain")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Warsha.API.Domain")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

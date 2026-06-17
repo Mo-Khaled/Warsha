@@ -10,3 +10,15 @@
 /Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Domain/obj/Debug/net8.0/Warsha.API.Domain.pdb
 /Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Domain/obj/Debug/net8.0/ref/Warsha.API.Domain.dll
 /Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Domain/obj/Debug/net8.0/Warsha.API.Domain.sourcelink.json
+D:\Warsha\Warsha.API\Warsha.API.Domain\bin\Debug\net8.0\Warsha.API.Domain.deps.json
+D:\Warsha\Warsha.API\Warsha.API.Domain\bin\Debug\net8.0\Warsha.API.Domain.dll
+D:\Warsha\Warsha.API\Warsha.API.Domain\bin\Debug\net8.0\Warsha.API.Domain.pdb
+D:\Warsha\Warsha.API\Warsha.API.Domain\obj\Debug\net8.0\Warsha.API.Domain.GeneratedMSBuildEditorConfig.editorconfig
+D:\Warsha\Warsha.API\Warsha.API.Domain\obj\Debug\net8.0\Warsha.API.Domain.AssemblyInfoInputs.cache
+D:\Warsha\Warsha.API\Warsha.API.Domain\obj\Debug\net8.0\Warsha.API.Domain.AssemblyInfo.cs
+D:\Warsha\Warsha.API\Warsha.API.Domain\obj\Debug\net8.0\Warsha.API.Domain.csproj.CoreCompileInputs.cache
+D:\Warsha\Warsha.API\Warsha.API.Domain\obj\Debug\net8.0\Warsha.API.Domain.sourcelink.json
+D:\Warsha\Warsha.API\Warsha.API.Domain\obj\Debug\net8.0\Warsha.API.Domain.dll
+D:\Warsha\Warsha.API\Warsha.API.Domain\obj\Debug\net8.0\refint\Warsha.API.Domain.dll
+D:\Warsha\Warsha.API\Warsha.API.Domain\obj\Debug\net8.0\Warsha.API.Domain.pdb
+D:\Warsha\Warsha.API\Warsha.API.Domain\obj\Debug\net8.0\ref\Warsha.API.Domain.dll

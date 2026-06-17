@@ -1,11 +1,1 @@
-{
-  "Version": 1,
-  "Hash": "qefyK9Ym//Y7oxAQ/e29Xwwn/aFZbuHpCmVeRR0Kdo8=",
-  "Source": "Warsha.API.API",
-  "BasePath": "_content/Warsha.API.API",
-  "Mode": "Default",
-  "ManifestType": "Build",
-  "ReferencedProjectsConfiguration": [],
-  "DiscoveryPatterns": [],
-  "Assets": []
-}
+{"Version":1,"Hash":"JPtCPTTakkWi2U2HgNXLUGVhLytL586jG3oR5Zsjtuc=","Source":"Warsha.API.API","BasePath":"/","Mode":"Root","ManifestType":"Build","ReferencedProjectsConfiguration":[],"DiscoveryPatterns":[],"Assets":[],"Endpoints":[]}

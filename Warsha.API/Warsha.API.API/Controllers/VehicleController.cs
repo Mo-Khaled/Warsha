@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Warsha.API.Application.DTOs.Vehicle;
 using Warsha.API.Application.Interfaces;
 using Warsha.API.Domain.Entities;
+using Warsha.API.Domain.Enums;
 using Warsha.API.Infrastructure.Data;
 
 namespace Warsha.API.API.Controllers;
@@ -127,6 +128,15 @@ public class VehicleController : ControllerBase
 
         if (vehicle.OwnerId != _currentUser.UserId)
             throw new UnauthorizedAccessException("Access denied.");
+
+        var hasActiveBookings = await _context.Bookings.AnyAsync(b =>
+            b.VehicleId == id &&
+            b.Status != BookingStatus.CANCELLED &&
+            b.Status != BookingStatus.COMPLETED &&
+            b.Status != BookingStatus.REJECTED);
+
+        if (hasActiveBookings)
+            throw new InvalidOperationException("Cannot delete a vehicle with active bookings. Cancel or complete them first.");
 
         _context.Vehicles.Remove(vehicle);
         await _context.SaveChangesAsync();

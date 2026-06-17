@@ -1,8 +1,12 @@
 {
   "version": 2,
-  "dgSpecHash": "gAJ3WgoU7PpSx5O8YuX1E7RzuuhaaiHnfstqEHCxXrDCSEcQU2bIT4ytsWSZCpGatnVPmLzxZhGE9rLuXRIjgA==",
+  "dgSpecHash": "3xX7LC7QAyU=",
   "success": true,
-  "projectFilePath": "/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Domain/Warsha.API.Domain.csproj",
-  "expectedPackageFiles": [],
+  "projectFilePath": "D:\\Warsha\\Warsha.API\\Warsha.API.Domain\\Warsha.API.Domain.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Mohamed Khaled\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.25\\microsoft.netcore.app.ref.8.0.25.nupkg.sha512",
+    "C:\\Users\\Mohamed Khaled\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.25\\microsoft.windowsdesktop.app.ref.8.0.25.nupkg.sha512",
+    "C:\\Users\\Mohamed Khaled\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.25\\microsoft.aspnetcore.app.ref.8.0.25.nupkg.sha512"
+  ],
   "logs": []
 }

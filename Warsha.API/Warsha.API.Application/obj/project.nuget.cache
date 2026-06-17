@@ -1,12 +1,15 @@
 {
   "version": 2,
-  "dgSpecHash": "fODaDBVmr+LDM0itjfXjyB4f8Hhzk//D0kmLRdF+0aNIbEEHN8DJK0CYkSeiczxo0NUUctcs112e0zYUVeT4yg==",
+  "dgSpecHash": "0ZjVcwioEF8=",
   "success": true,
-  "projectFilePath": "/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Application/Warsha.API.Application.csproj",
+  "projectFilePath": "D:\\Warsha\\Warsha.API\\Warsha.API.Application\\Warsha.API.Application.csproj",
   "expectedPackageFiles": [
-    "/Users/yahiaabdellrahman/.nuget/packages/fluentvalidation/11.12.0/fluentvalidation.11.12.0.nupkg.sha512",
-    "/Users/yahiaabdellrahman/.nuget/packages/fluentvalidation.dependencyinjectionextensions/11.12.0/fluentvalidation.dependencyinjectionextensions.11.12.0.nupkg.sha512",
-    "/Users/yahiaabdellrahman/.nuget/packages/microsoft.extensions.dependencyinjection.abstractions/2.1.0/microsoft.extensions.dependencyinjection.abstractions.2.1.0.nupkg.sha512"
+    "C:\\Users\\Mohamed Khaled\\.nuget\\packages\\fluentvalidation\\11.12.0\\fluentvalidation.11.12.0.nupkg.sha512",
+    "C:\\Users\\Mohamed Khaled\\.nuget\\packages\\fluentvalidation.dependencyinjectionextensions\\11.12.0\\fluentvalidation.dependencyinjectionextensions.11.12.0.nupkg.sha512",
+    "C:\\Users\\Mohamed Khaled\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\2.1.0\\microsoft.extensions.dependencyinjection.abstractions.2.1.0.nupkg.sha512",
+    "C:\\Users\\Mohamed Khaled\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.25\\microsoft.netcore.app.ref.8.0.25.nupkg.sha512",
+    "C:\\Users\\Mohamed Khaled\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.25\\microsoft.windowsdesktop.app.ref.8.0.25.nupkg.sha512",
+    "C:\\Users\\Mohamed Khaled\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.25\\microsoft.aspnetcore.app.ref.8.0.25.nupkg.sha512"
   ],
   "logs": []
 }
