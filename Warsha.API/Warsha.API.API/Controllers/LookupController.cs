@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Warsha.API.Application.DTOs.Lookup;
@@ -7,6 +8,7 @@ namespace Warsha.API.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class LookupController : ControllerBase
 {
     private readonly WarshaDbContext _context;

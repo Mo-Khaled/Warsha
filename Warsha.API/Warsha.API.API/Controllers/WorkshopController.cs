@@ -11,6 +11,7 @@ namespace Warsha.API.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class WorkshopController : ControllerBase
 {
     private readonly WarshaDbContext _context;
@@ -22,7 +23,6 @@ public class WorkshopController : ControllerBase
         _currentUser = currentUser;
     }
 
-    [Authorize]
     [HttpPost]
     public async Task<ActionResult<WorkshopDto>> Create([FromBody] CreateWorkshopRequest request)
     {
@@ -67,7 +67,6 @@ public class WorkshopController : ControllerBase
         return Ok(await GetWorkshopDto(id));
     }
 
-    [Authorize]
     [HttpGet("my")]
     public async Task<ActionResult<WorkshopDto>> GetMyWorkshop()
     {
@@ -78,7 +77,6 @@ public class WorkshopController : ControllerBase
         return Ok(await GetWorkshopDto(workshop.Id));
     }
 
-    [Authorize]
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateWorkshop(Guid id, [FromBody] UpdateWorkshopRequest request)
     {
