@@ -9,3 +9,4 @@
 /Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Domain/obj/Debug/net8.0/refint/Warsha.API.Domain.dll
 /Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Domain/obj/Debug/net8.0/Warsha.API.Domain.pdb
 /Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Domain/obj/Debug/net8.0/ref/Warsha.API.Domain.dll
+/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Domain/obj/Debug/net8.0/Warsha.API.Domain.sourcelink.json

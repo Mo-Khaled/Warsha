@@ -17,3 +17,4 @@
 /Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Infrastructure/obj/Debug/net8.0/Warsha.API.Infrastructure.pdb
 /Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Infrastructure/obj/Debug/net8.0/Warsha.API.Infrastructure.genruntimeconfig.cache
 /Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Infrastructure/obj/Debug/net8.0/ref/Warsha.API.Infrastructure.dll
+/Users/yahiaabdellrahman/Documents/WarshaDev/Warsha.API/Warsha.API.Infrastructure/obj/Debug/net8.0/Warsha.API.Infrastructure.sourcelink.json
