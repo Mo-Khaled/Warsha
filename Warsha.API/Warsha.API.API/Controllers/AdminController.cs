@@ -41,7 +41,7 @@ public class AdminController : ControllerBase
                 Name = w.Name, Description = w.Description, Phone = w.Phone,
                 Address = w.Address, Latitude = w.Latitude, Longitude = w.Longitude,
                 RatingAverage = w.RatingAverage, ReviewCount = w.ReviewCount,
-                ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive,
+                ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive, IsOpen = w.IsOpen,
                 Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
                 Photos = w.Photos.Select(p => p.Url).ToList(),
                 CreatedAt = w.CreatedAt

@@ -16,6 +16,7 @@ public class Workshop : BaseEntity
     public int ReviewCount { get; set; }
     public ApprovalStatus ApprovalStatus { get; set; } = ApprovalStatus.PENDING;
     public bool IsActive { get; set; } = true;
+    public bool IsOpen { get; set; } = true;
 
     public User Owner { get; set; } = null!;
     public ICollection<WorkshopPhoto> Photos { get; set; } = new List<WorkshopPhoto>();
@@ -25,4 +26,5 @@ public class Workshop : BaseEntity
     public ICollection<Review> Reviews { get; set; } = new List<Review>();
     public ICollection<WorkshopPendingUpdate> PendingUpdates { get; set; } = new List<WorkshopPendingUpdate>();
     public ICollection<WorkshopApproval> Approvals { get; set; } = new List<WorkshopApproval>();
+    public ICollection<WorkshopWorkingHours> WorkingHours { get; set; } = new List<WorkshopWorkingHours>();
 }

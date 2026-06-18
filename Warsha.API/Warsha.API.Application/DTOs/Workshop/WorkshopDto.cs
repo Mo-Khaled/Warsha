@@ -15,7 +15,18 @@ public class WorkshopDto
     public int ReviewCount { get; set; }
     public string ApprovalStatus { get; set; } = string.Empty;
     public bool IsActive { get; set; }
+    public bool IsOpen { get; set; }
     public List<string> Services { get; set; } = new();
     public List<string> Photos { get; set; } = new();
+    public List<WorkingHoursDto> WorkingHours { get; set; } = new();
     public DateTime CreatedAt { get; set; }
+}
+
+public class WorkingHoursDto
+{
+    public int DayOfWeek { get; set; }
+    public string DayName { get; set; } = string.Empty;
+    public bool IsClosed { get; set; }
+    public string? OpenTime { get; set; }
+    public string? CloseTime { get; set; }
 }

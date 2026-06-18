@@ -2859,6 +2859,9 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsOpen")
+                        .HasColumnType("boolean");
+
                     b.Property<double?>("Latitude")
                         .HasColumnType("double precision");
 
@@ -2902,6 +2905,7 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Full service auto repair shop",
                             IsActive = true,
+                            IsOpen = true,
                             Latitude = 30.013100000000001,
                             Longitude = 31.235700000000001,
                             Name = "Al Manyal Auto Service",
@@ -2919,6 +2923,7 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Modern vehicle maintenance center",
                             IsActive = true,
+                            IsOpen = true,
                             Latitude = 30.051100000000002,
                             Longitude = 31.365600000000001,
                             Name = "Modern Garage",
@@ -2936,6 +2941,7 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Quick and reliable repairs",
                             IsActive = false,
+                            IsOpen = true,
                             Latitude = 30.086600000000001,
                             Longitude = 31.322500000000002,
                             Name = "Quick Fix Center",
@@ -3118,6 +3124,41 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                             UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             WorkshopId = new Guid("b0000000-0000-0000-0000-000000000001")
                         });
+                });
+
+            modelBuilder.Entity("Warsha.API.Domain.Entities.WorkshopWorkingHours", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<TimeOnly?>("CloseTime")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsClosed")
+                        .HasColumnType("boolean");
+
+                    b.Property<TimeOnly?>("OpenTime")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("WorkshopId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WorkshopId", "DayOfWeek")
+                        .IsUnique();
+
+                    b.ToTable("workshop_working_hours", (string)null);
                 });
 
             modelBuilder.Entity("Warsha.API.Domain.Entities.AiConversation", b =>
@@ -3512,6 +3553,17 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Navigation("Workshop");
                 });
 
+            modelBuilder.Entity("Warsha.API.Domain.Entities.WorkshopWorkingHours", b =>
+                {
+                    b.HasOne("Warsha.API.Domain.Entities.Workshop", "Workshop")
+                        .WithMany("WorkingHours")
+                        .HasForeignKey("WorkshopId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Workshop");
+                });
+
             modelBuilder.Entity("Warsha.API.Domain.Entities.AiConversation", b =>
                 {
                     b.Navigation("Messages");
@@ -3599,6 +3651,8 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Navigation("Photos");
 
                     b.Navigation("Reviews");
+
+                    b.Navigation("WorkingHours");
 
                     b.Navigation("WorkshopServices");
                 });

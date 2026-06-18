@@ -122,7 +122,7 @@ public class WorkshopController : ControllerBase
             Name = w.Name, Description = w.Description, Phone = w.Phone,
             Address = w.Address, Latitude = w.Latitude, Longitude = w.Longitude,
             RatingAverage = w.RatingAverage, ReviewCount = w.ReviewCount,
-            ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive,
+            ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive, IsOpen = w.IsOpen,
             Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
             Photos = w.Photos.Select(p => p.Url).ToList(),
             CreatedAt = w.CreatedAt
@@ -139,6 +139,7 @@ public class WorkshopController : ControllerBase
             .Include(w => w.Owner)
             .Include(w => w.WorkshopServices).ThenInclude(ws => ws.Service)
             .Include(w => w.Photos)
+            .Include(w => w.WorkingHours)
             .Where(w => w.ApprovalStatus == ApprovalStatus.APPROVED && w.IsActive
                 && w.Latitude.HasValue && w.Longitude.HasValue)
             .ToListAsync();
@@ -151,9 +152,17 @@ public class WorkshopController : ControllerBase
                 Name = w.Name, Description = w.Description, Phone = w.Phone,
                 Address = w.Address, Latitude = w.Latitude, Longitude = w.Longitude,
                 RatingAverage = w.RatingAverage, ReviewCount = w.ReviewCount,
-                ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive,
+                ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive, IsOpen = w.IsOpen,
                 Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
                 Photos = w.Photos.Select(p => p.Url).ToList(),
+                WorkingHours = w.WorkingHours.OrderBy(wh => wh.DayOfWeek).Select(wh => new WorkingHoursDto
+                {
+                    DayOfWeek = (int)wh.DayOfWeek,
+                    DayName = wh.DayOfWeek.ToString(),
+                    IsClosed = wh.IsClosed,
+                    OpenTime = wh.OpenTime.HasValue ? wh.OpenTime.Value.ToString("HH:mm") : null,
+                    CloseTime = wh.CloseTime.HasValue ? wh.CloseTime.Value.ToString("HH:mm") : null
+                }).ToList(),
                 CreatedAt = w.CreatedAt
             }).ToList();
 
@@ -172,12 +181,77 @@ public class WorkshopController : ControllerBase
         });
     }
 
+    [HttpPost("{id}/toggle-open")]
+    public async Task<IActionResult> ToggleOpen(Guid id)
+    {
+        var workshop = await _context.Workshops.FindAsync(id)
+            ?? throw new KeyNotFoundException("Workshop not found.");
+
+        if (workshop.OwnerId != _currentUser.UserId)
+            throw new UnauthorizedAccessException("Access denied.");
+
+        workshop.IsOpen = !workshop.IsOpen;
+        await _context.SaveChangesAsync();
+        return Ok(new { workshop.IsOpen });
+    }
+
+    [HttpPut("{id}/working-hours")]
+    public async Task<IActionResult> SetWorkingHours(Guid id, [FromBody] List<SetWorkingHoursRequest> request)
+    {
+        var workshop = await _context.Workshops.FindAsync(id)
+            ?? throw new KeyNotFoundException("Workshop not found.");
+
+        if (workshop.OwnerId != _currentUser.UserId)
+            throw new UnauthorizedAccessException("Access denied.");
+
+        var existing = await _context.WorkshopWorkingHours
+            .Where(wh => wh.WorkshopId == id).ToListAsync();
+        _context.WorkshopWorkingHours.RemoveRange(existing);
+
+        foreach (var day in request)
+        {
+            _context.WorkshopWorkingHours.Add(new WorkshopWorkingHours
+            {
+                WorkshopId = id,
+                DayOfWeek = (DayOfWeek)day.DayOfWeek,
+                IsClosed = day.IsClosed,
+                OpenTime = day.IsClosed ? null : TimeOnly.Parse(day.OpenTime!),
+                CloseTime = day.IsClosed ? null : TimeOnly.Parse(day.CloseTime!)
+            });
+        }
+
+        await _context.SaveChangesAsync();
+        return Ok(await GetWorkshopDto(id));
+    }
+
+    [HttpGet("{id}/working-hours")]
+    public async Task<IActionResult> GetWorkingHours(Guid id)
+    {
+        if (!await _context.Workshops.AnyAsync(w => w.Id == id))
+            throw new KeyNotFoundException("Workshop not found.");
+
+        var hours = await _context.WorkshopWorkingHours
+            .Where(wh => wh.WorkshopId == id)
+            .OrderBy(wh => wh.DayOfWeek)
+            .Select(wh => new WorkingHoursDto
+            {
+                DayOfWeek = (int)wh.DayOfWeek,
+                DayName = wh.DayOfWeek.ToString(),
+                IsClosed = wh.IsClosed,
+                OpenTime = wh.OpenTime.HasValue ? wh.OpenTime.Value.ToString("HH:mm") : null,
+                CloseTime = wh.CloseTime.HasValue ? wh.CloseTime.Value.ToString("HH:mm") : null
+            }).ToListAsync();
+
+        return Ok(hours);
+    }
+
     private async Task<WorkshopDto> GetWorkshopDto(Guid id)
     {
         var w = await _context.Workshops
             .Include(w => w.Owner)
             .Include(w => w.WorkshopServices).ThenInclude(ws => ws.Service)
             .Include(w => w.Photos)
+            .Include(w => w.WorkingHours)
             .FirstOrDefaultAsync(w => w.Id == id)
             ?? throw new KeyNotFoundException("Workshop not found.");
 
@@ -188,8 +262,17 @@ public class WorkshopController : ControllerBase
             Address = w.Address, Latitude = w.Latitude, Longitude = w.Longitude,
             RatingAverage = w.RatingAverage, ReviewCount = w.ReviewCount,
             ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive,
+            IsOpen = w.IsOpen,
             Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
             Photos = w.Photos.Select(p => p.Url).ToList(),
+            WorkingHours = w.WorkingHours.OrderBy(wh => wh.DayOfWeek).Select(wh => new WorkingHoursDto
+            {
+                DayOfWeek = (int)wh.DayOfWeek,
+                DayName = wh.DayOfWeek.ToString(),
+                IsClosed = wh.IsClosed,
+                OpenTime = wh.OpenTime.HasValue ? wh.OpenTime.Value.ToString("HH:mm") : null,
+                CloseTime = wh.CloseTime.HasValue ? wh.CloseTime.Value.ToString("HH:mm") : null
+            }).ToList(),
             CreatedAt = w.CreatedAt
         };
     }

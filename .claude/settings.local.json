@@ -102,7 +102,8 @@
       "Bash(flutter analyze *)",
       "Bash(flutter gen-l10n *)",
       "Bash(flutter build *)",
-      "Bash(flutter --version)"
+      "Bash(flutter --version)",
+      "PowerShell($env:PATH += \";$env:USERPROFILE\\\\.dotnet\\\\tools\"; Set-Location d:\\\\Warsha\\\\Warsha.API; dotnet ef migrations add AddWorkshopWorkingHoursAndIsOpen --project Warsha.API.Infrastructure --startup-project Warsha.API.API 2>&1)"
     ]
   }
 }
