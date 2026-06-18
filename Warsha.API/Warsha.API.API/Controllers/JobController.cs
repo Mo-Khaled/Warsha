@@ -32,7 +32,10 @@ public class JobController : ControllerBase
         var query = JobQuery().Where(j => j.WorkshopId == workshop.Id);
 
         if (!string.IsNullOrEmpty(status) && Enum.TryParse<JobStatus>(status, true, out var jobStatus))
-            query = query.Where(j => j.Status == jobStatus.ToString());
+        {
+            var statusName = jobStatus.ToString();
+            query = query.Where(j => j.Status == statusName);
+        }
 
         return Ok(await query.ToListAsync());
     }
