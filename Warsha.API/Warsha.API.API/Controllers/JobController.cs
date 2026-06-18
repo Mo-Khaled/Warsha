@@ -29,15 +29,12 @@ public class JobController : ControllerBase
         var workshop = await _context.Workshops.FirstOrDefaultAsync(w => w.OwnerId == _currentUser.UserId)
             ?? throw new KeyNotFoundException("Workshop not found.");
 
-        var query = JobQuery().Where(j => j.WorkshopId == workshop.Id);
+        var query = JobEntityQuery().Where(j => j.WorkshopId == workshop.Id);
 
         if (!string.IsNullOrEmpty(status) && Enum.TryParse<JobStatus>(status, true, out var jobStatus))
-        {
-            var statusName = jobStatus.ToString();
-            query = query.Where(j => j.Status == statusName);
-        }
+            query = query.Where(j => j.Status == jobStatus);
 
-        return Ok(await query.ToListAsync());
+        return Ok(await ProjectJobs(query).ToListAsync());
     }
 
     [HttpGet("my")]
@@ -119,13 +116,15 @@ public class JobController : ControllerBase
         return job;
     }
 
-    private IQueryable<JobDto> JobQuery() => _context.Jobs
+    private IQueryable<Job> JobEntityQuery() => _context.Jobs
         .Include(j => j.Vehicle).ThenInclude(v => v.Brand)
         .Include(j => j.Vehicle).ThenInclude(v => v.Model)
         .Include(j => j.Customer)
         .Include(j => j.Notes)
         .Include(j => j.Photos)
-        .OrderByDescending(j => j.CreatedAt)
+        .OrderByDescending(j => j.CreatedAt);
+
+    private static IQueryable<JobDto> ProjectJobs(IQueryable<Job> query) => query
         .Select(j => new JobDto
         {
             Id = j.Id, BookingId = j.BookingId,
@@ -137,4 +136,6 @@ public class JobController : ControllerBase
             Photos = j.Photos.Select(p => p.Url).ToList(),
             CreatedAt = j.CreatedAt
         });
+
+    private IQueryable<JobDto> JobQuery() => ProjectJobs(JobEntityQuery());
 }

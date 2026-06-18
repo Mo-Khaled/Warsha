@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Warsha.API.Application")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+caeffb41d256d564c90a338bbd07cf03e716fedc")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a0902d5fbfe58e740ed1025ed2cb1aa189b46856")]
 [assembly: System.Reflection.AssemblyProductAttribute("Warsha.API.Application")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Warsha.API.Application")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
