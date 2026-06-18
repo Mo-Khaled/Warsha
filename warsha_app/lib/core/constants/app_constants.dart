@@ -1,0 +1,12 @@
+class AppConstants {
+  static const String appName = 'Warsha';
+  static const String appNameAr = 'ورشة';
+  static const String accessTokenKey = 'access_token';
+  static const String refreshTokenKey = 'refresh_token';
+  static const String userRoleKey = 'user_role';
+  static const String localeKey = 'locale';
+  static const String onboardingKey = 'onboarding_seen';
+  static const int connectTimeout = 15000;
+  static const int receiveTimeout = 15000;
+  static const double defaultNearbyRadius = 10.0;
+}

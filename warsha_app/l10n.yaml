@@ -1,0 +1,6 @@
+arb-dir: l10n
+template-arb-file: app_ar.arb
+output-localization-file: app_localizations.dart
+output-class: S
+preferred-supported-locales: [ar]
+output-dir: lib/generated
