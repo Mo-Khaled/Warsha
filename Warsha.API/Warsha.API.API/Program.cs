@@ -19,6 +19,9 @@ builder.WebHost.ConfigureKestrel(options =>
     options.Limits.MaxRequestBodySize = 10 * 1024 * 1024; // 10 MB
 });
 
+var enableSwagger = builder.Environment.IsDevelopment()
+    || Environment.GetEnvironmentVariable("ENABLE_SWAGGER") == "true";
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -145,7 +148,7 @@ builder.Services.AddScoped<Warsha.API.Infrastructure.Services.IAuditService, War
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment() || Environment.GetEnvironmentVariable("ENABLE_SWAGGER") == "true")
+if (enableSwagger)
 {
     app.UseSwagger();
     app.UseSwaggerUI();

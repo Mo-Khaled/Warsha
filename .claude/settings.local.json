@@ -126,7 +126,12 @@
       "PowerShell($env:PATH = \"$env:USERPROFILE\\\\.dotnet\\\\tools;$env:PATH\"; dotnet-ef migrations add AddPerformanceIndexes --project Warsha.API.Infrastructure --startup-project Warsha.API.API)",
       "Bash(curl -s -w \"\\\\nHTTP_STATUS: %{http_code}\" --max-time 30 \"https://disciplined-joy-production-ba6b.up.railway.app/api/Lookup/brands\")",
       "Bash(curl -s -w \"\\\\nHTTP_STATUS: %{http_code}\" --max-time 15 -X POST \"https://disciplined-joy-production-ba6b.up.railway.app/api/Auth/verify-otp\" -H \"Content-Type: application/json\" -d '{\"email\":\"hpmohamed287@gmail.com\",\"code\":\"000000\"}')",
-      "Bash(curl -s -w \"\\\\nHTTP_STATUS: %{http_code}\" --max-time 15 -X POST \"https://disciplined-joy-production-ba6b.up.railway.app/api/Auth/verify-otp\" -H \"Content-Type: application/json\" -d '{\"email\":\"hpmohamed287@gmail.com\",\"code\":\"774451\"}')"
+      "Bash(curl -s -w \"\\\\nHTTP_STATUS: %{http_code}\" --max-time 15 -X POST \"https://disciplined-joy-production-ba6b.up.railway.app/api/Auth/verify-otp\" -H \"Content-Type: application/json\" -d '{\"email\":\"hpmohamed287@gmail.com\",\"code\":\"774451\"}')",
+      "Bash(curl -s -w \"\\\\nHTTP_STATUS: %{http_code}\" --max-time 15 \"https://disciplined-joy-production-ba6b.up.railway.app/swagger/v1/swagger.json\")",
+      "Bash(curl -s -w \"\\\\nHTTP_STATUS: %{http_code}\" --max-time 15 \"https://disciplined-joy-production-ba6b.up.railway.app/api/Lookup/brands\")",
+      "Bash(git -C \"d:\\\\Warsha\" log --oneline -3)",
+      "Bash(git -C \"d:\\\\Warsha\" log --oneline origin/main -1)",
+      "Bash(curl -s --max-time 15 \"https://disciplined-joy-production-ba6b.up.railway.app/api/Auth/login\")"
     ]
   }
 }
