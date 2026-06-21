@@ -113,7 +113,8 @@
       "Bash(flutter test *)",
       "Bash(curl -s -w \"\\\\nHTTP_STATUS: %{http_code}\" -X POST \"https://disciplined-joy-production-ba6b.up.railway.app/api/Auth/register\" -H \"Content-Type: application/json\" -d '{\"fullName\":\"Test OTP User\",\"email\":\"hpmohamed287@gmail.com\",\"password\":\"Test@1234\",\"role\":\"CUSTOMER\"}')",
       "Bash(curl -s -w \"\\\\nHTTP_STATUS: %{http_code}\" -X POST \"https://disciplined-joy-production-ba6b.up.railway.app/api/Auth/resend-otp\" -H \"Content-Type: application/json\" -d '{\"email\":\"hpmohamed287@gmail.com\"}')",
-      "Bash(curl -s -w \"\\\\nHTTP_STATUS: %{http_code}\" --max-time 60 -X POST \"https://disciplined-joy-production-ba6b.up.railway.app/api/Auth/resend-otp\" -H \"Content-Type: application/json\" -d '{\"email\":\"hpmohamed287@gmail.com\"}')"
+      "Bash(curl -s -w \"\\\\nHTTP_STATUS: %{http_code}\" --max-time 60 -X POST \"https://disciplined-joy-production-ba6b.up.railway.app/api/Auth/resend-otp\" -H \"Content-Type: application/json\" -d '{\"email\":\"hpmohamed287@gmail.com\"}')",
+      "Bash(curl -s -w \"\\\\nHTTP_STATUS: %{http_code}\" --max-time 30 -X POST \"https://disciplined-joy-production-ba6b.up.railway.app/api/Auth/resend-otp\" -H \"Content-Type: application/json\" -d '{\"email\":\"hpmohamed287@gmail.com\"}')"
     ]
   }
 }
