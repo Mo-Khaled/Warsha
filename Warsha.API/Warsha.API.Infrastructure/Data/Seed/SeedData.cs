@@ -80,7 +80,7 @@ public static class SeedData
     private static void SeedVehicleColors(ModelBuilder modelBuilder)
     {
         var now = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        var colors = new[] { "White", "Black", "Silver", "Gray", "Blue", "Red", "Green", "Brown", "Gold", "Orange", "Yellow" };
+        var colors = new[] { "White", "Black", "Silver", "Gray", "Blue", "Red", "Green", "Brown", "Gold", "Orange", "Yellow", "Other" };
         var counter = 1;
         modelBuilder.Entity<VehicleColor>().HasData(
             colors.Select(c => new VehicleColor
@@ -135,7 +135,8 @@ public static class SeedData
             ["Jeep"] = new[] { "Renegade", "Compass", "Cherokee", "Grand Cherokee", "Wrangler" },
             ["MG"] = new[] { "MG5", "MG6", "ZS", "HS", "RX5" },
             ["Chery"] = new[] { "Arrizo 5", "Arrizo 8", "Tiggo 4 Pro", "Tiggo 7 Pro", "Tiggo 8 Pro" },
-            ["BYD"] = new[] { "F3", "Qin Plus", "Dolphin", "Atto 3", "Seal" }
+            ["BYD"] = new[] { "F3", "Qin Plus", "Dolphin", "Atto 3", "Seal" },
+            ["Other"] = new[] { "Other" }
         };
 
         var brands = new List<VehicleBrand>();
@@ -179,7 +180,8 @@ public static class SeedData
             ["Engine"] = new[] { "Engine Diagnostics", "Spark Plug Replacement", "Engine Repair" },
             ["AC"] = new[] { "AC Inspection", "AC Repair", "AC Gas Refill" },
             ["Suspension"] = new[] { "Suspension Inspection", "Shock Absorber Replacement" },
-            ["Inspection"] = new[] { "General Inspection", "Pre-Purchase Inspection" }
+            ["Inspection"] = new[] { "General Inspection", "Pre-Purchase Inspection" },
+            ["Other"] = new[] { "Other" }
         };
 
         var categories = new List<ServiceCategory>();

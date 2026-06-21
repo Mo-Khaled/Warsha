@@ -131,7 +131,9 @@
       "Bash(curl -s -w \"\\\\nHTTP_STATUS: %{http_code}\" --max-time 15 \"https://disciplined-joy-production-ba6b.up.railway.app/api/Lookup/brands\")",
       "Bash(git -C \"d:\\\\Warsha\" log --oneline -3)",
       "Bash(git -C \"d:\\\\Warsha\" log --oneline origin/main -1)",
-      "Bash(curl -s --max-time 15 \"https://disciplined-joy-production-ba6b.up.railway.app/api/Auth/login\")"
+      "Bash(curl -s --max-time 15 \"https://disciplined-joy-production-ba6b.up.railway.app/api/Auth/login\")",
+      "PowerShell($env:PATH = \"$env:USERPROFILE\\\\.dotnet\\\\tools;$env:PATH\"; dotnet-ef migrations add AddOtherOptions --project Warsha.API.Infrastructure --startup-project Warsha.API.API)",
+      "PowerShell($env:PATH = \"$env:USERPROFILE\\\\.dotnet\\\\tools;$env:PATH\"; Set-Location \"d:\\\\Warsha\\\\Warsha.API\"; dotnet-ef migrations add AddOtherOptions --project Warsha.API.Infrastructure --startup-project Warsha.API.API)"
     ]
   }
 }
