@@ -18,14 +18,14 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                 defaultValue: 0);
 
             migrationBuilder.Sql(@"
-                CREATE INDEX CONCURRENTLY IF NOT EXISTS ""IX_Vehicles_OwnerId_CreatedAt"" ON ""Vehicles"" (""OwnerId"", ""CreatedAt"" DESC);
-                CREATE INDEX CONCURRENTLY IF NOT EXISTS ""IX_Bookings_CustomerId_CreatedAt"" ON ""Bookings"" (""CustomerId"", ""CreatedAt"" DESC);
-                CREATE INDEX CONCURRENTLY IF NOT EXISTS ""IX_Bookings_WorkshopId_CreatedAt"" ON ""Bookings"" (""WorkshopId"", ""CreatedAt"" DESC);
-                CREATE INDEX CONCURRENTLY IF NOT EXISTS ""IX_Jobs_WorkshopId_CreatedAt"" ON ""Jobs"" (""WorkshopId"", ""CreatedAt"" DESC);
-                CREATE INDEX CONCURRENTLY IF NOT EXISTS ""IX_Jobs_CustomerId_CreatedAt"" ON ""Jobs"" (""CustomerId"", ""CreatedAt"" DESC);
-                CREATE INDEX CONCURRENTLY IF NOT EXISTS ""IX_Reviews_WorkshopId_CreatedAt"" ON ""Reviews"" (""WorkshopId"", ""CreatedAt"" DESC);
-                CREATE INDEX CONCURRENTLY IF NOT EXISTS ""IX_Notifications_UserId_CreatedAt"" ON ""Notifications"" (""UserId"", ""CreatedAt"" DESC);
-                CREATE INDEX CONCURRENTLY IF NOT EXISTS ""IX_AiConversations_UserId_CreatedAt"" ON ""AiConversations"" (""UserId"", ""CreatedAt"" DESC);
+                CREATE INDEX IF NOT EXISTS ix_vehicles_owner_created ON vehicles (""OwnerId"", ""CreatedAt"" DESC);
+                CREATE INDEX IF NOT EXISTS ix_bookings_customer_created ON bookings (""CustomerId"", ""CreatedAt"" DESC);
+                CREATE INDEX IF NOT EXISTS ix_bookings_workshop_created ON bookings (""WorkshopId"", ""CreatedAt"" DESC);
+                CREATE INDEX IF NOT EXISTS ix_jobs_workshop_created ON jobs (""WorkshopId"", ""CreatedAt"" DESC);
+                CREATE INDEX IF NOT EXISTS ix_jobs_customer_created ON jobs (""CustomerId"", ""CreatedAt"" DESC);
+                CREATE INDEX IF NOT EXISTS ix_reviews_workshop_created ON reviews (""WorkshopId"", ""CreatedAt"" DESC);
+                CREATE INDEX IF NOT EXISTS ix_notifications_user_created ON notifications (""UserId"", ""CreatedAt"" DESC);
+                CREATE INDEX IF NOT EXISTS ix_ai_conversations_user_created ON ai_conversations (""UserId"", ""CreatedAt"" DESC);
             ");
         }
 

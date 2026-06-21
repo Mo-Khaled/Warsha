@@ -8,50 +8,45 @@ namespace Warsha.API.Infrastructure.Data.Migrations
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            // Vehicles — owned by OwnerId
             migrationBuilder.Sql(@"
-                ALTER TABLE ""Vehicles"" ENABLE ROW LEVEL SECURITY;
-                CREATE POLICY vehicles_owner_policy ON ""Vehicles""
+                ALTER TABLE vehicles ENABLE ROW LEVEL SECURITY;
+                CREATE POLICY vehicles_owner_policy ON vehicles
                     USING (
                         current_setting('app.current_user_id', true) = ''
                         OR ""OwnerId""::text = current_setting('app.current_user_id', true)
                     );
             ");
 
-            // Notifications — owned by UserId
             migrationBuilder.Sql(@"
-                ALTER TABLE ""Notifications"" ENABLE ROW LEVEL SECURITY;
-                CREATE POLICY notifications_owner_policy ON ""Notifications""
+                ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
+                CREATE POLICY notifications_owner_policy ON notifications
                     USING (
                         current_setting('app.current_user_id', true) = ''
                         OR ""UserId""::text = current_setting('app.current_user_id', true)
                     );
             ");
 
-            // AiConversations — owned by UserId
             migrationBuilder.Sql(@"
-                ALTER TABLE ""AiConversations"" ENABLE ROW LEVEL SECURITY;
-                CREATE POLICY ai_conversations_owner_policy ON ""AiConversations""
+                ALTER TABLE ai_conversations ENABLE ROW LEVEL SECURITY;
+                CREATE POLICY ai_conversations_owner_policy ON ai_conversations
                     USING (
                         current_setting('app.current_user_id', true) = ''
                         OR ""UserId""::text = current_setting('app.current_user_id', true)
                     );
             ");
 
-            // UserSessions — owned by UserId
             migrationBuilder.Sql(@"
-                ALTER TABLE ""UserSessions"" ENABLE ROW LEVEL SECURITY;
-                CREATE POLICY sessions_owner_policy ON ""UserSessions""
+                ALTER TABLE user_sessions ENABLE ROW LEVEL SECURITY;
+                CREATE POLICY sessions_owner_policy ON user_sessions
                     USING (
                         current_setting('app.current_user_id', true) = ''
                         OR ""UserId""::text = current_setting('app.current_user_id', true)
                     );
             ");
 
-            // EmailOtps — owned by UserId
             migrationBuilder.Sql(@"
-                ALTER TABLE ""EmailOtps"" ENABLE ROW LEVEL SECURITY;
-                CREATE POLICY otp_owner_policy ON ""EmailOtps""
+                ALTER TABLE email_otps ENABLE ROW LEVEL SECURITY;
+                CREATE POLICY otp_owner_policy ON email_otps
                     USING (
                         current_setting('app.current_user_id', true) = ''
                         OR ""UserId""::text = current_setting('app.current_user_id', true)
@@ -62,28 +57,28 @@ namespace Warsha.API.Infrastructure.Data.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.Sql(@"
-                DROP POLICY IF EXISTS vehicles_owner_policy ON ""Vehicles"";
-                ALTER TABLE ""Vehicles"" DISABLE ROW LEVEL SECURITY;
+                DROP POLICY IF EXISTS vehicles_owner_policy ON vehicles;
+                ALTER TABLE vehicles DISABLE ROW LEVEL SECURITY;
             ");
 
             migrationBuilder.Sql(@"
-                DROP POLICY IF EXISTS notifications_owner_policy ON ""Notifications"";
-                ALTER TABLE ""Notifications"" DISABLE ROW LEVEL SECURITY;
+                DROP POLICY IF EXISTS notifications_owner_policy ON notifications;
+                ALTER TABLE notifications DISABLE ROW LEVEL SECURITY;
             ");
 
             migrationBuilder.Sql(@"
-                DROP POLICY IF EXISTS ai_conversations_owner_policy ON ""AiConversations"";
-                ALTER TABLE ""AiConversations"" DISABLE ROW LEVEL SECURITY;
+                DROP POLICY IF EXISTS ai_conversations_owner_policy ON ai_conversations;
+                ALTER TABLE ai_conversations DISABLE ROW LEVEL SECURITY;
             ");
 
             migrationBuilder.Sql(@"
-                DROP POLICY IF EXISTS sessions_owner_policy ON ""UserSessions"";
-                ALTER TABLE ""UserSessions"" DISABLE ROW LEVEL SECURITY;
+                DROP POLICY IF EXISTS sessions_owner_policy ON user_sessions;
+                ALTER TABLE user_sessions DISABLE ROW LEVEL SECURITY;
             ");
 
             migrationBuilder.Sql(@"
-                DROP POLICY IF EXISTS otp_owner_policy ON ""EmailOtps"";
-                ALTER TABLE ""EmailOtps"" DISABLE ROW LEVEL SECURITY;
+                DROP POLICY IF EXISTS otp_owner_policy ON email_otps;
+                ALTER TABLE email_otps DISABLE ROW LEVEL SECURITY;
             ");
         }
     }
