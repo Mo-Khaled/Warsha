@@ -300,6 +300,39 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Warsha.API.Domain.Entities.EmailOtp", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsUsed")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("email_otps", (string)null);
+                });
+
             modelBuilder.Entity("Warsha.API.Domain.Entities.FuelType", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3233,6 +3266,17 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Navigation("Vehicle");
 
                     b.Navigation("Workshop");
+                });
+
+            modelBuilder.Entity("Warsha.API.Domain.Entities.EmailOtp", b =>
+                {
+                    b.HasOne("Warsha.API.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Warsha.API.Domain.Entities.Job", b =>

@@ -215,7 +215,7 @@ public class AdminController : ControllerBase
             {
                 Id = u.Id, Email = u.Email, FullName = u.FullName,
                 Phone = u.Phone, ProfileImage = u.ProfileImage,
-                Role = u.Role.Name, IsActive = u.IsActive, CreatedAt = u.CreatedAt
+                Role = u.Role.Name, EmailVerified = u.EmailVerified, IsActive = u.IsActive, CreatedAt = u.CreatedAt
             }).ToListAsync();
         return Ok(users);
     }

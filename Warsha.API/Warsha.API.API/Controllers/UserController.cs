@@ -37,6 +37,7 @@ public class UserController : ControllerBase
             Phone = user.Phone,
             ProfileImage = user.ProfileImage,
             Role = user.Role.Name,
+            EmailVerified = user.EmailVerified,
             IsActive = user.IsActive,
             CreatedAt = user.CreatedAt
         });
@@ -63,6 +64,7 @@ public class UserController : ControllerBase
             Phone = user.Phone,
             ProfileImage = user.ProfileImage,
             Role = user.Role.Name,
+            EmailVerified = user.EmailVerified,
             IsActive = user.IsActive,
             CreatedAt = user.CreatedAt
         });

@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Warsha.API.Application.DTOs.Auth;
@@ -13,16 +15,18 @@ public class AuthService : IAuthService
 {
     private readonly WarshaDbContext _context;
     private readonly IJwtService _jwtService;
+    private readonly IEmailService _emailService;
     private readonly IConfiguration _configuration;
 
-    public AuthService(WarshaDbContext context, IJwtService jwtService, IConfiguration configuration)
+    public AuthService(WarshaDbContext context, IJwtService jwtService, IEmailService emailService, IConfiguration configuration)
     {
         _context = context;
         _jwtService = jwtService;
+        _emailService = emailService;
         _configuration = configuration;
     }
 
-    public async Task<AuthResponse> RegisterAsync(RegisterRequest request)
+    public async Task<RegisterResponse> RegisterAsync(RegisterRequest request)
     {
         if (await _context.Users.AnyAsync(u => u.Email == request.Email))
             throw new InvalidOperationException("Email already registered.");
@@ -47,7 +51,44 @@ public class AuthService : IAuthService
         _context.Users.Add(user);
         await _context.SaveChangesAsync();
 
-        var accessToken = _jwtService.GenerateAccessToken(user, role.Name);
+        await GenerateAndSendOtpAsync(user);
+
+        return new RegisterResponse
+        {
+            Message = "Registration successful. Please verify your email with the OTP code sent to your inbox.",
+            Email = user.Email,
+            RequiresVerification = true
+        };
+    }
+
+    public async Task<AuthResponse> VerifyOtpAsync(VerifyOtpRequest request)
+    {
+        var user = await _context.Users
+            .Include(u => u.Role)
+            .FirstOrDefaultAsync(u => u.Email == request.Email)
+            ?? throw new InvalidOperationException("User not found.");
+
+        if (user.EmailVerified)
+            throw new InvalidOperationException("Email is already verified.");
+
+        var otps = await _context.EmailOtps
+            .Where(o => o.UserId == user.Id && !o.IsUsed)
+            .OrderByDescending(o => o.CreatedAt)
+            .ToListAsync();
+
+        var codeHash = HashOtp(request.Code);
+
+        var validOtp = otps.FirstOrDefault(o =>
+            o.CodeHash == codeHash && o.ExpiresAt > DateTime.UtcNow);
+
+        if (validOtp == null)
+            throw new InvalidOperationException("Invalid or expired verification code.");
+
+        validOtp.IsUsed = true;
+        user.EmailVerified = true;
+        await _context.SaveChangesAsync();
+
+        var accessToken = _jwtService.GenerateAccessToken(user, user.Role.Name);
         var refreshToken = _jwtService.GenerateRefreshToken();
 
         var session = new UserSession
@@ -65,8 +106,19 @@ public class AuthService : IAuthService
         {
             AccessToken = accessToken,
             RefreshToken = refreshToken,
-            User = MapToDto(user, role.Name)
+            User = MapToDto(user, user.Role.Name)
         };
+    }
+
+    public async Task ResendOtpAsync(ResendOtpRequest request)
+    {
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email)
+            ?? throw new InvalidOperationException("User not found.");
+
+        if (user.EmailVerified)
+            throw new InvalidOperationException("Email is already verified.");
+
+        await GenerateAndSendOtpAsync(user);
     }
 
     public async Task<AuthResponse> LoginAsync(LoginRequest request)
@@ -81,6 +133,9 @@ public class AuthService : IAuthService
 
         if (!BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
             throw new InvalidOperationException("Invalid email or password.");
+
+        if (!user.EmailVerified)
+            throw new InvalidOperationException("Email not verified. Please verify your email before logging in.");
 
         var accessToken = _jwtService.GenerateAccessToken(user, user.Role.Name);
         var refreshToken = _jwtService.GenerateRefreshToken();
@@ -178,6 +233,37 @@ public class AuthService : IAuthService
         await _context.SaveChangesAsync();
     }
 
+    private async Task GenerateAndSendOtpAsync(User user)
+    {
+        var previousOtps = await _context.EmailOtps
+            .Where(o => o.UserId == user.Id && !o.IsUsed)
+            .ToListAsync();
+
+        foreach (var otp in previousOtps)
+            otp.IsUsed = true;
+
+        var code = Random.Shared.Next(100000, 999999).ToString();
+
+        var emailOtp = new EmailOtp
+        {
+            UserId = user.Id,
+            CodeHash = HashOtp(code),
+            ExpiresAt = DateTime.UtcNow.AddMinutes(5),
+            IsUsed = false
+        };
+
+        _context.EmailOtps.Add(emailOtp);
+        await _context.SaveChangesAsync();
+
+        await _emailService.SendOtpAsync(user.Email, code);
+    }
+
+    private static string HashOtp(string code)
+    {
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(code));
+        return Convert.ToHexString(bytes).ToLowerInvariant();
+    }
+
     private static UserDto MapToDto(User user, string roleName) => new()
     {
         Id = user.Id,
@@ -186,6 +272,7 @@ public class AuthService : IAuthService
         Phone = user.Phone,
         ProfileImage = user.ProfileImage,
         Role = roleName,
+        EmailVerified = user.EmailVerified,
         IsActive = user.IsActive,
         CreatedAt = user.CreatedAt
     };

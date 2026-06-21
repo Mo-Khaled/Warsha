@@ -4,7 +4,9 @@ namespace Warsha.API.Application.Interfaces;
 
 public interface IAuthService
 {
-    Task<AuthResponse> RegisterAsync(RegisterRequest request);
+    Task<RegisterResponse> RegisterAsync(RegisterRequest request);
+    Task<AuthResponse> VerifyOtpAsync(VerifyOtpRequest request);
+    Task ResendOtpAsync(ResendOtpRequest request);
     Task<AuthResponse> LoginAsync(LoginRequest request);
     Task<TokenResponse> RefreshTokenAsync(RefreshTokenRequest request);
     Task LogoutAsync(Guid userId, string refreshToken);

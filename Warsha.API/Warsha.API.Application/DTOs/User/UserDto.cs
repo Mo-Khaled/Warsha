@@ -8,6 +8,7 @@ public class UserDto
     public string? Phone { get; set; }
     public string? ProfileImage { get; set; }
     public string Role { get; set; } = string.Empty;
+    public bool EmailVerified { get; set; }
     public bool IsActive { get; set; }
     public DateTime CreatedAt { get; set; }
 }
