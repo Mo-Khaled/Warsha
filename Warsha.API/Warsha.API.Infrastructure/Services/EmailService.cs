@@ -1,36 +1,28 @@
-using MailKit.Net.Smtp;
-using MailKit.Security;
-using Microsoft.Extensions.Configuration;
-using MimeKit;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
 using Warsha.API.Application.Interfaces;
 
 namespace Warsha.API.Infrastructure.Services;
 
 public class EmailService : IEmailService
 {
-    private readonly IConfiguration _configuration;
-
-    public EmailService(IConfiguration configuration)
-    {
-        _configuration = configuration;
-    }
+    private static readonly HttpClient HttpClient = new();
 
     public async Task SendOtpAsync(string toEmail, string otpCode)
     {
-        var smtpHost = Environment.GetEnvironmentVariable("SMTP_HOST") ?? _configuration["Email:SmtpHost"]!;
-        var smtpPort = int.Parse(Environment.GetEnvironmentVariable("SMTP_PORT") ?? _configuration["Email:SmtpPort"] ?? "465");
-        var senderEmail = Environment.GetEnvironmentVariable("SMTP_SENDER_EMAIL") ?? _configuration["Email:SenderEmail"]!;
-        var senderPassword = Environment.GetEnvironmentVariable("SMTP_SENDER_PASSWORD") ?? _configuration["Email:SenderPassword"]!;
-        var senderName = Environment.GetEnvironmentVariable("SMTP_SENDER_NAME") ?? _configuration["Email:SenderName"] ?? "Warsha";
+        var apiKey = Environment.GetEnvironmentVariable("RESEND_API_KEY")
+            ?? throw new InvalidOperationException("RESEND_API_KEY environment variable is not set.");
 
-        var message = new MimeMessage();
-        message.From.Add(new MailboxAddress(senderName, senderEmail));
-        message.To.Add(MailboxAddress.Parse(toEmail));
-        message.Subject = "Warsha - Email Verification Code";
+        var senderEmail = Environment.GetEnvironmentVariable("RESEND_SENDER_EMAIL") ?? "onboarding@resend.dev";
+        var senderName = Environment.GetEnvironmentVariable("RESEND_SENDER_NAME") ?? "Warsha";
 
-        message.Body = new TextPart("html")
+        var payload = new
         {
-            Text = $@"
+            from = $"{senderName} <{senderEmail}>",
+            to = new[] { toEmail },
+            subject = "Warsha - Email Verification Code",
+            html = $@"
                 <div style='font-family: Arial, sans-serif; max-width: 400px; margin: 0 auto; padding: 20px;'>
                     <h2 style='color: #333;'>Warsha</h2>
                     <p>Your verification code is:</p>
@@ -42,10 +34,19 @@ public class EmailService : IEmailService
                 </div>"
         };
 
-        using var client = new SmtpClient();
-        await client.ConnectAsync(smtpHost, smtpPort, SecureSocketOptions.SslOnConnect);
-        await client.AuthenticateAsync(senderEmail, senderPassword);
-        await client.SendAsync(message);
-        await client.DisconnectAsync(true);
+        var json = JsonSerializer.Serialize(payload);
+        var request = new HttpRequestMessage(HttpMethod.Post, "https://api.resend.com/emails")
+        {
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
+        };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+
+        var response = await HttpClient.SendAsync(request);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var errorBody = await response.Content.ReadAsStringAsync();
+            throw new InvalidOperationException($"Failed to send email via Resend: {response.StatusCode} - {errorBody}");
+        }
     }
 }
