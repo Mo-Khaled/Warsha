@@ -145,7 +145,7 @@ builder.Services.AddScoped<Warsha.API.Infrastructure.Services.IAuditService, War
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || Environment.GetEnvironmentVariable("ENABLE_SWAGGER") == "true")
 {
     app.UseSwagger();
     app.UseSwaggerUI();
