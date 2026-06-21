@@ -18,7 +18,7 @@ public class EmailService : IEmailService
     public async Task SendOtpAsync(string toEmail, string otpCode)
     {
         var smtpHost = Environment.GetEnvironmentVariable("SMTP_HOST") ?? _configuration["Email:SmtpHost"]!;
-        var smtpPort = int.Parse(Environment.GetEnvironmentVariable("SMTP_PORT") ?? _configuration["Email:SmtpPort"] ?? "587");
+        var smtpPort = int.Parse(Environment.GetEnvironmentVariable("SMTP_PORT") ?? _configuration["Email:SmtpPort"] ?? "465");
         var senderEmail = Environment.GetEnvironmentVariable("SMTP_SENDER_EMAIL") ?? _configuration["Email:SenderEmail"]!;
         var senderPassword = Environment.GetEnvironmentVariable("SMTP_SENDER_PASSWORD") ?? _configuration["Email:SenderPassword"]!;
         var senderName = Environment.GetEnvironmentVariable("SMTP_SENDER_NAME") ?? _configuration["Email:SenderName"] ?? "Warsha";
@@ -43,7 +43,7 @@ public class EmailService : IEmailService
         };
 
         using var client = new SmtpClient();
-        await client.ConnectAsync(smtpHost, smtpPort, SecureSocketOptions.StartTls);
+        await client.ConnectAsync(smtpHost, smtpPort, SecureSocketOptions.SslOnConnect);
         await client.AuthenticateAsync(senderEmail, senderPassword);
         await client.SendAsync(message);
         await client.DisconnectAsync(true);
