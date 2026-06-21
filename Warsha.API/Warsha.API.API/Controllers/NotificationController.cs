@@ -38,11 +38,8 @@ public class NotificationController : ControllerBase
     [HttpGet("{id}")]
     public async Task<ActionResult<NotificationDto>> Get(Guid id)
     {
-        var n = await _context.Notifications.FindAsync(id)
+        var n = await _context.Notifications.FirstOrDefaultAsync(x => x.Id == id)
             ?? throw new KeyNotFoundException("Notification not found.");
-
-        if (n.UserId != _currentUser.UserId)
-            throw new UnauthorizedAccessException("Access denied.");
 
         return Ok(new NotificationDto
         {
@@ -54,11 +51,8 @@ public class NotificationController : ControllerBase
     [HttpPost("{id}/read")]
     public async Task<IActionResult> MarkAsRead(Guid id)
     {
-        var n = await _context.Notifications.FindAsync(id)
+        var n = await _context.Notifications.FirstOrDefaultAsync(x => x.Id == id)
             ?? throw new KeyNotFoundException("Notification not found.");
-
-        if (n.UserId != _currentUser.UserId)
-            throw new UnauthorizedAccessException("Access denied.");
 
         n.IsRead = true;
         await _context.SaveChangesAsync();

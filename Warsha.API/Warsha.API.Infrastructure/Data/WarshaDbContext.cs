@@ -6,7 +6,11 @@ namespace Warsha.API.Infrastructure.Data;
 
 public class WarshaDbContext : DbContext
 {
+    private Guid _currentUserId;
+
     public WarshaDbContext(DbContextOptions<WarshaDbContext> options) : base(options) { }
+
+    public void SetCurrentUser(Guid userId) => _currentUserId = userId;
 
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<Language> Languages => Set<Language>();
@@ -56,6 +60,21 @@ public class WarshaDbContext : DbContext
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(WarshaDbContext).Assembly);
         SeedData.SeedAll(modelBuilder);
+
+        modelBuilder.Entity<Vehicle>()
+            .HasQueryFilter(v => _currentUserId == Guid.Empty || v.OwnerId == _currentUserId);
+
+        modelBuilder.Entity<Notification>()
+            .HasQueryFilter(n => _currentUserId == Guid.Empty || n.UserId == _currentUserId);
+
+        modelBuilder.Entity<AiConversation>()
+            .HasQueryFilter(c => _currentUserId == Guid.Empty || c.UserId == _currentUserId);
+
+        modelBuilder.Entity<UserSession>()
+            .HasQueryFilter(s => _currentUserId == Guid.Empty || s.UserId == _currentUserId);
+
+        modelBuilder.Entity<EmailOtp>()
+            .HasQueryFilter(o => _currentUserId == Guid.Empty || o.UserId == _currentUserId);
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

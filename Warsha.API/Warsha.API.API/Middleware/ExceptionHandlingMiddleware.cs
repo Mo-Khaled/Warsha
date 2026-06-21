@@ -7,11 +7,13 @@ public class ExceptionHandlingMiddleware
 {
     private readonly RequestDelegate _next;
     private readonly ILogger<ExceptionHandlingMiddleware> _logger;
+    private readonly IHostEnvironment _env;
 
-    public ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger)
+    public ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger, IHostEnvironment env)
     {
         _next = next;
         _logger = logger;
+        _env = env;
     }
 
     public async Task InvokeAsync(HttpContext context)
@@ -31,13 +33,13 @@ public class ExceptionHandlingMiddleware
         var (statusCode, message) = exception switch
         {
             InvalidOperationException => (HttpStatusCode.BadRequest, exception.Message),
-            UnauthorizedAccessException => (HttpStatusCode.Unauthorized, exception.Message),
-            KeyNotFoundException => (HttpStatusCode.NotFound, exception.Message),
-            _ => (HttpStatusCode.InternalServerError, "An unexpected error occurred.")
+            UnauthorizedAccessException => (HttpStatusCode.Forbidden, "Access denied."),
+            KeyNotFoundException => (HttpStatusCode.NotFound, "Resource not found."),
+            _ => (HttpStatusCode.InternalServerError,
+                _env.IsDevelopment() ? exception.Message : "An unexpected error occurred.")
         };
 
-        if (statusCode == HttpStatusCode.InternalServerError)
-            _logger.LogError(exception, "Unhandled exception");
+        _logger.LogError(exception, "Exception {StatusCode}: {Path}", (int)statusCode, context.Request.Path);
 
         context.Response.ContentType = "application/json";
         context.Response.StatusCode = (int)statusCode;

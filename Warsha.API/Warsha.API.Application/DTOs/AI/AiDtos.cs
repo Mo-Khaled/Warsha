@@ -1,8 +1,12 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Warsha.API.Application.DTOs.AI;
 
 public class AskAiRequest
 {
     public Guid? VehicleId { get; set; }
+
+    [Required, StringLength(2000, MinimumLength = 3)]
     public string Question { get; set; } = string.Empty;
 }
 

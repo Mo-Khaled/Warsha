@@ -51,9 +51,8 @@ public class AiController : ControllerBase
             Message = request.Question
         });
 
-        // Placeholder AI response — replace with OpenAI integration
-        var aiResponse = $"Thank you for your question about your vehicle. Based on your description: \"{request.Question}\", " +
-            "I recommend visiting a workshop for a professional inspection.";
+        // TODO: Replace with real AI integration (OpenAI/Claude)
+        var aiResponse = "AI integration is not yet available. Please consult a professional mechanic for vehicle advice.";
 
         _context.AiMessages.Add(new AiMessage
         {

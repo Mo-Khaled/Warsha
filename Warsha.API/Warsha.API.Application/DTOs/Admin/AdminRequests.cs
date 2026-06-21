@@ -1,20 +1,33 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Warsha.API.Application.DTOs.Admin;
 
 public class LookupRequest
 {
+    [Required, StringLength(200, MinimumLength = 1)]
     public string Name { get; set; } = string.Empty;
 }
 
 public class ServiceRequest
 {
+    [Required]
     public Guid CategoryId { get; set; }
+
+    [Required, StringLength(200, MinimumLength = 1)]
     public string Name { get; set; } = string.Empty;
+
+    [StringLength(1000)]
     public string? Description { get; set; }
 }
 
 public class BroadcastRequest
 {
+    [StringLength(50)]
     public string Type { get; set; } = "SYSTEM";
+
+    [Required, StringLength(200, MinimumLength = 1)]
     public string Title { get; set; } = string.Empty;
+
+    [Required, StringLength(2000, MinimumLength = 1)]
     public string Message { get; set; } = string.Empty;
 }

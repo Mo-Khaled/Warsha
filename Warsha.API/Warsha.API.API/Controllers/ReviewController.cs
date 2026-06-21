@@ -24,6 +24,7 @@ public class ReviewController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "CUSTOMER")]
     public async Task<ActionResult<ReviewDto>> Create([FromBody] CreateReviewRequest request)
     {
         if (request.Rating < 1 || request.Rating > 5)
@@ -83,6 +84,7 @@ public class ReviewController : ControllerBase
     }
 
     [HttpPost("{id}/reply")]
+    [Authorize(Roles = "WORKSHOP_OWNER")]
     public async Task<IActionResult> Reply(Guid id, [FromBody] CreateReviewReplyRequest request)
     {
         var review = await _context.Reviews.FindAsync(id)

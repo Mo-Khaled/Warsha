@@ -8,7 +8,7 @@ namespace Warsha.API.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
+[AllowAnonymous]
 public class LookupController : ControllerBase
 {
     private readonly WarshaDbContext _context;

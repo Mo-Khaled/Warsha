@@ -11,7 +11,7 @@ namespace Warsha.API.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
+[Authorize(Roles = "CUSTOMER")]
 public class VehicleController : ControllerBase
 {
     private readonly WarshaDbContext _context;
@@ -83,11 +83,8 @@ public class VehicleController : ControllerBase
     [HttpPut("{id}")]
     public async Task<ActionResult<VehicleDto>> Update(Guid id, [FromBody] UpdateVehicleRequest request)
     {
-        var vehicle = await _context.Vehicles.FindAsync(id)
+        var vehicle = await _context.Vehicles.FirstOrDefaultAsync(v => v.Id == id)
             ?? throw new KeyNotFoundException("Vehicle not found.");
-
-        if (vehicle.OwnerId != _currentUser.UserId)
-            throw new UnauthorizedAccessException("Access denied.");
 
         if (request.ColorId.HasValue) vehicle.ColorId = request.ColorId;
         if (request.FuelTypeId.HasValue) vehicle.FuelTypeId = request.FuelTypeId;
@@ -106,11 +103,8 @@ public class VehicleController : ControllerBase
     [HttpPatch("{id}/mileage")]
     public async Task<IActionResult> UpdateMileage(Guid id, [FromBody] int mileage)
     {
-        var vehicle = await _context.Vehicles.FindAsync(id)
+        var vehicle = await _context.Vehicles.FirstOrDefaultAsync(v => v.Id == id)
             ?? throw new KeyNotFoundException("Vehicle not found.");
-
-        if (vehicle.OwnerId != _currentUser.UserId)
-            throw new UnauthorizedAccessException("Access denied.");
 
         if (mileage < 0)
             throw new InvalidOperationException("Mileage must be >= 0.");
@@ -123,11 +117,8 @@ public class VehicleController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var vehicle = await _context.Vehicles.FindAsync(id)
+        var vehicle = await _context.Vehicles.FirstOrDefaultAsync(v => v.Id == id)
             ?? throw new KeyNotFoundException("Vehicle not found.");
-
-        if (vehicle.OwnerId != _currentUser.UserId)
-            throw new UnauthorizedAccessException("Access denied.");
 
         var hasActiveBookings = await _context.Bookings.AnyAsync(b =>
             b.VehicleId == id &&

@@ -22,6 +22,7 @@ public class DashboardController : ControllerBase
     }
 
     [HttpGet("customer")]
+    [Authorize(Roles = "CUSTOMER")]
     public async Task<IActionResult> CustomerDashboard()
     {
         var userId = _currentUser.UserId;
@@ -45,6 +46,7 @@ public class DashboardController : ControllerBase
     }
 
     [HttpGet("workshop")]
+    [Authorize(Roles = "WORKSHOP_OWNER")]
     public async Task<IActionResult> WorkshopDashboard()
     {
         var workshop = await _context.Workshops.FirstOrDefaultAsync(w => w.OwnerId == _currentUser.UserId)

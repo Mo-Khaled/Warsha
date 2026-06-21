@@ -7,6 +7,7 @@ using Warsha.API.Application.DTOs.User;
 using Warsha.API.Domain.Entities;
 using Warsha.API.Domain.Enums;
 using Warsha.API.Infrastructure.Data;
+using Warsha.API.Infrastructure.Services;
 
 namespace Warsha.API.API.Controllers;
 
@@ -16,10 +17,12 @@ namespace Warsha.API.API.Controllers;
 public class AdminUserController : ControllerBase
 {
     private readonly WarshaDbContext _context;
+    private readonly IAuditService _audit;
 
-    public AdminUserController(WarshaDbContext context)
+    public AdminUserController(WarshaDbContext context, IAuditService audit)
     {
         _context = context;
+        _audit = audit;
     }
 
     [HttpGet("users")]
@@ -54,6 +57,7 @@ public class AdminUserController : ControllerBase
             ?? throw new KeyNotFoundException("User not found.");
         user.IsActive = false;
         await _context.SaveChangesAsync();
+        await _audit.LogAsync("DisableUser", "User", id);
         return NoContent();
     }
 
@@ -64,6 +68,7 @@ public class AdminUserController : ControllerBase
             ?? throw new KeyNotFoundException("User not found.");
         user.IsActive = true;
         await _context.SaveChangesAsync();
+        await _audit.LogAsync("EnableUser", "User", id);
         return NoContent();
     }
 

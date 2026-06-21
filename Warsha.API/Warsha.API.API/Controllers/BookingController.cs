@@ -24,6 +24,7 @@ public class BookingController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "CUSTOMER")]
     public async Task<ActionResult<BookingDto>> Create([FromBody] CreateBookingRequest request)
     {
         var vehicle = await _context.Vehicles.FindAsync(request.VehicleId)
@@ -59,6 +60,7 @@ public class BookingController : ControllerBase
     }
 
     [HttpGet("my")]
+    [Authorize(Roles = "CUSTOMER")]
     public async Task<ActionResult<List<BookingDto>>> MyBookings()
     {
         var bookings = await BookingQuery()
@@ -81,6 +83,7 @@ public class BookingController : ControllerBase
     }
 
     [HttpPost("{id}/cancel")]
+    [Authorize(Roles = "CUSTOMER")]
     public async Task<IActionResult> Cancel(Guid id)
     {
         var booking = await _context.Bookings.FindAsync(id)
@@ -96,6 +99,7 @@ public class BookingController : ControllerBase
     }
 
     [HttpGet("workshop/requests")]
+    [Authorize(Roles = "WORKSHOP_OWNER")]
     public async Task<ActionResult<List<BookingDto>>> WorkshopBookingRequests()
     {
         var workshop = await _context.Workshops.FirstOrDefaultAsync(w => w.OwnerId == _currentUser.UserId)
@@ -108,6 +112,7 @@ public class BookingController : ControllerBase
     }
 
     [HttpPost("{id}/confirm")]
+    [Authorize(Roles = "WORKSHOP_OWNER")]
     public async Task<IActionResult> Confirm(Guid id)
     {
         var booking = await GetBookingForWorkshopOwner(id);
@@ -131,6 +136,7 @@ public class BookingController : ControllerBase
     }
 
     [HttpPost("{id}/reject")]
+    [Authorize(Roles = "WORKSHOP_OWNER")]
     public async Task<IActionResult> Reject(Guid id)
     {
         var booking = await GetBookingForWorkshopOwner(id);

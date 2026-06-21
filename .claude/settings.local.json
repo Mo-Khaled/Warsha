@@ -114,7 +114,16 @@
       "Bash(curl -s -w \"\\\\nHTTP_STATUS: %{http_code}\" -X POST \"https://disciplined-joy-production-ba6b.up.railway.app/api/Auth/register\" -H \"Content-Type: application/json\" -d '{\"fullName\":\"Test OTP User\",\"email\":\"hpmohamed287@gmail.com\",\"password\":\"Test@1234\",\"role\":\"CUSTOMER\"}')",
       "Bash(curl -s -w \"\\\\nHTTP_STATUS: %{http_code}\" -X POST \"https://disciplined-joy-production-ba6b.up.railway.app/api/Auth/resend-otp\" -H \"Content-Type: application/json\" -d '{\"email\":\"hpmohamed287@gmail.com\"}')",
       "Bash(curl -s -w \"\\\\nHTTP_STATUS: %{http_code}\" --max-time 60 -X POST \"https://disciplined-joy-production-ba6b.up.railway.app/api/Auth/resend-otp\" -H \"Content-Type: application/json\" -d '{\"email\":\"hpmohamed287@gmail.com\"}')",
-      "Bash(curl -s -w \"\\\\nHTTP_STATUS: %{http_code}\" --max-time 30 -X POST \"https://disciplined-joy-production-ba6b.up.railway.app/api/Auth/resend-otp\" -H \"Content-Type: application/json\" -d '{\"email\":\"hpmohamed287@gmail.com\"}')"
+      "Bash(curl -s -w \"\\\\nHTTP_STATUS: %{http_code}\" --max-time 30 -X POST \"https://disciplined-joy-production-ba6b.up.railway.app/api/Auth/resend-otp\" -H \"Content-Type: application/json\" -d '{\"email\":\"hpmohamed287@gmail.com\"}')",
+      "Bash(curl -s -w \"\\\\nHTTP_STATUS: %{http_code}\" --max-time 30 \"https://disciplined-joy-production-ba6b.up.railway.app/api/Lookup/brands\" -H \"Content-Type: application/json\")",
+      "Bash(git -C \"d:\\\\Warsha\" log --oneline -5)",
+      "Bash(git -C \"d:\\\\Warsha\" diff HEAD -- \"Warsha.API/Warsha.API.Infrastructure/Services/EmailService.cs\")",
+      "Bash(git -C \"d:\\\\Warsha\" show HEAD -- \"Warsha.API/Warsha.API.Infrastructure/Services/EmailService.cs\")",
+      "Bash(git -C \"d:\\\\Warsha\" log --oneline origin/main -3)",
+      "Bash(curl -s -w \"\\\\nHTTP_STATUS: %{http_code}\" --max-time 45 -X POST \"https://disciplined-joy-production-ba6b.up.railway.app/api/Auth/resend-otp\" -H \"Content-Type: application/json\" -d '{\"email\":\"hpmohamed287@gmail.com\"}')",
+      "PowerShell(dotnet ef migrations add AddRowLevelSecurity --project Warsha.API.Infrastructure --startup-project Warsha.API.API)",
+      "PowerShell($env:PATH = \"$env:USERPROFILE\\\\.dotnet\\\\tools;$env:PATH\"; dotnet-ef migrations add AddRowLevelSecurity --project Warsha.API.Infrastructure --startup-project Warsha.API.API)",
+      "PowerShell($env:PATH = \"$env:USERPROFILE\\\\.dotnet\\\\tools;$env:PATH\"; dotnet-ef migrations add AddPerformanceIndexes --project Warsha.API.Infrastructure --startup-project Warsha.API.API)"
     ]
   }
 }

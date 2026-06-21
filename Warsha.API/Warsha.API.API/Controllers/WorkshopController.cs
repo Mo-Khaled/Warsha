@@ -24,10 +24,9 @@ public class WorkshopController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "WORKSHOP_OWNER")]
     public async Task<ActionResult<WorkshopDto>> Create([FromBody] CreateWorkshopRequest request)
     {
-        if (_currentUser.Role != "WORKSHOP_OWNER")
-            throw new UnauthorizedAccessException("Only workshop owners can create workshops.");
 
         if (await _context.Workshops.AnyAsync(w => w.OwnerId == _currentUser.UserId))
             throw new InvalidOperationException("You already have a workshop.");
@@ -68,6 +67,7 @@ public class WorkshopController : ControllerBase
     }
 
     [HttpGet("my")]
+    [Authorize(Roles = "WORKSHOP_OWNER")]
     public async Task<ActionResult<WorkshopDto>> GetMyWorkshop()
     {
         var workshop = await _context.Workshops
@@ -182,6 +182,7 @@ public class WorkshopController : ControllerBase
     }
 
     [HttpPost("{id}/toggle-open")]
+    [Authorize(Roles = "WORKSHOP_OWNER")]
     public async Task<IActionResult> ToggleOpen(Guid id)
     {
         var workshop = await _context.Workshops.FindAsync(id)
@@ -196,6 +197,7 @@ public class WorkshopController : ControllerBase
     }
 
     [HttpPut("{id}/working-hours")]
+    [Authorize(Roles = "WORKSHOP_OWNER")]
     public async Task<IActionResult> SetWorkingHours(Guid id, [FromBody] List<SetWorkingHoursRequest> request)
     {
         var workshop = await _context.Workshops.FindAsync(id)

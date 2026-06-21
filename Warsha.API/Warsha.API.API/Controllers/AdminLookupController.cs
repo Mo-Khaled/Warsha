@@ -57,7 +57,7 @@ public class AdminLookupController : ControllerBase
         var brand = await _context.VehicleBrands.FindAsync(id)
             ?? throw new KeyNotFoundException("Brand not found.");
 
-        if (await _context.Vehicles.AnyAsync(v => v.BrandId == id))
+        if (await _context.Vehicles.IgnoreQueryFilters().AnyAsync(v => v.BrandId == id))
             throw new InvalidOperationException("Cannot delete brand with existing vehicles.");
 
         _context.VehicleBrands.Remove(brand);
@@ -106,7 +106,7 @@ public class AdminLookupController : ControllerBase
         var model = await _context.VehicleModels.FindAsync(id)
             ?? throw new KeyNotFoundException("Model not found.");
 
-        if (await _context.Vehicles.AnyAsync(v => v.ModelId == id))
+        if (await _context.Vehicles.IgnoreQueryFilters().AnyAsync(v => v.ModelId == id))
             throw new InvalidOperationException("Cannot delete model with existing vehicles.");
 
         _context.VehicleModels.Remove(model);
@@ -144,7 +144,7 @@ public class AdminLookupController : ControllerBase
         var fuelType = await _context.FuelTypes.FindAsync(id)
             ?? throw new KeyNotFoundException("Fuel type not found.");
 
-        if (await _context.Vehicles.AnyAsync(v => v.FuelTypeId == id))
+        if (await _context.Vehicles.IgnoreQueryFilters().AnyAsync(v => v.FuelTypeId == id))
             throw new InvalidOperationException("Cannot delete fuel type with existing vehicles.");
 
         _context.FuelTypes.Remove(fuelType);
@@ -182,7 +182,7 @@ public class AdminLookupController : ControllerBase
         var transmissionType = await _context.TransmissionTypes.FindAsync(id)
             ?? throw new KeyNotFoundException("Transmission type not found.");
 
-        if (await _context.Vehicles.AnyAsync(v => v.TransmissionTypeId == id))
+        if (await _context.Vehicles.IgnoreQueryFilters().AnyAsync(v => v.TransmissionTypeId == id))
             throw new InvalidOperationException("Cannot delete transmission type with existing vehicles.");
 
         _context.TransmissionTypes.Remove(transmissionType);
@@ -220,7 +220,7 @@ public class AdminLookupController : ControllerBase
         var color = await _context.VehicleColors.FindAsync(id)
             ?? throw new KeyNotFoundException("Color not found.");
 
-        if (await _context.Vehicles.AnyAsync(v => v.ColorId == id))
+        if (await _context.Vehicles.IgnoreQueryFilters().AnyAsync(v => v.ColorId == id))
             throw new InvalidOperationException("Cannot delete color with existing vehicles.");
 
         _context.VehicleColors.Remove(color);

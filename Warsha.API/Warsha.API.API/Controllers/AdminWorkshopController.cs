@@ -6,6 +6,7 @@ using Warsha.API.Application.Interfaces;
 using Warsha.API.Domain.Entities;
 using Warsha.API.Domain.Enums;
 using Warsha.API.Infrastructure.Data;
+using Warsha.API.Infrastructure.Services;
 
 namespace Warsha.API.API.Controllers;
 
@@ -16,11 +17,13 @@ public class AdminWorkshopController : ControllerBase
 {
     private readonly WarshaDbContext _context;
     private readonly ICurrentUserService _currentUser;
+    private readonly IAuditService _audit;
 
-    public AdminWorkshopController(WarshaDbContext context, ICurrentUserService currentUser)
+    public AdminWorkshopController(WarshaDbContext context, ICurrentUserService currentUser, IAuditService audit)
     {
         _context = context;
         _currentUser = currentUser;
+        _audit = audit;
     }
 
     [HttpGet("workshops")]
@@ -93,6 +96,7 @@ public class AdminWorkshopController : ControllerBase
         });
 
         await _context.SaveChangesAsync();
+        await _audit.LogAsync("ApproveWorkshop", "Workshop", id);
         return NoContent();
     }
 
@@ -117,6 +121,7 @@ public class AdminWorkshopController : ControllerBase
         });
 
         await _context.SaveChangesAsync();
+        await _audit.LogAsync("RejectWorkshop", "Workshop", id, notes);
         return NoContent();
     }
 
@@ -136,6 +141,7 @@ public class AdminWorkshopController : ControllerBase
         });
 
         await _context.SaveChangesAsync();
+        await _audit.LogAsync("SuspendWorkshop", "Workshop", id);
         return NoContent();
     }
 

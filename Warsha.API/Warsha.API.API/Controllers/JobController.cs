@@ -24,6 +24,7 @@ public class JobController : ControllerBase
     }
 
     [HttpGet("workshop")]
+    [Authorize(Roles = "WORKSHOP_OWNER")]
     public async Task<ActionResult<List<JobDto>>> WorkshopJobs([FromQuery] string? status)
     {
         var workshop = await _context.Workshops.FirstOrDefaultAsync(w => w.OwnerId == _currentUser.UserId)
@@ -38,6 +39,7 @@ public class JobController : ControllerBase
     }
 
     [HttpGet("my")]
+    [Authorize(Roles = "CUSTOMER")]
     public async Task<ActionResult<List<JobDto>>> MyJobs()
     {
         var jobs = await JobQuery()
@@ -63,6 +65,7 @@ public class JobController : ControllerBase
     }
 
     [HttpPatch("{id}/status")]
+    [Authorize(Roles = "WORKSHOP_OWNER")]
     public async Task<IActionResult> UpdateStatus(Guid id, [FromBody] UpdateJobStatusRequest request)
     {
         var job = await GetJobForWorkshopOwner(id);
@@ -93,6 +96,7 @@ public class JobController : ControllerBase
     }
 
     [HttpPost("{id}/notes")]
+    [Authorize(Roles = "WORKSHOP_OWNER")]
     public async Task<IActionResult> AddNote(Guid id, [FromBody] AddJobNoteRequest request)
     {
         var job = await GetJobForWorkshopOwner(id);
