@@ -23,10 +23,20 @@ class ErrorInterceptor extends Interceptor {
     }
 
     switch (statusCode) {
+      case 400:
+        throw ValidationException(message);
       case 401:
         throw UnauthorizedException(message);
+      case 403:
+        throw ForbiddenException(message);
       case 404:
-        throw ServerException(message, statusCode: 404);
+        throw NotFoundException(message);
+      case 409:
+        throw ConflictException(message);
+      case 422:
+        throw ValidationException(message);
+      case 429:
+        throw RateLimitException(message);
       default:
         throw ServerException(message, statusCode: statusCode);
     }

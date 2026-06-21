@@ -131,5 +131,22 @@
   "noReviews": "لا توجد تقييمات",
   "noNotifications": "لا توجد إشعارات",
   "workshopNotApproved": "الورشة في انتظار الموافقة",
-  "cannotDeleteVehicleWithBookings": "لا يمكن حذف سيارة لديها حجوزات نشطة"
+  "cannotDeleteVehicleWithBookings": "لا يمكن حذف سيارة لديها حجوزات نشطة",
+  "open": "مفتوح",
+  "closed": "مغلق",
+  "toggleOpen": "تغيير حالة الورشة",
+  "workingHours": "ساعات العمل",
+  "setWorkingHours": "تعيين ساعات العمل",
+  "openTime": "وقت الفتح",
+  "closeTime": "وقت الإغلاق",
+  "dayClosed": "مغلق في هذا اليوم",
+  "sunday": "الأحد",
+  "monday": "الاثنين",
+  "tuesday": "الثلاثاء",
+  "wednesday": "الأربعاء",
+  "thursday": "الخميس",
+  "friday": "الجمعة",
+  "saturday": "السبت",
+  "workshopCurrentlyOpen": "الورشة مفتوحة حالياً",
+  "workshopCurrentlyClosed": "الورشة مغلقة حالياً"
 }

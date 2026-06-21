@@ -7,7 +7,8 @@ class AuthInterceptor extends Interceptor {
   final Dio dio;
   final SecureStorage secureStorage;
   bool _isRefreshing = false;
-  final _pendingRequests = <({Completer<Response> completer, RequestOptions options})>[];
+  final _pendingRequests =
+      <({Completer<Response> completer, RequestOptions options})>[];
 
   AuthInterceptor({required this.dio, required this.secureStorage});
 
@@ -15,13 +16,18 @@ class AuthInterceptor extends Interceptor {
     ApiConstants.login,
     ApiConstants.register,
     ApiConstants.refresh,
+    ApiConstants.verifyOtp,
+    ApiConstants.resendOtp,
   };
+
+  bool _isPublicPath(String path) {
+    return _publicPaths.any((p) => path == p || path == '${ApiConstants.baseUrl}$p');
+  }
 
   @override
   void onRequest(
       RequestOptions options, RequestInterceptorHandler handler) async {
-    final path = options.path;
-    if (_publicPaths.any((p) => path.endsWith(p))) {
+    if (_isPublicPath(options.path)) {
       return handler.next(options);
     }
 
@@ -38,15 +44,14 @@ class AuthInterceptor extends Interceptor {
       return handler.next(err);
     }
 
-    final path = err.requestOptions.path;
-    if (_publicPaths.any((p) => path.endsWith(p)) ||
-        path.endsWith(ApiConstants.refresh)) {
+    if (_isPublicPath(err.requestOptions.path)) {
       return handler.next(err);
     }
 
     if (_isRefreshing) {
       final completer = Completer<Response>();
-      _pendingRequests.add((completer: completer, options: err.requestOptions));
+      _pendingRequests
+          .add((completer: completer, options: err.requestOptions));
       try {
         final response = await completer.future;
         return handler.resolve(response);
@@ -80,12 +85,10 @@ class AuthInterceptor extends Interceptor {
       await secureStorage.saveAccessToken(newAccessToken);
       await secureStorage.saveRefreshToken(newRefreshToken);
 
-      // Retry original request
       final retryOptions = err.requestOptions;
       retryOptions.headers['Authorization'] = 'Bearer $newAccessToken';
       final retryResponse = await dio.fetch(retryOptions);
 
-      // Resolve pending requests
       for (final pending in _pendingRequests) {
         pending.options.headers['Authorization'] = 'Bearer $newAccessToken';
         try {
@@ -97,10 +100,13 @@ class AuthInterceptor extends Interceptor {
       }
 
       handler.resolve(retryResponse);
-    } catch (_) {
-      await secureStorage.clearAll();
+    } on DioException catch (refreshError) {
+      if (refreshError.response?.statusCode == 401 ||
+          refreshError.response?.statusCode == 403) {
+        await secureStorage.clearAll();
+      }
       for (final pending in _pendingRequests) {
-        pending.completer.completeError(err);
+        pending.completer.completeError(refreshError);
       }
       handler.next(err);
     } finally {

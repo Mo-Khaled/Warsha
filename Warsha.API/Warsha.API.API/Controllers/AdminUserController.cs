@@ -1,0 +1,114 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Warsha.API.Application.DTOs.Admin;
+using Warsha.API.Application.DTOs.Notification;
+using Warsha.API.Application.DTOs.User;
+using Warsha.API.Domain.Entities;
+using Warsha.API.Domain.Enums;
+using Warsha.API.Infrastructure.Data;
+
+namespace Warsha.API.API.Controllers;
+
+[ApiController]
+[Route("api/Admin")]
+[Authorize(Roles = "ADMIN")]
+public class AdminUserController : ControllerBase
+{
+    private readonly WarshaDbContext _context;
+
+    public AdminUserController(WarshaDbContext context)
+    {
+        _context = context;
+    }
+
+    [HttpGet("users")]
+    public async Task<ActionResult<List<UserDto>>> ListUsers(
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+    {
+        var query = _context.Users
+            .Include(u => u.Role)
+            .OrderByDescending(u => u.CreatedAt);
+
+        var totalCount = await query.CountAsync();
+
+        var users = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(u => new UserDto
+            {
+                Id = u.Id, Email = u.Email, FullName = u.FullName,
+                Phone = u.Phone, ProfileImage = u.ProfileImage,
+                Role = u.Role.Name, EmailVerified = u.EmailVerified,
+                IsActive = u.IsActive, CreatedAt = u.CreatedAt
+            }).ToListAsync();
+
+        Response.Headers["X-Total-Count"] = totalCount.ToString();
+        return Ok(users);
+    }
+
+    [HttpPost("users/{id}/disable")]
+    public async Task<IActionResult> DisableUser(Guid id)
+    {
+        var user = await _context.Users.FindAsync(id)
+            ?? throw new KeyNotFoundException("User not found.");
+        user.IsActive = false;
+        await _context.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [HttpPost("users/{id}/enable")]
+    public async Task<IActionResult> EnableUser(Guid id)
+    {
+        var user = await _context.Users.FindAsync(id)
+            ?? throw new KeyNotFoundException("User not found.");
+        user.IsActive = true;
+        await _context.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [HttpDelete("reviews/{id}")]
+    public async Task<IActionResult> DeleteReview(Guid id)
+    {
+        var review = await _context.Reviews.FindAsync(id)
+            ?? throw new KeyNotFoundException("Review not found.");
+
+        var workshopId = review.WorkshopId;
+        _context.Reviews.Remove(review);
+        await _context.SaveChangesAsync();
+
+        var workshop = await _context.Workshops.FindAsync(workshopId);
+        if (workshop != null)
+        {
+            var reviews = await _context.Reviews.Where(r => r.WorkshopId == workshopId).ToListAsync();
+            workshop.ReviewCount = reviews.Count;
+            workshop.RatingAverage = reviews.Count > 0 ? reviews.Average(r => r.Rating) : 0;
+            await _context.SaveChangesAsync();
+        }
+
+        return NoContent();
+    }
+
+    [HttpPost("notifications/broadcast")]
+    public async Task<IActionResult> BroadcastNotification([FromBody] BroadcastRequest request)
+    {
+        var userIds = await _context.Users
+            .Where(u => u.IsActive)
+            .Select(u => u.Id)
+            .ToListAsync();
+
+        foreach (var userId in userIds)
+        {
+            _context.Notifications.Add(new Notification
+            {
+                UserId = userId,
+                Type = Enum.TryParse<NotificationType>(request.Type, true, out var type) ? type : NotificationType.SYSTEM,
+                Title = request.Title,
+                Message = request.Message
+            });
+        }
+
+        await _context.SaveChangesAsync();
+        return NoContent();
+    }
+}

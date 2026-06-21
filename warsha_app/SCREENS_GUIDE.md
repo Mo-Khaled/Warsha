@@ -120,13 +120,14 @@ feature_name/
 
 | File | Route | Role | Description |
 |------|-------|------|-------------|
-| `workshop_search_screen.dart` | `/customer/workshops/search` | Customer | Text search + results list |
+| `workshop_search_screen.dart` | `/customer/workshops/search` | Customer | Text search + results list (shows open/closed badge) |
 | `workshop_map_screen.dart` | `/customer/workshops/nearby` | Customer | Google Maps with workshop markers |
-| `workshop_detail_screen.dart` | `/customer/workshops/:id` | All | Workshop info, services, reviews, "Book Now" |
-| `my_workshop_screen.dart` | `/workshop/my-workshop` | Workshop Owner | View own workshop (or prompt to create) |
+| `workshop_detail_screen.dart` | `/customer/workshops/:id` | All | Workshop info, services, working hours, reviews, open/closed status, "Book Now" |
+| `my_workshop_screen.dart` | `/workshop/my-workshop` | Workshop Owner | View own workshop, toggle open/closed, manage working hours |
 | `workshop_form_screen.dart` | `/workshop/my-workshop/create` or `/workshop/my-workshop/edit` | Workshop Owner | Create/edit workshop with map picker |
+| `working_hours_screen.dart` | `/workshop/my-workshop/working-hours` | Workshop Owner | Set opening/closing times for each day of the week |
 
-**Widgets:** `workshop_card.dart`, `workshop_service_chip.dart`
+**Widgets:** `workshop_card.dart`, `workshop_service_chip.dart`, `working_hours_row.dart`, `open_closed_badge.dart`
 
 ---
 
@@ -222,7 +223,8 @@ Each model mirrors the backend DTO. Place in `features/<name>/data/models/`:
 | `lookup_model.dart` | lookup | LookupDto |
 | `vehicle_model_dto.dart` | lookup | VehicleModelDto |
 | `service_model.dart` | lookup | ServiceDto |
-| `workshop_model.dart` | workshop | WorkshopDto |
+| `workshop_model.dart` | workshop | WorkshopDto (includes isOpen, workingHours[]) |
+| `working_hours_model.dart` | workshop | WorkingHoursDto |
 | `booking_model.dart` | booking | BookingDto |
 | `job_model.dart` | job | JobDto |
 | `job_note_model.dart` | job | JobNoteDto |
@@ -250,7 +252,7 @@ Each model mirrors the backend DTO. Place in `features/<name>/data/models/`:
 | `vehicle_list_cubit.dart` | vehicle | `cubit/` | CRUD vehicle list |
 | `vehicle_form_cubit.dart` | vehicle | `cubit/` | Create/update vehicle form |
 | `workshop_search_cubit.dart` | workshop | `cubit/` | Search + nearby |
-| `my_workshop_cubit.dart` | workshop | `cubit/` | Owner's workshop management |
+| `my_workshop_cubit.dart` | workshop | `cubit/` | Owner's workshop management, toggle open/closed, set working hours |
 | `booking_list_cubit.dart` | booking | `cubit/` | Customer's bookings |
 | `booking_requests_cubit.dart` | booking | `cubit/` | Workshop owner's pending requests |
 | `create_booking_cubit.dart` | booking | `cubit/` | Booking form state |

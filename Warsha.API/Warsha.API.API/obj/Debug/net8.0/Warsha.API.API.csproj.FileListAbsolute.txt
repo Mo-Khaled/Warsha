@@ -259,3 +259,8 @@ D:\Warsha\Warsha.API\Warsha.API.API\obj\Debug\net8.0\refint\Warsha.API.API.dll
 D:\Warsha\Warsha.API\Warsha.API.API\obj\Debug\net8.0\Warsha.API.API.pdb
 D:\Warsha\Warsha.API\Warsha.API.API\obj\Debug\net8.0\Warsha.API.API.genruntimeconfig.cache
 D:\Warsha\Warsha.API\Warsha.API.API\obj\Debug\net8.0\ref\Warsha.API.API.dll
+D:\Warsha\Warsha.API\Warsha.API.API\bin\Debug\net8.0\BouncyCastle.Cryptography.dll
+D:\Warsha\Warsha.API\Warsha.API.API\bin\Debug\net8.0\MailKit.dll
+D:\Warsha\Warsha.API\Warsha.API.API\bin\Debug\net8.0\MimeKit.dll
+D:\Warsha\Warsha.API\Warsha.API.API\bin\Debug\net8.0\System.Security.Cryptography.Pkcs.dll
+D:\Warsha\Warsha.API\Warsha.API.API\bin\Debug\net8.0\runtimes\win\lib\net8.0\System.Security.Cryptography.Pkcs.dll

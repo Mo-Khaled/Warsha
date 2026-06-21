@@ -103,7 +103,13 @@
       "Bash(flutter gen-l10n *)",
       "Bash(flutter build *)",
       "Bash(flutter --version)",
-      "PowerShell($env:PATH += \";$env:USERPROFILE\\\\.dotnet\\\\tools\"; Set-Location d:\\\\Warsha\\\\Warsha.API; dotnet ef migrations add AddWorkshopWorkingHoursAndIsOpen --project Warsha.API.Infrastructure --startup-project Warsha.API.API 2>&1)"
+      "PowerShell($env:PATH += \";$env:USERPROFILE\\\\.dotnet\\\\tools\"; Set-Location d:\\\\Warsha\\\\Warsha.API; dotnet ef migrations add AddWorkshopWorkingHoursAndIsOpen --project Warsha.API.Infrastructure --startup-project Warsha.API.API 2>&1)",
+      "mcp__claude_ai_Figma__whoami",
+      "mcp__claude_ai_Figma__create_new_file",
+      "mcp__claude_ai_Figma__use_figma",
+      "mcp__claude_ai_Figma__get_screenshot",
+      "Bash(powershell -Command \"ls -Recurse 'D:\\\\Warsha' -Directory | Select-Object -First 30 | Select-Object FullName\")",
+      "Bash(powershell -Command \"Get-ChildItem -Path 'D:\\\\Warsha\\\\Warsha.API' -Recurse -Filter 'Program.cs' | Select-Object -ExpandProperty FullName\")"
     ]
   }
 }

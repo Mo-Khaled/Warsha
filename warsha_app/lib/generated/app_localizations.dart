@@ -888,6 +888,108 @@ abstract class S {
   /// In ar, this message translates to:
   /// **'لا يمكن حذف سيارة لديها حجوزات نشطة'**
   String get cannotDeleteVehicleWithBookings;
+
+  /// No description provided for @open.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتوح'**
+  String get open;
+
+  /// No description provided for @closed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلق'**
+  String get closed;
+
+  /// No description provided for @toggleOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير حالة الورشة'**
+  String get toggleOpen;
+
+  /// No description provided for @workingHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساعات العمل'**
+  String get workingHours;
+
+  /// No description provided for @setWorkingHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعيين ساعات العمل'**
+  String get setWorkingHours;
+
+  /// No description provided for @openTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الفتح'**
+  String get openTime;
+
+  /// No description provided for @closeTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الإغلاق'**
+  String get closeTime;
+
+  /// No description provided for @dayClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلق في هذا اليوم'**
+  String get dayClosed;
+
+  /// No description provided for @sunday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحد'**
+  String get sunday;
+
+  /// No description provided for @monday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاثنين'**
+  String get monday;
+
+  /// No description provided for @tuesday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثلاثاء'**
+  String get tuesday;
+
+  /// No description provided for @wednesday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأربعاء'**
+  String get wednesday;
+
+  /// No description provided for @thursday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخميس'**
+  String get thursday;
+
+  /// No description provided for @friday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعة'**
+  String get friday;
+
+  /// No description provided for @saturday.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبت'**
+  String get saturday;
+
+  /// No description provided for @workshopCurrentlyOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورشة مفتوحة حالياً'**
+  String get workshopCurrentlyOpen;
+
+  /// No description provided for @workshopCurrentlyClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورشة مغلقة حالياً'**
+  String get workshopCurrentlyClosed;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

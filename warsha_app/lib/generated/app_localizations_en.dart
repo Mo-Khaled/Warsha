@@ -407,4 +407,55 @@ class SEn extends S {
   @override
   String get cannotDeleteVehicleWithBookings =>
       'Cannot delete a vehicle with active bookings';
+
+  @override
+  String get open => 'Open';
+
+  @override
+  String get closed => 'Closed';
+
+  @override
+  String get toggleOpen => 'Toggle Workshop Status';
+
+  @override
+  String get workingHours => 'Working Hours';
+
+  @override
+  String get setWorkingHours => 'Set Working Hours';
+
+  @override
+  String get openTime => 'Open Time';
+
+  @override
+  String get closeTime => 'Close Time';
+
+  @override
+  String get dayClosed => 'Closed this day';
+
+  @override
+  String get sunday => 'Sunday';
+
+  @override
+  String get monday => 'Monday';
+
+  @override
+  String get tuesday => 'Tuesday';
+
+  @override
+  String get wednesday => 'Wednesday';
+
+  @override
+  String get thursday => 'Thursday';
+
+  @override
+  String get friday => 'Friday';
+
+  @override
+  String get saturday => 'Saturday';
+
+  @override
+  String get workshopCurrentlyOpen => 'Workshop is currently open';
+
+  @override
+  String get workshopCurrentlyClosed => 'Workshop is currently closed';
 }

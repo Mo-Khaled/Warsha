@@ -405,4 +405,55 @@ class SAr extends S {
   @override
   String get cannotDeleteVehicleWithBookings =>
       'لا يمكن حذف سيارة لديها حجوزات نشطة';
+
+  @override
+  String get open => 'مفتوح';
+
+  @override
+  String get closed => 'مغلق';
+
+  @override
+  String get toggleOpen => 'تغيير حالة الورشة';
+
+  @override
+  String get workingHours => 'ساعات العمل';
+
+  @override
+  String get setWorkingHours => 'تعيين ساعات العمل';
+
+  @override
+  String get openTime => 'وقت الفتح';
+
+  @override
+  String get closeTime => 'وقت الإغلاق';
+
+  @override
+  String get dayClosed => 'مغلق في هذا اليوم';
+
+  @override
+  String get sunday => 'الأحد';
+
+  @override
+  String get monday => 'الاثنين';
+
+  @override
+  String get tuesday => 'الثلاثاء';
+
+  @override
+  String get wednesday => 'الأربعاء';
+
+  @override
+  String get thursday => 'الخميس';
+
+  @override
+  String get friday => 'الجمعة';
+
+  @override
+  String get saturday => 'السبت';
+
+  @override
+  String get workshopCurrentlyOpen => 'الورشة مفتوحة حالياً';
+
+  @override
+  String get workshopCurrentlyClosed => 'الورشة مغلقة حالياً';
 }

@@ -131,5 +131,22 @@
   "noReviews": "No reviews",
   "noNotifications": "No notifications",
   "workshopNotApproved": "Workshop is pending approval",
-  "cannotDeleteVehicleWithBookings": "Cannot delete a vehicle with active bookings"
+  "cannotDeleteVehicleWithBookings": "Cannot delete a vehicle with active bookings",
+  "open": "Open",
+  "closed": "Closed",
+  "toggleOpen": "Toggle Workshop Status",
+  "workingHours": "Working Hours",
+  "setWorkingHours": "Set Working Hours",
+  "openTime": "Open Time",
+  "closeTime": "Close Time",
+  "dayClosed": "Closed this day",
+  "sunday": "Sunday",
+  "monday": "Monday",
+  "tuesday": "Tuesday",
+  "wednesday": "Wednesday",
+  "thursday": "Thursday",
+  "friday": "Friday",
+  "saturday": "Saturday",
+  "workshopCurrentlyOpen": "Workshop is currently open",
+  "workshopCurrentlyClosed": "Workshop is currently closed"
 }
