@@ -14,11 +14,14 @@ public class DashboardController : ControllerBase
 {
     private readonly WarshaDbContext _context;
     private readonly ICurrentUserService _currentUser;
+    private readonly ICacheService _cache;
+    private static readonly TimeSpan DashboardCacheDuration = TimeSpan.FromMinutes(2);
 
-    public DashboardController(WarshaDbContext context, ICurrentUserService currentUser)
+    public DashboardController(WarshaDbContext context, ICurrentUserService currentUser, ICacheService cache)
     {
         _context = context;
         _currentUser = currentUser;
+        _cache = cache;
     }
 
     [HttpGet("customer")]
@@ -26,6 +29,9 @@ public class DashboardController : ControllerBase
     public async Task<IActionResult> CustomerDashboard()
     {
         var userId = _currentUser.UserId;
+        var cacheKey = $"dashboard:customer:{userId}";
+        var cached = await _cache.GetAsync<object>(cacheKey);
+        if (cached is not null) return Ok(cached);
 
         var vehiclesCount = await _context.Vehicles.CountAsync(v => v.OwnerId == userId);
         var upcomingBookings = await _context.Bookings
@@ -36,13 +42,16 @@ public class DashboardController : ControllerBase
             .Include(r => r.Vehicle)
             .CountAsync(r => r.Vehicle.OwnerId == userId && !r.IsCompleted);
 
-        return Ok(new
+        var result = new
         {
             VehiclesCount = vehiclesCount,
             UpcomingBookings = upcomingBookings,
             UnreadNotifications = unreadNotifications,
             ServiceReminders = remindersCount
-        });
+        };
+
+        await _cache.SetAsync(cacheKey, result, DashboardCacheDuration);
+        return Ok(result);
     }
 
     [HttpGet("workshop")]
@@ -51,6 +60,10 @@ public class DashboardController : ControllerBase
     {
         var workshop = await _context.Workshops.FirstOrDefaultAsync(w => w.OwnerId == _currentUser.UserId)
             ?? throw new KeyNotFoundException("Workshop not found.");
+
+        var cacheKey = $"dashboard:workshop:{workshop.Id}";
+        var cached = await _cache.GetAsync<object>(cacheKey);
+        if (cached is not null) return Ok(cached);
 
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
@@ -67,7 +80,7 @@ public class DashboardController : ControllerBase
             .Select(r => new { r.Rating, r.Comment, r.CreatedAt })
             .ToListAsync();
 
-        return Ok(new
+        var result = new
         {
             TodaysBookings = todaysBookings,
             ActiveJobs = activeJobs,
@@ -75,6 +88,9 @@ public class DashboardController : ControllerBase
             RatingAverage = workshop.RatingAverage,
             ReviewCount = workshop.ReviewCount,
             RecentReviews = recentReviews
-        });
+        };
+
+        await _cache.SetAsync(cacheKey, result, DashboardCacheDuration);
+        return Ok(result);
     }
 }

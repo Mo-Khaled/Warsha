@@ -16,11 +16,14 @@ public class WorkshopController : ControllerBase
 {
     private readonly WarshaDbContext _context;
     private readonly ICurrentUserService _currentUser;
+    private readonly ICacheService _cache;
+    private static readonly TimeSpan WorkshopCacheDuration = TimeSpan.FromMinutes(10);
 
-    public WorkshopController(WarshaDbContext context, ICurrentUserService currentUser)
+    public WorkshopController(WarshaDbContext context, ICurrentUserService currentUser, ICacheService cache)
     {
         _context = context;
         _currentUser = currentUser;
+        _cache = cache;
     }
 
     [HttpPost]
@@ -57,13 +60,20 @@ public class WorkshopController : ControllerBase
         }
         await _context.SaveChangesAsync();
 
+        await _cache.RemoveByPrefixAsync("workshop:");
         return Ok(await GetWorkshopDto(workshop.Id));
     }
 
     [HttpGet("{id}")]
     public async Task<ActionResult<WorkshopDto>> GetWorkshop(Guid id)
     {
-        return Ok(await GetWorkshopDto(id));
+        var cacheKey = $"workshop:detail:{id}";
+        var cached = await _cache.GetAsync<WorkshopDto>(cacheKey);
+        if (cached is not null) return Ok(cached);
+
+        var dto = await GetWorkshopDto(id);
+        await _cache.SetAsync(cacheKey, dto, WorkshopCacheDuration);
+        return Ok(dto);
     }
 
     [HttpGet("my")]
@@ -96,12 +106,18 @@ public class WorkshopController : ControllerBase
             AddPendingUpdate(workshop.Id, "Address", workshop.Address, request.Address);
 
         await _context.SaveChangesAsync();
+
+        await _cache.RemoveAsync($"workshop:detail:{id}");
         return Ok(new { message = "Update submitted for admin approval." });
     }
 
     [HttpGet("search")]
     public async Task<ActionResult<List<WorkshopDto>>> SearchWorkshops([FromQuery] string? query)
     {
+        var cacheKey = $"workshop:search:{query ?? "all"}";
+        var cached = await _cache.GetAsync<List<WorkshopDto>>(cacheKey);
+        if (cached is not null) return Ok(cached);
+
         var workshops = _context.Workshops
             .Include(w => w.Owner)
             .Include(w => w.WorkshopServices).ThenInclude(ws => ws.Service)
@@ -128,6 +144,7 @@ public class WorkshopController : ControllerBase
             CreatedAt = w.CreatedAt
         }).ToListAsync();
 
+        await _cache.SetAsync(cacheKey, result, TimeSpan.FromMinutes(3));
         return Ok(result);
     }
 
@@ -135,6 +152,10 @@ public class WorkshopController : ControllerBase
     public async Task<ActionResult<List<WorkshopDto>>> NearbyWorkshops(
         [FromQuery] double latitude, [FromQuery] double longitude, [FromQuery] double radiusKm = 10)
     {
+        var cacheKey = $"workshop:nearby:{latitude:F4}:{longitude:F4}:{radiusKm}";
+        var cached = await _cache.GetAsync<List<WorkshopDto>>(cacheKey);
+        if (cached is not null) return Ok(cached);
+
         var workshops = await _context.Workshops
             .Include(w => w.Owner)
             .Include(w => w.WorkshopServices).ThenInclude(ws => ws.Service)
@@ -166,6 +187,7 @@ public class WorkshopController : ControllerBase
                 CreatedAt = w.CreatedAt
             }).ToList();
 
+        await _cache.SetAsync(cacheKey, nearby, TimeSpan.FromMinutes(3));
         return Ok(nearby);
     }
 
@@ -193,6 +215,10 @@ public class WorkshopController : ControllerBase
 
         workshop.IsOpen = !workshop.IsOpen;
         await _context.SaveChangesAsync();
+
+        await _cache.RemoveAsync($"workshop:detail:{id}");
+        await _cache.RemoveByPrefixAsync("workshop:search:");
+        await _cache.RemoveByPrefixAsync("workshop:nearby:");
         return Ok(new { workshop.IsOpen });
     }
 
@@ -223,12 +249,19 @@ public class WorkshopController : ControllerBase
         }
 
         await _context.SaveChangesAsync();
+
+        await _cache.RemoveAsync($"workshop:detail:{id}");
+        await _cache.RemoveByPrefixAsync("workshop:nearby:");
         return Ok(await GetWorkshopDto(id));
     }
 
     [HttpGet("{id}/working-hours")]
     public async Task<IActionResult> GetWorkingHours(Guid id)
     {
+        var cacheKey = $"workshop:hours:{id}";
+        var cached = await _cache.GetAsync<List<WorkingHoursDto>>(cacheKey);
+        if (cached is not null) return Ok(cached);
+
         if (!await _context.Workshops.AnyAsync(w => w.Id == id))
             throw new KeyNotFoundException("Workshop not found.");
 
@@ -244,6 +277,7 @@ public class WorkshopController : ControllerBase
                 CloseTime = wh.CloseTime.HasValue ? wh.CloseTime.Value.ToString("HH:mm") : null
             }).ToListAsync();
 
+        await _cache.SetAsync(cacheKey, hours, WorkshopCacheDuration);
         return Ok(hours);
     }
 

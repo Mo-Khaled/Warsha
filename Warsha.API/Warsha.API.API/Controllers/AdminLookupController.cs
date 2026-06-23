@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Warsha.API.Application.DTOs.Admin;
+using Warsha.API.Application.Interfaces;
 using Warsha.API.Domain.Entities;
 using Warsha.API.Infrastructure.Data;
 
@@ -13,10 +14,12 @@ namespace Warsha.API.API.Controllers;
 public class AdminLookupController : ControllerBase
 {
     private readonly WarshaDbContext _context;
+    private readonly ICacheService _cache;
 
-    public AdminLookupController(WarshaDbContext context)
+    public AdminLookupController(WarshaDbContext context, ICacheService cache)
     {
         _context = context;
+        _cache = cache;
     }
 
     // Brands
@@ -38,6 +41,7 @@ public class AdminLookupController : ControllerBase
         var brand = new VehicleBrand { Name = request.Name };
         _context.VehicleBrands.Add(brand);
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return Ok(new { brand.Id, brand.Name });
     }
 
@@ -48,6 +52,7 @@ public class AdminLookupController : ControllerBase
             ?? throw new KeyNotFoundException("Brand not found.");
         brand.Name = request.Name;
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return NoContent();
     }
 
@@ -62,6 +67,7 @@ public class AdminLookupController : ControllerBase
 
         _context.VehicleBrands.Remove(brand);
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return NoContent();
     }
 
@@ -87,6 +93,7 @@ public class AdminLookupController : ControllerBase
         var model = new VehicleModel { BrandId = brandId, Name = request.Name };
         _context.VehicleModels.Add(model);
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return Ok(new { model.Id, model.BrandId, model.Name });
     }
 
@@ -97,6 +104,7 @@ public class AdminLookupController : ControllerBase
             ?? throw new KeyNotFoundException("Model not found.");
         model.Name = request.Name;
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return NoContent();
     }
 
@@ -111,6 +119,7 @@ public class AdminLookupController : ControllerBase
 
         _context.VehicleModels.Remove(model);
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return NoContent();
     }
 
@@ -125,6 +134,7 @@ public class AdminLookupController : ControllerBase
         var fuelType = new FuelType { Name = request.Name };
         _context.FuelTypes.Add(fuelType);
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return Ok(new { fuelType.Id, fuelType.Name });
     }
 
@@ -135,6 +145,7 @@ public class AdminLookupController : ControllerBase
             ?? throw new KeyNotFoundException("Fuel type not found.");
         fuelType.Name = request.Name;
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return NoContent();
     }
 
@@ -149,6 +160,7 @@ public class AdminLookupController : ControllerBase
 
         _context.FuelTypes.Remove(fuelType);
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return NoContent();
     }
 
@@ -163,6 +175,7 @@ public class AdminLookupController : ControllerBase
         var transmissionType = new TransmissionType { Name = request.Name };
         _context.TransmissionTypes.Add(transmissionType);
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return Ok(new { transmissionType.Id, transmissionType.Name });
     }
 
@@ -173,6 +186,7 @@ public class AdminLookupController : ControllerBase
             ?? throw new KeyNotFoundException("Transmission type not found.");
         transmissionType.Name = request.Name;
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return NoContent();
     }
 
@@ -187,6 +201,7 @@ public class AdminLookupController : ControllerBase
 
         _context.TransmissionTypes.Remove(transmissionType);
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return NoContent();
     }
 
@@ -201,6 +216,7 @@ public class AdminLookupController : ControllerBase
         var color = new VehicleColor { Name = request.Name };
         _context.VehicleColors.Add(color);
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return Ok(new { color.Id, color.Name });
     }
 
@@ -211,6 +227,7 @@ public class AdminLookupController : ControllerBase
             ?? throw new KeyNotFoundException("Color not found.");
         color.Name = request.Name;
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return NoContent();
     }
 
@@ -225,6 +242,7 @@ public class AdminLookupController : ControllerBase
 
         _context.VehicleColors.Remove(color);
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return NoContent();
     }
 
@@ -239,6 +257,7 @@ public class AdminLookupController : ControllerBase
         var category = new ServiceCategory { Name = request.Name };
         _context.ServiceCategories.Add(category);
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return Ok(new { category.Id, category.Name });
     }
 
@@ -249,6 +268,7 @@ public class AdminLookupController : ControllerBase
             ?? throw new KeyNotFoundException("Service category not found.");
         category.Name = request.Name;
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return NoContent();
     }
 
@@ -263,6 +283,7 @@ public class AdminLookupController : ControllerBase
 
         _context.ServiceCategories.Remove(category);
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return NoContent();
     }
 
@@ -280,6 +301,7 @@ public class AdminLookupController : ControllerBase
         var service = new Service { CategoryId = request.CategoryId, Name = request.Name, Description = request.Description, IsActive = true };
         _context.Services.Add(service);
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return Ok(new { service.Id, service.CategoryId, service.Name, service.Description });
     }
 
@@ -292,6 +314,7 @@ public class AdminLookupController : ControllerBase
         service.Description = request.Description;
         if (request.CategoryId != Guid.Empty) service.CategoryId = request.CategoryId;
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return NoContent();
     }
 
@@ -306,6 +329,7 @@ public class AdminLookupController : ControllerBase
 
         _context.Services.Remove(service);
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return NoContent();
     }
 
@@ -320,6 +344,7 @@ public class AdminLookupController : ControllerBase
         var reminderType = new ReminderType { Name = request.Name };
         _context.ReminderTypes.Add(reminderType);
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return Ok(new { reminderType.Id, reminderType.Name });
     }
 
@@ -330,6 +355,7 @@ public class AdminLookupController : ControllerBase
             ?? throw new KeyNotFoundException("Reminder type not found.");
         reminderType.Name = request.Name;
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return NoContent();
     }
 
@@ -340,6 +366,7 @@ public class AdminLookupController : ControllerBase
             ?? throw new KeyNotFoundException("Reminder type not found.");
         _context.ReminderTypes.Remove(reminderType);
         await _context.SaveChangesAsync();
+        await _cache.RemoveByPrefixAsync("lookup:");
         return NoContent();
     }
 }

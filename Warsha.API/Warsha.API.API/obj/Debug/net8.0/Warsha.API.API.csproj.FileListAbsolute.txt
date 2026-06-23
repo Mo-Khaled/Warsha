@@ -259,3 +259,6 @@ D:\Warsha\Warsha.API\Warsha.API.API\obj\Debug\net8.0\refint\Warsha.API.API.dll
 D:\Warsha\Warsha.API\Warsha.API.API\obj\Debug\net8.0\Warsha.API.API.pdb
 D:\Warsha\Warsha.API\Warsha.API.API\obj\Debug\net8.0\Warsha.API.API.genruntimeconfig.cache
 D:\Warsha\Warsha.API\Warsha.API.API\obj\Debug\net8.0\ref\Warsha.API.API.dll
+D:\Warsha\Warsha.API\Warsha.API.API\bin\Debug\net8.0\Microsoft.Extensions.Caching.StackExchangeRedis.dll
+D:\Warsha\Warsha.API\Warsha.API.API\bin\Debug\net8.0\Pipelines.Sockets.Unofficial.dll
+D:\Warsha\Warsha.API\Warsha.API.API\bin\Debug\net8.0\StackExchange.Redis.dll

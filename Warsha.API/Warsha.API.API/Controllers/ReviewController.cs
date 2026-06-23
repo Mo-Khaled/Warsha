@@ -16,11 +16,13 @@ public class ReviewController : ControllerBase
 {
     private readonly WarshaDbContext _context;
     private readonly ICurrentUserService _currentUser;
+    private readonly ICacheService _cache;
 
-    public ReviewController(WarshaDbContext context, ICurrentUserService currentUser)
+    public ReviewController(WarshaDbContext context, ICurrentUserService currentUser, ICacheService cache)
     {
         _context = context;
         _currentUser = currentUser;
+        _cache = cache;
     }
 
     [HttpPost]
@@ -56,6 +58,10 @@ public class ReviewController : ControllerBase
 
         await RecalculateWorkshopRating(booking.WorkshopId);
 
+        await _cache.RemoveAsync($"review:workshop:{booking.WorkshopId}");
+        await _cache.RemoveAsync($"workshop:detail:{booking.WorkshopId}");
+        await _cache.RemoveByPrefixAsync($"dashboard:workshop:{booking.WorkshopId}");
+
         return Ok(await GetReviewDto(review.Id));
     }
 
@@ -77,9 +83,15 @@ public class ReviewController : ControllerBase
     [HttpGet("workshop/{workshopId}")]
     public async Task<ActionResult<List<ReviewDto>>> WorkshopReviews(Guid workshopId)
     {
+        var cacheKey = $"review:workshop:{workshopId}";
+        var cached = await _cache.GetAsync<List<ReviewDto>>(cacheKey);
+        if (cached is not null) return Ok(cached);
+
         var reviews = await ReviewQuery()
             .Where(r => r.WorkshopId == workshopId)
             .ToListAsync();
+
+        await _cache.SetAsync(cacheKey, reviews, TimeSpan.FromMinutes(5));
         return Ok(reviews);
     }
 
@@ -101,6 +113,8 @@ public class ReviewController : ControllerBase
 
         _context.ReviewReplies.Add(new ReviewReply { ReviewId = id, Content = request.Content });
         await _context.SaveChangesAsync();
+
+        await _cache.RemoveAsync($"review:workshop:{review.WorkshopId}");
         return NoContent();
     }
 

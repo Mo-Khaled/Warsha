@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using StackExchange.Redis;
 using Warsha.API.API.Middleware;
 using Warsha.API.Application.Interfaces;
 using Warsha.API.Domain.Interfaces;
@@ -138,6 +139,27 @@ builder.Services.AddCors(options =>
     });
 });
 
+var rawRedisUrl = Environment.GetEnvironmentVariable("REDIS_URL")
+    ?? builder.Configuration["Redis:ConnectionString"]
+    ?? "localhost:6379";
+var redisConnectionString = rawRedisUrl;
+if (rawRedisUrl.StartsWith("redis://") || rawRedisUrl.StartsWith("rediss://"))
+{
+    var uri = new Uri(rawRedisUrl);
+    var password = uri.UserInfo.Contains(':') ? uri.UserInfo.Split(':')[1] : uri.UserInfo;
+    redisConnectionString = $"{uri.Host}:{uri.Port},password={password},abortConnect=false,ssl={rawRedisUrl.StartsWith("rediss://")}";
+}
+var redisInstanceName = builder.Configuration["Redis:InstanceName"] ?? "Warsha:";
+
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = redisConnectionString;
+    options.InstanceName = redisInstanceName;
+});
+builder.Services.AddSingleton<IConnectionMultiplexer>(
+    ConnectionMultiplexer.Connect(redisConnectionString));
+builder.Services.AddSingleton<ICacheService, RedisCacheService>();
+
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IJwtService, JwtService>();
@@ -162,6 +184,7 @@ using (var scope = app.Services.CreateScope())
 
 app.UseMiddleware<Warsha.API.API.Middleware.SecurityHeadersMiddleware>();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.UseMiddleware<IdempotencyMiddleware>();
 app.UseHttpsRedirection();
 app.UseCors();
 app.UseRateLimiter();
