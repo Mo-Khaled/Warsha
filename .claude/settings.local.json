@@ -135,7 +135,15 @@
       "PowerShell($env:PATH = \"$env:USERPROFILE\\\\.dotnet\\\\tools;$env:PATH\"; dotnet-ef migrations add AddOtherOptions --project Warsha.API.Infrastructure --startup-project Warsha.API.API)",
       "PowerShell($env:PATH = \"$env:USERPROFILE\\\\.dotnet\\\\tools;$env:PATH\"; Set-Location \"d:\\\\Warsha\\\\Warsha.API\"; dotnet-ef migrations add AddOtherOptions --project Warsha.API.Infrastructure --startup-project Warsha.API.API)",
       "Bash(dotnet add *)",
-      "WebSearch"
+      "WebSearch",
+      "Bash(redis-cli ping *)",
+      "PowerShell(try { $tcp = New-Object System.Net.Sockets.TcpClient; $tcp.Connect\\(\"localhost\", 6379\\); Write-Output \"Redis is running on localhost:6379\"; $tcp.Close\\(\\) } catch { Write-Output \"Redis is NOT running locally\" })",
+      "Bash(REDIS_URL=\"redis://default:NejaGGwVLJKsZjcJwRVrFynkGviMijgd@acela.proxy.rlwy.net:40056\" dotnet run --urls \"http://localhost:5111\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5111/api/lookup/brands)",
+      "Bash(dotnet new *)",
+      "Bash(dotnet test *)",
+      "Bash(dotnet restore *)",
+      "Bash(dotnet list *)"
     ]
   }
 }

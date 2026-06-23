@@ -83,15 +83,9 @@ public class ReviewController : ControllerBase
     [HttpGet("workshop/{workshopId}")]
     public async Task<ActionResult<List<ReviewDto>>> WorkshopReviews(Guid workshopId)
     {
-        var cacheKey = $"review:workshop:{workshopId}";
-        var cached = await _cache.GetAsync<List<ReviewDto>>(cacheKey);
-        if (cached is not null) return Ok(cached);
-
-        var reviews = await ReviewQuery()
-            .Where(r => r.WorkshopId == workshopId)
-            .ToListAsync();
-
-        await _cache.SetAsync(cacheKey, reviews, TimeSpan.FromMinutes(5));
+        var reviews = await _cache.GetOrSetAsync($"review:workshop:{workshopId}",
+            () => ReviewQuery().Where(r => r.WorkshopId == workshopId).ToListAsync(),
+            TimeSpan.FromMinutes(5));
         return Ok(reviews);
     }
 

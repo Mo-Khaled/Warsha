@@ -1,0 +1,9 @@
+D:\Warsha\Warsha.API\Warsha.API.Tests\bin\Debug\net10.0\.msCoverageSourceRootsMapping_Warsha.API.Tests
+D:\Warsha\Warsha.API\Warsha.API.Tests\bin\Debug\net10.0\CoverletSourceRootsMapping_Warsha.API.Tests
+D:\Warsha\Warsha.API\Warsha.API.Tests\obj\Debug\net10.0\Warsha.API.Tests.csproj.AssemblyReference.cache
+D:\Warsha\Warsha.API\Warsha.API.Tests\obj\Debug\net10.0\MvcTestingAppManifest.json
+D:\Warsha\Warsha.API\Warsha.API.Tests\obj\Debug\net10.0\Warsha.API.Tests.GeneratedMSBuildEditorConfig.editorconfig
+D:\Warsha\Warsha.API\Warsha.API.Tests\obj\Debug\net10.0\Warsha.API.Tests.AssemblyInfoInputs.cache
+D:\Warsha\Warsha.API\Warsha.API.Tests\obj\Debug\net10.0\Warsha.API.Tests.AssemblyInfo.cs
+D:\Warsha\Warsha.API\Warsha.API.Tests\obj\Debug\net10.0\Warsha.API.Tests.csproj.CoreCompileInputs.cache
+D:\Warsha\Warsha.API\Warsha.API.Tests\obj\Debug\net10.0\Warsha.API.Tests.sourcelink.json

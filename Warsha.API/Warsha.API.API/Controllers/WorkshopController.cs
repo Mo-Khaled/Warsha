@@ -67,13 +67,9 @@ public class WorkshopController : ControllerBase
     [HttpGet("{id}")]
     public async Task<ActionResult<WorkshopDto>> GetWorkshop(Guid id)
     {
-        var cacheKey = $"workshop:detail:{id}";
-        var cached = await _cache.GetAsync<WorkshopDto>(cacheKey);
-        if (cached is not null) return Ok(cached);
-
-        var dto = await GetWorkshopDto(id);
-        await _cache.SetAsync(cacheKey, dto, WorkshopCacheDuration);
-        return Ok(dto);
+        var result = await _cache.GetOrSetAsync($"workshop:detail:{id}",
+            () => GetWorkshopDto(id), WorkshopCacheDuration);
+        return Ok(result);
     }
 
     [HttpGet("my")]

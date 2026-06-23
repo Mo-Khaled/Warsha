@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using StackExchange.Redis;
 using Warsha.API.API.Middleware;
 using Warsha.API.Application.Interfaces;
@@ -156,9 +157,25 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.Configuration = redisConnectionString;
     options.InstanceName = redisInstanceName;
 });
-builder.Services.AddSingleton<IConnectionMultiplexer>(
-    ConnectionMultiplexer.Connect(redisConnectionString));
+builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
+{
+    var logger = sp.GetRequiredService<ILogger<Program>>();
+    try
+    {
+        return ConnectionMultiplexer.Connect(redisConnectionString);
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Failed to connect to Redis at startup, retrying with abortConnect=false");
+        var config = ConfigurationOptions.Parse(redisConnectionString);
+        config.AbortOnConnectFail = false;
+        return ConnectionMultiplexer.Connect(config);
+    }
+});
 builder.Services.AddSingleton<ICacheService, RedisCacheService>();
+
+builder.Services.AddHealthChecks()
+    .AddRedis(redisConnectionString, name: "redis", tags: new[] { "ready" });
 
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -192,5 +209,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<Warsha.API.API.Middleware.TenantMiddleware>();
 app.MapControllers();
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready")
+});
 
 app.Run();
