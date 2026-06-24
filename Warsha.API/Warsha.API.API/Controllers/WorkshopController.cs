@@ -128,17 +128,23 @@ public class WorkshopController : ControllerBase
                 w.WorkshopServices.Any(ws => ws.Service.Name.Contains(query)));
         }
 
-        var result = await workshops.Select(w => new WorkshopDto
-        {
-            Id = w.Id, OwnerId = w.OwnerId, OwnerName = w.Owner.FullName,
-            Name = w.Name, Description = w.Description, Phone = w.Phone,
-            Address = w.Address, Latitude = w.Latitude, Longitude = w.Longitude,
-            RatingAverage = w.RatingAverage, ReviewCount = w.ReviewCount,
-            ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive, IsOpen = w.IsOpen,
-            Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
-            Photos = w.Photos.Select(p => p.Url).ToList(),
-            CreatedAt = w.CreatedAt
-        }).ToListAsync();
+        var result = await workshops
+            .OrderByDescending(w => w.Owner.Subscriptions
+                .Any(s => s.Status == SubscriptionStatus.ACTIVE && s.Plan.AllowPriorityListing && s.EndDate > DateTime.UtcNow))
+            .ThenByDescending(w => w.RatingAverage)
+            .Select(w => new WorkshopDto
+            {
+                Id = w.Id, OwnerId = w.OwnerId, OwnerName = w.Owner.FullName,
+                Name = w.Name, Description = w.Description, Phone = w.Phone,
+                Address = w.Address, Latitude = w.Latitude, Longitude = w.Longitude,
+                RatingAverage = w.RatingAverage, ReviewCount = w.ReviewCount,
+                ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive, IsOpen = w.IsOpen,
+                Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
+                Photos = w.Photos.Select(p => p.Url).ToList(),
+                CreatedAt = w.CreatedAt,
+                IsPremium = w.Owner.Subscriptions.Any(s => s.Status == SubscriptionStatus.ACTIVE && s.EndDate > DateTime.UtcNow && s.Plan.Tier == SubscriptionTier.PREMIUM),
+                IsFeatured = w.Owner.Subscriptions.Any(s => s.Status == SubscriptionStatus.ACTIVE && s.EndDate > DateTime.UtcNow && s.Plan.AllowFeaturedBadge)
+            }).ToListAsync();
 
         await _cache.SetAsync(cacheKey, result, TimeSpan.FromMinutes(3));
         return Ok(result);

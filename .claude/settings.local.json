@@ -143,7 +143,10 @@
       "Bash(dotnet new *)",
       "Bash(dotnet test *)",
       "Bash(dotnet restore *)",
-      "Bash(dotnet list *)"
+      "Bash(dotnet list *)",
+      "Bash('C:\\\\Users\\\\Mohamed Khaled/.dotnet/tools/dotnet-ef' migrations add AddSubscriptionPaymentSystem --project Warsha.API.Infrastructure --startup-project Warsha.API.API)",
+      "PowerShell(dotnet ef migrations add AddSubscriptionPaymentSystem --project \"D:\\\\Warsha\\\\Warsha.API\\\\Warsha.API.Infrastructure\" --startup-project \"D:\\\\Warsha\\\\Warsha.API\\\\Warsha.API.API\")",
+      "PowerShell(& \"C:\\\\Users\\\\Mohamed Khaled\\\\.dotnet\\\\tools\\\\dotnet-ef.exe\" migrations add AddSubscriptionPaymentSystem --project \"D:\\\\Warsha\\\\Warsha.API\\\\Warsha.API.Infrastructure\" --startup-project \"D:\\\\Warsha\\\\Warsha.API\\\\Warsha.API.API\")"
     ]
   }
 }

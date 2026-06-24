@@ -263,3 +263,11 @@ D:\Warsha\Warsha.API\Warsha.API.API\bin\Debug\net8.0\Microsoft.Extensions.Cachin
 D:\Warsha\Warsha.API\Warsha.API.API\bin\Debug\net8.0\Pipelines.Sockets.Unofficial.dll
 D:\Warsha\Warsha.API\Warsha.API.API\bin\Debug\net8.0\StackExchange.Redis.dll
 D:\Warsha\Warsha.API\Warsha.API.API\bin\Debug\net8.0\HealthChecks.Redis.dll
+D:\Warsha\Warsha.API\Warsha.API.API\bin\Debug\net8.0\Microsoft.Extensions.Diagnostics.dll
+D:\Warsha\Warsha.API\Warsha.API.API\bin\Debug\net8.0\Microsoft.Extensions.Diagnostics.Abstractions.dll
+D:\Warsha\Warsha.API\Warsha.API.API\bin\Debug\net8.0\Microsoft.Extensions.Hosting.Abstractions.dll
+D:\Warsha\Warsha.API\Warsha.API.API\bin\Debug\net8.0\Microsoft.Extensions.Http.dll
+D:\Warsha\Warsha.API\Warsha.API.API\bin\Debug\net8.0\Newtonsoft.Json.dll
+D:\Warsha\Warsha.API\Warsha.API.API\bin\Debug\net8.0\Stripe.net.dll
+D:\Warsha\Warsha.API\Warsha.API.API\bin\Debug\net8.0\System.Configuration.ConfigurationManager.dll
+D:\Warsha\Warsha.API\Warsha.API.API\bin\Debug\net8.0\System.Security.Cryptography.ProtectedData.dll

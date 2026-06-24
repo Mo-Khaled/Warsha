@@ -679,6 +679,126 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Warsha.API.Domain.Entities.PaymentMethod", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CardBrand")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("CardLast4")
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Gateway")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("GatewayCustomerId")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("GatewayPaymentMethodId")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "IsDefault");
+
+                    b.ToTable("payment_methods", (string)null);
+                });
+
+            modelBuilder.Entity("Warsha.API.Domain.Entities.PaymentTransaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("AmountEgp")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("AmountUsd")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("FailureReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Gateway")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("GatewayOrderId")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("GatewayTransactionId")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserSubscriptionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("WebhookPayload")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserSubscriptionId");
+
+                    b.HasIndex("Gateway", "GatewayTransactionId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "Status");
+
+                    b.ToTable("payment_transactions", (string)null);
+                });
+
             modelBuilder.Entity("Warsha.API.Domain.Entities.Reminder", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1325,6 +1445,175 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Warsha.API.Domain.Entities.SubscriptionPlan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("AllowAdvancedAnalytics")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("AllowDataExport")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("AllowFeaturedBadge")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("AllowPhotoUpload")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("AllowPriorityListing")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("MaxActiveBookings")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MaxAiMessagesPerDay")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MaxVehicles")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("MonthlyPriceEgp")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("MonthlyPriceUsd")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("TargetRole")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Tier")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("YearlyPriceEgp")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("YearlyPriceUsd")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("subscription_plans", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("a0000000-0000-0000-0000-000000000001"),
+                            AllowAdvancedAnalytics = false,
+                            AllowDataExport = false,
+                            AllowFeaturedBadge = false,
+                            AllowPhotoUpload = false,
+                            AllowPriorityListing = false,
+                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Basic free plan for customers",
+                            IsActive = true,
+                            MaxActiveBookings = 2147483647,
+                            MaxAiMessagesPerDay = 5,
+                            MaxVehicles = 1,
+                            MonthlyPriceEgp = 0m,
+                            MonthlyPriceUsd = 0m,
+                            Name = "Customer Free",
+                            TargetRole = "CUSTOMER",
+                            Tier = "FREE",
+                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            YearlyPriceEgp = 0m,
+                            YearlyPriceUsd = 0m
+                        },
+                        new
+                        {
+                            Id = new Guid("a0000000-0000-0000-0000-000000000002"),
+                            AllowAdvancedAnalytics = false,
+                            AllowDataExport = true,
+                            AllowFeaturedBadge = false,
+                            AllowPhotoUpload = true,
+                            AllowPriorityListing = false,
+                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Unlock unlimited vehicles, AI chat, photo uploads, and data export",
+                            IsActive = true,
+                            MaxActiveBookings = 2147483647,
+                            MaxAiMessagesPerDay = 2147483647,
+                            MaxVehicles = 2147483647,
+                            MonthlyPriceEgp = 49.99m,
+                            MonthlyPriceUsd = 4.99m,
+                            Name = "Customer Premium",
+                            TargetRole = "CUSTOMER",
+                            Tier = "PREMIUM",
+                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            YearlyPriceEgp = 479.99m,
+                            YearlyPriceUsd = 47.99m
+                        },
+                        new
+                        {
+                            Id = new Guid("a0000000-0000-0000-0000-000000000003"),
+                            AllowAdvancedAnalytics = false,
+                            AllowDataExport = false,
+                            AllowFeaturedBadge = false,
+                            AllowPhotoUpload = false,
+                            AllowPriorityListing = false,
+                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Basic free plan for workshop owners",
+                            IsActive = true,
+                            MaxActiveBookings = 10,
+                            MaxAiMessagesPerDay = 5,
+                            MaxVehicles = 2147483647,
+                            MonthlyPriceEgp = 0m,
+                            MonthlyPriceUsd = 0m,
+                            Name = "Workshop Free",
+                            TargetRole = "WORKSHOP_OWNER",
+                            Tier = "FREE",
+                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            YearlyPriceEgp = 0m,
+                            YearlyPriceUsd = 0m
+                        },
+                        new
+                        {
+                            Id = new Guid("a0000000-0000-0000-0000-000000000004"),
+                            AllowAdvancedAnalytics = true,
+                            AllowDataExport = true,
+                            AllowFeaturedBadge = true,
+                            AllowPhotoUpload = true,
+                            AllowPriorityListing = true,
+                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Priority listing, advanced analytics, unlimited bookings, featured badge, and data export",
+                            IsActive = true,
+                            MaxActiveBookings = 2147483647,
+                            MaxAiMessagesPerDay = 2147483647,
+                            MaxVehicles = 2147483647,
+                            MonthlyPriceEgp = 149.99m,
+                            MonthlyPriceUsd = 14.99m,
+                            Name = "Workshop Premium",
+                            TargetRole = "WORKSHOP_OWNER",
+                            Tier = "PREMIUM",
+                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            YearlyPriceEgp = 1439.99m,
+                            YearlyPriceUsd = 143.99m
+                        });
+                });
+
             modelBuilder.Entity("Warsha.API.Domain.Entities.TransmissionType", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1599,6 +1888,63 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("user_sessions", (string)null);
+                });
+
+            modelBuilder.Entity("Warsha.API.Domain.Entities.UserSubscription", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("AutoRenew")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("BillingCycle")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Gateway")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("GatewaySubscriptionId")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid>("PlanId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlanId");
+
+                    b.HasIndex("UserId", "Status");
+
+                    b.ToTable("user_subscriptions", (string)null);
                 });
 
             modelBuilder.Entity("Warsha.API.Domain.Entities.Vehicle", b =>
@@ -3388,6 +3734,36 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Warsha.API.Domain.Entities.PaymentMethod", b =>
+                {
+                    b.HasOne("Warsha.API.Domain.Entities.User", "User")
+                        .WithMany("PaymentMethods")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Warsha.API.Domain.Entities.PaymentTransaction", b =>
+                {
+                    b.HasOne("Warsha.API.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Warsha.API.Domain.Entities.UserSubscription", "Subscription")
+                        .WithMany("Transactions")
+                        .HasForeignKey("UserSubscriptionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Subscription");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Warsha.API.Domain.Entities.Reminder", b =>
                 {
                     b.HasOne("Warsha.API.Domain.Entities.ReminderType", "ReminderType")
@@ -3493,6 +3869,25 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Warsha.API.Domain.Entities.UserSubscription", b =>
+                {
+                    b.HasOne("Warsha.API.Domain.Entities.SubscriptionPlan", "Plan")
+                        .WithMany("Subscriptions")
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Warsha.API.Domain.Entities.User", "User")
+                        .WithMany("Subscriptions")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Plan");
 
                     b.Navigation("User");
                 });
@@ -3688,6 +4083,11 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Navigation("Services");
                 });
 
+            modelBuilder.Entity("Warsha.API.Domain.Entities.SubscriptionPlan", b =>
+                {
+                    b.Navigation("Subscriptions");
+                });
+
             modelBuilder.Entity("Warsha.API.Domain.Entities.User", b =>
                 {
                     b.Navigation("AiConversations");
@@ -3696,15 +4096,24 @@ namespace Warsha.API.Infrastructure.Data.Migrations
 
                     b.Navigation("Notifications");
 
+                    b.Navigation("PaymentMethods");
+
                     b.Navigation("Preference");
 
                     b.Navigation("Reviews");
 
                     b.Navigation("Sessions");
 
+                    b.Navigation("Subscriptions");
+
                     b.Navigation("Vehicles");
 
                     b.Navigation("Workshop");
+                });
+
+            modelBuilder.Entity("Warsha.API.Domain.Entities.UserSubscription", b =>
+                {
+                    b.Navigation("Transactions");
                 });
 
             modelBuilder.Entity("Warsha.API.Domain.Entities.Vehicle", b =>

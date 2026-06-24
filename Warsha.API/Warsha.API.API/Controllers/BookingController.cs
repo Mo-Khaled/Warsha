@@ -16,11 +16,13 @@ public class BookingController : ControllerBase
 {
     private readonly WarshaDbContext _context;
     private readonly ICurrentUserService _currentUser;
+    private readonly IFeatureGateService _featureGate;
 
-    public BookingController(WarshaDbContext context, ICurrentUserService currentUser)
+    public BookingController(WarshaDbContext context, ICurrentUserService currentUser, IFeatureGateService featureGate)
     {
         _context = context;
         _currentUser = currentUser;
+        _featureGate = featureGate;
     }
 
     [HttpPost]
@@ -115,6 +117,9 @@ public class BookingController : ControllerBase
     [Authorize(Roles = "WORKSHOP_OWNER")]
     public async Task<IActionResult> Confirm(Guid id)
     {
+        if (!await _featureGate.CanAcceptBookingAsync(_currentUser.UserId))
+            throw new InvalidOperationException("Active booking limit reached. Upgrade to Premium for unlimited bookings.");
+
         var booking = await GetBookingForWorkshopOwner(id);
         if (booking.Status != BookingStatus.PENDING)
             throw new InvalidOperationException("Only pending bookings can be confirmed.");

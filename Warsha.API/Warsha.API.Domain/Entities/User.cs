@@ -27,4 +27,6 @@ public class User : BaseEntity
     public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
     public ICollection<AiConversation> AiConversations { get; set; } = new List<AiConversation>();
     public ICollection<Review> Reviews { get; set; } = new List<Review>();
+    public ICollection<UserSubscription> Subscriptions { get; set; } = new List<UserSubscription>();
+    public ICollection<PaymentMethod> PaymentMethods { get; set; } = new List<PaymentMethod>();
 }

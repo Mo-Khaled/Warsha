@@ -20,6 +20,8 @@ public class WorkshopDto
     public List<string> Photos { get; set; } = new();
     public List<WorkingHoursDto> WorkingHours { get; set; } = new();
     public DateTime CreatedAt { get; set; }
+    public bool IsPremium { get; set; }
+    public bool IsFeatured { get; set; }
 }
 
 public class WorkingHoursDto

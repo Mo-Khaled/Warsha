@@ -16,24 +16,23 @@ public class AiController : ControllerBase
 {
     private readonly WarshaDbContext _context;
     private readonly ICurrentUserService _currentUser;
+    private readonly IFeatureGateService _featureGate;
 
-    public AiController(WarshaDbContext context, ICurrentUserService currentUser)
+    public AiController(WarshaDbContext context, ICurrentUserService currentUser, IFeatureGateService featureGate)
     {
         _context = context;
         _currentUser = currentUser;
+        _featureGate = featureGate;
     }
 
     [HttpPost("ask")]
     public async Task<ActionResult<AiResponseDto>> Ask([FromBody] AskAiRequest request)
     {
-        var today = DateTime.UtcNow.Date;
-        var dailyCount = await _context.AiMessages
-            .CountAsync(m => m.Conversation.UserId == _currentUser.UserId
-                && m.Role == AiMessageRole.USER
-                && m.CreatedAt >= today);
-
-        if (dailyCount >= 50)
-            throw new InvalidOperationException("Daily AI request limit reached (50/day).");
+        if (!await _featureGate.CanUseAiChatAsync(_currentUser.UserId))
+        {
+            var remaining = await _featureGate.GetRemainingAiMessagesAsync(_currentUser.UserId);
+            throw new InvalidOperationException($"Daily AI message limit reached ({remaining} remaining). Upgrade to Premium for unlimited access.");
+        }
 
         var conversation = new AiConversation
         {

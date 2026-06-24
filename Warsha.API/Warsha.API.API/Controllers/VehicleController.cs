@@ -16,16 +16,21 @@ public class VehicleController : ControllerBase
 {
     private readonly WarshaDbContext _context;
     private readonly ICurrentUserService _currentUser;
+    private readonly IFeatureGateService _featureGate;
 
-    public VehicleController(WarshaDbContext context, ICurrentUserService currentUser)
+    public VehicleController(WarshaDbContext context, ICurrentUserService currentUser, IFeatureGateService featureGate)
     {
         _context = context;
         _currentUser = currentUser;
+        _featureGate = featureGate;
     }
 
     [HttpPost]
     public async Task<ActionResult<VehicleDto>> Create([FromBody] CreateVehicleRequest request)
     {
+        if (!await _featureGate.CanAddVehicleAsync(_currentUser.UserId))
+            throw new InvalidOperationException("Vehicle limit reached. Upgrade to Premium for unlimited vehicles.");
+
         var model = await _context.VehicleModels.FindAsync(request.ModelId)
             ?? throw new InvalidOperationException("Invalid model.");
 

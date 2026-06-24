@@ -185,6 +185,17 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<Warsha.API.Infrastructure.Services.IAuditService, Warsha.API.Infrastructure.Services.AuditService>();
 
+// Payment & Subscription
+builder.Services.AddHttpClient("Paymob", c => c.BaseAddress = new Uri(builder.Configuration["Paymob:BaseUrl"] ?? "https://accept.paymob.com/api"));
+builder.Services.AddHttpClient("Fawry", c => c.BaseAddress = new Uri(builder.Configuration["Fawry:BaseUrl"] ?? "https://atfawry.fawrystaging.com"));
+builder.Services.AddScoped<Warsha.API.Application.Interfaces.IPaymentGatewayService, Warsha.API.Infrastructure.Services.Payment.StripePaymentService>();
+builder.Services.AddScoped<Warsha.API.Application.Interfaces.IPaymentGatewayService, Warsha.API.Infrastructure.Services.Payment.PaymobPaymentService>();
+builder.Services.AddScoped<Warsha.API.Application.Interfaces.IPaymentGatewayService, Warsha.API.Infrastructure.Services.Payment.FawryPaymentService>();
+builder.Services.AddScoped<Warsha.API.Infrastructure.Services.Payment.PaymentGatewayFactory>();
+builder.Services.AddScoped<Warsha.API.Application.Interfaces.ISubscriptionService, Warsha.API.Infrastructure.Services.SubscriptionService>();
+builder.Services.AddScoped<Warsha.API.Application.Interfaces.IFeatureGateService, Warsha.API.Infrastructure.Services.FeatureGateService>();
+builder.Services.AddHostedService<Warsha.API.Infrastructure.Services.SubscriptionBackgroundService>();
+
 var app = builder.Build();
 
 if (enableSwagger)

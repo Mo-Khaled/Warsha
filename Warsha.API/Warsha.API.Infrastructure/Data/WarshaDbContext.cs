@@ -55,6 +55,11 @@ public class WarshaDbContext : DbContext
 
     public DbSet<EmailOtp> EmailOtps => Set<EmailOtp>();
 
+    public DbSet<SubscriptionPlan> SubscriptionPlans => Set<SubscriptionPlan>();
+    public DbSet<UserSubscription> UserSubscriptions => Set<UserSubscription>();
+    public DbSet<PaymentTransaction> PaymentTransactions => Set<PaymentTransaction>();
+    public DbSet<PaymentMethod> PaymentMethods => Set<PaymentMethod>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -75,6 +80,12 @@ public class WarshaDbContext : DbContext
 
         modelBuilder.Entity<EmailOtp>()
             .HasQueryFilter(o => _currentUserId == Guid.Empty || o.UserId == _currentUserId);
+
+        modelBuilder.Entity<UserSubscription>()
+            .HasQueryFilter(s => _currentUserId == Guid.Empty || s.UserId == _currentUserId);
+
+        modelBuilder.Entity<PaymentMethod>()
+            .HasQueryFilter(pm => _currentUserId == Guid.Empty || pm.UserId == _currentUserId);
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
