@@ -29,7 +29,7 @@ public class TenantMiddleware
             dbContext.SetCurrentUser(userId);
 
             await dbContext.Database.ExecuteSqlRawAsync(
-                "SET LOCAL app.current_user_id = {0}", userIdClaim);
+                string.Concat("SET LOCAL app.current_user_id = '", userId.ToString(), "'"));
         }
 
         await _next(context);
