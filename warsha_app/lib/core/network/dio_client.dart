@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:warsha_app/core/constants/api_constants.dart';
 import 'package:warsha_app/core/constants/app_constants.dart';
 import 'package:warsha_app/core/network/auth_interceptor.dart';
@@ -24,7 +25,7 @@ class DioClient {
     dio.interceptors.addAll([
       AuthInterceptor(dio: dio, secureStorage: secureStorage),
       ErrorInterceptor(),
-      LogInterceptor(requestBody: true, responseBody: true),
+      if (kDebugMode) LogInterceptor(requestBody: true, responseBody: true),
     ]);
   }
 }

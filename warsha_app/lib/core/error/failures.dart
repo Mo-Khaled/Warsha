@@ -20,6 +20,10 @@ class NetworkFailure extends Failure {
   const NetworkFailure([super.message = 'No internet connection']);
 }
 
+class NotFoundFailure extends Failure {
+  const NotFoundFailure([super.message = 'Not found']);
+}
+
 class CacheFailure extends Failure {
   const CacheFailure([super.message = 'Cache error']);
 }

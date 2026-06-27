@@ -1,7 +1,14 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:warsha_app/core/models/user_model.dart';
+import 'package:warsha_app/core/storage/secure_storage.dart';
+import 'package:warsha_app/features/auth/data/models/login_request_model.dart';
+import 'package:warsha_app/features/auth/data/models/register_request_model.dart';
+import 'package:warsha_app/features/auth/data/models/verify_otp_request_model.dart';
+import 'package:warsha_app/features/auth/data/repositories/auth_repository_impl.dart';
 
-// Events
+// ── Events ──────────────────────────────────────────────────────────────
+
 abstract class AuthEvent extends Equatable {
   const AuthEvent();
   @override
@@ -33,9 +40,25 @@ class RegisterRequested extends AuthEvent {
   List<Object?> get props => [fullName, email, password, role];
 }
 
+class VerifyOtpRequested extends AuthEvent {
+  final String email;
+  final String otp;
+  const VerifyOtpRequested({required this.email, required this.otp});
+  @override
+  List<Object?> get props => [email, otp];
+}
+
+class ResendOtpRequested extends AuthEvent {
+  final String email;
+  const ResendOtpRequested({required this.email});
+  @override
+  List<Object?> get props => [email];
+}
+
 class LogoutRequested extends AuthEvent {}
 
-// States
+// ── States ──────────────────────────────────────────────────────────────
+
 abstract class AuthState extends Equatable {
   const AuthState();
   @override
@@ -55,6 +78,13 @@ class Authenticated extends AuthState {
 
 class Unauthenticated extends AuthState {}
 
+class OtpRequired extends AuthState {
+  final String email;
+  const OtpRequired(this.email);
+  @override
+  List<Object?> get props => [email];
+}
+
 class AuthError extends AuthState {
   final String message;
   const AuthError(this.message);
@@ -62,7 +92,8 @@ class AuthError extends AuthState {
   List<Object?> get props => [message];
 }
 
-// Simple user model for auth state
+// ── Auth User (lightweight model for state) ─────────────────────────────
+
 class AuthUser extends Equatable {
   final String id;
   final String email;
@@ -76,18 +107,133 @@ class AuthUser extends Equatable {
     required this.role,
   });
 
+  factory AuthUser.fromUserModel(UserModel model) => AuthUser(
+        id: model.id,
+        email: model.email,
+        fullName: model.fullName,
+        role: model.role,
+      );
+
   @override
   List<Object?> get props => [id, email, fullName, role];
 }
 
-// Bloc (stub — full implementation in Phase 2)
+// ── Bloc ────────────────────────────────────────────────────────────────
+
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  AuthBloc() : super(AuthInitial()) {
-    on<AuthCheckRequested>((event, emit) {
+  final AuthRepository _authRepository;
+  final SecureStorage _secureStorage;
+
+  AuthBloc({
+    required AuthRepository authRepository,
+    required SecureStorage secureStorage,
+  })  : _authRepository = authRepository,
+        _secureStorage = secureStorage,
+        super(AuthInitial()) {
+    on<AuthCheckRequested>(_onAuthCheck);
+    on<LoginRequested>(_onLogin);
+    on<RegisterRequested>(_onRegister);
+    on<VerifyOtpRequested>(_onVerifyOtp);
+    on<ResendOtpRequested>(_onResendOtp);
+    on<LogoutRequested>(_onLogout);
+  }
+
+  Future<void> _onAuthCheck(
+    AuthCheckRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    final token = await _secureStorage.getAccessToken();
+    if (token == null) {
       emit(Unauthenticated());
-    });
-    on<LogoutRequested>((event, emit) {
-      emit(Unauthenticated());
-    });
+      return;
+    }
+    final result = await _authRepository.getMe();
+    await result.fold(
+      (_) async {
+        await _secureStorage.clearAll();
+        emit(Unauthenticated());
+      },
+      (user) async => emit(Authenticated(AuthUser.fromUserModel(user))),
+    );
+  }
+
+  Future<void> _onLogin(
+    LoginRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    final result = await _authRepository.login(
+      LoginRequestModel(email: event.email, password: event.password),
+    );
+    await result.fold(
+      (failure) async => emit(AuthError(failure.message)),
+      (authResponse) async {
+        await _secureStorage.saveAccessToken(authResponse.accessToken);
+        await _secureStorage.saveRefreshToken(authResponse.refreshToken);
+        await _secureStorage.saveUserRole(authResponse.user.role);
+        emit(Authenticated(AuthUser.fromUserModel(authResponse.user)));
+      },
+    );
+  }
+
+  Future<void> _onRegister(
+    RegisterRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    final result = await _authRepository.register(
+      RegisterRequestModel(
+        fullName: event.fullName,
+        email: event.email,
+        password: event.password,
+        phone: null,
+      ),
+    );
+    result.fold(
+      (failure) => emit(AuthError(failure.message)),
+      (_) => emit(OtpRequired(event.email)),
+    );
+  }
+
+  Future<void> _onVerifyOtp(
+    VerifyOtpRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    final result = await _authRepository.verifyOtp(
+      VerifyOtpRequestModel(email: event.email, otp: event.otp),
+    );
+    await result.fold(
+      (failure) async => emit(AuthError(failure.message)),
+      (authResponse) async {
+        await _secureStorage.saveAccessToken(authResponse.accessToken);
+        await _secureStorage.saveRefreshToken(authResponse.refreshToken);
+        await _secureStorage.saveUserRole(authResponse.user.role);
+        emit(Authenticated(AuthUser.fromUserModel(authResponse.user)));
+      },
+    );
+  }
+
+  Future<void> _onResendOtp(
+    ResendOtpRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    final result = await _authRepository.resendOtp(event.email);
+    result.fold(
+      (failure) => emit(AuthError(failure.message)),
+      (_) {},
+    );
+  }
+
+  Future<void> _onLogout(
+    LogoutRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    final refreshToken = await _secureStorage.getRefreshToken();
+    if (refreshToken != null) {
+      await _authRepository.logout(refreshToken);
+    }
+    await _secureStorage.clearAll();
+    emit(Unauthenticated());
   }
 }

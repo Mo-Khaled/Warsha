@@ -1,0 +1,56 @@
+import 'package:json_annotation/json_annotation.dart';
+
+part 'lookup_model.g.dart';
+
+@JsonSerializable()
+class LookupModel {
+  final String id;
+  final String name;
+
+  const LookupModel({required this.id, required this.name});
+
+  factory LookupModel.fromJson(Map<String, dynamic> json) =>
+      _$LookupModelFromJson(json);
+
+  Map<String, dynamic> toJson() => _$LookupModelToJson(this);
+}
+
+@JsonSerializable()
+class VehicleModelLookup {
+  final String id;
+  final String brandId;
+  final String name;
+
+  const VehicleModelLookup({
+    required this.id,
+    required this.brandId,
+    required this.name,
+  });
+
+  factory VehicleModelLookup.fromJson(Map<String, dynamic> json) =>
+      _$VehicleModelLookupFromJson(json);
+
+  Map<String, dynamic> toJson() => _$VehicleModelLookupToJson(this);
+}
+
+@JsonSerializable()
+class ServiceModel {
+  final String id;
+  final String? categoryId;
+  final String? categoryName;
+  final String name;
+  final String? description;
+
+  const ServiceModel({
+    required this.id,
+    this.categoryId,
+    this.categoryName,
+    required this.name,
+    this.description,
+  });
+
+  factory ServiceModel.fromJson(Map<String, dynamic> json) =>
+      _$ServiceModelFromJson(json);
+
+  Map<String, dynamic> toJson() => _$ServiceModelToJson(this);
+}

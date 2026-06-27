@@ -1,0 +1,70 @@
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:warsha_app/core/models/user_model.dart';
+import 'package:warsha_app/features/user/data/models/update_profile_request_model.dart';
+import 'package:warsha_app/features/user/data/repositories/user_repository_impl.dart';
+
+// ── States ──
+
+abstract class UserState extends Equatable {
+  const UserState();
+  @override
+  List<Object?> get props => [];
+}
+
+class UserInitial extends UserState {}
+
+class UserLoading extends UserState {}
+
+class UserLoaded extends UserState {
+  final UserModel user;
+  const UserLoaded(this.user);
+  @override
+  List<Object?> get props => [user];
+}
+
+class UserError extends UserState {
+  final String message;
+  const UserError(this.message);
+  @override
+  List<Object?> get props => [message];
+}
+
+// ── Cubit ──
+
+class UserCubit extends Cubit<UserState> {
+  final UserRepository _userRepository;
+
+  UserCubit({required UserRepository userRepository})
+      : _userRepository = userRepository,
+        super(UserInitial());
+
+  Future<void> loadUser() async {
+    emit(UserLoading());
+    final result = await _userRepository.getMe();
+    result.fold(
+      (failure) => emit(UserError(failure.message)),
+      (user) => emit(UserLoaded(user)),
+    );
+  }
+
+  Future<void> updateProfile({String? fullName, String? profileImage}) async {
+    emit(UserLoading());
+    final result = await _userRepository.updateProfile(
+      UpdateProfileRequestModel(fullName: fullName, profileImage: profileImage),
+    );
+    result.fold(
+      (failure) => emit(UserError(failure.message)),
+      (user) => emit(UserLoaded(user)),
+    );
+  }
+
+  Future<void> deleteAccount() async {
+    emit(UserLoading());
+    final result = await _userRepository.deleteAccount();
+    result.fold(
+      (failure) => emit(UserError(failure.message)),
+      (_) => emit(UserInitial()),
+    );
+  }
+}

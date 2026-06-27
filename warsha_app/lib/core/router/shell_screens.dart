@@ -121,3 +121,63 @@ class WorkshopShellScreen extends StatelessWidget {
     }
   }
 }
+
+class AdminShellScreen extends StatelessWidget {
+  final Widget child;
+  const AdminShellScreen({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: child,
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex(context),
+        onTap: (i) => _onTap(context, i),
+        type: BottomNavigationBarType.fixed,
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.dashboard_outlined),
+            activeIcon: Icon(Icons.dashboard),
+            label: 'Dashboard',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.people_outline),
+            activeIcon: Icon(Icons.people),
+            label: 'Users',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.store_outlined),
+            activeIcon: Icon(Icons.store),
+            label: 'Workshops',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.tune_outlined),
+            activeIcon: Icon(Icons.tune),
+            label: 'Lookups',
+          ),
+        ],
+      ),
+    );
+  }
+
+  int _currentIndex(BuildContext context) {
+    final location = GoRouterState.of(context).matchedLocation;
+    if (location.startsWith('/admin/users')) return 1;
+    if (location.startsWith('/admin/workshops')) return 2;
+    if (location.startsWith('/admin/lookups')) return 3;
+    return 0;
+  }
+
+  void _onTap(BuildContext context, int index) {
+    switch (index) {
+      case 0:
+        context.go('/admin/home');
+      case 1:
+        context.go('/admin/users');
+      case 2:
+        context.go('/admin/workshops');
+      case 3:
+        context.go('/admin/lookups');
+    }
+  }
+}
