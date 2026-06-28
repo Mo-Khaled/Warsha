@@ -4,13 +4,14 @@ part 'dashboard_model.g.dart';
 
 @JsonSerializable()
 class CustomerDashboardModel {
-  final int vehicleCount;
+  @JsonKey(name: 'vehiclesCount')
+  final int vehiclesCount;
   final int upcomingBookings;
   final int unreadNotifications;
   final int serviceReminders;
 
   const CustomerDashboardModel({
-    required this.vehicleCount,
+    required this.vehiclesCount,
     required this.upcomingBookings,
     required this.unreadNotifications,
     required this.serviceReminders,
@@ -24,14 +25,15 @@ class CustomerDashboardModel {
 
 @JsonSerializable()
 class WorkshopDashboardModel {
-  final int todayBookings;
+  @JsonKey(name: 'todaysBookings')
+  final int todaysBookings;
   final int activeJobs;
   final int totalCustomers;
   final double ratingAverage;
   final int reviewCount;
 
   const WorkshopDashboardModel({
-    required this.todayBookings,
+    required this.todaysBookings,
     required this.activeJobs,
     required this.totalCustomers,
     required this.ratingAverage,

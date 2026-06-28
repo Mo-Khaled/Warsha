@@ -56,7 +56,10 @@ class SEn extends S {
       'Track your car maintenance status in real time';
 
   @override
-  String get getStarted => 'Get Started';
+  String get getStarted => 'Let\'s Start';
+
+  @override
+  String get next => 'Next';
 
   @override
   String get alreadyHaveAccount => 'Already have an account?';
@@ -458,4 +461,429 @@ class SEn extends S {
 
   @override
   String get workshopCurrentlyClosed => 'Workshop is currently closed';
+
+  @override
+  String get goodMorning => 'Good Morning,';
+
+  @override
+  String get quickActions => 'Quick Actions';
+
+  @override
+  String get findAWorkshop => 'Find a Workshop';
+
+  @override
+  String get searchOrBrowseNearby => 'Search or browse nearby';
+
+  @override
+  String get registerNewVehicle => 'Register a new vehicle';
+
+  @override
+  String get askAboutYourVehicle => 'Ask about your vehicle';
+
+  @override
+  String get searchWorkshopsByName => 'Search for workshops by name';
+
+  @override
+  String get tapNearbyToFind => 'Tap Nearby to find workshops near you';
+
+  @override
+  String workshopsFound(int count) {
+    return '$count workshops found';
+  }
+
+  @override
+  String get searchByName => 'Search by Name';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get bookAService => 'Book a Service';
+
+  @override
+  String get viewOnGoogleMaps => 'View on Google Maps';
+
+  @override
+  String get locationPermissionRequired =>
+      'Location permission is required for nearby search';
+
+  @override
+  String get enableLocationServices => 'Please enable location services';
+
+  @override
+  String get bookingDetails => 'Booking Details';
+
+  @override
+  String get bookingConfirmedTitle => 'Booking Confirmed';
+
+  @override
+  String get backToHome => 'Back to Home';
+
+  @override
+  String get confirmBooking => 'Confirm Booking';
+
+  @override
+  String get fillAllRequired => 'Please fill all required fields';
+
+  @override
+  String get fillAllDropdowns => 'Please fill all dropdowns';
+
+  @override
+  String get notesOptional => 'Notes (optional)';
+
+  @override
+  String get anySpecialRequests => 'Any special requests...';
+
+  @override
+  String get vehicleSaved => 'Vehicle saved';
+
+  @override
+  String get saveVehicle => 'Save Vehicle';
+
+  @override
+  String get failedToLoadVehicles => 'Failed to load vehicles';
+
+  @override
+  String get jobDetails => 'Job Details';
+
+  @override
+  String get notStarted => 'Not started';
+
+  @override
+  String get startJob => 'Start Job';
+
+  @override
+  String get markComplete => 'Mark Complete';
+
+  @override
+  String get writeAReview => 'Write a Review';
+
+  @override
+  String get howWasYourExperience => 'How was your experience?';
+
+  @override
+  String get tapToRate => 'Tap to rate';
+
+  @override
+  String get commentOptional => 'Comment (optional)';
+
+  @override
+  String get tellUsAboutExperience => 'Tell us about your experience...';
+
+  @override
+  String get submitReview => 'Submit Review';
+
+  @override
+  String get reviewSubmitted => 'Review submitted!';
+
+  @override
+  String get missingBookingId => 'Missing booking ID';
+
+  @override
+  String get readAll => 'Read All';
+
+  @override
+  String get thinking => 'Thinking...';
+
+  @override
+  String get noConversationsYet =>
+      'No conversations yet\nAsk about your vehicle!';
+
+  @override
+  String get aiChat => 'AI Chat';
+
+  @override
+  String get generalQuestion => 'General Question';
+
+  @override
+  String get saveChanges => 'Save Changes';
+
+  @override
+  String get emailCantBeChanged => 'Email can\'t be changed.';
+
+  @override
+  String get profileUpdated => 'Profile updated';
+
+  @override
+  String get passwordUpdated => 'Password updated';
+
+  @override
+  String get confirmPassword => 'Confirm Password';
+
+  @override
+  String get minSixChars => 'Min 6 characters';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get updatePassword => 'Update Password';
+
+  @override
+  String get required => 'Required';
+
+  @override
+  String get welcomeOwner => 'Welcome,';
+
+  @override
+  String get noWorkshopYet => 'No workshop yet';
+
+  @override
+  String get avgRating => 'Avg Rating';
+
+  @override
+  String get yourReply => 'Your Reply';
+
+  @override
+  String get reply => 'Reply';
+
+  @override
+  String get writeYourReply => 'Write your reply...';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String get workshopSaved => 'Workshop saved';
+
+  @override
+  String get workingHoursSaved => 'Working hours saved';
+
+  @override
+  String get saveHours => 'Save Hours';
+
+  @override
+  String get adminPanel => 'Admin Panel';
+
+  @override
+  String get needsAttention => 'Needs Attention';
+
+  @override
+  String get management => 'Management';
+
+  @override
+  String get manageUsers => 'Manage Users';
+
+  @override
+  String get manageWorkshops => 'Manage Workshops';
+
+  @override
+  String get lookupsHub => 'Lookups Hub';
+
+  @override
+  String get broadcastNotification => 'Broadcast Notification';
+
+  @override
+  String get pendingWorkshopApprovals => 'Pending workshop approvals';
+
+  @override
+  String get pendingWorkshopUpdates => 'Pending workshop updates';
+
+  @override
+  String get reviewsToModerate => 'Reviews to moderate';
+
+  @override
+  String get users => 'Users';
+
+  @override
+  String get workshops => 'Workshops';
+
+  @override
+  String get lookups => 'Lookups';
+
+  @override
+  String get active => 'Active';
+
+  @override
+  String get disabled => 'Disabled';
+
+  @override
+  String get suspend => 'Suspend';
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String get pendingApprovals => 'Pending Approvals';
+
+  @override
+  String get pendingUpdates => 'Pending Updates';
+
+  @override
+  String get noPendingApprovals => 'No pending approvals';
+
+  @override
+  String get noPendingUpdates => 'No pending updates';
+
+  @override
+  String get rejectWorkshop => 'Reject Workshop';
+
+  @override
+  String get reasonForRejection => 'Reason for rejection...';
+
+  @override
+  String get approve => 'Approve';
+
+  @override
+  String get reviewModeration => 'Review Moderation';
+
+  @override
+  String get noReviewsToModerate => 'No reviews to moderate';
+
+  @override
+  String get broadcast => 'Broadcast';
+
+  @override
+  String get notificationType => 'Notification Type';
+
+  @override
+  String get system => 'System';
+
+  @override
+  String get promotion => 'Promotion';
+
+  @override
+  String get reminder => 'Reminder';
+
+  @override
+  String get title => 'Title';
+
+  @override
+  String get message => 'Message';
+
+  @override
+  String get sendNotification => 'Send Notification';
+
+  @override
+  String get notificationSent => 'Notification sent!';
+
+  @override
+  String get fillAllFields => 'Please fill all fields';
+
+  @override
+  String get brandsAndModels => 'Brands & Models';
+
+  @override
+  String get colors => 'Colors';
+
+  @override
+  String get addBrand => 'Add Brand';
+
+  @override
+  String get brandName => 'Brand name';
+
+  @override
+  String get addColor => 'Add Color';
+
+  @override
+  String get colorName => 'Color name';
+
+  @override
+  String get noBrandsYet => 'No brands yet';
+
+  @override
+  String get noColorsYet => 'No colors yet';
+
+  @override
+  String get noServicesYet => 'No services yet';
+
+  @override
+  String get termsAndConditions => 'Terms & Conditions';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get iAccept => 'I Accept';
+
+  @override
+  String get lastUpdated => 'Last updated';
+
+  @override
+  String get selectLanguage => 'Select language';
+
+  @override
+  String get chooseYourLanguage =>
+      'Choose the language you want to use in Warsha';
+
+  @override
+  String get verifyYourEmail => 'Verify Your Email';
+
+  @override
+  String get weSentCodeTo => 'We\'ve sent a 6-digit code to';
+
+  @override
+  String get verify => 'Verify';
+
+  @override
+  String get didntGetCode => 'Didn\'t get the code?';
+
+  @override
+  String get resend => 'Resend';
+
+  @override
+  String resendIn(int seconds) {
+    return 'Resend in 00:$seconds';
+  }
+
+  @override
+  String get forgotPassword => 'Forgot Password?';
+
+  @override
+  String get forgotPasswordTitle => 'Reset your password';
+
+  @override
+  String get forgotPasswordDescription =>
+      'Enter your email and we\'ll send you a verification code.';
+
+  @override
+  String get sendResetCode => 'Send Reset Code';
+
+  @override
+  String get resetPassword => 'Reset Password';
+
+  @override
+  String get verificationCode => 'Verification Code';
+
+  @override
+  String get otpMustBeSixDigits => 'Enter the 6-digit code';
+
+  @override
+  String get passwordResetSuccess => 'Password reset successfully';
+
+  @override
+  String get passwordCannotBeSpaces => 'Password cannot be only spaces';
+
+  @override
+  String get passwordRequirementLength => 'At least 8 characters';
+
+  @override
+  String get passwordRequirementUppercase =>
+      'At least one uppercase letter (A-Z)';
+
+  @override
+  String get passwordRequirementLowercase =>
+      'At least one lowercase letter (a-z)';
+
+  @override
+  String get passwordRequirementNumber => 'At least one number (0-9)';
+
+  @override
+  String get passwordRequirementSpecial =>
+      'At least one special character (@\$!%*?&#)';
+
+  @override
+  String get passwordStrengthVeryWeak => 'Very weak';
+
+  @override
+  String get passwordStrengthWeak => 'Weak';
+
+  @override
+  String get passwordStrengthFair => 'Fair';
+
+  @override
+  String get passwordStrengthGood => 'Good';
+
+  @override
+  String get passwordStrengthStrong => 'Strong';
 }

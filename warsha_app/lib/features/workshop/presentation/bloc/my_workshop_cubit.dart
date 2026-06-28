@@ -77,7 +77,7 @@ class MyWorkshopCubit extends Cubit<MyWorkshopState> {
     final result = await _workshopRepository.updateWorkshop(id, request);
     await result.fold(
       (failure) async => emit(MyWorkshopError(failure.message)),
-      (workshop) async => await loadMyWorkshop(),
+      (_) async => await loadMyWorkshop(),
     );
   }
 

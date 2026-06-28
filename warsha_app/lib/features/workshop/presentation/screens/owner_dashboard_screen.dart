@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/my_workshop_cubit.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
 
 class OwnerDashboardScreen extends StatelessWidget {
   const OwnerDashboardScreen({super.key});
@@ -20,6 +21,7 @@ class OwnerDashboardScreen extends StatelessWidget {
   }
 
   Widget _buildBody(BuildContext context, MyWorkshopState state) {
+    final l10n = S.of(context)!;
     if (state is MyWorkshopLoading) return const LoadingIndicator();
     if (state is MyWorkshopError) {
       return Center(child: Text(state.message, style: const TextStyle(color: Colors.red)));
@@ -31,11 +33,11 @@ class OwnerDashboardScreen extends StatelessWidget {
           children: [
             const Icon(Icons.store_outlined, size: 64, color: Color(0xFF9CA3AF)),
             const SizedBox(height: 16),
-            const Text('No workshop yet', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+            Text(l10n.noWorkshopYet, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             ElevatedButton(
               onPressed: () => context.push('/workshop/setup'),
-              child: const Text('Create Workshop'),
+              child: Text(l10n.createWorkshop),
             ),
           ],
         ),
@@ -50,7 +52,7 @@ class OwnerDashboardScreen extends StatelessWidget {
           children: [
             const SizedBox(height: 16),
             Text(
-              'Welcome, ${w.ownerName ?? ''}',
+              '${l10n.welcomeOwner} ${w.ownerName ?? ''}',
               style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.48),
             ),
             const SizedBox(height: 6),
@@ -65,7 +67,7 @@ class OwnerDashboardScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    w.isOpen ? 'Open' : 'Closed',
+                    w.isOpen ? l10n.open : l10n.closed,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -107,15 +109,15 @@ class OwnerDashboardScreen extends StatelessWidget {
             const SizedBox(height: 20),
             Row(
               children: [
-                Expanded(child: _StatCard(value: w.ratingAverage.toStringAsFixed(1), label: 'Avg Rating')),
+                Expanded(child: _StatCard(value: w.ratingAverage.toStringAsFixed(1), label: l10n.avgRating)),
                 const SizedBox(width: 12),
-                Expanded(child: _StatCard(value: '${w.reviewCount}', label: 'Reviews')),
+                Expanded(child: _StatCard(value: '${w.reviewCount}', label: l10n.reviews)),
               ],
             ),
             const SizedBox(height: 28),
-            _QuickAction(icon: Icons.edit_outlined, label: 'Edit Workshop', onTap: () => context.push('/workshop/setup')),
-            _QuickAction(icon: Icons.access_time, label: 'Working Hours', onTap: () => context.push('/workshop/working-hours')),
-            _QuickAction(icon: Icons.star_outline, label: 'Reviews', onTap: () => context.push('/workshop/reviews')),
+            _QuickAction(icon: Icons.edit_outlined, label: l10n.editWorkshop, onTap: () => context.push('/workshop/setup')),
+            _QuickAction(icon: Icons.access_time, label: l10n.workingHours, onTap: () => context.push('/workshop/working-hours')),
+            _QuickAction(icon: Icons.star_outline, label: l10n.reviews, onTap: () => context.push('/workshop/reviews')),
           ],
         ),
       );

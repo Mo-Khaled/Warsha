@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
+import 'package:warsha_app/core/constants/app_constants.dart';
 import 'package:warsha_app/core/router/app_router.dart';
 import 'package:warsha_app/core/theme/app_theme.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
@@ -33,7 +34,7 @@ class _WarshaAppState extends State<WarshaApp> {
 
   Future<void> _loadLocale() async {
     final prefs = sl<SharedPreferences>();
-    final code = prefs.getString('locale') ?? 'ar';
+    final code = prefs.getString(AppConstants.localeKey) ?? 'ar';
     setState(() => _locale = Locale(code));
   }
 
@@ -43,27 +44,51 @@ class _WarshaAppState extends State<WarshaApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider.value(value: _authBloc),
-        BlocProvider.value(value: _lookupCubit),
-      ],
-      child: BlocListener<AuthBloc, AuthState>(
-        listener: (context, state) {
-          if (state is Authenticated) {
-            _lookupCubit.loadAll();
-          }
-        },
-        child: MaterialApp.router(
-          debugShowCheckedModeBanner: false,
-          title: 'Warsha',
-          theme: AppTheme.light(locale: _locale.languageCode),
-          locale: _locale,
-          supportedLocales: S.supportedLocales,
-          localizationsDelegates: S.localizationsDelegates,
-          routerConfig: _appRouter.router,
+    return WarshaLocaleScope(
+      setLocale: setLocale,
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: _authBloc),
+          BlocProvider.value(value: _lookupCubit),
+        ],
+        child: BlocListener<AuthBloc, AuthState>(
+          listener: (context, state) {
+            if (state is Authenticated) {
+              _lookupCubit.loadAll();
+            }
+          },
+          child: MaterialApp.router(
+            debugShowCheckedModeBanner: false,
+            title: 'Warsha',
+            theme: AppTheme.light(locale: _locale.languageCode),
+            locale: _locale,
+            supportedLocales: S.supportedLocales,
+            localizationsDelegates: S.localizationsDelegates,
+            routerConfig: _appRouter.router,
+          ),
         ),
       ),
     );
   }
+}
+
+class WarshaLocaleScope extends InheritedWidget {
+  final void Function(Locale locale) setLocale;
+
+  const WarshaLocaleScope({
+    super.key,
+    required this.setLocale,
+    required super.child,
+  });
+
+  static WarshaLocaleScope of(BuildContext context) {
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<WarshaLocaleScope>();
+    assert(scope != null, 'WarshaLocaleScope not found');
+    return scope!;
+  }
+
+  @override
+  bool updateShouldNotify(WarshaLocaleScope oldWidget) =>
+      setLocale != oldWidget.setLocale;
 }

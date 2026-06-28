@@ -6,6 +6,7 @@ import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:warsha_app/features/auth/presentation/widgets/password_requirements.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -18,15 +19,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
   String _selectedRole = 'CUSTOMER';
 
   @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
+    _phoneController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
   }
 
@@ -66,8 +72,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   label: l10n.email,
                   keyboardType: TextInputType.emailAddress,
                   prefixIcon: const Icon(Icons.email_outlined),
-                  validator: (v) =>
-                      v == null || v.isEmpty ? l10n.email : null,
+                  validator: (v) => v == null || v.isEmpty ? l10n.email : null,
+                ),
+                const SizedBox(height: 16),
+                AppTextField(
+                  controller: _phoneController,
+                  label: l10n.phone,
+                  keyboardType: TextInputType.phone,
+                  prefixIcon: const Icon(Icons.phone_outlined),
                 ),
                 const SizedBox(height: 16),
                 AppTextField(
@@ -76,14 +88,42 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   obscureText: _obscurePassword,
                   prefixIcon: const Icon(Icons.lock_outlined),
                   suffixIcon: IconButton(
-                    icon: Icon(_obscurePassword
-                        ? Icons.visibility_off
-                        : Icons.visibility),
+                    icon: Icon(
+                      _obscurePassword
+                          ? Icons.visibility_off
+                          : Icons.visibility,
+                    ),
                     onPressed: () =>
                         setState(() => _obscurePassword = !_obscurePassword),
                   ),
-                  validator: (v) =>
-                      v == null || v.length < 6 ? l10n.password : null,
+                  onChanged: (_) => setState(() {}),
+                  validator: (v) => PasswordRules.validate(v, l10n),
+                ),
+                const SizedBox(height: 12),
+                PasswordRequirements(password: _passwordController.text),
+                const SizedBox(height: 16),
+                AppTextField(
+                  controller: _confirmPasswordController,
+                  label: l10n.confirmPassword,
+                  obscureText: _obscureConfirmPassword,
+                  prefixIcon: const Icon(Icons.lock_outlined),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _obscureConfirmPassword
+                          ? Icons.visibility_off
+                          : Icons.visibility,
+                    ),
+                    onPressed: () => setState(
+                      () => _obscureConfirmPassword = !_obscureConfirmPassword,
+                    ),
+                  ),
+                  validator: (v) {
+                    if (v == null || v.isEmpty) return l10n.required;
+                    if (v.trim() != _passwordController.text.trim()) {
+                      return l10n.passwordsDoNotMatch;
+                    }
+                    return null;
+                  },
                 ),
                 const SizedBox(height: 24),
                 Text(
@@ -98,8 +138,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         icon: Icons.person,
                         label: l10n.customer,
                         isSelected: _selectedRole == 'CUSTOMER',
-                        onTap: () =>
-                            setState(() => _selectedRole = 'CUSTOMER'),
+                        onTap: () => setState(() => _selectedRole = 'CUSTOMER'),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -145,13 +184,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void _onRegister() {
     if (!_formKey.currentState!.validate()) return;
     context.read<AuthBloc>().add(
-          RegisterRequested(
-            fullName: _nameController.text.trim(),
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-            role: _selectedRole,
-          ),
-        );
+      RegisterRequested(
+        fullName: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+        phone: _phoneController.text.trim().isEmpty
+            ? null
+            : _phoneController.text.trim(),
+        password: _passwordController.text.trim(),
+        role: _selectedRole,
+      ),
+    );
   }
 }
 
@@ -186,17 +228,17 @@ class _RoleCard extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Icon(icon,
-                size: 32,
-                color:
-                    isSelected ? AppColors.primary : AppColors.textSecondary),
+            Icon(
+              icon,
+              size: 32,
+              color: isSelected ? AppColors.primary : AppColors.textSecondary,
+            ),
             const SizedBox(height: 8),
             Text(
               label,
               style: TextStyle(
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                color:
-                    isSelected ? AppColors.primary : AppColors.textSecondary,
+                color: isSelected ? AppColors.primary : AppColors.textSecondary,
               ),
             ),
           ],

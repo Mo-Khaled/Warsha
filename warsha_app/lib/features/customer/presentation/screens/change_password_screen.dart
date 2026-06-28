@@ -4,6 +4,8 @@ import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
 import 'package:warsha_app/features/auth/data/models/change_password_request_model.dart';
 import 'package:warsha_app/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:warsha_app/features/auth/presentation/widgets/password_requirements.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
 import 'package:warsha_app/injection_container.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
@@ -19,6 +21,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   final _newController = TextEditingController();
   final _confirmController = TextEditingController();
   bool _loading = false;
+  bool _obscureCurrent = true;
+  bool _obscureNew = true;
+  bool _obscureConfirm = true;
 
   @override
   void dispose() {
@@ -30,15 +35,19 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: const Text('Change Password', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+        title: Text(
+          l10n.changePassword,
+          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+        ),
         centerTitle: true,
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Form(
           key: _formKey,
@@ -47,36 +56,59 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             children: [
               AppTextField(
                 controller: _currentController,
-                label: 'Current Password',
-                obscureText: true,
+                label: l10n.currentPassword,
+                obscureText: _obscureCurrent,
                 prefixIcon: const Icon(Icons.lock_outlined),
-                validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscureCurrent ? Icons.visibility_off : Icons.visibility,
+                  ),
+                  onPressed: () =>
+                      setState(() => _obscureCurrent = !_obscureCurrent),
+                ),
+                validator: (v) => v == null || v.isEmpty ? l10n.required : null,
               ),
               const SizedBox(height: 16),
               AppTextField(
                 controller: _newController,
-                label: 'New Password',
-                obscureText: true,
+                label: l10n.newPassword,
+                obscureText: _obscureNew,
                 prefixIcon: const Icon(Icons.lock_outline),
-                validator: (v) {
-                  if (v == null || v.length < 6) return 'Min 6 characters';
-                  return null;
-                },
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscureNew ? Icons.visibility_off : Icons.visibility,
+                  ),
+                  onPressed: () => setState(() => _obscureNew = !_obscureNew),
+                ),
+                onChanged: (_) => setState(() {}),
+                validator: (v) => PasswordRules.validate(v, l10n),
               ),
+              const SizedBox(height: 12),
+              PasswordRequirements(password: _newController.text),
               const SizedBox(height: 16),
               AppTextField(
                 controller: _confirmController,
-                label: 'Confirm Password',
-                obscureText: true,
+                label: l10n.confirmPassword,
+                obscureText: _obscureConfirm,
                 prefixIcon: const Icon(Icons.lock_outline),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscureConfirm ? Icons.visibility_off : Icons.visibility,
+                  ),
+                  onPressed: () =>
+                      setState(() => _obscureConfirm = !_obscureConfirm),
+                ),
                 validator: (v) {
-                  if (v != _newController.text) return 'Passwords do not match';
+                  if (v == null || v.isEmpty) return l10n.required;
+                  if (v.trim() != _newController.text.trim()) {
+                    return l10n.passwordsDoNotMatch;
+                  }
                   return null;
                 },
               ),
-              const Spacer(),
+              const SizedBox(height: 32),
               AppButton(
-                text: 'Update Password',
+                text: l10n.updatePassword,
                 onPressed: _loading ? null : _onSubmit,
               ),
             ],
@@ -92,7 +124,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     final result = await sl<AuthRepository>().changePassword(
       ChangePasswordRequestModel(
         currentPassword: _currentController.text,
-        newPassword: _newController.text,
+        newPassword: _newController.text.trim(),
       ),
     );
     setState(() => _loading = false);
@@ -103,7 +135,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       ),
       (_) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Password updated'), backgroundColor: Colors.green),
+          SnackBar(
+            content: Text(S.of(context)!.passwordUpdated),
+            backgroundColor: Colors.green,
+          ),
         );
         context.pop();
       },

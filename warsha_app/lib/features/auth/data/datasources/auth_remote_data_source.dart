@@ -3,8 +3,10 @@ import 'package:warsha_app/core/models/auth_response_model.dart';
 import 'package:warsha_app/core/models/user_model.dart';
 import 'package:warsha_app/core/network/dio_client.dart';
 import 'package:warsha_app/features/auth/data/models/change_password_request_model.dart';
+import 'package:warsha_app/features/auth/data/models/forgot_password_request_model.dart';
 import 'package:warsha_app/features/auth/data/models/login_request_model.dart';
 import 'package:warsha_app/features/auth/data/models/register_request_model.dart';
+import 'package:warsha_app/features/auth/data/models/reset_password_request_model.dart';
 import 'package:warsha_app/features/auth/data/models/verify_otp_request_model.dart';
 
 abstract class AuthRemoteDataSource {
@@ -12,6 +14,8 @@ abstract class AuthRemoteDataSource {
   Future<AuthResponseModel> verifyOtp(VerifyOtpRequestModel request);
   Future<void> resendOtp(String email);
   Future<AuthResponseModel> login(LoginRequestModel request);
+  Future<void> forgotPassword(ForgotPasswordRequestModel request);
+  Future<void> resetPassword(ResetPasswordRequestModel request);
   Future<UserModel> getMe();
   Future<void> logout(String refreshToken);
   Future<void> logoutAll();
@@ -22,7 +26,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   final DioClient _dioClient;
 
   AuthRemoteDataSourceImpl({required DioClient dioClient})
-      : _dioClient = dioClient;
+    : _dioClient = dioClient;
 
   @override
   Future<void> register(RegisterRequestModel request) async {
@@ -40,10 +44,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<void> resendOtp(String email) async {
-    await _dioClient.dio.post(
-      ApiConstants.resendOtp,
-      data: {'email': email},
-    );
+    await _dioClient.dio.post(ApiConstants.resendOtp, data: {'email': email});
   }
 
   @override
@@ -53,6 +54,22 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       data: request.toJson(),
     );
     return AuthResponseModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> forgotPassword(ForgotPasswordRequestModel request) async {
+    await _dioClient.dio.post(
+      ApiConstants.forgotPassword,
+      data: request.toJson(),
+    );
+  }
+
+  @override
+  Future<void> resetPassword(ResetPasswordRequestModel request) async {
+    await _dioClient.dio.post(
+      ApiConstants.resetPassword,
+      data: request.toJson(),
+    );
   }
 
   @override

@@ -10,8 +10,8 @@ abstract class WorkshopRemoteDataSource {
   Future<WorkshopModel> createWorkshop(CreateWorkshopRequestModel request);
   Future<WorkshopModel> getWorkshop(String id);
   Future<WorkshopModel> getMyWorkshop();
-  Future<WorkshopModel> updateWorkshop(String id, UpdateWorkshopRequestModel request);
-  Future<List<WorkshopModel>> searchWorkshops({String? query, String? serviceId});
+  Future<void> updateWorkshop(String id, UpdateWorkshopRequestModel request);
+  Future<List<WorkshopModel>> searchWorkshops({String? query});
   Future<List<WorkshopModel>> getNearbyWorkshops(double lat, double lng, {double? radius});
   Future<void> toggleOpen(String id);
   Future<void> setWorkingHours(String id, SetWorkingHoursRequestModel request);
@@ -46,24 +46,22 @@ class WorkshopRemoteDataSourceImpl implements WorkshopRemoteDataSource {
   }
 
   @override
-  Future<WorkshopModel> updateWorkshop(
+  Future<void> updateWorkshop(
     String id,
     UpdateWorkshopRequestModel request,
   ) async {
-    final response = await _dioClient.dio.put(
+    await _dioClient.dio.put(
       ApiConstants.workshop(id),
       data: request.toJson(),
     );
-    return WorkshopModel.fromJson(response.data as Map<String, dynamic>);
   }
 
   @override
-  Future<List<WorkshopModel>> searchWorkshops({String? query, String? serviceId}) async {
+  Future<List<WorkshopModel>> searchWorkshops({String? query}) async {
     final response = await _dioClient.dio.get(
       ApiConstants.workshopSearch,
       queryParameters: {
         'query': ?query,
-        'serviceId': ?serviceId,
       },
     );
     return (response.data as List)
@@ -82,7 +80,7 @@ class WorkshopRemoteDataSourceImpl implements WorkshopRemoteDataSource {
       queryParameters: {
         'latitude': lat,
         'longitude': lng,
-        'radius': ?radius,
+        'radiusKm': ?radius,
       },
     );
     return (response.data as List)
@@ -99,7 +97,7 @@ class WorkshopRemoteDataSourceImpl implements WorkshopRemoteDataSource {
   Future<void> setWorkingHours(String id, SetWorkingHoursRequestModel request) async {
     await _dioClient.dio.put(
       ApiConstants.workshopWorkingHours(id),
-      data: request.toJson(),
+      data: request.workingHours.map((e) => e.toJson()).toList(),
     );
   }
 

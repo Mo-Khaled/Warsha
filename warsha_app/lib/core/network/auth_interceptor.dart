@@ -18,15 +18,21 @@ class AuthInterceptor extends Interceptor {
     ApiConstants.refresh,
     ApiConstants.verifyOtp,
     ApiConstants.resendOtp,
+    ApiConstants.forgotPassword,
+    ApiConstants.resetPassword,
   };
 
   bool _isPublicPath(String path) {
-    return _publicPaths.any((p) => path == p || path == '${ApiConstants.baseUrl}$p');
+    return _publicPaths.any(
+      (p) => path == p || path == '${ApiConstants.baseUrl}$p',
+    );
   }
 
   @override
   void onRequest(
-      RequestOptions options, RequestInterceptorHandler handler) async {
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
     if (_isPublicPath(options.path)) {
       return handler.next(options);
     }
@@ -50,8 +56,7 @@ class AuthInterceptor extends Interceptor {
 
     if (_isRefreshing) {
       final completer = Completer<Response>();
-      _pendingRequests
-          .add((completer: completer, options: err.requestOptions));
+      _pendingRequests.add((completer: completer, options: err.requestOptions));
       try {
         final response = await completer.future;
         return handler.resolve(response);
@@ -69,10 +74,12 @@ class AuthInterceptor extends Interceptor {
         return handler.next(err);
       }
 
-      final refreshDio = Dio(BaseOptions(
-        baseUrl: ApiConstants.baseUrl,
-        contentType: 'application/json',
-      ));
+      final refreshDio = Dio(
+        BaseOptions(
+          baseUrl: ApiConstants.baseUrl,
+          contentType: 'application/json',
+        ),
+      );
 
       final response = await refreshDio.post(
         ApiConstants.refresh,

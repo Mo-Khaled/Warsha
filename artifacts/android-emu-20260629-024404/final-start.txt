@@ -1,0 +1,1 @@
+﻿Starting: Intent { cmp=com.warsha.warsha_app/.MainActivity }

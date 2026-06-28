@@ -27,7 +27,7 @@ class WarshaLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget logo = Image.asset(
-      'assets/images/warsha_logo.png',
+      'assets/images/warsha_logo.jpeg',
       width: size,
       height: size,
       fit: BoxFit.contain,

@@ -8,9 +8,9 @@ class CreateVehicleRequestModel {
   final String modelId;
   final int year;
   final String plateNumber;
-  final String colorId;
-  final String fuelTypeId;
-  final String transmissionTypeId;
+  final String? colorId;
+  final String? fuelTypeId;
+  final String? transmissionTypeId;
   final int mileage;
 
   const CreateVehicleRequestModel({
@@ -18,9 +18,9 @@ class CreateVehicleRequestModel {
     required this.modelId,
     required this.year,
     required this.plateNumber,
-    required this.colorId,
-    required this.fuelTypeId,
-    required this.transmissionTypeId,
+    this.colorId,
+    this.fuelTypeId,
+    this.transmissionTypeId,
     required this.mileage,
   });
 

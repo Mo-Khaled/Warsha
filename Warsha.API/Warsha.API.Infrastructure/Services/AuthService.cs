@@ -28,14 +28,33 @@ public class AuthService : IAuthService
 
     public async Task<RegisterResponse> RegisterAsync(RegisterRequest request)
     {
-        if (await _context.Users.AnyAsync(u => u.Email == request.Email))
-            throw new InvalidOperationException("Unable to complete registration. Please try again or use a different email.");
-
         if (request.Role is not ("CUSTOMER" or "WORKSHOP_OWNER"))
             throw new InvalidOperationException("Role must be CUSTOMER or WORKSHOP_OWNER.");
 
         var role = await _context.Roles.FirstOrDefaultAsync(r => r.Name == request.Role)
             ?? throw new InvalidOperationException("Invalid role.");
+
+        var existingUser = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email);
+        if (existingUser != null)
+        {
+            if (existingUser.EmailVerified)
+                throw new InvalidOperationException("Unable to complete registration. Please try again or use a different email.");
+
+            existingUser.FullName = request.FullName;
+            existingUser.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
+            existingUser.Phone = request.Phone;
+            existingUser.RoleId = role.Id;
+            existingUser.IsActive = true;
+
+            await GenerateAndSendOtpAsync(existingUser);
+
+            return new RegisterResponse
+            {
+                Message = "A new verification code has been sent to your email.",
+                Email = existingUser.Email,
+                RequiresVerification = true
+            };
+        }
 
         var user = new User
         {
@@ -44,6 +63,7 @@ public class AuthService : IAuthService
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
             Provider = AuthProvider.EMAIL,
             FullName = request.FullName,
+            Phone = request.Phone,
             RoleId = role.Id,
             IsActive = true
         };
@@ -71,28 +91,7 @@ public class AuthService : IAuthService
         if (user.EmailVerified)
             throw new InvalidOperationException("Email is already verified.");
 
-        var latestOtp = await _context.EmailOtps.IgnoreQueryFilters()
-            .Where(o => o.UserId == user.Id && !o.IsUsed)
-            .OrderByDescending(o => o.CreatedAt)
-            .FirstOrDefaultAsync();
-
-        if (latestOtp == null || latestOtp.ExpiresAt <= DateTime.UtcNow)
-            throw new InvalidOperationException("Invalid or expired verification code.");
-
-        if (latestOtp.FailedAttempts >= 5)
-            throw new InvalidOperationException("Too many failed attempts. Please request a new code.");
-
-        var codeHash = HashOtp(request.Code);
-
-        if (latestOtp.CodeHash != codeHash)
-        {
-            latestOtp.FailedAttempts++;
-            await _context.SaveChangesAsync();
-            throw new InvalidOperationException("Invalid or expired verification code.");
-        }
-
-        var validOtp = latestOtp;
-
+        var validOtp = await ValidateOtpAsync(user, request.Code);
         validOtp.IsUsed = true;
         user.EmailVerified = true;
         await _context.SaveChangesAsync();
@@ -144,7 +143,10 @@ public class AuthService : IAuthService
             throw new InvalidOperationException("Invalid email or password.");
 
         if (!user.EmailVerified)
-            throw new InvalidOperationException("Invalid email or password.");
+        {
+            await GenerateAndSendOtpAsync(user);
+            throw new InvalidOperationException("Email not verified. A new verification code has been sent.");
+        }
 
         var accessToken = _jwtService.GenerateAccessToken(user, user.Role.Name);
         var refreshToken = _jwtService.GenerateRefreshToken();
@@ -190,7 +192,7 @@ public class AuthService : IAuthService
         var newSession = new UserSession
         {
             UserId = session.UserId,
-            RefreshToken = newRefreshToken,
+            RefreshToken = HashToken(newRefreshToken),
             ExpiresAt = DateTime.UtcNow.AddDays(int.Parse(_configuration["Jwt:RefreshTokenExpirationDays"] ?? "30")),
             IsRevoked = false
         };
@@ -244,6 +246,40 @@ public class AuthService : IAuthService
         await _context.SaveChangesAsync();
     }
 
+    public async Task ForgotPasswordAsync(ForgotPasswordRequest request)
+    {
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email)
+            ?? throw new InvalidOperationException("User not found.");
+
+        if (!user.IsActive)
+            throw new InvalidOperationException("Account is disabled.");
+
+        await GenerateAndSendOtpAsync(user);
+    }
+
+    public async Task ResetPasswordAsync(ResetPasswordRequest request)
+    {
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email)
+            ?? throw new InvalidOperationException("User not found.");
+
+        if (!user.IsActive)
+            throw new InvalidOperationException("Account is disabled.");
+
+        var validOtp = await ValidateOtpAsync(user, request.Code);
+        validOtp.IsUsed = true;
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
+        user.EmailVerified = true;
+
+        var activeSessions = await _context.UserSessions.IgnoreQueryFilters()
+            .Where(s => s.UserId == user.Id && !s.IsRevoked)
+            .ToListAsync();
+
+        foreach (var session in activeSessions)
+            session.IsRevoked = true;
+
+        await _context.SaveChangesAsync();
+    }
+
     private async Task GenerateAndSendOtpAsync(User user)
     {
         var previousOtps = await _context.EmailOtps.IgnoreQueryFilters()
@@ -267,6 +303,29 @@ public class AuthService : IAuthService
         await _context.SaveChangesAsync();
 
         await _emailService.SendOtpAsync(user.Email, code);
+    }
+
+    private async Task<EmailOtp> ValidateOtpAsync(User user, string code)
+    {
+        var latestOtp = await _context.EmailOtps.IgnoreQueryFilters()
+            .Where(o => o.UserId == user.Id && !o.IsUsed)
+            .OrderByDescending(o => o.CreatedAt)
+            .FirstOrDefaultAsync();
+
+        if (latestOtp == null || latestOtp.ExpiresAt <= DateTime.UtcNow)
+            throw new InvalidOperationException("Invalid or expired verification code.");
+
+        if (latestOtp.FailedAttempts >= 5)
+            throw new InvalidOperationException("Too many failed attempts. Please request a new code.");
+
+        if (latestOtp.CodeHash != HashOtp(code))
+        {
+            latestOtp.FailedAttempts++;
+            await _context.SaveChangesAsync();
+            throw new InvalidOperationException("Invalid or expired verification code.");
+        }
+
+        return latestOtp;
     }
 
     private static string HashToken(string token)

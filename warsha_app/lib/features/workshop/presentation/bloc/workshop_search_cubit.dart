@@ -34,10 +34,10 @@ class WorkshopSearchCubit extends Cubit<WorkshopSearchState> {
       : _workshopRepository = workshopRepository,
         super(WorkshopSearchInitial());
 
-  Future<void> search({String? query, String? serviceId}) async {
+  Future<void> search({String? query}) async {
     emit(WorkshopSearchLoading());
     final result = await _workshopRepository.searchWorkshops(
-        query: query, serviceId: serviceId);
+        query: query);
     result.fold(
       (failure) => emit(WorkshopSearchError(failure.message)),
       (workshops) => emit(WorkshopSearchLoaded(workshops)),

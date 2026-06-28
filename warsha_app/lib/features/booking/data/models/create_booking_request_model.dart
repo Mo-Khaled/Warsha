@@ -8,7 +8,7 @@ class CreateBookingRequestModel {
   final String workshopId;
   final String serviceId;
   final String bookingDate;
-  final String? bookingTime;
+  final String bookingTime;
   final String? notes;
 
   const CreateBookingRequestModel({
@@ -16,7 +16,7 @@ class CreateBookingRequestModel {
     required this.workshopId,
     required this.serviceId,
     required this.bookingDate,
-    this.bookingTime,
+    required this.bookingTime,
     this.notes,
   });
 

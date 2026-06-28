@@ -7,6 +7,8 @@ class ApiConstants {
   static const String verifyOtp = '/Auth/verify-otp';
   static const String resendOtp = '/Auth/resend-otp';
   static const String login = '/Auth/login';
+  static const String forgotPassword = '/Auth/forgot-password';
+  static const String resetPassword = '/Auth/reset-password';
   static const String refresh = '/Auth/refresh';
   static const String logout = '/Auth/logout';
   static const String logoutAll = '/Auth/logout-all';
@@ -86,8 +88,7 @@ class ApiConstants {
   static const String adminPendingWorkshops = '/Admin/workshops/pending';
   static String adminApproveWorkshop(String id) =>
       '/Admin/workshops/$id/approve';
-  static String adminRejectWorkshop(String id) =>
-      '/Admin/workshops/$id/reject';
+  static String adminRejectWorkshop(String id) => '/Admin/workshops/$id/reject';
   static String adminSuspendWorkshop(String id) =>
       '/Admin/workshops/$id/suspend';
   static String adminRestoreWorkshop(String id) =>

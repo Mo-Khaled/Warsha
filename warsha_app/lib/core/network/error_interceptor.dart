@@ -18,8 +18,23 @@ class ErrorInterceptor extends Interceptor {
     final data = err.response?.data;
 
     String message = 'An unexpected error occurred';
-    if (data is Map<String, dynamic> && data.containsKey('error')) {
-      message = data['error'] as String;
+    if (data is Map<String, dynamic>) {
+      if (data.containsKey('error')) {
+        message = data['error'].toString();
+      } else if (data.containsKey('message')) {
+        message = data['message'].toString();
+      } else if (data.containsKey('title')) {
+        message = data['title'].toString();
+      } else if (data.containsKey('errors')) {
+        final errors = data['errors'];
+        if (errors is Map) {
+          message = errors.values.expand((v) => v is List ? v : [v]).join(', ');
+        } else {
+          message = errors.toString();
+        }
+      }
+    } else if (data is String && data.isNotEmpty) {
+      message = data;
     }
 
     switch (statusCode) {

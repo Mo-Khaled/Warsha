@@ -24,6 +24,18 @@ class NotFoundFailure extends Failure {
   const NotFoundFailure([super.message = 'Not found']);
 }
 
+class ForbiddenFailure extends Failure {
+  const ForbiddenFailure([super.message = 'Access denied']);
+}
+
+class ConflictFailure extends Failure {
+  const ConflictFailure([super.message = 'Resource conflict']);
+}
+
+class RateLimitFailure extends Failure {
+  const RateLimitFailure([super.message = 'Too many requests']);
+}
+
 class CacheFailure extends Failure {
   const CacheFailure([super.message = 'Cache error']);
 }

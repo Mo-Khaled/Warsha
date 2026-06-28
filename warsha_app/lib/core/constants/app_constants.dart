@@ -4,8 +4,11 @@ class AppConstants {
   static const String accessTokenKey = 'access_token';
   static const String refreshTokenKey = 'refresh_token';
   static const String userRoleKey = 'user_role';
+  static const String pendingVerificationEmailKey =
+      'pending_verification_email';
   static const String localeKey = 'locale';
-  static const String onboardingKey = 'onboarding_seen';
+  static const String languageSelectedKey = 'language_selected';
+  static const String onboardingKey = 'onboarding_completed';
   static const int connectTimeout = 15000;
   static const int receiveTimeout = 15000;
   static const double defaultNearbyRadius = 10.0;

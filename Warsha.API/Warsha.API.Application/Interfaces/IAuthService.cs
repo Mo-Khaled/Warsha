@@ -12,4 +12,6 @@ public interface IAuthService
     Task LogoutAsync(Guid userId, string refreshToken);
     Task LogoutAllDevicesAsync(Guid userId);
     Task ChangePasswordAsync(Guid userId, ChangePasswordRequest request);
+    Task ForgotPasswordAsync(ForgotPasswordRequest request);
+    Task ResetPasswordAsync(ResetPasswordRequest request);
 }

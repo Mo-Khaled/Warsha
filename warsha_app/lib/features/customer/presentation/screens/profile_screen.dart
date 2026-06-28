@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:warsha_app/features/user/presentation/bloc/user_cubit.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -13,6 +14,7 @@ class ProfileScreen extends StatelessWidget {
     return BlocBuilder<UserCubit, UserState>(
       builder: (context, state) {
         final user = state is UserLoaded ? state.user : null;
+        final l10n = S.of(context)!;
         return Scaffold(
           backgroundColor: const Color(0xFFF5F5F5),
           body: SafeArea(
@@ -76,8 +78,24 @@ class ProfileScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: _MenuCard(items: [
                       _MenuItem(
+                        icon: Icons.description_outlined,
+                        label: l10n.termsAndConditions,
+                        onTap: () => context.push('/legal/terms'),
+                      ),
+                      _MenuItem(
+                        icon: Icons.privacy_tip_outlined,
+                        label: l10n.privacyPolicy,
+                        onTap: () => context.push('/legal/privacy'),
+                      ),
+                    ]),
+                  ),
+                  const SizedBox(height: 20),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: _MenuCard(items: [
+                      _MenuItem(
                         icon: Icons.logout,
-                        label: 'Logout',
+                        label: l10n.logout,
                         color: const Color(0xFFEF4444),
                         onTap: () => context.read<AuthBloc>().add(LogoutRequested()),
                       ),

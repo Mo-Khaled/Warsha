@@ -2,9 +2,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
+import 'package:warsha_app/core/storage/secure_storage.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:warsha_app/injection_container.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
   const OtpVerificationScreen({super.key});
@@ -19,11 +22,23 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   Timer? _resendTimer;
   int _resendCountdown = 60;
   bool _canResend = false;
+  String _email = '';
 
   @override
   void initState() {
     super.initState();
+    final state = context.read<AuthBloc>().state;
+    _email = state is OtpRequired ? state.email : '';
+    _loadPendingEmail();
     _startResendTimer();
+  }
+
+  Future<void> _loadPendingEmail() async {
+    if (_email.isNotEmpty) return;
+    final pendingEmail = await sl<SecureStorage>()
+        .getPendingVerificationEmail();
+    if (!mounted || pendingEmail == null) return;
+    setState(() => _email = pendingEmail);
   }
 
   @override
@@ -58,9 +73,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final authState = context.watch<AuthBloc>().state;
-    final email = authState is OtpRequired ? authState.email : '';
-
+    final l10n = S.of(context)!;
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is AuthError) {
@@ -71,10 +84,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       },
       child: Scaffold(
         backgroundColor: const Color(0xFFF5F5F5),
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-        ),
+        appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -88,13 +98,16 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                     color: Color(0xFFEFF4FF),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.mail_outline,
-                      size: 28, color: Color(0xFF2563EB)),
+                  child: const Icon(
+                    Icons.mail_outline,
+                    size: 28,
+                    color: Color(0xFF2563EB),
+                  ),
                 ),
                 const SizedBox(height: 24),
-                const Text(
-                  'Verify Your Email',
-                  style: TextStyle(
+                Text(
+                  l10n.verifyYourEmail,
+                  style: const TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.52,
@@ -102,17 +115,24 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text.rich(
-                  TextSpan(children: [
-                    const TextSpan(
-                      text: "We've sent a 6-digit code to\n",
-                      style: TextStyle(color: Color(0xFF6B7280), fontSize: 15),
-                    ),
-                    TextSpan(
-                      text: email,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w600, fontSize: 15),
-                    ),
-                  ]),
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '${l10n.weSentCodeTo}\n',
+                        style: const TextStyle(
+                          color: Color(0xFF6B7280),
+                          fontSize: 15,
+                        ),
+                      ),
+                      TextSpan(
+                        text: _email,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ],
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 36),
@@ -124,11 +144,10 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 BlocBuilder<AuthBloc, AuthState>(
                   builder: (context, state) {
                     return AppButton(
-                      text: 'Verify',
-                      onPressed:
-                          state is AuthLoading || _otp.length < 6
-                              ? null
-                              : _onVerify,
+                      text: l10n.verify,
+                      onPressed: state is AuthLoading || _otp.length < 6
+                          ? null
+                          : _onVerify,
                     );
                   },
                 ),
@@ -136,16 +155,19 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      "Didn't get the code? ",
-                      style: TextStyle(color: Color(0xFF6B7280), fontSize: 14),
+                    Text(
+                      '${l10n.didntGetCode} ',
+                      style: const TextStyle(
+                        color: Color(0xFF6B7280),
+                        fontSize: 14,
+                      ),
                     ),
                     _canResend
                         ? GestureDetector(
-                            onTap: () => _onResend(email),
-                            child: const Text(
-                              'Resend',
-                              style: TextStyle(
+                            onTap: () => _onResend(_email),
+                            child: Text(
+                              l10n.resend,
+                              style: const TextStyle(
                                 color: Color(0xFF2563EB),
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,
@@ -153,7 +175,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                             ),
                           )
                         : Text(
-                            'Resend in 00:${_resendCountdown.toString().padLeft(2, '0')}',
+                            l10n.resendIn(_resendCountdown),
                             style: const TextStyle(
                               color: Color(0xFF9CA3AF),
                               fontWeight: FontWeight.w600,
@@ -208,11 +230,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   }
 
   void _onVerify() {
-    final authState = context.read<AuthBloc>().state;
-    final email = authState is OtpRequired ? authState.email : '';
-    context.read<AuthBloc>().add(
-          VerifyOtpRequested(email: email, otp: _otp),
-        );
+    context.read<AuthBloc>().add(VerifyOtpRequested(email: _email, otp: _otp));
   }
 
   void _onResend(String email) {

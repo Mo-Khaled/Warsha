@@ -2,8 +2,10 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:warsha_app/core/models/user_model.dart';
 import 'package:warsha_app/core/storage/secure_storage.dart';
+import 'package:warsha_app/features/auth/data/models/forgot_password_request_model.dart';
 import 'package:warsha_app/features/auth/data/models/login_request_model.dart';
 import 'package:warsha_app/features/auth/data/models/register_request_model.dart';
+import 'package:warsha_app/features/auth/data/models/reset_password_request_model.dart';
 import 'package:warsha_app/features/auth/data/models/verify_otp_request_model.dart';
 import 'package:warsha_app/features/auth/data/repositories/auth_repository_impl.dart';
 
@@ -28,16 +30,18 @@ class LoginRequested extends AuthEvent {
 class RegisterRequested extends AuthEvent {
   final String fullName;
   final String email;
+  final String? phone;
   final String password;
   final String role;
   const RegisterRequested({
     required this.fullName,
     required this.email,
+    this.phone,
     required this.password,
     required this.role,
   });
   @override
-  List<Object?> get props => [fullName, email, password, role];
+  List<Object?> get props => [fullName, email, phone, password, role];
 }
 
 class VerifyOtpRequested extends AuthEvent {
@@ -53,6 +57,26 @@ class ResendOtpRequested extends AuthEvent {
   const ResendOtpRequested({required this.email});
   @override
   List<Object?> get props => [email];
+}
+
+class ForgotPasswordRequested extends AuthEvent {
+  final String email;
+  const ForgotPasswordRequested({required this.email});
+  @override
+  List<Object?> get props => [email];
+}
+
+class ResetPasswordRequested extends AuthEvent {
+  final String email;
+  final String code;
+  final String newPassword;
+  const ResetPasswordRequested({
+    required this.email,
+    required this.code,
+    required this.newPassword,
+  });
+  @override
+  List<Object?> get props => [email, code, newPassword];
 }
 
 class LogoutRequested extends AuthEvent {}
@@ -92,6 +116,15 @@ class AuthError extends AuthState {
   List<Object?> get props => [message];
 }
 
+class PasswordResetCodeSent extends AuthState {
+  final String email;
+  const PasswordResetCodeSent(this.email);
+  @override
+  List<Object?> get props => [email];
+}
+
+class PasswordResetSuccess extends AuthState {}
+
 // ── Auth User (lightweight model for state) ─────────────────────────────
 
 class AuthUser extends Equatable {
@@ -108,11 +141,11 @@ class AuthUser extends Equatable {
   });
 
   factory AuthUser.fromUserModel(UserModel model) => AuthUser(
-        id: model.id,
-        email: model.email,
-        fullName: model.fullName,
-        role: model.role,
-      );
+    id: model.id,
+    email: model.email,
+    fullName: model.fullName,
+    role: model.role,
+  );
 
   @override
   List<Object?> get props => [id, email, fullName, role];
@@ -127,14 +160,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc({
     required AuthRepository authRepository,
     required SecureStorage secureStorage,
-  })  : _authRepository = authRepository,
-        _secureStorage = secureStorage,
-        super(AuthInitial()) {
+  }) : _authRepository = authRepository,
+       _secureStorage = secureStorage,
+       super(AuthInitial()) {
     on<AuthCheckRequested>(_onAuthCheck);
     on<LoginRequested>(_onLogin);
     on<RegisterRequested>(_onRegister);
     on<VerifyOtpRequested>(_onVerifyOtp);
     on<ResendOtpRequested>(_onResendOtp);
+    on<ForgotPasswordRequested>(_onForgotPassword);
+    on<ResetPasswordRequested>(_onResetPassword);
     on<LogoutRequested>(_onLogout);
   }
 
@@ -142,32 +177,40 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthCheckRequested event,
     Emitter<AuthState> emit,
   ) async {
+    final pendingEmail = await _secureStorage.getPendingVerificationEmail();
+    if (pendingEmail != null && pendingEmail.isNotEmpty) {
+      emit(OtpRequired(pendingEmail));
+      return;
+    }
+
     final token = await _secureStorage.getAccessToken();
     if (token == null) {
       emit(Unauthenticated());
       return;
     }
     final result = await _authRepository.getMe();
-    await result.fold(
-      (_) async {
-        await _secureStorage.clearAll();
-        emit(Unauthenticated());
-      },
-      (user) async => emit(Authenticated(AuthUser.fromUserModel(user))),
-    );
+    await result.fold((_) async {
+      await _secureStorage.clearAll();
+      emit(Unauthenticated());
+    }, (user) async => emit(Authenticated(AuthUser.fromUserModel(user))));
   }
 
-  Future<void> _onLogin(
-    LoginRequested event,
-    Emitter<AuthState> emit,
-  ) async {
+  Future<void> _onLogin(LoginRequested event, Emitter<AuthState> emit) async {
     emit(AuthLoading());
     final result = await _authRepository.login(
       LoginRequestModel(email: event.email, password: event.password),
     );
     await result.fold(
-      (failure) async => emit(AuthError(failure.message)),
+      (failure) async {
+        if (_isEmailNotVerified(failure.message)) {
+          await _secureStorage.savePendingVerificationEmail(event.email);
+          emit(OtpRequired(event.email));
+          return;
+        }
+        emit(AuthError(failure.message));
+      },
       (authResponse) async {
+        await _secureStorage.clearPendingVerificationEmail();
         await _secureStorage.saveAccessToken(authResponse.accessToken);
         await _secureStorage.saveRefreshToken(authResponse.refreshToken);
         await _secureStorage.saveUserRole(authResponse.user.role);
@@ -186,13 +229,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         fullName: event.fullName,
         email: event.email,
         password: event.password,
-        phone: null,
+        phone: event.phone,
+        role: event.role,
       ),
     );
-    result.fold(
-      (failure) => emit(AuthError(failure.message)),
-      (_) => emit(OtpRequired(event.email)),
-    );
+    await result.fold((failure) async => emit(AuthError(failure.message)), (
+      _,
+    ) async {
+      await _secureStorage.savePendingVerificationEmail(event.email);
+      emit(OtpRequired(event.email));
+    });
   }
 
   Future<void> _onVerifyOtp(
@@ -203,15 +249,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     final result = await _authRepository.verifyOtp(
       VerifyOtpRequestModel(email: event.email, otp: event.otp),
     );
-    await result.fold(
-      (failure) async => emit(AuthError(failure.message)),
-      (authResponse) async {
-        await _secureStorage.saveAccessToken(authResponse.accessToken);
-        await _secureStorage.saveRefreshToken(authResponse.refreshToken);
-        await _secureStorage.saveUserRole(authResponse.user.role);
-        emit(Authenticated(AuthUser.fromUserModel(authResponse.user)));
-      },
-    );
+    await result.fold((failure) async => emit(AuthError(failure.message)), (
+      authResponse,
+    ) async {
+      await _secureStorage.clearPendingVerificationEmail();
+      await _secureStorage.saveAccessToken(authResponse.accessToken);
+      await _secureStorage.saveRefreshToken(authResponse.refreshToken);
+      await _secureStorage.saveUserRole(authResponse.user.role);
+      emit(Authenticated(AuthUser.fromUserModel(authResponse.user)));
+    });
   }
 
   Future<void> _onResendOtp(
@@ -219,16 +265,42 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     final result = await _authRepository.resendOtp(event.email);
+    result.fold((failure) => emit(AuthError(failure.message)), (_) {});
+  }
+
+  Future<void> _onForgotPassword(
+    ForgotPasswordRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    final result = await _authRepository.forgotPassword(
+      ForgotPasswordRequestModel(email: event.email),
+    );
     result.fold(
       (failure) => emit(AuthError(failure.message)),
-      (_) {},
+      (_) => emit(PasswordResetCodeSent(event.email)),
     );
   }
 
-  Future<void> _onLogout(
-    LogoutRequested event,
+  Future<void> _onResetPassword(
+    ResetPasswordRequested event,
     Emitter<AuthState> emit,
   ) async {
+    emit(AuthLoading());
+    final result = await _authRepository.resetPassword(
+      ResetPasswordRequestModel(
+        email: event.email,
+        code: event.code,
+        newPassword: event.newPassword,
+      ),
+    );
+    result.fold(
+      (failure) => emit(AuthError(failure.message)),
+      (_) => emit(PasswordResetSuccess()),
+    );
+  }
+
+  Future<void> _onLogout(LogoutRequested event, Emitter<AuthState> emit) async {
     final refreshToken = await _secureStorage.getRefreshToken();
     if (refreshToken != null) {
       await _authRepository.logout(refreshToken);
@@ -236,4 +308,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     await _secureStorage.clearAll();
     emit(Unauthenticated());
   }
+
+  bool _isEmailNotVerified(String message) =>
+      message.toLowerCase().contains('email not verified');
 }

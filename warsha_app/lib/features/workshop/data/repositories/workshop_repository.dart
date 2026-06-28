@@ -24,14 +24,13 @@ class WorkshopRepository with BaseRepository {
   Future<Either<Failure, WorkshopModel>> getMyWorkshop() =>
       call(() => _remoteDataSource.getMyWorkshop());
 
-  Future<Either<Failure, WorkshopModel>> updateWorkshop(
+  Future<Either<Failure, void>> updateWorkshop(
           String id, UpdateWorkshopRequestModel request) =>
       call(() => _remoteDataSource.updateWorkshop(id, request));
 
   Future<Either<Failure, List<WorkshopModel>>> searchWorkshops(
-          {String? query, String? serviceId}) =>
-      call(() => _remoteDataSource.searchWorkshops(
-          query: query, serviceId: serviceId));
+          {String? query}) =>
+      call(() => _remoteDataSource.searchWorkshops(query: query));
 
   Future<Either<Failure, List<WorkshopModel>>> getNearbyWorkshops(
           double lat, double lng, {double? radius}) =>

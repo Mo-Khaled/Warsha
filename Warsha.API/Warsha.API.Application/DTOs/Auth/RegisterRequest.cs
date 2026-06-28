@@ -15,6 +15,9 @@ public class RegisterRequest
         ErrorMessage = "Password must contain at least one uppercase, one lowercase, one digit, and one special character.")]
     public string Password { get; set; } = string.Empty;
 
+    [Phone, StringLength(30)]
+    public string? Phone { get; set; }
+
     [Required, RegularExpression("CUSTOMER|WORKSHOP_OWNER", ErrorMessage = "Role must be CUSTOMER or WORKSHOP_OWNER.")]
     public string Role { get; set; } = string.Empty;
 }

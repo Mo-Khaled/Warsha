@@ -5,7 +5,7 @@ class SecureStorage {
   final FlutterSecureStorage _storage;
 
   SecureStorage({FlutterSecureStorage? storage})
-      : _storage = storage ?? const FlutterSecureStorage();
+    : _storage = storage ?? const FlutterSecureStorage();
 
   Future<void> saveAccessToken(String token) =>
       _storage.write(key: AppConstants.accessTokenKey, value: token);
@@ -22,8 +22,18 @@ class SecureStorage {
   Future<void> saveUserRole(String role) =>
       _storage.write(key: AppConstants.userRoleKey, value: role);
 
-  Future<String?> getUserRole() =>
-      _storage.read(key: AppConstants.userRoleKey);
+  Future<String?> getUserRole() => _storage.read(key: AppConstants.userRoleKey);
+
+  Future<void> savePendingVerificationEmail(String email) => _storage.write(
+    key: AppConstants.pendingVerificationEmailKey,
+    value: email,
+  );
+
+  Future<String?> getPendingVerificationEmail() =>
+      _storage.read(key: AppConstants.pendingVerificationEmailKey);
+
+  Future<void> clearPendingVerificationEmail() =>
+      _storage.delete(key: AppConstants.pendingVerificationEmailKey);
 
   Future<void> clearAll() => _storage.deleteAll();
 }

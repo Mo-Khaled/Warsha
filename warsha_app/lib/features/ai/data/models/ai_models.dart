@@ -68,10 +68,12 @@ class AiMessageModel {
 class AiResponseModel {
   final String conversationId;
   final String response;
+  final String? disclaimer;
 
   const AiResponseModel({
     required this.conversationId,
     required this.response,
+    this.disclaimer,
   });
 
   factory AiResponseModel.fromJson(Map<String, dynamic> json) =>

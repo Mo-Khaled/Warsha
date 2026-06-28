@@ -57,6 +57,9 @@ class SAr extends S {
   String get getStarted => 'ابدأ الآن';
 
   @override
+  String get next => 'التالي';
+
+  @override
   String get alreadyHaveAccount => 'لديك حساب بالفعل؟';
 
   @override
@@ -456,4 +459,423 @@ class SAr extends S {
 
   @override
   String get workshopCurrentlyClosed => 'الورشة مغلقة حالياً';
+
+  @override
+  String get goodMorning => 'صباح الخير،';
+
+  @override
+  String get quickActions => 'إجراءات سريعة';
+
+  @override
+  String get findAWorkshop => 'ابحث عن ورشة';
+
+  @override
+  String get searchOrBrowseNearby => 'ابحث أو تصفح القريبة';
+
+  @override
+  String get registerNewVehicle => 'سجّل مركبة جديدة';
+
+  @override
+  String get askAboutYourVehicle => 'اسأل عن مركبتك';
+
+  @override
+  String get searchWorkshopsByName => 'ابحث عن ورشة بالاسم';
+
+  @override
+  String get tapNearbyToFind => 'اضغط القريبة للبحث عن ورش بالقرب منك';
+
+  @override
+  String workshopsFound(int count) {
+    return 'تم العثور على $count ورشة';
+  }
+
+  @override
+  String get searchByName => 'بحث بالاسم';
+
+  @override
+  String get about => 'عن الورشة';
+
+  @override
+  String get bookAService => 'احجز خدمة';
+
+  @override
+  String get viewOnGoogleMaps => 'عرض على خرائط جوجل';
+
+  @override
+  String get locationPermissionRequired => 'إذن الموقع مطلوب للبحث القريب';
+
+  @override
+  String get enableLocationServices => 'يرجى تفعيل خدمات الموقع';
+
+  @override
+  String get bookingDetails => 'تفاصيل الحجز';
+
+  @override
+  String get bookingConfirmedTitle => 'تم تأكيد الحجز';
+
+  @override
+  String get backToHome => 'العودة للرئيسية';
+
+  @override
+  String get confirmBooking => 'تأكيد الحجز';
+
+  @override
+  String get fillAllRequired => 'يرجى ملء جميع الحقول المطلوبة';
+
+  @override
+  String get fillAllDropdowns => 'يرجى ملء جميع القوائم المنسدلة';
+
+  @override
+  String get notesOptional => 'ملاحظات (اختياري)';
+
+  @override
+  String get anySpecialRequests => 'أي طلبات خاصة...';
+
+  @override
+  String get vehicleSaved => 'تم حفظ المركبة';
+
+  @override
+  String get saveVehicle => 'حفظ المركبة';
+
+  @override
+  String get failedToLoadVehicles => 'فشل في تحميل المركبات';
+
+  @override
+  String get jobDetails => 'تفاصيل العمل';
+
+  @override
+  String get notStarted => 'لم يبدأ';
+
+  @override
+  String get startJob => 'بدء العمل';
+
+  @override
+  String get markComplete => 'تحديد كمكتمل';
+
+  @override
+  String get writeAReview => 'اكتب تقييم';
+
+  @override
+  String get howWasYourExperience => 'كيف كانت تجربتك؟';
+
+  @override
+  String get tapToRate => 'اضغط للتقييم';
+
+  @override
+  String get commentOptional => 'تعليق (اختياري)';
+
+  @override
+  String get tellUsAboutExperience => 'أخبرنا عن تجربتك...';
+
+  @override
+  String get submitReview => 'إرسال التقييم';
+
+  @override
+  String get reviewSubmitted => 'تم إرسال التقييم!';
+
+  @override
+  String get missingBookingId => 'معرّف الحجز مفقود';
+
+  @override
+  String get readAll => 'قراءة الكل';
+
+  @override
+  String get thinking => 'جاري التفكير...';
+
+  @override
+  String get noConversationsYet => 'لا توجد محادثات بعد\nاسأل عن مركبتك!';
+
+  @override
+  String get aiChat => 'محادثة الذكاء الاصطناعي';
+
+  @override
+  String get generalQuestion => 'سؤال عام';
+
+  @override
+  String get saveChanges => 'حفظ التغييرات';
+
+  @override
+  String get emailCantBeChanged => 'لا يمكن تغيير البريد الإلكتروني.';
+
+  @override
+  String get profileUpdated => 'تم تحديث الملف الشخصي';
+
+  @override
+  String get passwordUpdated => 'تم تحديث كلمة المرور';
+
+  @override
+  String get confirmPassword => 'تأكيد كلمة المرور';
+
+  @override
+  String get minSixChars => '٦ أحرف على الأقل';
+
+  @override
+  String get passwordsDoNotMatch => 'كلمات المرور غير متطابقة';
+
+  @override
+  String get updatePassword => 'تحديث كلمة المرور';
+
+  @override
+  String get required => 'مطلوب';
+
+  @override
+  String get welcomeOwner => 'مرحباً،';
+
+  @override
+  String get noWorkshopYet => 'لا توجد ورشة بعد';
+
+  @override
+  String get avgRating => 'متوسط التقييم';
+
+  @override
+  String get yourReply => 'ردك';
+
+  @override
+  String get reply => 'رد';
+
+  @override
+  String get writeYourReply => 'اكتب ردك...';
+
+  @override
+  String get send => 'إرسال';
+
+  @override
+  String get workshopSaved => 'تم حفظ الورشة';
+
+  @override
+  String get workingHoursSaved => 'تم حفظ ساعات العمل';
+
+  @override
+  String get saveHours => 'حفظ الساعات';
+
+  @override
+  String get adminPanel => 'لوحة الإدارة';
+
+  @override
+  String get needsAttention => 'يحتاج انتباه';
+
+  @override
+  String get management => 'الإدارة';
+
+  @override
+  String get manageUsers => 'إدارة المستخدمين';
+
+  @override
+  String get manageWorkshops => 'إدارة الورش';
+
+  @override
+  String get lookupsHub => 'مركز البيانات';
+
+  @override
+  String get broadcastNotification => 'إشعار عام';
+
+  @override
+  String get pendingWorkshopApprovals => 'ورش بانتظار الموافقة';
+
+  @override
+  String get pendingWorkshopUpdates => 'تحديثات ورش بانتظار المراجعة';
+
+  @override
+  String get reviewsToModerate => 'تقييمات بحاجة للمراجعة';
+
+  @override
+  String get users => 'المستخدمون';
+
+  @override
+  String get workshops => 'الورش';
+
+  @override
+  String get lookups => 'البيانات المرجعية';
+
+  @override
+  String get active => 'نشط';
+
+  @override
+  String get disabled => 'معطّل';
+
+  @override
+  String get suspend => 'تعليق';
+
+  @override
+  String get restore => 'استعادة';
+
+  @override
+  String get pendingApprovals => 'الموافقات المعلقة';
+
+  @override
+  String get pendingUpdates => 'التحديثات المعلقة';
+
+  @override
+  String get noPendingApprovals => 'لا توجد موافقات معلقة';
+
+  @override
+  String get noPendingUpdates => 'لا توجد تحديثات معلقة';
+
+  @override
+  String get rejectWorkshop => 'رفض الورشة';
+
+  @override
+  String get reasonForRejection => 'سبب الرفض...';
+
+  @override
+  String get approve => 'موافقة';
+
+  @override
+  String get reviewModeration => 'مراجعة التقييمات';
+
+  @override
+  String get noReviewsToModerate => 'لا توجد تقييمات للمراجعة';
+
+  @override
+  String get broadcast => 'بث';
+
+  @override
+  String get notificationType => 'نوع الإشعار';
+
+  @override
+  String get system => 'نظام';
+
+  @override
+  String get promotion => 'ترويج';
+
+  @override
+  String get reminder => 'تذكير';
+
+  @override
+  String get title => 'العنوان';
+
+  @override
+  String get message => 'الرسالة';
+
+  @override
+  String get sendNotification => 'إرسال الإشعار';
+
+  @override
+  String get notificationSent => 'تم إرسال الإشعار!';
+
+  @override
+  String get fillAllFields => 'يرجى ملء جميع الحقول';
+
+  @override
+  String get brandsAndModels => 'الماركات والموديلات';
+
+  @override
+  String get colors => 'الألوان';
+
+  @override
+  String get addBrand => 'إضافة ماركة';
+
+  @override
+  String get brandName => 'اسم الماركة';
+
+  @override
+  String get addColor => 'إضافة لون';
+
+  @override
+  String get colorName => 'اسم اللون';
+
+  @override
+  String get noBrandsYet => 'لا توجد ماركات بعد';
+
+  @override
+  String get noColorsYet => 'لا توجد ألوان بعد';
+
+  @override
+  String get noServicesYet => 'لا توجد خدمات بعد';
+
+  @override
+  String get termsAndConditions => 'الشروط والأحكام';
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get iAccept => 'أوافق';
+
+  @override
+  String get lastUpdated => 'آخر تحديث';
+
+  @override
+  String get selectLanguage => 'اختر اللغة';
+
+  @override
+  String get chooseYourLanguage => 'اختر اللغة التي تريد استخدامها في ورشة';
+
+  @override
+  String get verifyYourEmail => 'تأكيد البريد الإلكتروني';
+
+  @override
+  String get weSentCodeTo => 'أرسلنا رمز تحقق مكون من 6 أرقام إلى';
+
+  @override
+  String get verify => 'تأكيد';
+
+  @override
+  String get didntGetCode => 'لم يصلك الرمز؟';
+
+  @override
+  String get resend => 'إعادة الإرسال';
+
+  @override
+  String resendIn(int seconds) {
+    return 'إعادة الإرسال خلال 00:$seconds';
+  }
+
+  @override
+  String get forgotPassword => 'نسيت كلمة المرور؟';
+
+  @override
+  String get forgotPasswordTitle => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get forgotPasswordDescription =>
+      'أدخل بريدك الإلكتروني وسنرسل لك رمز تحقق.';
+
+  @override
+  String get sendResetCode => 'إرسال رمز التحقق';
+
+  @override
+  String get resetPassword => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get verificationCode => 'رمز التحقق';
+
+  @override
+  String get otpMustBeSixDigits => 'أدخل الرمز المكون من 6 أرقام';
+
+  @override
+  String get passwordResetSuccess => 'تمت إعادة تعيين كلمة المرور بنجاح';
+
+  @override
+  String get passwordCannotBeSpaces => 'لا يمكن أن تكون كلمة المرور مسافات فقط';
+
+  @override
+  String get passwordRequirementLength => '8 أحرف على الأقل';
+
+  @override
+  String get passwordRequirementUppercase => 'حرف كبير واحد على الأقل (A-Z)';
+
+  @override
+  String get passwordRequirementLowercase => 'حرف صغير واحد على الأقل (a-z)';
+
+  @override
+  String get passwordRequirementNumber => 'رقم واحد على الأقل (0-9)';
+
+  @override
+  String get passwordRequirementSpecial => 'رمز خاص واحد على الأقل (@\$!%*?&#)';
+
+  @override
+  String get passwordStrengthVeryWeak => 'ضعيفة جدا';
+
+  @override
+  String get passwordStrengthWeak => 'ضعيفة';
+
+  @override
+  String get passwordStrengthFair => 'متوسطة';
+
+  @override
+  String get passwordStrengthGood => 'جيدة';
+
+  @override
+  String get passwordStrengthStrong => 'قوية';
 }

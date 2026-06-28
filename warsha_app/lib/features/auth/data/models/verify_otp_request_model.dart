@@ -5,6 +5,7 @@ part 'verify_otp_request_model.g.dart';
 @JsonSerializable()
 class VerifyOtpRequestModel {
   final String email;
+  @JsonKey(name: 'code')
   final String otp;
 
   const VerifyOtpRequestModel({required this.email, required this.otp});

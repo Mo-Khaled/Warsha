@@ -193,6 +193,12 @@ abstract class S {
   /// **'ابدأ الآن'**
   String get getStarted;
 
+  /// No description provided for @next.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get next;
+
   /// No description provided for @alreadyHaveAccount.
   ///
   /// In ar, this message translates to:
@@ -990,6 +996,834 @@ abstract class S {
   /// In ar, this message translates to:
   /// **'الورشة مغلقة حالياً'**
   String get workshopCurrentlyClosed;
+
+  /// No description provided for @goodMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباح الخير،'**
+  String get goodMorning;
+
+  /// No description provided for @quickActions.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجراءات سريعة'**
+  String get quickActions;
+
+  /// No description provided for @findAWorkshop.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن ورشة'**
+  String get findAWorkshop;
+
+  /// No description provided for @searchOrBrowseNearby.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث أو تصفح القريبة'**
+  String get searchOrBrowseNearby;
+
+  /// No description provided for @registerNewVehicle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل مركبة جديدة'**
+  String get registerNewVehicle;
+
+  /// No description provided for @askAboutYourVehicle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسأل عن مركبتك'**
+  String get askAboutYourVehicle;
+
+  /// No description provided for @searchWorkshopsByName.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن ورشة بالاسم'**
+  String get searchWorkshopsByName;
+
+  /// No description provided for @tapNearbyToFind.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط القريبة للبحث عن ورش بالقرب منك'**
+  String get tapNearbyToFind;
+
+  /// No description provided for @workshopsFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم العثور على {count} ورشة'**
+  String workshopsFound(int count);
+
+  /// No description provided for @searchByName.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحث بالاسم'**
+  String get searchByName;
+
+  /// No description provided for @about.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن الورشة'**
+  String get about;
+
+  /// No description provided for @bookAService.
+  ///
+  /// In ar, this message translates to:
+  /// **'احجز خدمة'**
+  String get bookAService;
+
+  /// No description provided for @viewOnGoogleMaps.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض على خرائط جوجل'**
+  String get viewOnGoogleMaps;
+
+  /// No description provided for @locationPermissionRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذن الموقع مطلوب للبحث القريب'**
+  String get locationPermissionRequired;
+
+  /// No description provided for @enableLocationServices.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى تفعيل خدمات الموقع'**
+  String get enableLocationServices;
+
+  /// No description provided for @bookingDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الحجز'**
+  String get bookingDetails;
+
+  /// No description provided for @bookingConfirmedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تأكيد الحجز'**
+  String get bookingConfirmedTitle;
+
+  /// No description provided for @backToHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة للرئيسية'**
+  String get backToHome;
+
+  /// No description provided for @confirmBooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الحجز'**
+  String get confirmBooking;
+
+  /// No description provided for @fillAllRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى ملء جميع الحقول المطلوبة'**
+  String get fillAllRequired;
+
+  /// No description provided for @fillAllDropdowns.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى ملء جميع القوائم المنسدلة'**
+  String get fillAllDropdowns;
+
+  /// No description provided for @notesOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات (اختياري)'**
+  String get notesOptional;
+
+  /// No description provided for @anySpecialRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي طلبات خاصة...'**
+  String get anySpecialRequests;
+
+  /// No description provided for @vehicleSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ المركبة'**
+  String get vehicleSaved;
+
+  /// No description provided for @saveVehicle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ المركبة'**
+  String get saveVehicle;
+
+  /// No description provided for @failedToLoadVehicles.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل في تحميل المركبات'**
+  String get failedToLoadVehicles;
+
+  /// No description provided for @jobDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل العمل'**
+  String get jobDetails;
+
+  /// No description provided for @notStarted.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يبدأ'**
+  String get notStarted;
+
+  /// No description provided for @startJob.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدء العمل'**
+  String get startJob;
+
+  /// No description provided for @markComplete.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد كمكتمل'**
+  String get markComplete;
+
+  /// No description provided for @writeAReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب تقييم'**
+  String get writeAReview;
+
+  /// No description provided for @howWasYourExperience.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف كانت تجربتك؟'**
+  String get howWasYourExperience;
+
+  /// No description provided for @tapToRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط للتقييم'**
+  String get tapToRate;
+
+  /// No description provided for @commentOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليق (اختياري)'**
+  String get commentOptional;
+
+  /// No description provided for @tellUsAboutExperience.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخبرنا عن تجربتك...'**
+  String get tellUsAboutExperience;
+
+  /// No description provided for @submitReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال التقييم'**
+  String get submitReview;
+
+  /// No description provided for @reviewSubmitted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال التقييم!'**
+  String get reviewSubmitted;
+
+  /// No description provided for @missingBookingId.
+  ///
+  /// In ar, this message translates to:
+  /// **'معرّف الحجز مفقود'**
+  String get missingBookingId;
+
+  /// No description provided for @readAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة الكل'**
+  String get readAll;
+
+  /// No description provided for @thinking.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري التفكير...'**
+  String get thinking;
+
+  /// No description provided for @noConversationsYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد محادثات بعد\nاسأل عن مركبتك!'**
+  String get noConversationsYet;
+
+  /// No description provided for @aiChat.
+  ///
+  /// In ar, this message translates to:
+  /// **'محادثة الذكاء الاصطناعي'**
+  String get aiChat;
+
+  /// No description provided for @generalQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'سؤال عام'**
+  String get generalQuestion;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التغييرات'**
+  String get saveChanges;
+
+  /// No description provided for @emailCantBeChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن تغيير البريد الإلكتروني.'**
+  String get emailCantBeChanged;
+
+  /// No description provided for @profileUpdated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث الملف الشخصي'**
+  String get profileUpdated;
+
+  /// No description provided for @passwordUpdated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث كلمة المرور'**
+  String get passwordUpdated;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد كلمة المرور'**
+  String get confirmPassword;
+
+  /// No description provided for @minSixChars.
+  ///
+  /// In ar, this message translates to:
+  /// **'٦ أحرف على الأقل'**
+  String get minSixChars;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمات المرور غير متطابقة'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @updatePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث كلمة المرور'**
+  String get updatePassword;
+
+  /// No description provided for @required.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get required;
+
+  /// No description provided for @welcomeOwner.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحباً،'**
+  String get welcomeOwner;
+
+  /// No description provided for @noWorkshopYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد ورشة بعد'**
+  String get noWorkshopYet;
+
+  /// No description provided for @avgRating.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط التقييم'**
+  String get avgRating;
+
+  /// No description provided for @yourReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردك'**
+  String get yourReply;
+
+  /// No description provided for @reply.
+  ///
+  /// In ar, this message translates to:
+  /// **'رد'**
+  String get reply;
+
+  /// No description provided for @writeYourReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب ردك...'**
+  String get writeYourReply;
+
+  /// No description provided for @send.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال'**
+  String get send;
+
+  /// No description provided for @workshopSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الورشة'**
+  String get workshopSaved;
+
+  /// No description provided for @workingHoursSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ ساعات العمل'**
+  String get workingHoursSaved;
+
+  /// No description provided for @saveHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الساعات'**
+  String get saveHours;
+
+  /// No description provided for @adminPanel.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحة الإدارة'**
+  String get adminPanel;
+
+  /// No description provided for @needsAttention.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج انتباه'**
+  String get needsAttention;
+
+  /// No description provided for @management.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإدارة'**
+  String get management;
+
+  /// No description provided for @manageUsers.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة المستخدمين'**
+  String get manageUsers;
+
+  /// No description provided for @manageWorkshops.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة الورش'**
+  String get manageWorkshops;
+
+  /// No description provided for @lookupsHub.
+  ///
+  /// In ar, this message translates to:
+  /// **'مركز البيانات'**
+  String get lookupsHub;
+
+  /// No description provided for @broadcastNotification.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعار عام'**
+  String get broadcastNotification;
+
+  /// No description provided for @pendingWorkshopApprovals.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورش بانتظار الموافقة'**
+  String get pendingWorkshopApprovals;
+
+  /// No description provided for @pendingWorkshopUpdates.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديثات ورش بانتظار المراجعة'**
+  String get pendingWorkshopUpdates;
+
+  /// No description provided for @reviewsToModerate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقييمات بحاجة للمراجعة'**
+  String get reviewsToModerate;
+
+  /// No description provided for @users.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستخدمون'**
+  String get users;
+
+  /// No description provided for @workshops.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورش'**
+  String get workshops;
+
+  /// No description provided for @lookups.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات المرجعية'**
+  String get lookups;
+
+  /// No description provided for @active.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشط'**
+  String get active;
+
+  /// No description provided for @disabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'معطّل'**
+  String get disabled;
+
+  /// No description provided for @suspend.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليق'**
+  String get suspend;
+
+  /// No description provided for @restore.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة'**
+  String get restore;
+
+  /// No description provided for @pendingApprovals.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموافقات المعلقة'**
+  String get pendingApprovals;
+
+  /// No description provided for @pendingUpdates.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحديثات المعلقة'**
+  String get pendingUpdates;
+
+  /// No description provided for @noPendingApprovals.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد موافقات معلقة'**
+  String get noPendingApprovals;
+
+  /// No description provided for @noPendingUpdates.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تحديثات معلقة'**
+  String get noPendingUpdates;
+
+  /// No description provided for @rejectWorkshop.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض الورشة'**
+  String get rejectWorkshop;
+
+  /// No description provided for @reasonForRejection.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الرفض...'**
+  String get reasonForRejection;
+
+  /// No description provided for @approve.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافقة'**
+  String get approve;
+
+  /// No description provided for @reviewModeration.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة التقييمات'**
+  String get reviewModeration;
+
+  /// No description provided for @noReviewsToModerate.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تقييمات للمراجعة'**
+  String get noReviewsToModerate;
+
+  /// No description provided for @broadcast.
+  ///
+  /// In ar, this message translates to:
+  /// **'بث'**
+  String get broadcast;
+
+  /// No description provided for @notificationType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الإشعار'**
+  String get notificationType;
+
+  /// No description provided for @system.
+  ///
+  /// In ar, this message translates to:
+  /// **'نظام'**
+  String get system;
+
+  /// No description provided for @promotion.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترويج'**
+  String get promotion;
+
+  /// No description provided for @reminder.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير'**
+  String get reminder;
+
+  /// No description provided for @title.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get title;
+
+  /// No description provided for @message.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرسالة'**
+  String get message;
+
+  /// No description provided for @sendNotification.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الإشعار'**
+  String get sendNotification;
+
+  /// No description provided for @notificationSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال الإشعار!'**
+  String get notificationSent;
+
+  /// No description provided for @fillAllFields.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى ملء جميع الحقول'**
+  String get fillAllFields;
+
+  /// No description provided for @brandsAndModels.
+  ///
+  /// In ar, this message translates to:
+  /// **'الماركات والموديلات'**
+  String get brandsAndModels;
+
+  /// No description provided for @colors.
+  ///
+  /// In ar, this message translates to:
+  /// **'الألوان'**
+  String get colors;
+
+  /// No description provided for @addBrand.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة ماركة'**
+  String get addBrand;
+
+  /// No description provided for @brandName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الماركة'**
+  String get brandName;
+
+  /// No description provided for @addColor.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة لون'**
+  String get addColor;
+
+  /// No description provided for @colorName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم اللون'**
+  String get colorName;
+
+  /// No description provided for @noBrandsYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد ماركات بعد'**
+  String get noBrandsYet;
+
+  /// No description provided for @noColorsYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد ألوان بعد'**
+  String get noColorsYet;
+
+  /// No description provided for @noServicesYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد خدمات بعد'**
+  String get noServicesYet;
+
+  /// No description provided for @termsAndConditions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط والأحكام'**
+  String get termsAndConditions;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get privacyPolicy;
+
+  /// No description provided for @iAccept.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوافق'**
+  String get iAccept;
+
+  /// No description provided for @lastUpdated.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر تحديث'**
+  String get lastUpdated;
+
+  /// No description provided for @selectLanguage.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر اللغة'**
+  String get selectLanguage;
+
+  /// No description provided for @chooseYourLanguage.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر اللغة التي تريد استخدامها في ورشة'**
+  String get chooseYourLanguage;
+
+  /// No description provided for @verifyYourEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد البريد الإلكتروني'**
+  String get verifyYourEmail;
+
+  /// No description provided for @weSentCodeTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسلنا رمز تحقق مكون من 6 أرقام إلى'**
+  String get weSentCodeTo;
+
+  /// No description provided for @verify.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get verify;
+
+  /// No description provided for @didntGetCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يصلك الرمز؟'**
+  String get didntGetCode;
+
+  /// No description provided for @resend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الإرسال'**
+  String get resend;
+
+  /// No description provided for @resendIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الإرسال خلال 00:{seconds}'**
+  String resendIn(int seconds);
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة المرور؟'**
+  String get forgotPassword;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تعيين كلمة المرور'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل بريدك الإلكتروني وسنرسل لك رمز تحقق.'**
+  String get forgotPasswordDescription;
+
+  /// No description provided for @sendResetCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال رمز التحقق'**
+  String get sendResetCode;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تعيين كلمة المرور'**
+  String get resetPassword;
+
+  /// No description provided for @verificationCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز التحقق'**
+  String get verificationCode;
+
+  /// No description provided for @otpMustBeSixDigits.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل الرمز المكون من 6 أرقام'**
+  String get otpMustBeSixDigits;
+
+  /// No description provided for @passwordResetSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إعادة تعيين كلمة المرور بنجاح'**
+  String get passwordResetSuccess;
+
+  /// No description provided for @passwordCannotBeSpaces.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن أن تكون كلمة المرور مسافات فقط'**
+  String get passwordCannotBeSpaces;
+
+  /// No description provided for @passwordRequirementLength.
+  ///
+  /// In ar, this message translates to:
+  /// **'8 أحرف على الأقل'**
+  String get passwordRequirementLength;
+
+  /// No description provided for @passwordRequirementUppercase.
+  ///
+  /// In ar, this message translates to:
+  /// **'حرف كبير واحد على الأقل (A-Z)'**
+  String get passwordRequirementUppercase;
+
+  /// No description provided for @passwordRequirementLowercase.
+  ///
+  /// In ar, this message translates to:
+  /// **'حرف صغير واحد على الأقل (a-z)'**
+  String get passwordRequirementLowercase;
+
+  /// No description provided for @passwordRequirementNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم واحد على الأقل (0-9)'**
+  String get passwordRequirementNumber;
+
+  /// No description provided for @passwordRequirementSpecial.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز خاص واحد على الأقل (@\$!%*?&#)'**
+  String get passwordRequirementSpecial;
+
+  /// No description provided for @passwordStrengthVeryWeak.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضعيفة جدا'**
+  String get passwordStrengthVeryWeak;
+
+  /// No description provided for @passwordStrengthWeak.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضعيفة'**
+  String get passwordStrengthWeak;
+
+  /// No description provided for @passwordStrengthFair.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسطة'**
+  String get passwordStrengthFair;
+
+  /// No description provided for @passwordStrengthGood.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيدة'**
+  String get passwordStrengthGood;
+
+  /// No description provided for @passwordStrengthStrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوية'**
+  String get passwordStrengthStrong;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

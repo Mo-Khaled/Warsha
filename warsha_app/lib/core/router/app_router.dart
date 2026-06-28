@@ -29,6 +29,9 @@ import 'package:warsha_app/features/admin/presentation/bloc/admin_broadcast_cubi
 import 'package:warsha_app/injection_container.dart';
 import 'package:warsha_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:warsha_app/features/auth/presentation/screens/register_screen.dart';
+import 'package:warsha_app/features/auth/presentation/screens/language_selection_screen.dart';
+import 'package:warsha_app/features/auth/presentation/screens/forgot_password_screen.dart';
+import 'package:warsha_app/features/auth/presentation/screens/reset_password_screen.dart';
 import 'package:warsha_app/features/auth/presentation/screens/onboarding_screen.dart';
 import 'package:warsha_app/features/auth/presentation/screens/splash_screen.dart';
 import 'package:warsha_app/features/auth/presentation/screens/otp_verification_screen.dart';
@@ -57,6 +60,8 @@ import 'package:warsha_app/features/workshop/presentation/screens/booking_reques
 import 'package:warsha_app/features/workshop/presentation/screens/workshop_jobs_screen.dart';
 import 'package:warsha_app/features/workshop/presentation/screens/job_detail_owner_screen.dart';
 import 'package:warsha_app/features/workshop/presentation/screens/reviews_reply_screen.dart';
+import 'package:warsha_app/features/legal/presentation/screens/terms_screen.dart';
+import 'package:warsha_app/features/legal/presentation/screens/privacy_screen.dart';
 import 'package:warsha_app/features/admin/presentation/screens/admin_dashboard_screen.dart';
 import 'package:warsha_app/features/admin/presentation/screens/users_management_screen.dart';
 import 'package:warsha_app/features/admin/presentation/screens/workshops_management_screen.dart';
@@ -76,49 +81,55 @@ class AppRouter {
   AppRouter({required this.authBloc});
 
   late final GoRouter router = GoRouter(
-    initialLocation: '/onboarding',
+    initialLocation: '/splash',
     refreshListenable: GoRouterRefreshStream(authBloc.stream),
     redirect: (context, state) {
       final authState = authBloc.state;
       final isAuthenticated = authState is Authenticated;
       final currentPath = state.matchedLocation;
 
-      final isAuthRoute = currentPath == '/login' ||
+      final isAuthRoute =
+          currentPath == '/login' ||
           currentPath == '/register' ||
+          currentPath == '/language-select' ||
+          currentPath == '/forgot-password' ||
+          currentPath == '/reset-password' ||
           currentPath == '/onboarding' ||
           currentPath == '/verify-otp' ||
           currentPath == '/splash';
+
+      if (authState is OtpRequired && currentPath != '/verify-otp') {
+        return '/verify-otp';
+      }
 
       if (!isAuthenticated && !isAuthRoute) return '/onboarding';
 
       if (isAuthenticated && isAuthRoute) {
         final role = (authState).user.role;
         if (role == 'ADMIN') return '/admin/home';
-        return role == 'WORKSHOP_OWNER'
-            ? '/workshop/home'
-            : '/customer/home';
+        return role == 'WORKSHOP_OWNER' ? '/workshop/home' : '/customer/home';
       }
 
       return null;
     },
     routes: [
       // ── Auth ──────────────────────────────────────────────────────
+      GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
+      GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
       GoRoute(
-        path: '/splash',
-        builder: (_, _) => const SplashScreen(),
+        path: '/language-select',
+        builder: (_, _) => const LanguageSelectionScreen(),
+      ),
+      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(
+        path: '/forgot-password',
+        builder: (_, _) => const ForgotPasswordScreen(),
       ),
       GoRoute(
-        path: '/onboarding',
-        builder: (_, _) => const OnboardingScreen(),
+        path: '/reset-password',
+        builder: (_, _) => const ResetPasswordScreen(),
       ),
-      GoRoute(
-        path: '/login',
-        builder: (_, _) => const LoginScreen(),
-      ),
-      GoRoute(
-        path: '/register',
-        builder: (_, _) => const RegisterScreen(),
-      ),
+      GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
       GoRoute(
         path: '/verify-otp',
         builder: (_, _) => const OtpVerificationScreen(),
@@ -152,8 +163,9 @@ class AppRouter {
               GoRoute(
                 path: ':id',
                 builder: (_, state) => BlocProvider(
-                  create: (_) => sl<VehicleDetailCubit>()
-                    ..loadVehicle(state.pathParameters['id']!),
+                  create: (_) =>
+                      sl<VehicleDetailCubit>()
+                        ..loadVehicle(state.pathParameters['id']!),
                   child: const VehicleDetailScreen(),
                 ),
               ),
@@ -169,8 +181,9 @@ class AppRouter {
               GoRoute(
                 path: ':id',
                 builder: (_, state) => BlocProvider(
-                  create: (_) => sl<AiChatCubit>()
-                    ..loadConversation(state.pathParameters['id']!),
+                  create: (_) =>
+                      sl<AiChatCubit>()
+                        ..loadConversation(state.pathParameters['id']!),
                   child: const AiChatScreen(),
                 ),
               ),
@@ -208,8 +221,9 @@ class AppRouter {
       GoRoute(
         path: '/customer/workshops/:id',
         builder: (_, state) => BlocProvider(
-          create: (_) => sl<WorkshopDetailCubit>()
-            ..loadWorkshop(state.pathParameters['id']!),
+          create: (_) =>
+              sl<WorkshopDetailCubit>()
+                ..loadWorkshop(state.pathParameters['id']!),
           child: const WorkshopDetailScreen(),
         ),
       ),
@@ -241,8 +255,8 @@ class AppRouter {
       GoRoute(
         path: '/customer/jobs/:id',
         builder: (_, state) => BlocProvider(
-          create: (_) => sl<JobDetailCubit>()
-            ..loadJob(state.pathParameters['id']!),
+          create: (_) =>
+              sl<JobDetailCubit>()..loadJob(state.pathParameters['id']!),
           child: const JobDetailScreen(),
         ),
       ),
@@ -301,8 +315,8 @@ class AppRouter {
       GoRoute(
         path: '/workshop/jobs/:id',
         builder: (_, state) => BlocProvider(
-          create: (_) => sl<JobDetailCubit>()
-            ..loadJob(state.pathParameters['id']!),
+          create: (_) =>
+              sl<JobDetailCubit>()..loadJob(state.pathParameters['id']!),
           child: const JobDetailOwnerScreen(),
         ),
       ),
@@ -404,6 +418,10 @@ class AppRouter {
           child: const BroadcastNotificationScreen(),
         ),
       ),
+
+      // ── Legal ─────────────────────────────────────────────────────
+      GoRoute(path: '/legal/terms', builder: (_, _) => const TermsScreen()),
+      GoRoute(path: '/legal/privacy', builder: (_, _) => const PrivacyScreen()),
     ],
   );
 }
