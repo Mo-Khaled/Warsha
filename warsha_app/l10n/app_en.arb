@@ -299,5 +299,7 @@
   "passwordStrengthWeak": "Weak",
   "passwordStrengthFair": "Fair",
   "passwordStrengthGood": "Good",
-  "passwordStrengthStrong": "Strong"
+  "passwordStrengthStrong": "Strong",
+  "loadingYourGarage": "Loading your garage...",
+  "otpResentSuccess": "A new verification code has been sent"
 }

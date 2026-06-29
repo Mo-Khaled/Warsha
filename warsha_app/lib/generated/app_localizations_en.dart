@@ -886,4 +886,10 @@ class SEn extends S {
 
   @override
   String get passwordStrengthStrong => 'Strong';
+
+  @override
+  String get loadingYourGarage => 'Loading your garage...';
+
+  @override
+  String get otpResentSuccess => 'A new verification code has been sent';
 }

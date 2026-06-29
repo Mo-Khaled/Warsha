@@ -243,16 +243,22 @@ public class AuthService : IAuthService
             throw new InvalidOperationException("Current password is incorrect.");
 
         user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
+
+        var activeSessions = await _context.UserSessions.IgnoreQueryFilters()
+            .Where(s => s.UserId == userId && !s.IsRevoked)
+            .ToListAsync();
+
+        foreach (var session in activeSessions)
+            session.IsRevoked = true;
+
         await _context.SaveChangesAsync();
     }
 
     public async Task ForgotPasswordAsync(ForgotPasswordRequest request)
     {
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email)
-            ?? throw new InvalidOperationException("User not found.");
-
-        if (!user.IsActive)
-            throw new InvalidOperationException("Account is disabled.");
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email);
+        if (user == null || !user.IsActive)
+            return;
 
         await GenerateAndSendOtpAsync(user);
     }
@@ -260,7 +266,7 @@ public class AuthService : IAuthService
     public async Task ResetPasswordAsync(ResetPasswordRequest request)
     {
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email)
-            ?? throw new InvalidOperationException("User not found.");
+            ?? throw new InvalidOperationException("Invalid or expired verification code.");
 
         if (!user.IsActive)
             throw new InvalidOperationException("Account is disabled.");

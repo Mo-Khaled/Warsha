@@ -878,4 +878,10 @@ class SAr extends S {
 
   @override
   String get passwordStrengthStrong => 'قوية';
+
+  @override
+  String get loadingYourGarage => 'جاري تحميل المرآب...';
+
+  @override
+  String get otpResentSuccess => 'تم إرسال رمز تحقق جديد';
 }

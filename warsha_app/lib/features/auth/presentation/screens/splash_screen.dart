@@ -5,6 +5,7 @@ import 'package:warsha_app/core/constants/app_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warsha_app/core/widgets/warsha_logo_widget.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
 import 'package:warsha_app/injection_container.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -140,9 +141,9 @@ class _SplashScreenState extends State<SplashScreen>
                   ),
                 ),
                 const SizedBox(height: 14),
-                const Text(
-                  'Loading your garage...',
-                  style: TextStyle(color: Color(0xFF6B7280), fontSize: 12),
+                Text(
+                  S.of(context)?.loadingYourGarage ?? 'Loading your garage...',
+                  style: const TextStyle(color: Color(0xFF6B7280), fontSize: 12),
                 ),
                 const SizedBox(height: 40),
               ],
@@ -160,6 +161,11 @@ class _SplashScreenState extends State<SplashScreen>
     _hasNavigated = true;
     if (state is Authenticated) {
       context.go(_homeRouteForRole(state.user.role));
+      return;
+    }
+
+    if (state is OtpRequired) {
+      context.go('/verify-otp');
       return;
     }
 

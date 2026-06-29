@@ -79,6 +79,8 @@ class ResetPasswordRequested extends AuthEvent {
   List<Object?> get props => [email, code, newPassword];
 }
 
+class CancelVerificationRequested extends AuthEvent {}
+
 class LogoutRequested extends AuthEvent {}
 
 // ── States ──────────────────────────────────────────────────────────────
@@ -168,6 +170,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<RegisterRequested>(_onRegister);
     on<VerifyOtpRequested>(_onVerifyOtp);
     on<ResendOtpRequested>(_onResendOtp);
+    on<CancelVerificationRequested>(_onCancelVerification);
     on<ForgotPasswordRequested>(_onForgotPassword);
     on<ResetPasswordRequested>(_onResetPassword);
     on<LogoutRequested>(_onLogout);
@@ -266,6 +269,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     final result = await _authRepository.resendOtp(event.email);
     result.fold((failure) => emit(AuthError(failure.message)), (_) {});
+  }
+
+  Future<void> _onCancelVerification(
+    CancelVerificationRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    await _secureStorage.clearPendingVerificationEmail();
+    emit(Unauthenticated());
   }
 
   Future<void> _onForgotPassword(

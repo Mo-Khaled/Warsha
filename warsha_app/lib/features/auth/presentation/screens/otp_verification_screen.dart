@@ -84,7 +84,16 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       },
       child: Scaffold(
         backgroundColor: const Color(0xFFF5F5F5),
-        appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () {
+              context.read<AuthBloc>().add(CancelVerificationRequested());
+            },
+          ),
+        ),
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -237,5 +246,11 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     if (email.isEmpty) return;
     context.read<AuthBloc>().add(ResendOtpRequested(email: email));
     _startResendTimer();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(S.of(context)?.otpResentSuccess ?? 'Code resent'),
+        backgroundColor: Colors.green,
+      ),
+    );
   }
 }

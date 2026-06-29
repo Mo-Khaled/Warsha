@@ -1824,6 +1824,18 @@ abstract class S {
   /// In ar, this message translates to:
   /// **'قوية'**
   String get passwordStrengthStrong;
+
+  /// No description provided for @loadingYourGarage.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري تحميل المرآب...'**
+  String get loadingYourGarage;
+
+  /// No description provided for @otpResentSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال رمز تحقق جديد'**
+  String get otpResentSuccess;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

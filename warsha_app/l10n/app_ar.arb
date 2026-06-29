@@ -299,5 +299,7 @@
   "passwordStrengthWeak": "ضعيفة",
   "passwordStrengthFair": "متوسطة",
   "passwordStrengthGood": "جيدة",
-  "passwordStrengthStrong": "قوية"
+  "passwordStrengthStrong": "قوية",
+  "loadingYourGarage": "جاري تحميل المرآب...",
+  "otpResentSuccess": "تم إرسال رمز تحقق جديد"
 }
