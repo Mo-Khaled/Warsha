@@ -32,15 +32,29 @@ abstract class AdminRemoteDataSource {
 
   // Lookups CRUD
   Future<LookupModel> createBrand(AdminLookupRequestModel request);
+  Future<void> updateBrand(String id, AdminLookupRequestModel request);
   Future<void> deleteBrand(String id);
   Future<LookupModel> createModel(String brandId, AdminLookupRequestModel request);
+  Future<void> updateModel(String id, AdminLookupRequestModel request);
   Future<void> deleteModel(String id);
+  Future<LookupModel> createFuelType(AdminLookupRequestModel request);
+  Future<void> updateFuelType(String id, AdminLookupRequestModel request);
+  Future<void> deleteFuelType(String id);
+  Future<LookupModel> createTransmissionType(AdminLookupRequestModel request);
+  Future<void> updateTransmissionType(String id, AdminLookupRequestModel request);
+  Future<void> deleteTransmissionType(String id);
   Future<LookupModel> createColor(AdminLookupRequestModel request);
+  Future<void> updateColor(String id, AdminLookupRequestModel request);
   Future<void> deleteColor(String id);
   Future<LookupModel> createServiceCategory(AdminLookupRequestModel request);
+  Future<void> updateServiceCategory(String id, AdminLookupRequestModel request);
   Future<void> deleteServiceCategory(String id);
   Future<ServiceModel> createService(AdminServiceRequestModel request);
+  Future<void> updateService(String id, AdminServiceRequestModel request);
   Future<void> deleteService(String id);
+  Future<LookupModel> createReminderType(AdminLookupRequestModel request);
+  Future<void> updateReminderType(String id, AdminLookupRequestModel request);
+  Future<void> deleteReminderType(String id);
 }
 
 class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
@@ -97,7 +111,7 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
   Future<void> rejectWorkshop(String id, String notes) async {
     await _dioClient.dio.post(
       ApiConstants.adminRejectWorkshop(id),
-      data: {'notes': notes},
+      data: notes,
     );
   }
 
@@ -153,6 +167,8 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
 
   // ── Lookups CRUD ──
 
+  // ── Brands ──
+
   @override
   Future<LookupModel> createBrand(AdminLookupRequestModel request) async {
     final response = await _dioClient.dio.post(
@@ -163,9 +179,16 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
   }
 
   @override
+  Future<void> updateBrand(String id, AdminLookupRequestModel request) async {
+    await _dioClient.dio.put(ApiConstants.adminBrand(id), data: request.toJson());
+  }
+
+  @override
   Future<void> deleteBrand(String id) async {
     await _dioClient.dio.delete(ApiConstants.adminBrand(id));
   }
+
+  // ── Models ──
 
   @override
   Future<LookupModel> createModel(
@@ -178,9 +201,58 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
   }
 
   @override
+  Future<void> updateModel(String id, AdminLookupRequestModel request) async {
+    await _dioClient.dio.put(ApiConstants.adminModel(id), data: request.toJson());
+  }
+
+  @override
   Future<void> deleteModel(String id) async {
     await _dioClient.dio.delete(ApiConstants.adminModel(id));
   }
+
+  // ── Fuel Types ──
+
+  @override
+  Future<LookupModel> createFuelType(AdminLookupRequestModel request) async {
+    final response = await _dioClient.dio.post(
+      ApiConstants.adminFuelTypes,
+      data: request.toJson(),
+    );
+    return LookupModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> updateFuelType(String id, AdminLookupRequestModel request) async {
+    await _dioClient.dio.put(ApiConstants.adminFuelType(id), data: request.toJson());
+  }
+
+  @override
+  Future<void> deleteFuelType(String id) async {
+    await _dioClient.dio.delete(ApiConstants.adminFuelType(id));
+  }
+
+  // ── Transmission Types ──
+
+  @override
+  Future<LookupModel> createTransmissionType(AdminLookupRequestModel request) async {
+    final response = await _dioClient.dio.post(
+      ApiConstants.adminTransmissionTypes,
+      data: request.toJson(),
+    );
+    return LookupModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> updateTransmissionType(String id, AdminLookupRequestModel request) async {
+    await _dioClient.dio.put(ApiConstants.adminTransmissionType(id), data: request.toJson());
+  }
+
+  @override
+  Future<void> deleteTransmissionType(String id) async {
+    await _dioClient.dio.delete(ApiConstants.adminTransmissionType(id));
+  }
+
+  // ── Colors ──
 
   @override
   Future<LookupModel> createColor(AdminLookupRequestModel request) async {
@@ -192,9 +264,16 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
   }
 
   @override
+  Future<void> updateColor(String id, AdminLookupRequestModel request) async {
+    await _dioClient.dio.put(ApiConstants.adminColor(id), data: request.toJson());
+  }
+
+  @override
   Future<void> deleteColor(String id) async {
     await _dioClient.dio.delete(ApiConstants.adminColor(id));
   }
+
+  // ── Service Categories ──
 
   @override
   Future<LookupModel> createServiceCategory(
@@ -207,9 +286,16 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
   }
 
   @override
+  Future<void> updateServiceCategory(String id, AdminLookupRequestModel request) async {
+    await _dioClient.dio.put(ApiConstants.adminServiceCategory(id), data: request.toJson());
+  }
+
+  @override
   Future<void> deleteServiceCategory(String id) async {
     await _dioClient.dio.delete(ApiConstants.adminServiceCategory(id));
   }
+
+  // ── Services ──
 
   @override
   Future<ServiceModel> createService(AdminServiceRequestModel request) async {
@@ -221,7 +307,33 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
   }
 
   @override
+  Future<void> updateService(String id, AdminServiceRequestModel request) async {
+    await _dioClient.dio.put(ApiConstants.adminService(id), data: request.toJson());
+  }
+
+  @override
   Future<void> deleteService(String id) async {
     await _dioClient.dio.delete(ApiConstants.adminService(id));
+  }
+
+  // ── Reminder Types ──
+
+  @override
+  Future<LookupModel> createReminderType(AdminLookupRequestModel request) async {
+    final response = await _dioClient.dio.post(
+      ApiConstants.adminReminderTypes,
+      data: request.toJson(),
+    );
+    return LookupModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> updateReminderType(String id, AdminLookupRequestModel request) async {
+    await _dioClient.dio.put(ApiConstants.adminReminderType(id), data: request.toJson());
+  }
+
+  @override
+  Future<void> deleteReminderType(String id) async {
+    await _dioClient.dio.delete(ApiConstants.adminReminderType(id));
   }
 }

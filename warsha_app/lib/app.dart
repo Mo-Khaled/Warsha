@@ -51,21 +51,14 @@ class _WarshaAppState extends State<WarshaApp> {
           BlocProvider.value(value: _authBloc),
           BlocProvider.value(value: _lookupCubit),
         ],
-        child: BlocListener<AuthBloc, AuthState>(
-          listener: (context, state) {
-            if (state is Authenticated) {
-              _lookupCubit.loadAll();
-            }
-          },
-          child: MaterialApp.router(
-            debugShowCheckedModeBanner: false,
-            title: 'Warsha',
-            theme: AppTheme.light(locale: _locale.languageCode),
-            locale: _locale,
-            supportedLocales: S.supportedLocales,
-            localizationsDelegates: S.localizationsDelegates,
-            routerConfig: _appRouter.router,
-          ),
+        child: MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          title: 'Warsha',
+          theme: AppTheme.light(locale: _locale.languageCode),
+          locale: _locale,
+          supportedLocales: S.supportedLocales,
+          localizationsDelegates: S.localizationsDelegates,
+          routerConfig: _appRouter.router,
         ),
       ),
     );

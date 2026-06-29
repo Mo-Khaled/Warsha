@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:warsha_app/core/models/user_model.dart';
@@ -191,11 +192,34 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(Unauthenticated());
       return;
     }
+
+    final cachedJson = await _secureStorage.getUserInfo();
+    if (cachedJson != null) {
+      try {
+        final user = UserModel.fromJson(
+          jsonDecode(cachedJson) as Map<String, dynamic>,
+        );
+        emit(Authenticated(AuthUser.fromUserModel(user)));
+        _refreshUserInBackground();
+        return;
+      } catch (_) {}
+    }
+
     final result = await _authRepository.getMe();
     await result.fold((_) async {
       await _secureStorage.clearAll();
       emit(Unauthenticated());
-    }, (user) async => emit(Authenticated(AuthUser.fromUserModel(user))));
+    }, (user) async {
+      await _secureStorage.saveUserInfo(jsonEncode(user.toJson()));
+      emit(Authenticated(AuthUser.fromUserModel(user)));
+    });
+  }
+
+  Future<void> _refreshUserInBackground() async {
+    final result = await _authRepository.getMe();
+    result.fold((_) {}, (user) async {
+      await _secureStorage.saveUserInfo(jsonEncode(user.toJson()));
+    });
   }
 
   Future<void> _onLogin(LoginRequested event, Emitter<AuthState> emit) async {
@@ -217,6 +241,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         await _secureStorage.saveAccessToken(authResponse.accessToken);
         await _secureStorage.saveRefreshToken(authResponse.refreshToken);
         await _secureStorage.saveUserRole(authResponse.user.role);
+        await _secureStorage.saveUserInfo(jsonEncode(authResponse.user.toJson()));
         emit(Authenticated(AuthUser.fromUserModel(authResponse.user)));
       },
     );
@@ -259,6 +284,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       await _secureStorage.saveAccessToken(authResponse.accessToken);
       await _secureStorage.saveRefreshToken(authResponse.refreshToken);
       await _secureStorage.saveUserRole(authResponse.user.role);
+      await _secureStorage.saveUserInfo(jsonEncode(authResponse.user.toJson()));
       emit(Authenticated(AuthUser.fromUserModel(authResponse.user)));
     });
   }

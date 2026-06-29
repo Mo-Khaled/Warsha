@@ -17,7 +17,7 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
-  static const _minimumSplashDuration = Duration(milliseconds: 1800);
+  static const _minimumSplashDuration = Duration(milliseconds: 1000);
 
   late final AnimationController _controller;
   late final Animation<double> _progress;
@@ -30,7 +30,7 @@ class _SplashScreenState extends State<SplashScreen>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2200),
+      duration: const Duration(milliseconds: 1200),
     );
 
     _progress = CurvedAnimation(parent: _controller, curve: Curves.easeInOut);

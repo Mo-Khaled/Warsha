@@ -30,4 +30,7 @@ class LookupRepository with BaseRepository {
 
   Future<Either<Failure, List<ServiceModel>>> getServices() =>
       call(() => _remoteDataSource.getServices());
+
+  Future<Either<Failure, List<LookupModel>>> getReminderTypes() =>
+      call(() => _remoteDataSource.getReminderTypes());
 }

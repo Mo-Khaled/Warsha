@@ -29,6 +29,12 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   List<VehicleModelLookup> _models = [];
 
   @override
+  void initState() {
+    super.initState();
+    context.read<LookupCubit>().loadAll();
+  }
+
+  @override
   void dispose() {
     _yearController.dispose();
     _plateController.dispose();

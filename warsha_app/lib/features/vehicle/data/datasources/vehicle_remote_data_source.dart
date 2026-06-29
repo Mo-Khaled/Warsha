@@ -58,7 +58,7 @@ class VehicleRemoteDataSourceImpl implements VehicleRemoteDataSource {
   Future<void> updateMileage(String id, int mileage) async {
     await _dioClient.dio.patch(
       ApiConstants.vehicleMileage(id),
-      data: {'mileage': mileage},
+      data: mileage,
     );
   }
 

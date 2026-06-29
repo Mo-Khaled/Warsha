@@ -70,7 +70,10 @@ class LookupCubit extends Cubit<LookupState> {
       : _lookupRepository = lookupRepository,
         super(const LookupState());
 
-  Future<void> loadAll() async {
+  bool _loaded = false;
+
+  Future<void> loadAll({bool force = false}) async {
+    if (_loaded && !force) return;
     emit(state.copyWith(isLoading: true));
 
     final results = await Future.wait([
@@ -89,6 +92,7 @@ class LookupCubit extends Cubit<LookupState> {
     final serviceCategories = results[4].fold((_) => <LookupModel>[], (v) => v as List<LookupModel>);
     final services = results[5].fold((_) => <ServiceModel>[], (v) => v as List<ServiceModel>);
 
+    _loaded = true;
     emit(state.copyWith(
       brands: brands,
       fuelTypes: fuelTypes,

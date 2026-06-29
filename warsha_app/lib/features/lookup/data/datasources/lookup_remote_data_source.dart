@@ -10,6 +10,7 @@ abstract class LookupRemoteDataSource {
   Future<List<LookupModel>> getColors();
   Future<List<LookupModel>> getServiceCategories();
   Future<List<ServiceModel>> getServices();
+  Future<List<LookupModel>> getReminderTypes();
 }
 
 class LookupRemoteDataSourceImpl implements LookupRemoteDataSource {
@@ -72,6 +73,14 @@ class LookupRemoteDataSourceImpl implements LookupRemoteDataSource {
     final response = await _dioClient.dio.get(ApiConstants.services);
     return (response.data as List)
         .map((e) => ServiceModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  @override
+  Future<List<LookupModel>> getReminderTypes() async {
+    final response = await _dioClient.dio.get(ApiConstants.reminderTypes);
+    return (response.data as List)
+        .map((e) => LookupModel.fromJson(e as Map<String, dynamic>))
         .toList();
   }
 }

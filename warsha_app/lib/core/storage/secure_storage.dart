@@ -35,5 +35,11 @@ class SecureStorage {
   Future<void> clearPendingVerificationEmail() =>
       _storage.delete(key: AppConstants.pendingVerificationEmailKey);
 
+  Future<void> saveUserInfo(String json) =>
+      _storage.write(key: AppConstants.userInfoKey, value: json);
+
+  Future<String?> getUserInfo() =>
+      _storage.read(key: AppConstants.userInfoKey);
+
   Future<void> clearAll() => _storage.deleteAll();
 }

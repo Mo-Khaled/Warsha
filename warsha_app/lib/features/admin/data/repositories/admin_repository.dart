@@ -61,39 +61,67 @@ class AdminRepository with BaseRepository {
           AdminBroadcastRequestModel request) =>
       call(() => _remoteDataSource.broadcastNotification(request));
 
-  // Lookups
-  Future<Either<Failure, LookupModel>> createBrand(
-          AdminLookupRequestModel request) =>
+  // Brands
+  Future<Either<Failure, LookupModel>> createBrand(AdminLookupRequestModel request) =>
       call(() => _remoteDataSource.createBrand(request));
-
+  Future<Either<Failure, void>> updateBrand(String id, AdminLookupRequestModel request) =>
+      call(() => _remoteDataSource.updateBrand(id, request));
   Future<Either<Failure, void>> deleteBrand(String id) =>
       call(() => _remoteDataSource.deleteBrand(id));
 
-  Future<Either<Failure, LookupModel>> createModel(
-          String brandId, AdminLookupRequestModel request) =>
+  // Models
+  Future<Either<Failure, LookupModel>> createModel(String brandId, AdminLookupRequestModel request) =>
       call(() => _remoteDataSource.createModel(brandId, request));
-
+  Future<Either<Failure, void>> updateModel(String id, AdminLookupRequestModel request) =>
+      call(() => _remoteDataSource.updateModel(id, request));
   Future<Either<Failure, void>> deleteModel(String id) =>
       call(() => _remoteDataSource.deleteModel(id));
 
-  Future<Either<Failure, LookupModel>> createColor(
-          AdminLookupRequestModel request) =>
-      call(() => _remoteDataSource.createColor(request));
+  // Fuel Types
+  Future<Either<Failure, LookupModel>> createFuelType(AdminLookupRequestModel request) =>
+      call(() => _remoteDataSource.createFuelType(request));
+  Future<Either<Failure, void>> updateFuelType(String id, AdminLookupRequestModel request) =>
+      call(() => _remoteDataSource.updateFuelType(id, request));
+  Future<Either<Failure, void>> deleteFuelType(String id) =>
+      call(() => _remoteDataSource.deleteFuelType(id));
 
+  // Transmission Types
+  Future<Either<Failure, LookupModel>> createTransmissionType(AdminLookupRequestModel request) =>
+      call(() => _remoteDataSource.createTransmissionType(request));
+  Future<Either<Failure, void>> updateTransmissionType(String id, AdminLookupRequestModel request) =>
+      call(() => _remoteDataSource.updateTransmissionType(id, request));
+  Future<Either<Failure, void>> deleteTransmissionType(String id) =>
+      call(() => _remoteDataSource.deleteTransmissionType(id));
+
+  // Colors
+  Future<Either<Failure, LookupModel>> createColor(AdminLookupRequestModel request) =>
+      call(() => _remoteDataSource.createColor(request));
+  Future<Either<Failure, void>> updateColor(String id, AdminLookupRequestModel request) =>
+      call(() => _remoteDataSource.updateColor(id, request));
   Future<Either<Failure, void>> deleteColor(String id) =>
       call(() => _remoteDataSource.deleteColor(id));
 
-  Future<Either<Failure, LookupModel>> createServiceCategory(
-          AdminLookupRequestModel request) =>
+  // Service Categories
+  Future<Either<Failure, LookupModel>> createServiceCategory(AdminLookupRequestModel request) =>
       call(() => _remoteDataSource.createServiceCategory(request));
-
+  Future<Either<Failure, void>> updateServiceCategory(String id, AdminLookupRequestModel request) =>
+      call(() => _remoteDataSource.updateServiceCategory(id, request));
   Future<Either<Failure, void>> deleteServiceCategory(String id) =>
       call(() => _remoteDataSource.deleteServiceCategory(id));
 
-  Future<Either<Failure, ServiceModel>> createService(
-          AdminServiceRequestModel request) =>
+  // Services
+  Future<Either<Failure, ServiceModel>> createService(AdminServiceRequestModel request) =>
       call(() => _remoteDataSource.createService(request));
-
+  Future<Either<Failure, void>> updateService(String id, AdminServiceRequestModel request) =>
+      call(() => _remoteDataSource.updateService(id, request));
   Future<Either<Failure, void>> deleteService(String id) =>
       call(() => _remoteDataSource.deleteService(id));
+
+  // Reminder Types
+  Future<Either<Failure, LookupModel>> createReminderType(AdminLookupRequestModel request) =>
+      call(() => _remoteDataSource.createReminderType(request));
+  Future<Either<Failure, void>> updateReminderType(String id, AdminLookupRequestModel request) =>
+      call(() => _remoteDataSource.updateReminderType(id, request));
+  Future<Either<Failure, void>> deleteReminderType(String id) =>
+      call(() => _remoteDataSource.deleteReminderType(id));
 }

@@ -29,6 +29,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
   @override
   void initState() {
     super.initState();
+    context.read<LookupCubit>().loadAll();
     _loadVehicles();
   }
 
