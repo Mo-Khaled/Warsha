@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:warsha_app/generated/app_localizations.dart';
+import 'package:warsha_app/core/error/auth_error_codes.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
-import 'package:warsha_app/core/error/auth_error_codes.dart';
+import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:warsha_app/features/auth/presentation/widgets/password_requirements.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -45,6 +46,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
+
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is OtpRequired) {
@@ -62,25 +64,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
             setState(() => _emailError = msg);
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(msg), backgroundColor: Colors.red),
+              SnackBar(content: Text(msg), backgroundColor: AppColors.error),
             );
           }
         }
       },
-      child: Scaffold(
-        appBar: AppBar(title: Text(l10n.register)),
+      child: DarkScaffold(
+        title: l10n.register,
         body: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 16),
                 AppTextField(
                   controller: _nameController,
                   label: l10n.fullName,
-                  prefixIcon: const Icon(Icons.person_outlined),
+                  prefixIcon: const Icon(Icons.person_outline_rounded),
                   validator: (v) =>
                       v == null || v.isEmpty ? l10n.fullName : null,
                 ),
@@ -92,11 +93,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   prefixIcon: const Icon(Icons.email_outlined),
                   errorText: _emailError,
                   onChanged: (_) {
-                    if (_emailError != null) {
-                      setState(() => _emailError = null);
-                    }
+                    if (_emailError != null) setState(() => _emailError = null);
                   },
-                  validator: (v) => v == null || v.isEmpty ? l10n.email : null,
+                  validator: (v) =>
+                      v == null || v.isEmpty ? l10n.email : null,
                 ),
                 const SizedBox(height: 16),
                 AppTextField(
@@ -114,12 +114,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   focusNode: _passwordFocusNode,
                   label: l10n.password,
                   obscureText: _obscurePassword,
-                  prefixIcon: const Icon(Icons.lock_outlined),
+                  prefixIcon: const Icon(Icons.lock_outline_rounded),
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscurePassword
-                          ? Icons.visibility_off
-                          : Icons.visibility,
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      color: const Color(0xFF6B7280),
                     ),
                     onPressed: () =>
                         setState(() => _obscurePassword = !_obscurePassword),
@@ -135,12 +136,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   controller: _confirmPasswordController,
                   label: l10n.confirmPassword,
                   obscureText: _obscureConfirmPassword,
-                  prefixIcon: const Icon(Icons.lock_outlined),
+                  prefixIcon: const Icon(Icons.lock_outline_rounded),
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscureConfirmPassword
-                          ? Icons.visibility_off
-                          : Icons.visibility,
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      color: const Color(0xFF6B7280),
                     ),
                     onPressed: () => setState(
                       () => _obscureConfirmPassword = !_obscureConfirmPassword,
@@ -157,14 +159,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 24),
                 Text(
                   l10n.registerAs,
-                  style: Theme.of(context).textTheme.titleMedium,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(
                       child: _RoleCard(
-                        icon: Icons.person,
+                        icon: Icons.person_rounded,
                         label: l10n.customer,
                         isSelected: _selectedRole == 'CUSTOMER',
                         onTap: () => setState(() => _selectedRole = 'CUSTOMER'),
@@ -173,36 +179,43 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: _RoleCard(
-                        icon: Icons.build,
+                        icon: Icons.build_rounded,
                         label: l10n.workshopOwner,
                         isSelected: _selectedRole == 'WORKSHOP_OWNER',
-                        onTap: () =>
-                            setState(() => _selectedRole = 'WORKSHOP_OWNER'),
+                        onTap: () => setState(
+                          () => _selectedRole = 'WORKSHOP_OWNER',
+                        ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 24),
                 BlocBuilder<AuthBloc, AuthState>(
-                  builder: (context, state) {
-                    return AppButton(
-                      text: l10n.register,
-                      isLoading: state is AuthLoading,
-                      onPressed:
-                          state is AuthLoading || _isRejectedPhoneUnchanged
-                          ? null
-                          : _onRegister,
-                    );
-                  },
+                  builder: (context, state) => AppButton(
+                    text: l10n.register,
+                    isLoading: state is AuthLoading,
+                    onPressed: state is AuthLoading || _isRejectedPhoneUnchanged
+                        ? null
+                        : _onRegister,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(l10n.alreadyHaveAccount),
+                    Text(
+                      l10n.alreadyHaveAccount,
+                      style: const TextStyle(color: Color(0xFF9CA3AF)),
+                    ),
                     TextButton(
                       onPressed: () => context.go('/login'),
-                      child: Text(l10n.login),
+                      child: Text(
+                        l10n.login,
+                        style: const TextStyle(
+                          color: AppColors.glowBlue,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -214,12 +227,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  // Egyptian mobile numbers: 11 digits starting with 010, 011, 012, or 015.
   String? _validatePhone(String? value) {
     final v = value?.trim() ?? '';
     if (v.isEmpty) return 'Phone number is required';
     final digits = v.replaceAll(RegExp(r'[\s\-\+\(\)]'), '');
-    // Accept +201x or 01x formats
     final local = digits.startsWith('20') ? digits.substring(2) : digits;
     if (!RegExp(r'^01[0125]\d{8}$').hasMatch(local)) {
       return 'Enter a valid Egyptian mobile number\n(e.g. 01012345678)';
@@ -293,31 +304,36 @@ class _RoleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+        padding: const EdgeInsets.symmetric(vertical: 18),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.primary.withValues(alpha: 0.1)
-              : AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
+              ? AppColors.glowBlue.withValues(alpha: 0.15)
+              : AppColors.darkCard,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.border,
-            width: isSelected ? 2 : 1,
+            color: isSelected
+                ? AppColors.glowBlue
+                : AppColors.darkBorder,
+            width: isSelected ? 1.5 : 1,
           ),
         ),
         child: Column(
           children: [
             Icon(
               icon,
-              size: 32,
-              color: isSelected ? AppColors.primary : AppColors.textSecondary,
+              size: 28,
+              color: isSelected ? AppColors.glowBlue : const Color(0xFF6B7280),
             ),
             const SizedBox(height: 8),
             Text(
               label,
               style: TextStyle(
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                fontSize: 13,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                color: isSelected ? Colors.white : const Color(0xFF9CA3AF),
               ),
             ),
           ],

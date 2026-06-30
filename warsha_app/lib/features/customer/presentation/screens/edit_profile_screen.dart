@@ -31,17 +31,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       listener: (context, state) {
         if (state is UserLoaded && _initialized) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Profile updated'), backgroundColor: Colors.green),
+            const SnackBar(
+              content: Text('Profile updated successfully'),
+              backgroundColor: AppColors.success,
+            ),
           );
           context.pop();
         } else if (state is UserError) {
           final msg = state.message;
-          final m = msg.toLowerCase();
-          if (m.contains('name')) {
+          if (msg.toLowerCase().contains('name')) {
             setState(() => _nameError = msg);
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(msg), backgroundColor: Colors.red),
+              SnackBar(content: Text(msg), backgroundColor: AppColors.error),
             );
           }
         }
@@ -52,49 +54,198 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           _initialized = true;
         }
 
+        final email = state is UserLoaded ? state.user.email : '';
+        final phone = state is UserLoaded ? state.user.phone : null;
+        final initials = _initials(
+          state is UserLoaded ? state.user.fullName : 'W',
+        );
+
         return Scaffold(
-          backgroundColor: const Color(0xFFF5F5F5),
-          appBar: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            title: const Text('Edit Profile', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-            centerTitle: true,
-          ),
-          body: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppTextField(
-                    controller: _nameController,
-                    label: 'Full Name',
-                    prefixIcon: const Icon(Icons.person_outlined),
-                    errorText: _nameError,
-                    validator: (v) => v == null || v.isEmpty ? 'Name is required' : null,
-                  ),
-                  const SizedBox(height: 16),
-                  if (state is UserLoaded)
-                    AppTextField(
-                      controller: TextEditingController(text: state.user.email),
-                      label: 'Email',
-                      prefixIcon: const Icon(Icons.email_outlined),
-                      readOnly: true,
+          backgroundColor: AppColors.darkBg,
+          body: Stack(
+            children: [
+              const Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        AppColors.gradientTop,
+                        AppColors.gradientMid,
+                        AppColors.gradientBottom,
+                      ],
                     ),
-                  const SizedBox(height: 8),
-                  Text(
-                    "Email can't be changed.",
-                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                   ),
-                  const Spacer(),
-                  AppButton(
-                    text: 'Save Changes',
-                    onPressed: state is UserLoading ? null : _onSave,
-                  ),
-                ],
+                ),
               ),
-            ),
+              SafeArea(
+                child: Column(
+                  children: [
+                    // ── Top bar ──────────────────────────────────────────
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        children: [
+                          IconButton(
+                            icon: const Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                            onPressed: () => context.pop(),
+                          ),
+                          const Expanded(
+                            child: Text(
+                              'Edit Profile',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 48),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // ── Avatar ───────────────────────────────
+                              Center(
+                                child: Column(
+                                  children: [
+                                    Container(
+                                      width: 72,
+                                      height: 72,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: const LinearGradient(
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                          colors: [
+                                            AppColors.glowBlue,
+                                            Color(0xFF1E40AF),
+                                          ],
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: AppColors.glowBlue
+                                                .withValues(alpha: 0.35),
+                                            blurRadius: 20,
+                                            offset: const Offset(0, 6),
+                                          ),
+                                        ],
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          initials,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 26,
+                                            fontWeight: FontWeight.w900,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    const Text(
+                                      'Profile Photo',
+                                      style: TextStyle(
+                                        color: AppColors.glowBlue,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 32),
+
+                              // ── Name field ───────────────────────────
+                              AppTextField(
+                                controller: _nameController,
+                                label: 'Full Name',
+                                prefixIcon: const Icon(
+                                  Icons.person_outline_rounded,
+                                ),
+                                errorText: _nameError,
+                                validator: (v) =>
+                                    v == null || v.isEmpty
+                                    ? 'Name is required'
+                                    : null,
+                              ),
+                              const SizedBox(height: 16),
+
+                              // ── Email (read-only) ────────────────────
+                              AppTextField(
+                                controller: TextEditingController(text: email),
+                                label: 'Email',
+                                prefixIcon: const Icon(
+                                  Icons.email_outlined,
+                                ),
+                                readOnly: true,
+                              ),
+                              const SizedBox(height: 6),
+                              const Padding(
+                                padding: EdgeInsets.only(left: 4),
+                                child: Text(
+                                  "Email address cannot be changed.",
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFF6B7280),
+                                  ),
+                                ),
+                              ),
+
+                              if (phone != null) ...[
+                                const SizedBox(height: 16),
+                                AppTextField(
+                                  controller: TextEditingController(text: phone),
+                                  label: 'Phone',
+                                  prefixIcon: const Icon(
+                                    Icons.phone_outlined,
+                                  ),
+                                  readOnly: true,
+                                ),
+                                const SizedBox(height: 6),
+                                const Padding(
+                                  padding: EdgeInsets.only(left: 4),
+                                  child: Text(
+                                    "Phone number cannot be changed.",
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF6B7280),
+                                    ),
+                                  ),
+                                ),
+                              ],
+
+                              const SizedBox(height: 36),
+                              AppButton(
+                                text: 'Save Changes',
+                                isLoading: state is UserLoading,
+                                onPressed: state is UserLoading ? null : _onSave,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         );
       },
@@ -104,6 +255,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   void _onSave() {
     setState(() => _nameError = null);
     if (!_formKey.currentState!.validate()) return;
-    context.read<UserCubit>().updateProfile(fullName: _nameController.text.trim());
+    context.read<UserCubit>().updateProfile(
+      fullName: _nameController.text.trim(),
+    );
+  }
+
+  String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.isEmpty || parts.first.isEmpty) return 'W';
+    if (parts.length == 1) return parts.first.characters.first.toUpperCase();
+    return '${parts.first.characters.first}${parts.last.characters.first}'
+        .toUpperCase();
   }
 }

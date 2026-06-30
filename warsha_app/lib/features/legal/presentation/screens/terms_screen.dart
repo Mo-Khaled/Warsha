@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:warsha_app/core/widgets/dark_scaffold.dart';
+import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 
 class TermsScreen extends StatelessWidget {
@@ -9,32 +11,17 @@ class TermsScreen extends StatelessWidget {
     final l10n = S.of(context)!;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(l10n.termsAndConditions,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-        centerTitle: true,
-      ),
+    return DarkScaffold(
+      title: l10n.termsAndConditions,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: const [
-              BoxShadow(color: Color(0x19000000), blurRadius: 3, offset: Offset(0, 1)),
-            ],
-          ),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+        child: GlassCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 '${l10n.lastUpdated}: 2026-06-27',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF9CA3AF)),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
               ),
               const SizedBox(height: 20),
               ...(isArabic ? _arabicTerms() : _englishTerms()),
@@ -113,9 +100,23 @@ class TermsScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF1A1A1A))),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
+          ),
           const SizedBox(height: 8),
-          Text(body, style: const TextStyle(fontSize: 14, color: Color(0xFF6B7280), height: 1.6)),
+          Text(
+            body,
+            style: const TextStyle(
+              fontSize: 13,
+              color: Color(0xFF9CA3AF),
+              height: 1.7,
+            ),
+          ),
         ],
       ),
     );

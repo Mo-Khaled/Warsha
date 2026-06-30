@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 
 class LookupsHubScreen extends StatelessWidget {
@@ -9,30 +11,70 @@ class LookupsHubScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 16, bottom: 8),
-              child: Text(l10n.lookups, textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(24),
-                children: [
-                  _LookupTile(icon: Icons.directions_car, label: l10n.brandsAndModels,
-                      onTap: () => context.push('/admin/lookups/brands')),
-                  _LookupTile(icon: Icons.palette, label: l10n.colors,
-                      onTap: () => context.push('/admin/lookups/colors')),
-                  _LookupTile(icon: Icons.build, label: l10n.services,
-                      onTap: () => context.push('/admin/lookups/services')),
-                ],
+      backgroundColor: AppColors.darkBg,
+      body: Stack(
+        children: [
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppColors.gradientTop,
+                    AppColors.gradientMid,
+                    AppColors.gradientBottom,
+                  ],
+                ),
               ),
             ),
-          ],
-        ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 20, bottom: 8),
+                  child: Text(
+                    l10n.lookups,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                    children: [
+                      _LookupTile(
+                        icon: Icons.directions_car_rounded,
+                        label: l10n.brandsAndModels,
+                        color: AppColors.glowBlue,
+                        onTap: () => context.push('/admin/lookups/brands'),
+                      ),
+                      const SizedBox(height: 12),
+                      _LookupTile(
+                        icon: Icons.palette_rounded,
+                        label: l10n.colors,
+                        color: const Color(0xFF8B5CF6),
+                        onTap: () => context.push('/admin/lookups/colors'),
+                      ),
+                      const SizedBox(height: 12),
+                      _LookupTile(
+                        icon: Icons.build_rounded,
+                        label: l10n.services,
+                        color: const Color(0xFF059669),
+                        onTap: () => context.push('/admin/lookups/services'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -41,25 +83,48 @@ class LookupsHubScreen extends StatelessWidget {
 class _LookupTile extends StatelessWidget {
   final IconData icon;
   final String label;
+  final Color color;
   final VoidCallback onTap;
 
-  const _LookupTile({required this.icon, required this.label, required this.onTap});
+  const _LookupTile({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: ListTile(
-        tileColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        leading: Container(
-          width: 40, height: 40,
-          decoration: const BoxDecoration(color: Color(0xFFEFF4FF), shape: BoxShape.circle),
-          child: Icon(icon, size: 20, color: const Color(0xFF2563EB)),
-        ),
-        title: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-        trailing: const Icon(Icons.chevron_right, size: 18, color: Color(0xFF9CA3AF)),
-        onTap: onTap,
+    return GlassCard(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.13),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 20, color: color),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const Icon(
+            Icons.chevron_right_rounded,
+            size: 18,
+            color: Color(0xFF4B5563),
+          ),
+        ],
       ),
     );
   }

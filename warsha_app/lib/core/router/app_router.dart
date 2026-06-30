@@ -117,11 +117,13 @@ class AppRouter {
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(
         path: '/onboarding',
-        pageBuilder: (_, state) => _slideFadePage(state, const OnboardingScreen()),
+        pageBuilder: (_, state) =>
+            _slideFadePage(state, const OnboardingScreen()),
       ),
       GoRoute(
         path: '/language-select',
-        pageBuilder: (_, state) => _slideFadePage(state, const LanguageSelectionScreen()),
+        pageBuilder: (_, state) =>
+            _slideFadePage(state, const LanguageSelectionScreen()),
       ),
       GoRoute(
         path: '/login',
@@ -129,24 +131,29 @@ class AppRouter {
       ),
       GoRoute(
         path: '/forgot-password',
-        pageBuilder: (_, state) => _slideFadePage(state, const ForgotPasswordScreen()),
+        pageBuilder: (_, state) =>
+            _slideFadePage(state, const ForgotPasswordScreen()),
       ),
       GoRoute(
         path: '/reset-password',
-        pageBuilder: (_, state) => _slideFadePage(state, const ResetPasswordScreen()),
+        pageBuilder: (_, state) =>
+            _slideFadePage(state, const ResetPasswordScreen()),
       ),
       GoRoute(
         path: '/register',
-        pageBuilder: (_, state) => _slideFadePage(state, const RegisterScreen()),
+        pageBuilder: (_, state) =>
+            _slideFadePage(state, const RegisterScreen()),
       ),
       GoRoute(
         path: '/verify-otp',
-        pageBuilder: (_, state) => _slideFadePage(state, const OtpVerificationScreen()),
+        pageBuilder: (_, state) =>
+            _slideFadePage(state, const OtpVerificationScreen()),
       ),
 
       // ── Customer shell ────────────────────────────────────────────
       ShellRoute(
-        builder: (_, _, child) => CustomerShellScreen(child: child),
+        builder: (_, state, child) =>
+            CustomerShellScreen(location: state.uri.path, child: child),
         routes: [
           GoRoute(
             path: '/customer/home',
@@ -174,19 +181,25 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: 'add',
-                pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-                  create: (_) => sl<VehicleFormCubit>(),
-                  child: const AddEditVehicleScreen(),
-                )),
+                pageBuilder: (_, state) => _slideFadePage(
+                  state,
+                  BlocProvider(
+                    create: (_) => sl<VehicleFormCubit>(),
+                    child: const AddEditVehicleScreen(),
+                  ),
+                ),
               ),
               GoRoute(
                 path: ':id',
-                pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-                  create: (_) =>
-                      sl<VehicleDetailCubit>()
-                        ..loadVehicle(state.pathParameters['id']!),
-                  child: const VehicleDetailScreen(),
-                )),
+                pageBuilder: (_, state) => _slideFadePage(
+                  state,
+                  BlocProvider(
+                    create: (_) =>
+                        sl<VehicleDetailCubit>()
+                          ..loadVehicle(state.pathParameters['id']!),
+                    child: const VehicleDetailScreen(),
+                  ),
+                ),
               ),
             ],
           ),
@@ -199,12 +212,15 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: ':id',
-                pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-                  create: (_) =>
-                      sl<AiChatCubit>()
-                        ..loadConversation(state.pathParameters['id']!),
-                  child: const AiChatScreen(),
-                )),
+                pageBuilder: (_, state) => _slideFadePage(
+                  state,
+                  BlocProvider(
+                    create: (_) =>
+                        sl<AiChatCubit>()
+                          ..loadConversation(state.pathParameters['id']!),
+                    child: const AiChatScreen(),
+                  ),
+                ),
               ),
             ],
           ),
@@ -228,14 +244,18 @@ class AppRouter {
       // ── Customer non-shell routes ─────────────────────────────────
       GoRoute(
         path: '/customer/profile/edit',
-        pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-          create: (_) => sl<UserCubit>()..loadUser(),
-          child: const EditProfileScreen(),
-        )),
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<UserCubit>()..loadUser(),
+            child: const EditProfileScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: '/customer/profile/change-password',
-        pageBuilder: (_, state) => _slideFadePage(state, const ChangePasswordScreen()),
+        pageBuilder: (_, state) =>
+            _slideFadePage(state, const ChangePasswordScreen()),
       ),
       GoRoute(
         path: '/customer/workshops/search',
@@ -243,59 +263,81 @@ class AppRouter {
       ),
       GoRoute(
         path: '/customer/workshops/:id',
-        pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-          create: (_) =>
-              sl<WorkshopDetailCubit>()
-                ..loadWorkshop(state.pathParameters['id']!),
-          child: const WorkshopDetailScreen(),
-        )),
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) =>
+                sl<WorkshopDetailCubit>()
+                  ..loadWorkshop(state.pathParameters['id']!),
+            child: const WorkshopDetailScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: '/customer/bookings',
-        pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-          create: (_) => sl<BookingListCubit>()..loadMyBookings(),
-          child: const MyBookingsScreen(),
-        )),
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<BookingListCubit>()..loadMyBookings(),
+            child: const MyBookingsScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: '/customer/bookings/create',
-        pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-          create: (_) => sl<CreateBookingCubit>(),
-          child: const CreateBookingScreen(),
-        )),
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<CreateBookingCubit>(),
+            child: const CreateBookingScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: '/customer/bookings/:id',
-        pageBuilder: (_, state) => _slideFadePage(state, const BookingConfirmationScreen()),
+        pageBuilder: (_, state) =>
+            _slideFadePage(state, const BookingConfirmationScreen()),
       ),
       GoRoute(
         path: '/customer/jobs',
-        pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-          create: (_) => sl<JobListCubit>()..loadMyJobs(),
-          child: const MyJobsScreen(),
-        )),
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<JobListCubit>()..loadMyJobs(),
+            child: const MyJobsScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: '/customer/jobs/:id',
-        pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-          create: (_) =>
-              sl<JobDetailCubit>()..loadJob(state.pathParameters['id']!),
-          child: const JobDetailScreen(),
-        )),
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) =>
+                sl<JobDetailCubit>()..loadJob(state.pathParameters['id']!),
+            child: const JobDetailScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: '/customer/notifications',
-        pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-          create: (_) => sl<NotificationCubit>()..loadNotifications(),
-          child: const NotificationScreen(),
-        )),
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<NotificationCubit>()..loadNotifications(),
+            child: const NotificationScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: '/customer/reviews/write',
-        pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-          create: (_) => sl<ReviewCubit>(),
-          child: const WriteReviewScreen(),
-        )),
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<ReviewCubit>(),
+            child: const WriteReviewScreen(),
+          ),
+        ),
       ),
 
       // ── Workshop owner shell ──────────────────────────────────────
@@ -333,33 +375,44 @@ class AppRouter {
       // ── Workshop non-shell routes ─────────────────────────────────
       GoRoute(
         path: '/workshop/setup',
-        pageBuilder: (_, state) => _slideFadePage(state, const EditWorkshopScreen()),
+        pageBuilder: (_, state) =>
+            _slideFadePage(state, const EditWorkshopScreen()),
       ),
       GoRoute(
         path: '/workshop/jobs/:id',
-        pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-          create: (_) =>
-              sl<JobDetailCubit>()..loadJob(state.pathParameters['id']!),
-          child: const JobDetailOwnerScreen(),
-        )),
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) =>
+                sl<JobDetailCubit>()..loadJob(state.pathParameters['id']!),
+            child: const JobDetailOwnerScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: '/workshop/notifications',
-        pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-          create: (_) => sl<NotificationCubit>()..loadNotifications(),
-          child: const NotificationScreen(),
-        )),
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<NotificationCubit>()..loadNotifications(),
+            child: const NotificationScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: '/workshop/reviews',
-        pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-          create: (_) => sl<ReviewCubit>(),
-          child: const ReviewsReplyScreen(),
-        )),
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<ReviewCubit>(),
+            child: const ReviewsReplyScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: '/workshop/working-hours',
-        pageBuilder: (_, state) => _slideFadePage(state, const WorkingHoursScreen()),
+        pageBuilder: (_, state) =>
+            _slideFadePage(state, const WorkingHoursScreen()),
       ),
 
       // ── Admin shell ───────────────────────────────────────────────
@@ -394,52 +447,73 @@ class AppRouter {
       // ── Admin non-shell routes ────────────────────────────────────
       GoRoute(
         path: '/admin/approvals',
-        pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-          create: (_) => sl<AdminPendingApprovalsCubit>()..loadPending(),
-          child: const PendingApprovalsScreen(),
-        )),
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<AdminPendingApprovalsCubit>()..loadPending(),
+            child: const PendingApprovalsScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: '/admin/updates',
-        pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-          create: (_) => sl<AdminPendingUpdatesCubit>()..loadUpdates(),
-          child: const PendingUpdatesScreen(),
-        )),
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<AdminPendingUpdatesCubit>()..loadUpdates(),
+            child: const PendingUpdatesScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: '/admin/lookups/brands',
-        pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-          create: (_) => sl<AdminLookupsCubit>()..loadBrands(),
-          child: const BrandModelsScreen(),
-        )),
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<AdminLookupsCubit>()..loadBrands(),
+            child: const BrandModelsScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: '/admin/lookups/colors',
-        pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-          create: (_) => sl<AdminLookupsCubit>()..loadColors(),
-          child: const ColorsLookupScreen(),
-        )),
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<AdminLookupsCubit>()..loadColors(),
+            child: const ColorsLookupScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: '/admin/lookups/services',
-        pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-          create: (_) => sl<AdminLookupsCubit>()..loadServices(),
-          child: const ServicesScreen(),
-        )),
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<AdminLookupsCubit>()..loadServices(),
+            child: const ServicesScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: '/admin/reviews',
-        pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-          create: (_) => sl<AdminReviewsCubit>(),
-          child: const ReviewsModerationScreen(),
-        )),
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<AdminReviewsCubit>(),
+            child: const ReviewsModerationScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: '/admin/notifications',
-        pageBuilder: (_, state) => _slideFadePage(state, BlocProvider(
-          create: (_) => sl<AdminBroadcastCubit>(),
-          child: const BroadcastNotificationScreen(),
-        )),
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<AdminBroadcastCubit>(),
+            child: const BroadcastNotificationScreen(),
+          ),
+        ),
       ),
 
       // ── Legal ─────────────────────────────────────────────────────
@@ -473,9 +547,7 @@ Page<void> _slideFadePage(GoRouterState state, Widget child) =>
           position: Tween<Offset>(
             begin: const Offset(0.04, 0),
             end: Offset.zero,
-          ).animate(
-            CurvedAnimation(parent: animation, curve: Curves.easeOut),
-          ),
+          ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut)),
           child: child,
         ),
       ),

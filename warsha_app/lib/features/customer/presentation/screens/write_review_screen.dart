@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
+import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/features/review/data/models/create_review_request_model.dart';
 import 'package:warsha_app/features/review/presentation/bloc/review_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
@@ -30,71 +32,116 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
       listener: (context, state) {
         if (state is ReviewSubmitted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.reviewSubmitted), backgroundColor: Colors.green),
+            SnackBar(
+              content: Text(l10n.reviewSubmitted),
+              backgroundColor: AppColors.success,
+            ),
           );
           context.pop();
         } else if (state is ReviewError) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
+            SnackBar(
+              content: Text(state.message),
+              backgroundColor: AppColors.error,
+            ),
           );
         }
       },
-      child: Scaffold(
-        backgroundColor: const Color(0xFFF5F5F5),
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          title: Text(l10n.writeReview, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-          centerTitle: true,
-        ),
+      child: DarkScaffold(
+        title: l10n.writeReview,
         body: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.howWasYourExperience, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(5, (index) {
-                  return GestureDetector(
-                    onTap: () => setState(() => _rating = index + 1),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Icon(
-                        index < _rating ? Icons.star : Icons.star_border,
-                        size: 40,
-                        color: const Color(0xFFF59E0B),
+              // ── Star rating section ──────────────────────────────────
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: AppColors.darkCard,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.darkBorder),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      l10n.howWasYourExperience,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                  );
-                }),
-              ),
-              const SizedBox(height: 8),
-              Center(
-                child: Text(
-                  _rating == 0 ? l10n.tapToRate : '$_rating / 5',
-                  style: const TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(5, (index) {
+                        return GestureDetector(
+                          onTap: () => setState(() => _rating = index + 1),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            child: Icon(
+                              index < _rating ? Icons.star_rounded : Icons.star_outline_rounded,
+                              size: 44,
+                              color: const Color(0xFFF59E0B),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      _rating == 0
+                          ? l10n.tapToRate
+                          : _ratingLabel(_rating),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: _rating == 0
+                            ? const Color(0xFF6B7280)
+                            : const Color(0xFFF59E0B),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 24),
-              Text(l10n.commentOptional, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+              const SizedBox(height: 20),
+              // ── Comment ──────────────────────────────────────────────
+              Text(
+                l10n.commentOptional,
+                style: const TextStyle(
+                  color: Color(0xFF9CA3AF),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.5,
+                ),
+              ),
               const SizedBox(height: 8),
               TextField(
                 controller: _commentController,
                 maxLines: 5,
+                style: const TextStyle(color: Colors.white, fontSize: 14),
                 decoration: InputDecoration(
                   hintText: l10n.tellUsAboutExperience,
-                  hintStyle: const TextStyle(color: Color(0xFF9CA3AF)),
+                  hintStyle: const TextStyle(color: Color(0xFF4B5563)),
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: AppColors.darkCard,
+                  contentPadding: const EdgeInsets.all(16),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: const BorderSide(color: AppColors.darkBorder),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: const BorderSide(color: AppColors.darkBorder),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: const BorderSide(
+                      color: AppColors.glowBlue,
+                      width: 1.5,
+                    ),
                   ),
                 ),
               ),
@@ -103,7 +150,9 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
                 builder: (context, state) {
                   return AppButton(
                     text: l10n.submitReview,
-                    onPressed: state is ReviewLoading || _rating == 0 ? null : _onSubmit,
+                    onPressed:
+                        state is ReviewLoading || _rating == 0 ? null : _onSubmit,
+                    isLoading: state is ReviewLoading,
                   );
                 },
               ),
@@ -114,11 +163,31 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
     );
   }
 
+  String _ratingLabel(int rating) {
+    switch (rating) {
+      case 1:
+        return 'Poor';
+      case 2:
+        return 'Fair';
+      case 3:
+        return 'Good';
+      case 4:
+        return 'Very Good';
+      case 5:
+        return 'Excellent!';
+      default:
+        return '$rating / 5';
+    }
+  }
+
   void _onSubmit() {
     final bookingId = GoRouterState.of(context).extra as String?;
     if (bookingId == null || bookingId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(S.of(context)!.missingBookingId), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text(S.of(context)!.missingBookingId),
+          backgroundColor: AppColors.error,
+        ),
       );
       return;
     }
@@ -126,7 +195,9 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
           CreateReviewRequestModel(
             bookingId: bookingId,
             rating: _rating,
-            comment: _commentController.text.trim().isEmpty ? null : _commentController.text.trim(),
+            comment: _commentController.text.trim().isEmpty
+                ? null
+                : _commentController.text.trim(),
           ),
         );
   }

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:warsha_app/core/widgets/loading_indicator.dart';
+import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/empty_state.dart';
+import 'package:warsha_app/core/widgets/glass_card.dart';
+import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/core/widgets/rating_stars.dart';
 import 'package:warsha_app/features/admin/presentation/bloc/admin_reviews_cubit.dart';
 import 'package:warsha_app/features/review/data/models/review_model.dart';
@@ -13,25 +16,37 @@ class ReviewsModerationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
-      appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0,
-        title: Text(l10n.reviewModeration, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)), centerTitle: true),
+    return DarkScaffold(
+      title: l10n.reviewModeration,
       body: BlocBuilder<AdminReviewsCubit, AdminReviewsState>(
         builder: (context, state) {
           if (state is AdminReviewsLoading) return const LoadingIndicator();
-          if (state is AdminReviewsError) return Center(child: Text(state.message, style: const TextStyle(color: Colors.red)));
+          if (state is AdminReviewsError) {
+            return Center(
+              child: Text(
+                state.message,
+                style: const TextStyle(color: AppColors.error),
+              ),
+            );
+          }
           if (state is AdminReviewsLoaded) {
-            if (state.reviews.isEmpty) return EmptyState(icon: Icons.star_outline, message: l10n.noReviewsToModerate);
+            if (state.reviews.isEmpty) {
+              return EmptyState(
+                icon: Icons.star_outline,
+                message: l10n.noReviewsToModerate,
+              );
+            }
             return ListView.separated(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
               itemCount: state.reviews.length,
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final review = state.reviews[index];
                 return _ReviewCard(
                   review: review,
-                  onDelete: () => context.read<AdminReviewsCubit>().deleteReview(review.id, review.workshopId),
+                  onDelete: () => context
+                      .read<AdminReviewsCubit>()
+                      .deleteReview(review.id, review.workshopId),
                 );
               },
             );
@@ -51,25 +66,94 @@ class _ReviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16),
-        boxShadow: const [BoxShadow(color: Color(0x19000000), blurRadius: 3, offset: Offset(0, 1))]),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: Text(review.customerName ?? 'Customer', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
-          RatingStars(rating: review.rating.toDouble(), size: 12),
-        ]),
-        if (review.comment != null) ...[
+    final l10n = S.of(context)!;
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: AppColors.glowBlue.withValues(alpha: 0.13),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.person_rounded,
+                  size: 18,
+                  color: AppColors.glowBlue,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  review.customerName ?? 'Customer',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              RatingStars(rating: review.rating.toDouble(), size: 13),
+            ],
+          ),
+          if (review.comment != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              review.comment!,
+              style: const TextStyle(
+                fontSize: 13,
+                color: Color(0xFF9CA3AF),
+                height: 1.5,
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          Divider(height: 1, color: AppColors.darkBorder.withValues(alpha: 0.5)),
           const SizedBox(height: 8),
-          Text(review.comment!, style: const TextStyle(fontSize: 13, color: Color(0xFF6B7280))),
+          Align(
+            alignment: Alignment.centerRight,
+            child: GestureDetector(
+              onTap: onDelete,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.error.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: AppColors.error.withValues(alpha: 0.3),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.delete_outline_rounded,
+                      size: 14,
+                      color: AppColors.error,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      l10n.delete,
+                      style: const TextStyle(
+                        color: AppColors.error,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
-        const SizedBox(height: 10),
-        Align(alignment: Alignment.centerRight,
-          child: TextButton.icon(onPressed: onDelete,
-            icon: const Icon(Icons.delete_outline, size: 16, color: Color(0xFFEF4444)),
-            label: Text(S.of(context)!.delete, style: const TextStyle(color: Color(0xFFEF4444), fontSize: 13)))),
-      ]),
+      ),
     );
   }
 }

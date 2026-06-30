@@ -31,135 +31,161 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Find a Workshop',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.48,
-                ),
-              ),
-              const SizedBox(height: 16),
-              if (!_isNearbyMode)
-                Row(
-                  children: [
-                    Expanded(
-                      child: AppTextField(
-                        controller: _searchController,
-                        hint: 'Search workshops...',
-                        prefixIcon: const Icon(Icons.search),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    GestureDetector(
-                      onTap: _onSearch,
-                      child: Container(
-                        width: 52,
-                        height: 52,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF111111),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Icon(
-                          Icons.search,
-                          color: Colors.white,
-                          size: 18,
-                        ),
-                      ),
-                    ),
+      backgroundColor: AppColors.darkBg,
+      body: Stack(
+        children: [
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppColors.gradientTop,
+                    AppColors.gradientMid,
+                    AppColors.gradientBottom,
                   ],
                 ),
-              const SizedBox(height: 12),
-              Row(
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _TabChip(
-                    label: 'Search by Name',
-                    isActive: !_isNearbyMode,
-                    onTap: () => setState(() => _isNearbyMode = false),
+                  const Text(
+                    'Find a Workshop',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.48,
+                    ),
                   ),
-                  const SizedBox(width: 8),
-                  _TabChip(
-                    label: 'Nearby',
-                    isActive: _isNearbyMode,
-                    onTap: _onNearby,
+                  const SizedBox(height: 16),
+                  if (!_isNearbyMode)
+                    Row(
+                      children: [
+                        Expanded(
+                          child: AppTextField(
+                            controller: _searchController,
+                            hint: 'Search workshops...',
+                            prefixIcon: const Icon(
+                              Icons.search,
+                              color: Color(0xFF9CA3AF),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        GestureDetector(
+                          onTap: _onSearch,
+                          child: Container(
+                            width: 52,
+                            height: 52,
+                            decoration: BoxDecoration(
+                              color: AppColors.glowBlue,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: const Icon(
+                              Icons.search,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      _TabChip(
+                        label: 'Search by Name',
+                        isActive: !_isNearbyMode,
+                        onTap: () => setState(() => _isNearbyMode = false),
+                      ),
+                      const SizedBox(width: 8),
+                      _TabChip(
+                        label: 'Nearby',
+                        isActive: _isNearbyMode,
+                        onTap: _onNearby,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: BlocBuilder<WorkshopSearchCubit, WorkshopSearchState>(
+                      builder: (context, state) {
+                        if (state is WorkshopSearchLoading) {
+                          return ListView.separated(
+                            padding: const EdgeInsets.only(bottom: 112),
+                            itemCount: 4,
+                            separatorBuilder: (_, _) => const SizedBox(height: 12),
+                            itemBuilder: (_, _) =>
+                                const SkeletonCard(height: 280),
+                          );
+                        }
+                        if (state is WorkshopSearchError) {
+                          return Center(
+                            child: Text(
+                              state.message,
+                              style: const TextStyle(color: AppColors.error),
+                            ),
+                          );
+                        }
+                        if (state is WorkshopSearchLoaded) {
+                          if (state.workshops.isEmpty) {
+                            return const EmptyState(
+                              icon: Icons.store_outlined,
+                              message: 'No workshops found',
+                            );
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${state.workshops.length} workshops found',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF6B7280),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              Expanded(
+                                child: ListView.separated(
+                                  padding: const EdgeInsets.only(bottom: 112),
+                                  itemCount: state.workshops.length,
+                                  separatorBuilder: (_, _) =>
+                                      const SizedBox(height: 12),
+                                  itemBuilder: (context, index) =>
+                                      _WorkshopCard(
+                                    workshop: state.workshops[index],
+                                    onTap: () => context.push(
+                                      '/customer/workshops/${state.workshops[index].id}',
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        }
+                        return EmptyState(
+                          icon: _isNearbyMode
+                              ? Icons.location_on_outlined
+                              : Icons.search,
+                          message: _isNearbyMode
+                              ? 'Tap "Nearby" to find workshops near you'
+                              : 'Search for workshops by name',
+                        );
+                      },
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: BlocBuilder<WorkshopSearchCubit, WorkshopSearchState>(
-                  builder: (context, state) {
-                    if (state is WorkshopSearchLoading) {
-                      return ListView.separated(
-                        padding: const EdgeInsets.only(bottom: 112),
-                        itemCount: 4,
-                        separatorBuilder: (_, _) => const SizedBox(height: 12),
-                        itemBuilder: (_, _) => const SkeletonCard(height: 280),
-                      );
-                    }
-                    if (state is WorkshopSearchError) {
-                      return Center(
-                        child: Text(
-                          state.message,
-                          style: const TextStyle(color: Colors.red),
-                        ),
-                      );
-                    }
-                    if (state is WorkshopSearchLoaded) {
-                      if (state.workshops.isEmpty) {
-                        return const EmptyState(
-                          icon: Icons.store_outlined,
-                          message: 'No workshops found',
-                        );
-                      }
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${state.workshops.length} workshops found',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFF6B7280),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Expanded(
-                            child: ListView.separated(
-                              padding: const EdgeInsets.only(bottom: 112),
-                              itemCount: state.workshops.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(height: 12),
-                              itemBuilder: (context, index) => _WorkshopCard(
-                                workshop: state.workshops[index],
-                                onTap: () => context.push(
-                                  '/customer/workshops/${state.workshops[index].id}',
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    }
-                    return EmptyState(
-                      icon: _isNearbyMode
-                          ? Icons.location_on_outlined
-                          : Icons.search,
-                      message: _isNearbyMode
-                          ? 'Tap "Nearby" to find workshops near you'
-                          : 'Search for workshops by name',
-                    );
-                  },
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -225,19 +251,22 @@ class _TabChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         decoration: BoxDecoration(
-          color: isActive ? const Color(0xFF2563EB) : Colors.white,
+          color: isActive ? AppColors.glowBlue : AppColors.darkCard,
           borderRadius: BorderRadius.circular(999),
-          border: isActive ? null : Border.all(color: const Color(0xFFE5E7EB)),
+          border: isActive
+              ? null
+              : Border.all(color: AppColors.darkBorder),
         ),
         child: Text(
           label,
           style: TextStyle(
             fontSize: 13,
-            fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-            color: isActive ? Colors.white : const Color(0xFF1A1A1A),
+            fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+            color: isActive ? Colors.white : const Color(0xFF9CA3AF),
           ),
         ),
       ),
@@ -258,15 +287,9 @@ class _WorkshopCard extends StatelessWidget {
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.darkCard,
           borderRadius: BorderRadius.circular(20),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x14000000),
-              blurRadius: 18,
-              offset: Offset(0, 10),
-            ),
-          ],
+          border: Border.all(color: AppColors.darkBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -290,6 +313,7 @@ class _WorkshopCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
+                            color: Colors.white,
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
                           ),
@@ -323,7 +347,7 @@ class _WorkshopCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 13,
-                          color: Color(0xFF6B7280),
+                          color: Color(0xFF9CA3AF),
                         ),
                       ),
                     ),
@@ -447,13 +471,14 @@ class _ServiceChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F4F6),
+        color: AppColors.glowBlue.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppColors.glowBlue.withValues(alpha: 0.25)),
       ),
       child: Text(
         label,
         style: const TextStyle(
-          color: Color(0xFF374151),
+          color: AppColors.glowBlue,
           fontSize: 12,
           fontWeight: FontWeight.w600,
         ),

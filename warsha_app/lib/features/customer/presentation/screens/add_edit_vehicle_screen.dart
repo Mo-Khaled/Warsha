@@ -6,6 +6,7 @@ import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
+import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/egyptian_plate_widget.dart';
 import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
 import 'package:warsha_app/features/vehicle/data/models/create_vehicle_request_model.dart';
@@ -106,36 +107,36 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Vehicle saved'),
-              backgroundColor: Colors.green,
+              backgroundColor: AppColors.success,
             ),
           );
           context.pop();
         } else if (state is VehicleFormError) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
+            SnackBar(
+              content: Text(state.message),
+              backgroundColor: AppColors.error,
+            ),
           );
         }
       },
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text(
-            'Add Vehicle',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-          ),
-        ),
+      child: DarkScaffold(
+        title: 'Add Vehicle',
         body: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
             24,
-            24,
+            16,
             24,
             MediaQuery.paddingOf(context).bottom + 32,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _LookupDropdown(
+              _DarkDropdownMenu<String>(
                 label: 'Brand',
-                items: lookupState.brands,
+                items: lookupState.brands
+                    .map((e) => DropdownMenuEntry(value: e.id, label: e.name))
+                    .toList(),
                 initialValue: _brandId,
                 onSelected: (id) async {
                   setState(() {
@@ -151,10 +152,13 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
                 },
               ),
               const SizedBox(height: 16),
-              _ModelDropdown(
+              _DarkDropdownMenu<String>(
                 label: 'Model',
-                items: _models,
+                items: _models
+                    .map((e) => DropdownMenuEntry(value: e.id, label: e.name))
+                    .toList(),
                 initialValue: _modelId,
+                enabled: _models.isNotEmpty,
                 onSelected: (id) => setState(() => _modelId = id),
               ),
               const SizedBox(height: 16),
@@ -165,23 +169,29 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
                 prefixIcon: const Icon(Icons.calendar_today_outlined),
               ),
               const SizedBox(height: 16),
-              _LookupDropdown(
+              _DarkDropdownMenu<String>(
                 label: 'Color',
-                items: lookupState.colors,
+                items: lookupState.colors
+                    .map((e) => DropdownMenuEntry(value: e.id, label: e.name))
+                    .toList(),
                 initialValue: _colorId,
                 onSelected: (id) => setState(() => _colorId = id),
               ),
               const SizedBox(height: 16),
-              _LookupDropdown(
+              _DarkDropdownMenu<String>(
                 label: 'Fuel Type',
-                items: lookupState.fuelTypes,
+                items: lookupState.fuelTypes
+                    .map((e) => DropdownMenuEntry(value: e.id, label: e.name))
+                    .toList(),
                 initialValue: _fuelTypeId,
                 onSelected: (id) => setState(() => _fuelTypeId = id),
               ),
               const SizedBox(height: 16),
-              _LookupDropdown(
+              _DarkDropdownMenu<String>(
                 label: 'Transmission',
-                items: lookupState.transmissionTypes,
+                items: lookupState.transmissionTypes
+                    .map((e) => DropdownMenuEntry(value: e.id, label: e.name))
+                    .toList(),
                 initialValue: _transmissionTypeId,
                 onSelected: (id) => setState(() => _transmissionTypeId = id),
               ),
@@ -193,6 +203,19 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
                 prefixIcon: const Icon(Icons.speed_outlined),
               ),
               const SizedBox(height: 24),
+
+              // ── Plate Type dropdown ───────────────────────────────
+              _DarkDropdownMenu<EgyptianPlateType>(
+                label: 'Plate Type',
+                items: EgyptianPlateType.values
+                    .map((t) => DropdownMenuEntry(value: t, label: t.label))
+                    .toList(),
+                initialValue: _plateType,
+                onSelected: (t) {
+                  if (t != null) setState(() => _plateType = t);
+                },
+              ),
+              const SizedBox(height: 12),
 
               // ── Egyptian Plate Section ────────────────────────────
               _PlateSection(
@@ -211,6 +234,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
                     text: 'Save Vehicle',
                     onPressed:
                         state is VehicleFormSubmitting ? null : _onSave,
+                    isLoading: state is VehicleFormSubmitting,
                   );
                 },
               ),
@@ -229,13 +253,12 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please fill brand, model, year and mileage'),
-          backgroundColor: Colors.orange,
+          backgroundColor: Color(0xFFF59E0B),
         ),
       );
       return;
     }
 
-    // Force plate validation visible then block if invalid
     final letters = _plateLettersController.text;
     final numbers = _plateNumbersController.text;
     final plateValidationError = _validatePlate(letters, numbers);
@@ -244,7 +267,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(plateValidationError.replaceAll('\n', ' ')),
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.error,
         ),
       );
       return;
@@ -268,6 +291,63 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
             mileage: int.tryParse(_mileageController.text.trim()) ?? 0,
           ),
         );
+  }
+}
+
+// ── Dark-themed DropdownMenu wrapper ────────────────────────────────────────
+
+class _DarkDropdownMenu<T> extends StatelessWidget {
+  final String label;
+  final List<DropdownMenuEntry<T>> items;
+  final T? initialValue;
+  final bool enabled;
+  final ValueChanged<T?> onSelected;
+
+  const _DarkDropdownMenu({
+    required this.label,
+    required this.items,
+    required this.onSelected,
+    this.initialValue,
+    this.enabled = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownMenu<T>(
+      expandedInsets: EdgeInsets.zero,
+      enabled: enabled,
+      label: Text(label),
+      initialSelection: initialValue,
+      menuStyle: const MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(AppColors.darkCard),
+        surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
+        elevation: WidgetStatePropertyAll(8),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        fillColor: AppColors.darkCard,
+        filled: true,
+        labelStyle: const TextStyle(color: Color(0xFF9CA3AF)),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.darkBorder),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.darkBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.glowBlue, width: 1.5),
+        ),
+        disabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.darkBorder.withValues(alpha: 0.4)),
+        ),
+      ),
+      textStyle: const TextStyle(color: Colors.white, fontSize: 15),
+      dropdownMenuEntries: items,
+      onSelected: onSelected,
+    );
   }
 }
 
@@ -296,8 +376,6 @@ class _PlateSection extends StatelessWidget {
     final numbers = numbersController.text.replaceAll(RegExp(r'\s'), '');
     final hasContent = letters.isNotEmpty || numbers.isNotEmpty;
     final hasError = errorText != null;
-
-    // Valid state: has content and no error
     final isValid = hasContent && !hasError;
 
     return Column(
@@ -330,34 +408,16 @@ class _PlateSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 4),
-        // Valid formats hint
         const Text(
           'Formats: 1–3 letters + 1–4 digits  (e.g. سجط ١٢٣٤)',
           style: TextStyle(color: Color(0xFF6B7280), fontSize: 11),
         ),
         const SizedBox(height: 12),
 
-        // ── Plate type ─────────────────────────────────────────────
-        DropdownMenu<EgyptianPlateType>(
-          expandedInsets: EdgeInsets.zero,
-          menuHeight: 240,
-          label: const Text('Plate Type'),
-          initialSelection: plateType,
-          dropdownMenuEntries: EgyptianPlateType.values
-              .map((t) => DropdownMenuEntry(value: t, label: t.label))
-              .toList(),
-          onSelected: (t) {
-            if (t != null) onTypeChanged(t);
-          },
-        ),
-        const SizedBox(height: 12),
-
-        // ── Two-field input (mirrors physical plate layout) ────────
-        // Physical plate: [numbers | letters] with letters on right (RTL)
+        // ── Two-field input ───────────────────────────────────────
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Left section: numbers
             Expanded(
               child: _PlateField(
                 controller: numbersController,
@@ -371,7 +431,6 @@ class _PlateSection extends StatelessWidget {
                 onChanged: onChanged,
               ),
             ),
-            // Divider matching the physical plate separator
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
               width: 2,
@@ -381,7 +440,6 @@ class _PlateSection extends StatelessWidget {
                 borderRadius: BorderRadius.circular(1),
               ),
             ),
-            // Right section: letters (RTL)
             Expanded(
               child: _PlateField(
                 controller: lettersController,
@@ -428,7 +486,6 @@ class _PlateSection extends StatelessWidget {
   }
 }
 
-// Formatter that limits the count of non-whitespace characters
 class _MaxPlateCharsFormatter extends TextInputFormatter {
   final int maxChars;
   const _MaxPlateCharsFormatter({required this.maxChars});
@@ -545,11 +602,11 @@ class _PlateValid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return const Row(
       children: [
-        const Icon(Icons.check_circle_outline_rounded,
+        Icon(Icons.check_circle_outline_rounded,
             color: AppColors.success, size: 15),
-        const SizedBox(width: 6),
+        SizedBox(width: 6),
         Text(
           'Valid plate format',
           style: TextStyle(
@@ -559,63 +616,6 @@ class _PlateValid extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-// ── Shared lookup dropdowns ─────────────────────────────────────────────────
-
-class _LookupDropdown extends StatelessWidget {
-  final String label;
-  final List<LookupModel> items;
-  final String? initialValue;
-  final ValueChanged<String?> onSelected;
-
-  const _LookupDropdown({
-    required this.label,
-    required this.items,
-    required this.initialValue,
-    required this.onSelected,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return DropdownMenu<String>(
-      expandedInsets: EdgeInsets.zero,
-      label: Text(label),
-      initialSelection: initialValue,
-      dropdownMenuEntries: items
-          .map((e) => DropdownMenuEntry(value: e.id, label: e.name))
-          .toList(),
-      onSelected: onSelected,
-    );
-  }
-}
-
-class _ModelDropdown extends StatelessWidget {
-  final String label;
-  final List<VehicleModelLookup> items;
-  final String? initialValue;
-  final ValueChanged<String?> onSelected;
-
-  const _ModelDropdown({
-    required this.label,
-    required this.items,
-    required this.initialValue,
-    required this.onSelected,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return DropdownMenu<String>(
-      expandedInsets: EdgeInsets.zero,
-      label: Text(label),
-      initialSelection: initialValue,
-      enabled: items.isNotEmpty,
-      dropdownMenuEntries: items
-          .map((e) => DropdownMenuEntry(value: e.id, label: e.name))
-          .toList(),
-      onSelected: onSelected,
     );
   }
 }

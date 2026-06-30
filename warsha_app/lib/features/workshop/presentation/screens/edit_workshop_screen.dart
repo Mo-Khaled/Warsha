@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
+import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
+import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/features/workshop/data/models/create_workshop_request_model.dart';
 import 'package:warsha_app/features/workshop/data/models/update_workshop_request_model.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/my_workshop_cubit.dart';
@@ -43,12 +45,18 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
         listener: (context, state) {
           if (state is MyWorkshopLoaded && _initialized) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(S.of(context)!.workshopSaved), backgroundColor: Colors.green),
+              SnackBar(
+                content: Text(S.of(context)!.workshopSaved),
+                backgroundColor: AppColors.success,
+              ),
             );
             context.pop();
           } else if (state is MyWorkshopError) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message), backgroundColor: Colors.red),
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: AppColors.error,
+              ),
             );
           }
         },
@@ -64,19 +72,10 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
           }
 
           final l10n = S.of(context)!;
-          return Scaffold(
-            backgroundColor: const Color(0xFFF5F5F5),
-            appBar: AppBar(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              title: Text(
-                _existingId != null ? l10n.editWorkshop : l10n.createWorkshop,
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-              ),
-              centerTitle: true,
-            ),
+          return DarkScaffold(
+            title: _existingId != null ? l10n.editWorkshop : l10n.createWorkshop,
             body: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
               child: Form(
                 key: _formKey,
                 child: Column(
@@ -86,7 +85,8 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
                       controller: _nameController,
                       label: l10n.workshopName,
                       prefixIcon: const Icon(Icons.store_outlined),
-                      validator: (v) => v == null || v.isEmpty ? l10n.required : null,
+                      validator: (v) =>
+                          v == null || v.isEmpty ? l10n.required : null,
                     ),
                     const SizedBox(height: 16),
                     AppTextField(
@@ -100,19 +100,25 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
                       label: l10n.phone,
                       prefixIcon: const Icon(Icons.phone_outlined),
                       keyboardType: TextInputType.phone,
-                      validator: (v) => v == null || v.isEmpty ? l10n.required : null,
+                      validator: (v) =>
+                          v == null || v.isEmpty ? l10n.required : null,
                     ),
                     const SizedBox(height: 16),
                     AppTextField(
                       controller: _addressController,
                       label: l10n.address,
                       prefixIcon: const Icon(Icons.location_on_outlined),
-                      validator: (v) => v == null || v.isEmpty ? l10n.required : null,
+                      validator: (v) =>
+                          v == null || v.isEmpty ? l10n.required : null,
                     ),
                     const SizedBox(height: 32),
                     AppButton(
-                      text: _existingId != null ? l10n.saveChanges : l10n.createWorkshop,
-                      onPressed: state is MyWorkshopLoading ? null : _onSave,
+                      text: _existingId != null
+                          ? l10n.saveChanges
+                          : l10n.createWorkshop,
+                      onPressed:
+                          state is MyWorkshopLoading ? null : _onSave,
+                      isLoading: state is MyWorkshopLoading,
                     ),
                   ],
                 ),
@@ -134,7 +140,9 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
         _existingId!,
         UpdateWorkshopRequestModel(
           name: _nameController.text.trim(),
-          description: _descriptionController.text.trim().isEmpty ? null : _descriptionController.text.trim(),
+          description: _descriptionController.text.trim().isEmpty
+              ? null
+              : _descriptionController.text.trim(),
           phone: _phoneController.text.trim(),
           address: _addressController.text.trim(),
         ),
@@ -154,13 +162,15 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
       }
       if (await Geolocator.isLocationServiceEnabled()) {
         final position = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium),
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.medium,
+          ),
         );
         lat = position.latitude;
         lng = position.longitude;
       }
     } catch (_) {
-      // Fall back to 0,0 if location unavailable — server will handle
+      // Fall back to 0,0 if location unavailable
     }
 
     cubit.createWorkshop(

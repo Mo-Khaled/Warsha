@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:warsha_app/core/widgets/loading_indicator.dart';
+import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/empty_state.dart';
+import 'package:warsha_app/core/widgets/glass_card.dart';
+import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/core/widgets/rating_stars.dart';
 import 'package:warsha_app/features/review/data/models/review_model.dart';
 import 'package:warsha_app/features/review/presentation/bloc/review_cubit.dart';
@@ -15,7 +18,8 @@ class ReviewsReplyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final workshopState = context.watch<MyWorkshopCubit>().state;
-    final workshopId = workshopState is MyWorkshopLoaded ? workshopState.workshop.id : null;
+    final workshopId =
+        workshopState is MyWorkshopLoaded ? workshopState.workshop.id : null;
 
     if (workshopId != null) {
       final reviewState = context.watch<ReviewCubit>().state;
@@ -25,26 +29,28 @@ class ReviewsReplyScreen extends StatelessWidget {
     }
 
     final l10n = S.of(context)!;
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(l10n.reviews, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-        centerTitle: true,
-      ),
+    return DarkScaffold(
+      title: l10n.reviews,
       body: BlocBuilder<ReviewCubit, ReviewState>(
         builder: (context, state) {
           if (state is ReviewLoading) return const LoadingIndicator();
           if (state is ReviewError) {
-            return Center(child: Text(state.message, style: const TextStyle(color: Colors.red)));
+            return Center(
+              child: Text(
+                state.message,
+                style: const TextStyle(color: AppColors.error),
+              ),
+            );
           }
           if (state is ReviewListLoaded) {
             if (state.reviews.isEmpty) {
-              return EmptyState(icon: Icons.star_outline, message: l10n.noReviews);
+              return EmptyState(
+                icon: Icons.star_outline,
+                message: l10n.noReviews,
+              );
             }
             return ListView.separated(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
               itemCount: state.reviews.length,
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) => _ReviewCard(
@@ -83,68 +89,132 @@ class _ReviewCardState extends State<_ReviewCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [BoxShadow(color: Color(0x19000000), blurRadius: 3, offset: Offset(0, 1))],
-      ),
+    return GlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // ── Reviewer row ─────────────────────────────────────────
           Row(
             children: [
-              CircleAvatar(
-                radius: 18,
-                backgroundColor: const Color(0xFFE5E7EB),
-                child: const Icon(Icons.person, size: 18, color: Color(0xFF9CA3AF)),
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: AppColors.glowBlue.withValues(alpha: 0.13),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.person_rounded,
+                  size: 18,
+                  color: AppColors.glowBlue,
+                ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(widget.review.customerName ?? 'Customer',
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                    RatingStars(rating: widget.review.rating.toDouble(), size: 12),
+                    Text(
+                      widget.review.customerName ?? 'Customer',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    RatingStars(
+                      rating: widget.review.rating.toDouble(),
+                      size: 12,
+                    ),
                   ],
                 ),
               ),
-              Text(timeago.format(widget.review.createdAt),
-                  style: const TextStyle(fontSize: 11, color: Color(0xFF9CA3AF))),
+              Text(
+                timeago.format(widget.review.createdAt),
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: Color(0xFF6B7280),
+                ),
+              ),
             ],
           ),
+          // ── Comment ──────────────────────────────────────────────
           if (widget.review.comment != null) ...[
-            const SizedBox(height: 8),
-            Text(widget.review.comment!, style: const TextStyle(fontSize: 13, color: Color(0xFF6B7280), height: 1.5)),
+            const SizedBox(height: 10),
+            Text(
+              widget.review.comment!,
+              style: const TextStyle(
+                fontSize: 13,
+                color: Color(0xFF9CA3AF),
+                height: 1.5,
+              ),
+            ),
           ],
+          // ── Existing reply ───────────────────────────────────────
           if (widget.review.reply != null) ...[
             const SizedBox(height: 12),
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF9FAFB),
-                borderRadius: BorderRadius.circular(10),
+                color: AppColors.glowBlue.withValues(alpha: 0.07),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppColors.glowBlue.withValues(alpha: 0.2),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l10n.yourReply, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF2563EB))),
+                  Text(
+                    l10n.yourReply,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.glowBlue,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
                   const SizedBox(height: 4),
-                  Text(widget.review.reply!.content, style: const TextStyle(fontSize: 13, color: Color(0xFF6B7280))),
+                  Text(
+                    widget.review.reply!.content,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF9CA3AF),
+                    ),
+                  ),
                 ],
               ),
             ),
           ],
+          // ── Reply form ───────────────────────────────────────────
           if (widget.review.reply == null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             if (!_showReplyField)
               Align(
                 alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () => setState(() => _showReplyField = true),
-                  child: Text(l10n.reply, style: const TextStyle(fontSize: 13, color: Color(0xFF2563EB), fontWeight: FontWeight.w600)),
+                child: GestureDetector(
+                  onTap: () => setState(() => _showReplyField = true),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.glowBlue.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: AppColors.glowBlue.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Text(
+                      l10n.reply,
+                      style: const TextStyle(
+                        color: AppColors.glowBlue,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                 ),
               )
             else ...[
@@ -152,13 +222,31 @@ class _ReviewCardState extends State<_ReviewCard> {
               TextField(
                 controller: _replyController,
                 maxLines: 2,
+                style: const TextStyle(color: Colors.white, fontSize: 13),
                 decoration: InputDecoration(
                   hintText: 'Write your reply...',
-                  hintStyle: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 13),
+                  hintStyle: const TextStyle(
+                    color: Color(0xFF4B5563),
+                    fontSize: 13,
+                  ),
                   filled: true,
-                  fillColor: const Color(0xFFF9FAFB),
-                  contentPadding: const EdgeInsets.all(10),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                  fillColor: AppColors.darkBg,
+                  contentPadding: const EdgeInsets.all(12),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: AppColors.darkBorder),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: AppColors.darkBorder),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(
+                      color: AppColors.glowBlue,
+                      width: 1.5,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -167,21 +255,43 @@ class _ReviewCardState extends State<_ReviewCard> {
                 children: [
                   TextButton(
                     onPressed: () => setState(() => _showReplyField = false),
-                    child: const Text('Cancel', style: TextStyle(fontSize: 13, color: Color(0xFF6B7280))),
+                    child: const Text(
+                      'Cancel',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF6B7280),
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 8),
-                  ElevatedButton(
-                    onPressed: () {
+                  GestureDetector(
+                    onTap: () {
                       final text = _replyController.text.trim();
                       if (text.isEmpty) return;
-                      context.read<ReviewCubit>().replyToReview(widget.review.id, text, widget.workshopId);
+                      context.read<ReviewCubit>().replyToReview(
+                            widget.review.id,
+                            text,
+                            widget.workshopId,
+                          );
                     },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2563EB),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.glowBlue,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        l10n.send,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
-                    child: Text(l10n.send, style: const TextStyle(fontSize: 13, color: Colors.white)),
                   ),
                 ],
               ),

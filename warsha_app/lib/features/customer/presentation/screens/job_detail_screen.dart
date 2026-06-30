@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/widgets/dark_scaffold.dart';
+import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/core/widgets/status_badge.dart';
 import 'package:warsha_app/features/job/presentation/bloc/job_detail_cubit.dart';
@@ -14,14 +17,8 @@ class JobDetailScreen extends StatelessWidget {
     final l10n = S.of(context)!;
     return BlocBuilder<JobDetailCubit, JobDetailState>(
       builder: (context, state) {
-        return Scaffold(
-          backgroundColor: const Color(0xFFF5F5F5),
-          appBar: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            title: Text(l10n.jobDetails, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-            centerTitle: true,
-          ),
+        return DarkScaffold(
+          title: l10n.jobDetails,
           body: _buildBody(context, state, l10n),
         );
       },
@@ -31,64 +28,139 @@ class JobDetailScreen extends StatelessWidget {
   Widget _buildBody(BuildContext context, JobDetailState state, S l10n) {
     if (state is JobDetailLoading) return const LoadingIndicator();
     if (state is JobDetailError) {
-      return Center(child: Text(state.message, style: const TextStyle(color: Colors.red)));
+      return Center(
+        child: Text(
+          state.message,
+          style: const TextStyle(color: AppColors.error),
+        ),
+      );
     }
     if (state is JobDetailLoaded) {
       final job = state.job;
       return SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // ── Header ──────────────────────────────────────────────
             Row(
               children: [
                 Expanded(
-                  child: Text(job.vehicleInfo ?? 'Vehicle',
-                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                  child: Text(
+                    job.vehicleInfo ?? 'Vehicle',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ),
+                const SizedBox(width: 12),
                 StatusBadge(status: job.status),
               ],
             ),
-            const SizedBox(height: 16),
-            _InfoRow(label: l10n.customer, value: job.customerName ?? '—'),
-            _InfoRow(label: 'Started', value: job.startedAt?.toString().split('.').first ?? l10n.pending),
-            _InfoRow(label: l10n.completed, value: job.completedAt?.toString().split('.').first ?? '—'),
-            if (job.notes != null && job.notes!.isNotEmpty) ...[
-              const SizedBox(height: 20),
-              Text(l10n.notes, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 8),
-              ...job.notes!.map((note) => Container(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
+            const SizedBox(height: 20),
+            // ── Info card ────────────────────────────────────────────
+            GlassCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'JOB INFO',
+                    style: TextStyle(
+                      color: Color(0xFF6B7280),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.0,
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  _InfoRow(
+                    label: l10n.customer,
+                    value: job.customerName ?? '—',
+                  ),
+                  Divider(
+                    height: 1,
+                    color: AppColors.darkBorder.withValues(alpha: 0.5),
+                  ),
+                  _InfoRow(
+                    label: 'Started',
+                    value: job.startedAt?.toString().split('.').first ??
+                        l10n.pending,
+                  ),
+                  Divider(
+                    height: 1,
+                    color: AppColors.darkBorder.withValues(alpha: 0.5),
+                  ),
+                  _InfoRow(
+                    label: l10n.completed,
+                    value: job.completedAt?.toString().split('.').first ?? '—',
+                    isLast: true,
+                  ),
+                ],
+              ),
+            ),
+            // ── Notes ────────────────────────────────────────────────
+            if (job.notes != null && job.notes!.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              const Text(
+                'NOTES',
+                style: TextStyle(
+                  color: Color(0xFF6B7280),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.0,
+                ),
+              ),
+              const SizedBox(height: 10),
+              ...job.notes!.map((note) => GlassCard(
+                    padding: const EdgeInsets.all(14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(note.content, style: const TextStyle(fontSize: 14)),
-                        const SizedBox(height: 4),
+                        Text(
+                          note.content,
+                          style: const TextStyle(
+                            color: Color(0xFFE5E7EB),
+                            fontSize: 14,
+                            height: 1.5,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
                         Text(
                           note.createdAt.toString().split('.').first,
-                          style: const TextStyle(fontSize: 11, color: Color(0xFF9CA3AF)),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Color(0xFF6B7280),
+                          ),
                         ),
                       ],
                     ),
                   )),
             ],
+            // ── Write review CTA ─────────────────────────────────────
             if (job.status == 'COMPLETED') ...[
-              const SizedBox(height: 24),
+              const SizedBox(height: 28),
               SizedBox(
                 width: double.infinity,
                 height: 52,
                 child: ElevatedButton(
                   onPressed: () => context.push('/customer/reviews/write'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2563EB),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    backgroundColor: AppColors.glowBlue,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    elevation: 0,
                   ),
-                  child: Text(l10n.writeAReview, style: const TextStyle(fontSize: 16, color: Colors.white)),
+                  child: Text(
+                    l10n.writeAReview,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -103,17 +175,36 @@ class JobDetailScreen extends StatelessWidget {
 class _InfoRow extends StatelessWidget {
   final String label;
   final String value;
-  const _InfoRow({required this.label, required this.value});
+  final bool isLast;
+
+  const _InfoRow({
+    required this.label,
+    required this.value,
+    this.isLast = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(fontSize: 14, color: Color(0xFF6B7280))),
-          Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 14,
+              color: Color(0xFF9CA3AF),
+            ),
+          ),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 14,
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );

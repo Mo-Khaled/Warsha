@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:warsha_app/core/widgets/loading_indicator.dart';
+import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/empty_state.dart';
+import 'package:warsha_app/core/widgets/glass_card.dart';
+import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/core/widgets/status_badge.dart';
 import 'package:warsha_app/features/job/data/models/job_model.dart';
 import 'package:warsha_app/features/job/presentation/bloc/job_list_cubit.dart';
@@ -14,26 +17,28 @@ class MyJobsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(l10n.myJobs, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-        centerTitle: true,
-      ),
+    return DarkScaffold(
+      title: l10n.myJobs,
       body: BlocBuilder<JobListCubit, JobListState>(
         builder: (context, state) {
           if (state is JobListLoading) return const LoadingIndicator();
           if (state is JobListError) {
-            return Center(child: Text(state.message, style: const TextStyle(color: Colors.red)));
+            return Center(
+              child: Text(
+                state.message,
+                style: const TextStyle(color: AppColors.error),
+              ),
+            );
           }
           if (state is JobListLoaded) {
             if (state.jobs.isEmpty) {
-              return EmptyState(icon: Icons.build_outlined, message: l10n.noJobs);
+              return EmptyState(
+                icon: Icons.build_outlined,
+                message: l10n.noJobs,
+              );
             }
             return ListView.separated(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
               itemCount: state.jobs.length,
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
@@ -60,45 +65,72 @@ class _JobCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return GlassCard(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: const [BoxShadow(color: Color(0x19000000), blurRadius: 3, offset: Offset(0, 1))],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    job.vehicleInfo ?? 'Vehicle',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: AppColors.glowBlue.withValues(alpha: 0.13),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.build_rounded,
+                  color: AppColors.glowBlue,
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  job.vehicleInfo ?? 'Vehicle',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                StatusBadge(status: job.status),
-              ],
-            ),
+              ),
+              StatusBadge(status: job.status),
+            ],
+          ),
+          if (job.customerName != null) ...[
             const SizedBox(height: 8),
-            if (job.customerName != null)
-              Text(job.customerName!, style: const TextStyle(fontSize: 14, color: Color(0xFF6B7280))),
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                const Icon(Icons.access_time, size: 13, color: Color(0xFF6B7280)),
-                const SizedBox(width: 4),
-                Text(
-                  job.startedAt?.toString().split('.').first ?? S.of(context)!.pending,
-                  style: const TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
-                ),
-              ],
+            Text(
+              job.customerName!,
+              style: const TextStyle(
+                color: Color(0xFF9CA3AF),
+                fontSize: 13,
+              ),
             ),
           ],
-        ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              const Icon(
+                Icons.access_time_rounded,
+                size: 13,
+                color: Color(0xFF6B7280),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                job.startedAt?.toString().split('.').first ??
+                    S.of(context)!.pending,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Color(0xFF9CA3AF),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

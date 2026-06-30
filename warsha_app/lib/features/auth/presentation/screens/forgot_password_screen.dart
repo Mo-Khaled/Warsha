@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
+import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 
@@ -35,55 +37,86 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         } else if (state is AuthError) {
           final msg = state.message;
           final m = msg.toLowerCase();
-          if (m.contains('email') || m.contains('not found') || m.contains('not registered')) {
+          if (m.contains('email') ||
+              m.contains('not found') ||
+              m.contains('not registered')) {
             setState(() => _emailError = msg);
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(msg), backgroundColor: Colors.red),
+              SnackBar(content: Text(msg), backgroundColor: AppColors.error),
             );
           }
         }
       },
-      child: Scaffold(
-        appBar: AppBar(title: Text(l10n.forgotPassword)),
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 24),
-                  Text(
-                    l10n.forgotPasswordTitle,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
+      child: DarkScaffold(
+        title: l10n.forgotPassword,
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      color: AppColors.glowBlue.withValues(alpha: 0.13),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.glowBlue.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.lock_reset_rounded,
+                      color: AppColors.glowBlue,
+                      size: 28,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(l10n.forgotPasswordDescription),
-                  const SizedBox(height: 28),
-                  AppTextField(
-                    controller: _emailController,
-                    label: l10n.email,
-                    keyboardType: TextInputType.emailAddress,
-                    prefixIcon: const Icon(Icons.email_outlined),
-                    errorText: _emailError,
-                    validator: (v) =>
-                        v == null || v.trim().isEmpty ? l10n.required : null,
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  l10n.forgotPasswordTitle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
                   ),
-                  const SizedBox(height: 24),
-                  BlocBuilder<AuthBloc, AuthState>(
-                    builder: (context, state) => AppButton(
-                      text: l10n.sendResetCode,
-                      onPressed: state is AuthLoading
-                          ? null
-                          : _onForgotPassword,
-                    ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.forgotPasswordDescription,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Color(0xFF9CA3AF),
+                    fontSize: 14,
+                    height: 1.5,
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 32),
+                AppTextField(
+                  controller: _emailController,
+                  label: l10n.email,
+                  keyboardType: TextInputType.emailAddress,
+                  prefixIcon: const Icon(Icons.email_outlined),
+                  errorText: _emailError,
+                  onChanged: (_) {
+                    if (_emailError != null) setState(() => _emailError = null);
+                  },
+                  validator: (v) =>
+                      v == null || v.trim().isEmpty ? l10n.required : null,
+                ),
+                const SizedBox(height: 24),
+                BlocBuilder<AuthBloc, AuthState>(
+                  builder: (context, state) => AppButton(
+                    text: l10n.sendResetCode,
+                    isLoading: state is AuthLoading,
+                    onPressed: state is AuthLoading ? null : _onForgotPassword,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

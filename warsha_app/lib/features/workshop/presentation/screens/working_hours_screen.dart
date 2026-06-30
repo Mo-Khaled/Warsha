@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
+import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/features/workshop/data/models/working_hours_model.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/my_workshop_cubit.dart';
@@ -16,14 +18,26 @@ class WorkingHoursScreen extends StatefulWidget {
 }
 
 class _WorkingHoursScreenState extends State<WorkingHoursScreen> {
-  List<String> _dayNames(S l10n) => [l10n.monday, l10n.tuesday, l10n.wednesday, l10n.thursday, l10n.friday, l10n.saturday, l10n.sunday];
+  List<String> _dayNames(S l10n) => [
+        l10n.monday,
+        l10n.tuesday,
+        l10n.wednesday,
+        l10n.thursday,
+        l10n.friday,
+        l10n.saturday,
+        l10n.sunday,
+      ];
+
   late List<_DaySchedule> _days;
   bool _initialized = false;
 
   @override
   void initState() {
     super.initState();
-    _days = List.generate(7, (i) => _DaySchedule(dayOfWeek: i, isClosed: i == 4));
+    _days = List.generate(
+      7,
+      (i) => _DaySchedule(dayOfWeek: i, isClosed: i == 4),
+    );
   }
 
   @override
@@ -34,17 +48,28 @@ class _WorkingHoursScreenState extends State<WorkingHoursScreen> {
         listener: (context, state) {
           if (state is MyWorkshopLoaded && _initialized) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(S.of(context)!.workingHoursSaved), backgroundColor: Colors.green),
+              SnackBar(
+                content: Text(S.of(context)!.workingHoursSaved),
+                backgroundColor: AppColors.success,
+              ),
             );
             context.pop();
           } else if (state is MyWorkshopError) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message), backgroundColor: Colors.red),
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: AppColors.error,
+              ),
             );
           }
         },
         builder: (context, state) {
-          if (state is MyWorkshopLoading && !_initialized) return const Scaffold(body: LoadingIndicator());
+          if (state is MyWorkshopLoading && !_initialized) {
+            return const DarkScaffold(
+              title: '',
+              body: LoadingIndicator(),
+            );
+          }
           if (state is MyWorkshopLoaded && !_initialized) {
             for (final h in state.workingHours) {
               if (h.dayOfWeek < 7) {
@@ -59,38 +84,35 @@ class _WorkingHoursScreenState extends State<WorkingHoursScreen> {
             _initialized = true;
           }
 
-          final workshopId = state is MyWorkshopLoaded ? state.workshop.id : null;
-
+          final workshopId =
+              state is MyWorkshopLoaded ? state.workshop.id : null;
           final l10n = S.of(context)!;
           final dayNamesList = _dayNames(l10n);
-          return Scaffold(
-            backgroundColor: const Color(0xFFF5F5F5),
-            appBar: AppBar(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              title: Text(l10n.workingHours, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-              centerTitle: true,
-            ),
+
+          return DarkScaffold(
+            title: l10n.workingHours,
             body: Column(
               children: [
                 Expanded(
                   child: ListView.builder(
-                    padding: const EdgeInsets.all(24),
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
                     itemCount: 7,
                     itemBuilder: (context, index) => _DayTile(
                       dayName: dayNamesList[index],
                       schedule: _days[index],
-                      onChanged: (schedule) => setState(() => _days[index] = schedule),
+                      onChanged: (schedule) =>
+                          setState(() => _days[index] = schedule),
                     ),
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                   child: AppButton(
                     text: l10n.saveHours,
                     onPressed: workshopId == null || state is MyWorkshopLoading
                         ? null
                         : () => _onSave(context, workshopId),
+                    isLoading: state is MyWorkshopLoading,
                   ),
                 ),
               ],
@@ -102,12 +124,15 @@ class _WorkingHoursScreenState extends State<WorkingHoursScreen> {
   }
 
   void _onSave(BuildContext context, String workshopId) {
-    final hours = _days.map((d) => WorkingHoursModel(
-          dayOfWeek: d.dayOfWeek,
-          isClosed: d.isClosed,
-          openTime: d.isClosed ? null : d.openTime,
-          closeTime: d.isClosed ? null : d.closeTime,
-        )).toList();
+    final hours = _days
+        .map((d) => WorkingHoursModel(
+              dayOfWeek: d.dayOfWeek,
+              isClosed: d.isClosed,
+              openTime: d.isClosed ? null : d.openTime,
+              closeTime: d.isClosed ? null : d.closeTime,
+            ))
+        .toList();
+    _initialized = true;
     context.read<MyWorkshopCubit>().saveWorkingHours(workshopId, hours);
   }
 }
@@ -131,26 +156,41 @@ class _DayTile extends StatelessWidget {
   final _DaySchedule schedule;
   final ValueChanged<_DaySchedule> onChanged;
 
-  const _DayTile({required this.dayName, required this.schedule, required this.onChanged});
+  const _DayTile({
+    required this.dayName,
+    required this.schedule,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: const [BoxShadow(color: Color(0x19000000), blurRadius: 3, offset: Offset(0, 1))],
+        color: AppColors.darkCard,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.darkBorder),
       ),
       child: Column(
         children: [
           Row(
             children: [
-              Expanded(child: Text(dayName, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
+              Expanded(
+                child: Text(
+                  dayName,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
               Switch(
                 value: !schedule.isClosed,
-                activeThumbColor: const Color(0xFF2563EB),
+                activeTrackColor: AppColors.glowBlue.withValues(alpha: 0.5),
+                activeThumbColor: AppColors.glowBlue,
+                inactiveTrackColor: AppColors.darkBorder,
                 onChanged: (open) {
                   schedule.isClosed = !open;
                   onChanged(schedule);
@@ -187,7 +227,14 @@ class _DayTile extends StatelessWidget {
           if (schedule.isClosed)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(S.of(context)!.closed, style: const TextStyle(fontSize: 14, color: Color(0xFFEF4444), fontWeight: FontWeight.w500)),
+              child: Text(
+                S.of(context)!.closed,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.error,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ),
         ],
       ),
@@ -200,30 +247,62 @@ class _TimePicker extends StatelessWidget {
   final String value;
   final ValueChanged<String> onChanged;
 
-  const _TimePicker({required this.label, required this.value, required this.onChanged});
+  const _TimePicker({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () async {
         final parts = value.split(':');
-        final initial = TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
-        final picked = await showTimePicker(context: context, initialTime: initial);
+        final initial = TimeOfDay(
+          hour: int.parse(parts[0]),
+          minute: int.parse(parts[1]),
+        );
+        final picked = await showTimePicker(
+          context: context,
+          initialTime: initial,
+          builder: (context, child) => Theme(
+            data: ThemeData.dark().copyWith(
+              colorScheme: const ColorScheme.dark(
+                primary: AppColors.glowBlue,
+                surface: AppColors.darkCard,
+              ),
+            ),
+            child: child!,
+          ),
+        );
         if (picked != null) {
-          onChanged('${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}');
+          onChanged(
+            '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}',
+          );
         }
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: const Color(0xFFF9FAFB),
+          color: AppColors.darkBg,
           borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AppColors.darkBorder),
         ),
         child: Row(
           children: [
-            const Icon(Icons.access_time, size: 16, color: Color(0xFF6B7280)),
+            const Icon(
+              Icons.access_time_rounded,
+              size: 14,
+              color: Color(0xFF6B7280),
+            ),
             const SizedBox(width: 6),
-            Text('$label: $value', style: const TextStyle(fontSize: 13)),
+            Text(
+              '$label: $value',
+              style: const TextStyle(
+                color: Color(0xFF9CA3AF),
+                fontSize: 13,
+              ),
+            ),
           ],
         ),
       ),

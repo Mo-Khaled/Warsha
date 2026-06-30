@@ -13,21 +13,26 @@ const _customerMainRoutes = {
 };
 
 class CustomerShellScreen extends StatelessWidget {
+  final String location;
   final Widget child;
-  const CustomerShellScreen({super.key, required this.child});
+  const CustomerShellScreen({
+    super.key,
+    required this.location,
+    required this.child,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
-    final location = GoRouterState.of(context).matchedLocation;
-    final showNav = _customerMainRoutes.contains(location);
+    final normalizedLocation = _normalizeLocation(location);
+    final showNav = _customerMainRoutes.contains(normalizedLocation);
 
     return Scaffold(
       extendBody: showNav,
       body: child,
       bottomNavigationBar: showNav
           ? _PremiumNavBar(
-              currentIndex: _currentIndex(location),
+              currentIndex: _currentIndex(normalizedLocation),
               onTap: (index) => _onTap(context, index),
               items: [
                 _PremiumNavItem(icon: Icons.home_rounded, label: l10n.home),
@@ -60,6 +65,13 @@ class CustomerShellScreen extends StatelessWidget {
     if (location == '/customer/workshops') return 3;
     if (location == '/customer/profile') return 4;
     return 0;
+  }
+
+  String _normalizeLocation(String value) {
+    if (value.length > 1 && value.endsWith('/')) {
+      return value.substring(0, value.length - 1);
+    }
+    return value;
   }
 
   void _onTap(BuildContext context, int index) {

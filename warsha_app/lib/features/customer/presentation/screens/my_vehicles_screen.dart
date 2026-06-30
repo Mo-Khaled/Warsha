@@ -15,97 +15,140 @@ class MyVehiclesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 18, 24, 8),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'My Vehicles',
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.4,
-                      ),
-                    ),
-                  ),
-                  FilledButton.icon(
-                    onPressed: () => context.push('/customer/vehicles/add'),
-                    icon: const Icon(Icons.add, size: 18),
-                    label: const Text('Add Vehicle'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                  ),
-                ],
+      backgroundColor: AppColors.darkBg,
+      body: Stack(
+        children: [
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppColors.gradientTop,
+                    AppColors.gradientMid,
+                    AppColors.gradientBottom,
+                  ],
+                ),
               ),
             ),
-            Expanded(
-              child: BlocBuilder<VehicleListCubit, VehicleListState>(
-                builder: (context, state) {
-                  if (state is VehicleListLoading) {
-                    return ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 112),
-                      itemCount: 4,
-                      separatorBuilder: (_, _) => const SizedBox(height: 16),
-                      itemBuilder: (_, _) => const SkeletonVehicleCard(),
-                    );
-                  }
-                  if (state is VehicleListError) {
-                    return Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            state.message,
-                            style: const TextStyle(color: Colors.red),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 18, 24, 8),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'My Vehicles',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.4,
                           ),
-                          const SizedBox(height: 8),
-                          TextButton(
-                            onPressed: () =>
-                                context.read<VehicleListCubit>().loadVehicles(),
-                            child: const Text('Retry'),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-                  if (state is VehicleListLoaded) {
-                    if (state.vehicles.isEmpty) {
-                      return const EmptyState(
-                        icon: Icons.directions_car_outlined,
-                        message: 'No vehicles yet',
-                      );
-                    }
-                    return ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 112),
-                      itemCount: state.vehicles.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 16),
-                      itemBuilder: (context, index) => _VehicleCard(
-                        vehicle: state.vehicles[index],
-                        onTap: () => context.push(
-                          '/customer/vehicles/${state.vehicles[index].id}',
                         ),
                       ),
-                    );
-                  }
-                  return const SizedBox.shrink();
-                },
-              ),
+                      GestureDetector(
+                        onTap: () => context.push('/customer/vehicles/add'),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.glowBlue,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.add_rounded,
+                                  size: 18, color: Colors.white),
+                              SizedBox(width: 6),
+                              Text(
+                                'Add Vehicle',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: BlocBuilder<VehicleListCubit, VehicleListState>(
+                    builder: (context, state) {
+                      if (state is VehicleListLoading) {
+                        return ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(24, 12, 24, 112),
+                          itemCount: 4,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 16),
+                          itemBuilder: (_, _) => const SkeletonVehicleCard(),
+                        );
+                      }
+                      if (state is VehicleListError) {
+                        return Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                state.message,
+                                style:
+                                    const TextStyle(color: AppColors.error),
+                              ),
+                              const SizedBox(height: 8),
+                              TextButton(
+                                onPressed: () => context
+                                    .read<VehicleListCubit>()
+                                    .loadVehicles(),
+                                child: const Text(
+                                  'Retry',
+                                  style:
+                                      TextStyle(color: AppColors.glowBlue),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
+                      if (state is VehicleListLoaded) {
+                        if (state.vehicles.isEmpty) {
+                          return const EmptyState(
+                            icon: Icons.directions_car_outlined,
+                            message: 'No vehicles yet',
+                          );
+                        }
+                        return ListView.separated(
+                          padding:
+                              const EdgeInsets.fromLTRB(24, 12, 24, 112),
+                          itemCount: state.vehicles.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 16),
+                          itemBuilder: (context, index) => _VehicleCard(
+                            vehicle: state.vehicles[index],
+                            onTap: () => context.push(
+                              '/customer/vehicles/${state.vehicles[index].id}',
+                            ),
+                          ),
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -155,7 +198,7 @@ class _VehicleCard extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, Color(0x66000000)],
+                        colors: [Colors.transparent, Color(0x88000000)],
                       ),
                     ),
                   ),
@@ -171,6 +214,7 @@ class _VehicleCard extends StatelessWidget {
                     '${vehicle.brandName ?? ''} ${vehicle.modelName ?? ''}'
                         .trim(),
                     style: const TextStyle(
+                      color: Colors.white,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                     ),
@@ -225,21 +269,22 @@ class _Tag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F4F6),
+        color: AppColors.glowBlue.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppColors.glowBlue.withValues(alpha: 0.2)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 13, color: const Color(0xFF6B7280)),
+            Icon(icon, size: 13, color: const Color(0xFF9CA3AF)),
             const SizedBox(width: 5),
           ],
           Text(
             label,
             style: const TextStyle(
               fontSize: 12,
-              color: Color(0xFF374151),
+              color: Color(0xFFD1D5DB),
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -248,4 +293,3 @@ class _Tag extends StatelessWidget {
     );
   }
 }
-

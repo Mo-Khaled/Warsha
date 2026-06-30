@@ -75,7 +75,6 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
         .toList();
     _loadPendingEmail();
     _startResendTimer();
-    // Auto-focus first field after the frame settles
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _focusNodes[0].requestFocus(),
     );
@@ -147,7 +146,6 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
       child: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is Unauthenticated) {
-            // Cancel was triggered — return to login
             context.go('/login');
             return;
           }
@@ -156,142 +154,167 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.message),
-                backgroundColor: Colors.red,
+                backgroundColor: AppColors.error,
               ),
             );
           }
         },
         child: Scaffold(
+          backgroundColor: AppColors.darkBg,
           appBar: AppBar(
+            backgroundColor: AppColors.darkBg,
+            elevation: 0,
+            surfaceTintColor: Colors.transparent,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded),
+              icon: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: Colors.white,
+              ),
               onPressed: _cancel,
               tooltip: 'Back',
             ),
           ),
-          body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  const SizedBox(height: 32),
-
-                  // ── Icon ──────────────────────────────────────────
-                  Container(
-                    width: 72,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      color: AppColors.glowBlue.withValues(alpha: 0.13),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: AppColors.glowBlue.withValues(alpha: 0.35),
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.glowBlue.withValues(alpha: 0.18),
-                          blurRadius: 28,
-                          offset: const Offset(0, 8),
-                        ),
+          body: Stack(
+            children: [
+              const Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        AppColors.gradientTop,
+                        AppColors.gradientMid,
+                        AppColors.gradientBottom,
                       ],
                     ),
-                    child: const Icon(
-                      Icons.mark_email_read_outlined,
-                      size: 32,
-                      color: AppColors.glowBlue,
-                    ),
                   ),
-
-                  const SizedBox(height: 28),
-
-                  // ── Title ─────────────────────────────────────────
-                  Text(
-                    l10n.verifyYourEmail,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-
-                  const SizedBox(height: 14),
-
-                  // ── Email subtitle ────────────────────────────────
-                  _EmailSubtitle(email: _email),
-
-                  const SizedBox(height: 40),
-
-                  // ── OTP fields ────────────────────────────────────
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(11, (i) {
-                      if (i.isOdd) return const SizedBox(width: 10);
-                      return _buildOtpField(i ~/ 2);
-                    }),
-                  ),
-
-                  const SizedBox(height: 40),
-
-                  // ── Verify button ─────────────────────────────────
-                  BlocBuilder<AuthBloc, AuthState>(
-                    builder: (context, state) {
-                      return AppButton(
-                        text: l10n.verify,
-                        onPressed: state is AuthLoading || _otp.length < 6
-                            ? null
-                            : _onVerify,
-                      );
-                    },
-                  ),
-
-                  const SizedBox(height: 28),
-
-                  // ── Resend row ────────────────────────────────────
-                  _ResendRow(
-                    canResend: _canResend,
-                    countdown: _resendCountdown,
-                    onResend: _email.isNotEmpty
-                        ? () {
-                            context
-                                .read<AuthBloc>()
-                                .add(ResendOtpRequested(email: _email));
-                            _startResendTimer();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  l10n.otpResentSuccess,
-                                ),
-                                backgroundColor: Colors.green,
-                              ),
-                            );
-                          }
-                        : null,
-                    l10n: l10n,
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // ── Spam hint ─────────────────────────────────────
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                ),
+              ),
+              SafeArea(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      const Icon(Icons.info_outline_rounded,
-                          size: 14, color: Color(0xFF6B7280)),
-                      const SizedBox(width: 6),
-                      Text(
-                        "Can't find it? Check your spam folder.",
-                        style: const TextStyle(
-                          color: Color(0xFF6B7280),
-                          fontSize: 12,
+                      const SizedBox(height: 32),
+
+                      // ── Icon ──────────────────────────────────────────
+                      Container(
+                        width: 72,
+                        height: 72,
+                        decoration: BoxDecoration(
+                          color: AppColors.glowBlue.withValues(alpha: 0.13),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.glowBlue.withValues(alpha: 0.35),
+                            width: 1.5,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.glowBlue.withValues(alpha: 0.18),
+                              blurRadius: 28,
+                              offset: const Offset(0, 8),
+                            ),
+                          ],
                         ),
+                        child: const Icon(
+                          Icons.mark_email_read_outlined,
+                          size: 32,
+                          color: AppColors.glowBlue,
+                        ),
+                      ),
+
+                      const SizedBox(height: 28),
+
+                      // ── Title ─────────────────────────────────────────
+                      Text(
+                        l10n.verifyYourEmail,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.5,
+                        ),
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      // ── Email subtitle ────────────────────────────────
+                      _EmailSubtitle(email: _email),
+
+                      const SizedBox(height: 40),
+
+                      // ── OTP fields ────────────────────────────────────
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(11, (i) {
+                          if (i.isOdd) return const SizedBox(width: 10);
+                          return _buildOtpField(i ~/ 2);
+                        }),
+                      ),
+
+                      const SizedBox(height: 40),
+
+                      // ── Verify button ─────────────────────────────────
+                      BlocBuilder<AuthBloc, AuthState>(
+                        builder: (context, state) {
+                          return AppButton(
+                            text: l10n.verify,
+                            onPressed: state is AuthLoading || _otp.length < 6
+                                ? null
+                                : _onVerify,
+                          );
+                        },
+                      ),
+
+                      const SizedBox(height: 28),
+
+                      // ── Resend row ────────────────────────────────────
+                      _ResendRow(
+                        canResend: _canResend,
+                        countdown: _resendCountdown,
+                        onResend: _email.isNotEmpty
+                            ? () {
+                                context
+                                    .read<AuthBloc>()
+                                    .add(ResendOtpRequested(email: _email));
+                                _startResendTimer();
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(l10n.otpResentSuccess),
+                                    backgroundColor: AppColors.success,
+                                  ),
+                                );
+                              }
+                            : null,
+                        l10n: l10n,
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      // ── Spam hint ─────────────────────────────────────
+                      const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.info_outline_rounded,
+                              size: 14, color: Color(0xFF6B7280)),
+                          SizedBox(width: 6),
+                          Text(
+                            "Can't find it? Check your spam folder.",
+                            style: TextStyle(
+                              color: Color(0xFF6B7280),
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),
@@ -374,7 +397,6 @@ class _EmailSubtitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (email.isEmpty) {
-      // Email still loading or unknown — security-neutral copy
       return const Text(
         'If this email address is associated with an account,\n'
         'a 6-digit verification code has been sent to it.\n'
@@ -459,7 +481,6 @@ class _ResendRow extends StatelessWidget {
             ),
           )
         else if (canResend && onResend == null)
-          // Email unknown — resend disabled
           Text(
             l10n.resend,
             style: const TextStyle(

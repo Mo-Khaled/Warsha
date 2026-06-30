@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
+import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/rating_stars.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
 import 'package:warsha_app/features/booking/data/models/create_booking_request_model.dart';
@@ -32,7 +33,6 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
   TimeOfDay? _selectedTime;
   List<VehicleModel> _vehicles = [];
 
-  // Workshop picker state (used when no workshopId from extras)
   String? _selectedWorkshopId;
   List<WorkshopModel> _recommendedWorkshops = [];
   bool _loadingWorkshops = false;
@@ -50,8 +50,9 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
     result.fold(
       (failure) => ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${S.of(context)!.failedToLoadVehicles}: ${failure.message}'),
-          backgroundColor: Colors.red,
+          content: Text(
+              '${S.of(context)!.failedToLoadVehicles}: ${failure.message}'),
+          backgroundColor: AppColors.error,
         ),
       ),
       (vehicles) => setState(() => _vehicles = vehicles),
@@ -64,7 +65,8 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
       _recommendedWorkshops = [];
       _selectedWorkshopId = null;
     });
-    final result = await sl<WorkshopRepository>().searchWorkshops(query: null);
+    final result =
+        await sl<WorkshopRepository>().searchWorkshops(query: null);
     if (!mounted) return;
     result.fold(
       (_) => setState(() => _loadingWorkshops = false),
@@ -74,7 +76,8 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
           final svcs = w.services;
           if (svcs == null || svcs.isEmpty) return true;
           return svcs.any(
-            (s) => s.toLowerCase().contains(serviceName.toLowerCase()) ||
+            (s) =>
+                s.toLowerCase().contains(serviceName.toLowerCase()) ||
                 serviceName.toLowerCase().contains(s.toLowerCase()),
           );
         }).toList()
@@ -104,35 +107,31 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
       listener: (context, state) {
         if (state is CreateBookingSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Booking created!'),
-              backgroundColor: Colors.green,
+            SnackBar(
+              content: const Text('Booking created!'),
+              backgroundColor: AppColors.success,
             ),
           );
           context.pop();
         } else if (state is CreateBookingError) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
+            SnackBar(
+                content: Text(state.message),
+                backgroundColor: AppColors.error),
           );
         }
       },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            l10n.bookAService,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-          ),
-        ),
+      child: DarkScaffold(
+        title: l10n.bookAService,
         body: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Vehicle picker
-              DropdownMenu<String>(
-                expandedInsets: EdgeInsets.zero,
-                label: Text(l10n.selectVehicle),
-                dropdownMenuEntries: _vehicles
+              _DarkDropdownMenu<String>(
+                label: l10n.selectVehicle,
+                items: _vehicles
                     .map(
                       (v) => DropdownMenuEntry(
                         value: v.id,
@@ -146,19 +145,17 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
               const SizedBox(height: 16),
 
               // Service picker
-              DropdownMenu<String>(
-                expandedInsets: EdgeInsets.zero,
-                label: Text(l10n.selectService),
-                dropdownMenuEntries: lookupState.services
+              _DarkDropdownMenu<String>(
+                label: l10n.selectService,
+                items: lookupState.services
                     .map(
-                      (s) =>
-                          DropdownMenuEntry(value: s.id, label: s.name),
+                      (s) => DropdownMenuEntry(value: s.id, label: s.name),
                     )
                     .toList(),
                 onSelected: (id) {
                   if (id == null) return;
-                  final service = lookupState.services
-                      .firstWhere((s) => s.id == id);
+                  final service =
+                      lookupState.services.firstWhere((s) => s.id == id);
                   setState(() {
                     _serviceId = id;
                     _serviceName = service.name;
@@ -177,7 +174,8 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                   workshops: _recommendedWorkshops,
                   selectedId: _selectedWorkshopId,
                   serviceName: _serviceName ?? '',
-                  onSelect: (id, _) => setState(() => _selectedWorkshopId = id),
+                  onSelect: (id, _) =>
+                      setState(() => _selectedWorkshopId = id),
                 ),
 
               // Date picker
@@ -192,9 +190,21 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                 onTap: () async {
                   final date = await showDatePicker(
                     context: context,
-                    initialDate: DateTime.now().add(const Duration(days: 1)),
+                    initialDate:
+                        DateTime.now().add(const Duration(days: 1)),
                     firstDate: DateTime.now(),
-                    lastDate: DateTime.now().add(const Duration(days: 90)),
+                    lastDate:
+                        DateTime.now().add(const Duration(days: 90)),
+                    builder: (context, child) => Theme(
+                      data: Theme.of(context).copyWith(
+                        colorScheme: const ColorScheme.dark(
+                          primary: AppColors.glowBlue,
+                          surface: AppColors.darkCard,
+                          onSurface: Colors.white,
+                        ),
+                      ),
+                      child: child!,
+                    ),
                   );
                   if (date != null) setState(() => _selectedDate = date);
                 },
@@ -212,6 +222,16 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                   final time = await showTimePicker(
                     context: context,
                     initialTime: TimeOfDay.now(),
+                    builder: (context, child) => Theme(
+                      data: Theme.of(context).copyWith(
+                        colorScheme: const ColorScheme.dark(
+                          primary: AppColors.glowBlue,
+                          surface: AppColors.darkCard,
+                          onSurface: Colors.white,
+                        ),
+                      ),
+                      child: child!,
+                    ),
                   );
                   if (time != null) setState(() => _selectedTime = time);
                 },
@@ -230,6 +250,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                 builder: (context, state) {
                   return AppButton(
                     text: l10n.confirmBooking,
+                    isLoading: state is CreateBookingSubmitting,
                     onPressed: state is CreateBookingSubmitting
                         ? null
                         : () => _onSubmit(passedWorkshopId),
@@ -244,6 +265,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
   }
 
   void _onSubmit(String? passedWorkshopId) {
+    final l10n = S.of(context)!;
     final workshopId = passedWorkshopId ?? _selectedWorkshopId;
     if (_vehicleId == null ||
         _serviceId == null ||
@@ -252,8 +274,8 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
         workshopId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(S.of(context)!.fillAllRequired),
-          backgroundColor: Colors.orange,
+          content: Text(l10n.fillAllRequired),
+          backgroundColor: const Color(0xFFF59E0B),
         ),
       );
       return;
@@ -275,6 +297,60 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                 : _notesController.text.trim(),
           ),
         );
+  }
+}
+
+// ── Dark-themed DropdownMenu wrapper ────────────────────────────────────────
+
+class _DarkDropdownMenu<T> extends StatelessWidget {
+  final String label;
+  final List<DropdownMenuEntry<T>> items;
+  final T? initialValue;
+  final bool enabled;
+  final ValueChanged<T?> onSelected;
+
+  const _DarkDropdownMenu({
+    required this.label,
+    required this.items,
+    required this.onSelected,
+    this.initialValue,
+    this.enabled = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownMenu<T>(
+      expandedInsets: EdgeInsets.zero,
+      enabled: enabled,
+      label: Text(label),
+      initialSelection: initialValue,
+      menuStyle: const MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(AppColors.darkCard),
+        surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
+        elevation: WidgetStatePropertyAll(8),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        fillColor: AppColors.darkCard,
+        filled: true,
+        labelStyle: const TextStyle(color: Color(0xFF9CA3AF)),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.darkBorder),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.darkBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide:
+              const BorderSide(color: AppColors.glowBlue, width: 1.5),
+        ),
+      ),
+      textStyle: const TextStyle(color: Colors.white, fontSize: 15),
+      dropdownMenuEntries: items,
+      onSelected: onSelected,
+    );
   }
 }
 
@@ -330,7 +406,8 @@ class _WorkshopPickerSection extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'No workshops found for this service. You can still proceed by selecting a workshop from the Workshops tab.',
-                    style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 12),
+                    style:
+                        TextStyle(color: Color(0xFF9CA3AF), fontSize: 12),
                   ),
                 ),
               ],
@@ -408,7 +485,8 @@ class _WorkshopOptionCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      RatingStars(rating: workshop.ratingAverage, size: 12),
+                      RatingStars(
+                          rating: workshop.ratingAverage, size: 12),
                       const SizedBox(width: 6),
                       Text(
                         '${workshop.reviewCount} reviews',
@@ -472,7 +550,8 @@ class _PickerTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: AppColors.darkCard,
           borderRadius: BorderRadius.circular(12),
@@ -485,9 +564,8 @@ class _PickerTile extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                color: placeholder
-                    ? const Color(0xFF6B7280)
-                    : Colors.white,
+                color:
+                    placeholder ? const Color(0xFF6B7280) : Colors.white,
                 fontSize: 14,
               ),
             ),
