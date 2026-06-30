@@ -23,6 +23,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  final _passwordFocusNode = FocusNode();
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   String _selectedRole = 'CUSTOMER';
@@ -37,6 +38,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _phoneController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
 
@@ -109,6 +111,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 16),
                 AppTextField(
                   controller: _passwordController,
+                  focusNode: _passwordFocusNode,
                   label: l10n.password,
                   obscureText: _obscurePassword,
                   prefixIcon: const Icon(Icons.lock_outlined),
@@ -121,11 +124,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     onPressed: () =>
                         setState(() => _obscurePassword = !_obscurePassword),
                   ),
-                  onChanged: (_) => setState(() {}),
                   validator: (v) => PasswordRules.validate(v, l10n),
                 ),
-                const SizedBox(height: 12),
-                PasswordRequirements(password: _passwordController.text),
+                PasswordStrengthPopover(
+                  controller: _passwordController,
+                  focusNode: _passwordFocusNode,
+                ),
                 const SizedBox(height: 16),
                 AppTextField(
                   controller: _confirmPasswordController,

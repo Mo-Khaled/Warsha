@@ -20,6 +20,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   final _currentController = TextEditingController();
   final _newController = TextEditingController();
   final _confirmController = TextEditingController();
+  final _newPasswordFocusNode = FocusNode();
   bool _loading = false;
   bool _obscureCurrent = true;
   bool _obscureNew = true;
@@ -30,6 +31,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     _currentController.dispose();
     _newController.dispose();
     _confirmController.dispose();
+    _newPasswordFocusNode.dispose();
     super.dispose();
   }
 
@@ -71,6 +73,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               const SizedBox(height: 16),
               AppTextField(
                 controller: _newController,
+                focusNode: _newPasswordFocusNode,
                 label: l10n.newPassword,
                 obscureText: _obscureNew,
                 prefixIcon: const Icon(Icons.lock_outline),
@@ -80,11 +83,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   ),
                   onPressed: () => setState(() => _obscureNew = !_obscureNew),
                 ),
-                onChanged: (_) => setState(() {}),
                 validator: (v) => PasswordRules.validate(v, l10n),
               ),
-              const SizedBox(height: 12),
-              PasswordRequirements(password: _newController.text),
+              PasswordStrengthPopover(
+                controller: _newController,
+                focusNode: _newPasswordFocusNode,
+              ),
               const SizedBox(height: 16),
               AppTextField(
                 controller: _confirmController,

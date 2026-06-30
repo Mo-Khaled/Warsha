@@ -20,6 +20,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   final _codeController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
+  final _passwordFocusNode = FocusNode();
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
   String? _emailError;
@@ -41,6 +42,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     _codeController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
 
@@ -110,6 +112,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     label: l10n.newPassword,
                     obscureText: _obscurePassword,
                     prefixIcon: const Icon(Icons.lock_outline),
+                    focusNode: _passwordFocusNode,
                     errorText: _passwordError,
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -120,11 +123,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       onPressed: () =>
                           setState(() => _obscurePassword = !_obscurePassword),
                     ),
-                    onChanged: (_) => setState(() {}),
                     validator: (v) => PasswordRules.validate(v, l10n),
                   ),
-                  const SizedBox(height: 12),
-                  PasswordRequirements(password: _passwordController.text),
+                  PasswordStrengthPopover(
+                    controller: _passwordController,
+                    focusNode: _passwordFocusNode,
+                  ),
                   const SizedBox(height: 16),
                   AppTextField(
                     controller: _confirmController,

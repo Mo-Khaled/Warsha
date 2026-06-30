@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 
+// ── Password rule helpers ────────────────────────────────────────────────────
+
 class PasswordRules {
   static final specialCharacter = RegExp(r'[@$!%*?&#]');
 
@@ -43,80 +45,201 @@ class PasswordRules {
   }
 }
 
-class PasswordRequirements extends StatelessWidget {
+// ── Focus-triggered popover ──────────────────────────────────────────────────
+
+class PasswordStrengthPopover extends StatefulWidget {
+  final TextEditingController controller;
+  final FocusNode focusNode;
+
+  const PasswordStrengthPopover({
+    super.key,
+    required this.controller,
+    required this.focusNode,
+  });
+
+  @override
+  State<PasswordStrengthPopover> createState() =>
+      _PasswordStrengthPopoverState();
+}
+
+class _PasswordStrengthPopoverState extends State<PasswordStrengthPopover> {
+  bool _hasFocus = false;
+  String _password = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _hasFocus = widget.focusNode.hasFocus;
+    _password = widget.controller.text;
+    widget.focusNode.addListener(_onFocusChange);
+    widget.controller.addListener(_onTextChange);
+  }
+
+  @override
+  void dispose() {
+    widget.focusNode.removeListener(_onFocusChange);
+    widget.controller.removeListener(_onTextChange);
+    super.dispose();
+  }
+
+  void _onFocusChange() => setState(() => _hasFocus = widget.focusNode.hasFocus);
+
+  void _onTextChange() {
+    if (_password != widget.controller.text) {
+      setState(() => _password = widget.controller.text);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeInOut,
+      alignment: Alignment.topCenter,
+      child: _hasFocus
+          ? _PopoverCard(password: _password)
+          : const SizedBox.shrink(),
+    );
+  }
+}
+
+// ── Popover card content ─────────────────────────────────────────────────────
+
+class _PopoverCard extends StatelessWidget {
   final String password;
 
-  const PasswordRequirements({super.key, required this.password});
+  const _PopoverCard({required this.password});
 
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
-    final displayPassword = password.trim();
-    final score = PasswordRules.score(displayPassword);
-    final strength = _strength(score, l10n);
+    final score = PasswordRules.score(password);
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.darkCard,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.25),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _StrengthBar(score: score, l10n: l10n),
+          const SizedBox(height: 12),
+          Text(
+            'Your password must contain:',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.6),
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 8),
+          _RequirementRow(
+            met: PasswordRules.hasMinLength(password),
+            label: l10n.passwordRequirementLength,
+          ),
+          _RequirementRow(
+            met: PasswordRules.hasUppercase(password),
+            label: l10n.passwordRequirementUppercase,
+          ),
+          _RequirementRow(
+            met: PasswordRules.hasLowercase(password),
+            label: l10n.passwordRequirementLowercase,
+          ),
+          _RequirementRow(
+            met: PasswordRules.hasDigit(password),
+            label: l10n.passwordRequirementNumber,
+          ),
+          _RequirementRow(
+            met: PasswordRules.hasSpecial(password),
+            label: l10n.passwordRequirementSpecial,
+          ),
+        ],
+      ),
+    );
+  }
+}
 
+// ── 5-segment strength bar ───────────────────────────────────────────────────
+
+class _StrengthBar extends StatelessWidget {
+  final int score;
+  final S l10n;
+
+  const _StrengthBar({required this.score, required this.l10n});
+
+  Color _segmentColor(int index) {
+    if (index >= score) return AppColors.darkBorder;
+    if (score <= 1) return AppColors.error;
+    if (score == 2) return Colors.orange;
+    if (score == 3) return AppColors.warning;
+    if (score == 4) return AppColors.primaryLight;
+    return AppColors.success;
+  }
+
+  String get _label {
+    if (score <= 1) return l10n.passwordStrengthVeryWeak;
+    if (score == 2) return l10n.passwordStrengthWeak;
+    if (score == 3) return l10n.passwordStrengthFair;
+    if (score == 4) return l10n.passwordStrengthGood;
+    return l10n.passwordStrengthStrong;
+  }
+
+  Color get _labelColor {
+    if (score <= 1) return AppColors.error;
+    if (score == 2) return Colors.orange;
+    if (score == 3) return AppColors.warning;
+    if (score == 4) return AppColors.primaryLight;
+    return AppColors.success;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(999),
-          child: LinearProgressIndicator(
-            value: score / 5,
-            minHeight: 6,
-            backgroundColor: const Color(0xFFE5E7EB),
-            valueColor: AlwaysStoppedAnimation(strength.color),
+        Row(
+          children: List.generate(5, (i) {
+            return Expanded(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                height: 5,
+                margin: EdgeInsets.only(right: i < 4 ? 4 : 0),
+                decoration: BoxDecoration(
+                  color: _segmentColor(i),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+            );
+          }),
+        ),
+        const SizedBox(height: 6),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          child: Text(
+            _label,
+            key: ValueKey(score),
+            style: TextStyle(
+              color: _labelColor,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          strength.label,
-          style: TextStyle(
-            color: strength.color,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 10),
-        _RequirementRow(
-          met: PasswordRules.hasMinLength(displayPassword),
-          label: l10n.passwordRequirementLength,
-        ),
-        _RequirementRow(
-          met: PasswordRules.hasUppercase(displayPassword),
-          label: l10n.passwordRequirementUppercase,
-        ),
-        _RequirementRow(
-          met: PasswordRules.hasLowercase(displayPassword),
-          label: l10n.passwordRequirementLowercase,
-        ),
-        _RequirementRow(
-          met: PasswordRules.hasDigit(displayPassword),
-          label: l10n.passwordRequirementNumber,
-        ),
-        _RequirementRow(
-          met: PasswordRules.hasSpecial(displayPassword),
-          label: l10n.passwordRequirementSpecial,
         ),
       ],
     );
   }
-
-  _PasswordStrength _strength(int score, S l10n) {
-    if (score <= 1) {
-      return _PasswordStrength(l10n.passwordStrengthVeryWeak, Colors.red);
-    }
-    if (score == 2) {
-      return _PasswordStrength(l10n.passwordStrengthWeak, Colors.orange);
-    }
-    if (score == 3) {
-      return _PasswordStrength(l10n.passwordStrengthFair, Colors.amber);
-    }
-    if (score == 4) {
-      return _PasswordStrength(l10n.passwordStrengthGood, Colors.lightGreen);
-    }
-    return _PasswordStrength(l10n.passwordStrengthStrong, AppColors.success);
-  }
 }
+
+// ── Single requirement row ───────────────────────────────────────────────────
 
 class _RequirementRow extends StatelessWidget {
   final bool met;
@@ -127,33 +250,30 @@ class _RequirementRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         children: [
-          Icon(
-            met ? Icons.check_circle : Icons.radio_button_unchecked,
-            size: 16,
-            color: met ? AppColors.success : const Color(0xFF9CA3AF),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 200),
+            child: Icon(
+              met ? Icons.check_rounded : Icons.close_rounded,
+              key: ValueKey(met),
+              size: 16,
+              color: met ? AppColors.success : AppColors.textSecondary,
+            ),
           ),
           const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(
-                color: met ? AppColors.success : const Color(0xFF6B7280),
-                fontSize: 12,
-              ),
+          Text(
+            label,
+            style: TextStyle(
+              color: met
+                  ? Colors.white.withValues(alpha: 0.9)
+                  : Colors.white.withValues(alpha: 0.4),
+              fontSize: 13,
             ),
           ),
         ],
       ),
     );
   }
-}
-
-class _PasswordStrength {
-  final String label;
-  final Color color;
-
-  const _PasswordStrength(this.label, this.color);
 }

@@ -43,7 +43,10 @@ public class AuthService : IAuthService
         if (existingUser != null)
         {
             if (existingUser.EmailVerified)
-                throw new InvalidOperationException("Unable to complete registration. Please try again or use a different email.");
+                throw new ApiException(
+                    StatusCodes.Status409Conflict,
+                    ApiErrorCodes.EmailAlreadyExists,
+                    "This email address is already associated with an existing account.");
 
             await EnsurePhoneIsAvailableAsync(normalizedPhone, existingUser.Id);
 
