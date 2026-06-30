@@ -1729,7 +1729,7 @@ namespace Warsha.API.Infrastructure.Data.Migrations
 
                     b.HasIndex("Phone")
                         .IsUnique()
-                        .HasFilter("\"Phone\" IS NOT NULL");
+                        .HasFilter("\"Phone\" IS NOT NULL AND \"EmailVerified\" = true");
 
                     b.HasIndex("RoleId");
 

@@ -17,7 +17,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.GoogleId).HasMaxLength(256);
         builder.Property(u => u.AppleId).HasMaxLength(256);
         builder.Property(u => u.Phone).HasMaxLength(20);
-        builder.HasIndex(u => u.Phone).IsUnique().HasFilter("\"Phone\" IS NOT NULL");
+        builder.HasIndex(u => u.Phone).IsUnique().HasFilter("\"Phone\" IS NOT NULL AND \"EmailVerified\" = true");
         builder.Property(u => u.FullName).IsRequired().HasMaxLength(150);
         builder.Property(u => u.ProfileImage).HasMaxLength(500);
 

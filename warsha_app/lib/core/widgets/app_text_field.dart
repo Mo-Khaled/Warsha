@@ -50,6 +50,7 @@ class AppTextField extends StatelessWidget {
         labelText: label,
         hintText: hint,
         errorText: errorText,
+        errorMaxLines: 4,
         prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,
       ),

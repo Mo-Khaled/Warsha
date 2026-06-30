@@ -351,8 +351,12 @@ public class AuthService : IAuthService
         if (string.IsNullOrWhiteSpace(normalizedPhone))
             return;
 
+        // Only verified accounts truly own their phone number.
+        // Unverified registrations are incomplete and must not block others.
         var phoneExists = await _context.Users.AnyAsync(u =>
-            u.Phone == normalizedPhone && (currentUserId == null || u.Id != currentUserId.Value));
+            u.Phone == normalizedPhone &&
+            (currentUserId == null || u.Id != currentUserId.Value) &&
+            u.EmailVerified);
 
         if (!phoneExists)
             return;
