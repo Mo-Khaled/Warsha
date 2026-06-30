@@ -22,6 +22,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   final _confirmController = TextEditingController();
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
+  String? _emailError;
+  String? _codeError;
+  String? _passwordError;
 
   @override
   void didChangeDependencies() {
@@ -56,9 +59,19 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           );
           context.go('/login');
         } else if (state is AuthError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
-          );
+          final msg = state.message;
+          final m = msg.toLowerCase();
+          if (m.contains('code') || m.contains('otp') || m.contains('expired') || m.contains('invalid')) {
+            setState(() => _codeError = msg);
+          } else if (m.contains('password')) {
+            setState(() => _passwordError = msg);
+          } else if (m.contains('email')) {
+            setState(() => _emailError = msg);
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(msg), backgroundColor: Colors.red),
+            );
+          }
         }
       },
       child: Scaffold(
@@ -76,6 +89,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     label: l10n.email,
                     keyboardType: TextInputType.emailAddress,
                     prefixIcon: const Icon(Icons.email_outlined),
+                    errorText: _emailError,
                     validator: (v) =>
                         v == null || v.trim().isEmpty ? l10n.required : null,
                   ),
@@ -85,6 +99,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     label: l10n.verificationCode,
                     keyboardType: TextInputType.number,
                     prefixIcon: const Icon(Icons.pin_outlined),
+                    errorText: _codeError,
                     validator: (v) => v == null || v.trim().length != 6
                         ? l10n.otpMustBeSixDigits
                         : null,
@@ -95,6 +110,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     label: l10n.newPassword,
                     obscureText: _obscurePassword,
                     prefixIcon: const Icon(Icons.lock_outline),
+                    errorText: _passwordError,
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscurePassword
@@ -149,6 +165,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   }
 
   void _onReset() {
+    setState(() { _emailError = null; _codeError = null; _passwordError = null; });
     if (!_formKey.currentState!.validate()) return;
     context.read<AuthBloc>().add(
       ResetPasswordRequested(

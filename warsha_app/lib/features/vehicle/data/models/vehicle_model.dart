@@ -11,7 +11,8 @@ class VehicleModel {
   final String? modelId;
   final String? modelName;
   final int year;
-  final String plateNumber;
+  final String? plateNumber;
+  final String? plateType;
   final String? colorId;
   final String? colorName;
   final String? fuelTypeId;
@@ -30,7 +31,8 @@ class VehicleModel {
     this.modelId,
     this.modelName,
     required this.year,
-    required this.plateNumber,
+    this.plateNumber,
+    this.plateType,
     this.colorId,
     this.colorName,
     this.fuelTypeId,

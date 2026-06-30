@@ -22,6 +22,7 @@ class _SplashScreenState extends State<SplashScreen>
   late final AnimationController _controller;
   late final Animation<double> _progress;
   late final Animation<double> _intro;
+  late final Animation<double> _logoScale;
   bool _minimumDurationElapsed = false;
   bool _hasNavigated = false;
 
@@ -37,6 +38,12 @@ class _SplashScreenState extends State<SplashScreen>
     _intro = CurvedAnimation(
       parent: _controller,
       curve: const Interval(0.0, 0.45, curve: Curves.easeOut),
+    );
+    _logoScale = Tween<double>(begin: 0.8, end: 1).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0, 1, curve: Curves.elasticOut),
+      ),
     );
 
     _controller.forward();
@@ -84,7 +91,13 @@ class _SplashScreenState extends State<SplashScreen>
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const WarshaLogo(size: 104, showBackground: true),
+                        ScaleTransition(
+                          scale: _logoScale,
+                          child: const WarshaLogo(
+                            size: 104,
+                            showBackground: true,
+                          ),
+                        ),
                         const SizedBox(height: 28),
                         const Text(
                           'Warsha',
@@ -143,7 +156,10 @@ class _SplashScreenState extends State<SplashScreen>
                 const SizedBox(height: 14),
                 Text(
                   S.of(context)?.loadingYourGarage ?? 'Loading your garage...',
-                  style: const TextStyle(color: Color(0xFF6B7280), fontSize: 12),
+                  style: const TextStyle(
+                    color: Color(0xFF6B7280),
+                    fontSize: 12,
+                  ),
                 ),
                 const SizedBox(height: 40),
               ],

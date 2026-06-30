@@ -19,6 +19,8 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  String? _emailError;
+  String? _passwordError;
 
   @override
   void dispose() {
@@ -33,9 +35,29 @@ class _LoginScreenState extends State<LoginScreen> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is AuthError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
-          );
+          final msg = state.message;
+          final m = msg.toLowerCase();
+          // "invalid email or password" — backend can't tell us which is wrong.
+          // Show under email since that's the first thing to verify.
+          // If only password is mentioned (e.g. "wrong password"), route there.
+          final mentionsEmail = m.contains('email') || m.contains('account') ||
+              m.contains('not found') || m.contains('user');
+          final mentionsPasswordOnly = !mentionsEmail &&
+              (m.contains('password') || m.contains('credentials') ||
+                  m.contains('incorrect'));
+          if (mentionsPasswordOnly) {
+            setState(() => _passwordError = msg);
+          } else if (mentionsEmail || m.contains('invalid')) {
+            // Generic "invalid email or password" → email field with friendlier text
+            final display = (m.contains('invalid') && m.contains('password'))
+                ? 'No account found with this email address.'
+                : msg;
+            setState(() => _emailError = display);
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(msg), backgroundColor: Colors.red),
+            );
+          }
         }
       },
       child: Scaffold(
@@ -63,6 +85,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     label: l10n.email,
                     keyboardType: TextInputType.emailAddress,
                     prefixIcon: const Icon(Icons.email_outlined),
+                    errorText: _emailError,
                     validator: (v) =>
                         v == null || v.isEmpty ? l10n.email : null,
                   ),
@@ -72,6 +95,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     label: l10n.password,
                     obscureText: _obscurePassword,
                     prefixIcon: const Icon(Icons.lock_outlined),
+                    errorText: _passwordError,
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscurePassword
@@ -121,6 +145,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _onLogin() {
+    setState(() { _emailError = null; _passwordError = null; });
     if (!_formKey.currentState!.validate()) return;
     context.read<AuthBloc>().add(
       LoginRequested(

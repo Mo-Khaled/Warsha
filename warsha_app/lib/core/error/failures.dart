@@ -29,7 +29,11 @@ class ForbiddenFailure extends Failure {
 }
 
 class ConflictFailure extends Failure {
-  const ConflictFailure([super.message = 'Resource conflict']);
+  final String? code;
+  const ConflictFailure([super.message = 'Resource conflict', this.code]);
+
+  @override
+  List<Object> get props => code == null ? [message] : [message, code!];
 }
 
 class RateLimitFailure extends Failure {

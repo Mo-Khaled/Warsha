@@ -54,7 +54,7 @@ class _WarshaAppState extends State<WarshaApp> {
         child: MaterialApp.router(
           debugShowCheckedModeBanner: false,
           title: 'Warsha',
-          theme: AppTheme.light(locale: _locale.languageCode),
+          theme: AppTheme.dark(locale: _locale.languageCode),
           locale: _locale,
           supportedLocales: S.supportedLocales,
           localizationsDelegates: S.localizationsDelegates,

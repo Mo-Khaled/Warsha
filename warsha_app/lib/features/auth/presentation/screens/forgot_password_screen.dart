@@ -16,6 +16,7 @@ class ForgotPasswordScreen extends StatefulWidget {
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
+  String? _emailError;
 
   @override
   void dispose() {
@@ -32,9 +33,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         if (state is PasswordResetCodeSent) {
           context.go('/reset-password', extra: state.email);
         } else if (state is AuthError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
-          );
+          final msg = state.message;
+          final m = msg.toLowerCase();
+          if (m.contains('email') || m.contains('not found') || m.contains('not registered')) {
+            setState(() => _emailError = msg);
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(msg), backgroundColor: Colors.red),
+            );
+          }
         }
       },
       child: Scaffold(
@@ -62,6 +69,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     label: l10n.email,
                     keyboardType: TextInputType.emailAddress,
                     prefixIcon: const Icon(Icons.email_outlined),
+                    errorText: _emailError,
                     validator: (v) =>
                         v == null || v.trim().isEmpty ? l10n.required : null,
                   ),
@@ -84,6 +92,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   void _onForgotPassword() {
+    setState(() => _emailError = null);
     if (!_formKey.currentState!.validate()) return;
     context.read<AuthBloc>().add(
       ForgotPasswordRequested(email: _emailController.text.trim()),

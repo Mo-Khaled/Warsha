@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:warsha_app/core/error/auth_error_codes.dart';
+import 'package:warsha_app/core/error/failures.dart';
 import 'package:warsha_app/core/models/user_model.dart';
 import 'package:warsha_app/core/storage/secure_storage.dart';
 import 'package:warsha_app/features/auth/data/models/forgot_password_request_model.dart';
@@ -114,9 +116,10 @@ class OtpRequired extends AuthState {
 
 class AuthError extends AuthState {
   final String message;
-  const AuthError(this.message);
+  final String? code;
+  const AuthError(this.message, {this.code});
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [message, code];
 }
 
 class PasswordResetCodeSent extends AuthState {
@@ -206,13 +209,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
 
     final result = await _authRepository.getMe();
-    await result.fold((_) async {
-      await _secureStorage.clearAll();
-      emit(Unauthenticated());
-    }, (user) async {
-      await _secureStorage.saveUserInfo(jsonEncode(user.toJson()));
-      emit(Authenticated(AuthUser.fromUserModel(user)));
-    });
+    await result.fold(
+      (_) async {
+        await _secureStorage.clearAll();
+        emit(Unauthenticated());
+      },
+      (user) async {
+        await _secureStorage.saveUserInfo(jsonEncode(user.toJson()));
+        emit(Authenticated(AuthUser.fromUserModel(user)));
+      },
+    );
   }
 
   Future<void> _refreshUserInBackground() async {
@@ -241,7 +247,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         await _secureStorage.saveAccessToken(authResponse.accessToken);
         await _secureStorage.saveRefreshToken(authResponse.refreshToken);
         await _secureStorage.saveUserRole(authResponse.user.role);
-        await _secureStorage.saveUserInfo(jsonEncode(authResponse.user.toJson()));
+        await _secureStorage.saveUserInfo(
+          jsonEncode(authResponse.user.toJson()),
+        );
         emit(Authenticated(AuthUser.fromUserModel(authResponse.user)));
       },
     );
@@ -261,12 +269,34 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         role: event.role,
       ),
     );
-    await result.fold((failure) async => emit(AuthError(failure.message)), (
-      _,
-    ) async {
-      await _secureStorage.savePendingVerificationEmail(event.email);
-      emit(OtpRequired(event.email));
-    });
+    await result.fold(
+      (failure) async {
+        // Route business-validation conflicts to the relevant field using the
+        // backend error code (not message strings). Anything else falls through
+        // to a generic AuthError, which the UI surfaces via Snackbar.
+        if (failure is ConflictFailure &&
+            failure.code == AuthErrorCodes.phoneAlreadyExists) {
+          emit(const AuthError(
+            'This phone number is already associated with an existing '
+            'account. Please sign in or use a different phone number.',
+            code: AuthErrorCodes.phoneAlreadyExists,
+          ));
+        } else if (failure is ConflictFailure &&
+            failure.code == AuthErrorCodes.emailAlreadyExists) {
+          emit(const AuthError(
+            'This email address is already associated with an existing '
+            'account. Please sign in or use a different email.',
+            code: AuthErrorCodes.emailAlreadyExists,
+          ));
+        } else {
+          emit(AuthError(failure.message, code: failure is ConflictFailure ? failure.code : null));
+        }
+      },
+      (_) async {
+        await _secureStorage.savePendingVerificationEmail(event.email);
+        emit(OtpRequired(event.email));
+      },
+    );
   }
 
   Future<void> _onVerifyOtp(
@@ -349,3 +379,4 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   bool _isEmailNotVerified(String message) =>
       message.toLowerCase().contains('email not verified');
 }
+

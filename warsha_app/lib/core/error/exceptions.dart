@@ -30,7 +30,8 @@ class ValidationException implements Exception {
 
 class ConflictException implements Exception {
   final String message;
-  const ConflictException([this.message = 'Resource conflict']);
+  final String? code;
+  const ConflictException([this.message = 'Resource conflict', this.code]);
 }
 
 class RateLimitException implements Exception {

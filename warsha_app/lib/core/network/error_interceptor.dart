@@ -6,7 +6,9 @@ class ErrorInterceptor extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     if (kDebugMode) {
-      debugPrint('API Error [${err.response?.statusCode}] ${err.requestOptions.path}: ${err.response?.data}');
+      debugPrint(
+        'API Error [${err.response?.statusCode}] ${err.requestOptions.path}: ${err.response?.data}',
+      );
     }
 
     if (err.type == DioExceptionType.connectionTimeout ||
@@ -23,7 +25,11 @@ class ErrorInterceptor extends Interceptor {
     final data = err.response?.data;
 
     String message = 'An unexpected error occurred';
+    String? code;
     if (data is Map<String, dynamic>) {
+      if (data.containsKey('code')) {
+        code = data['code']?.toString();
+      }
       if (data.containsKey('error')) {
         message = data['error'].toString();
       } else if (data.containsKey('message')) {
@@ -52,7 +58,7 @@ class ErrorInterceptor extends Interceptor {
       case 404:
         throw NotFoundException(message);
       case 409:
-        throw ConflictException(message);
+        throw ConflictException(message, code);
       case 422:
         throw ValidationException(message);
       case 429:

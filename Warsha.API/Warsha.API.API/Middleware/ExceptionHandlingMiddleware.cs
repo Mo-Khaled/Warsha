@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Warsha.API.Application.Exceptions;
 
 namespace Warsha.API.API.Middleware;
 
@@ -30,12 +31,13 @@ public class ExceptionHandlingMiddleware
 
     private async Task HandleExceptionAsync(HttpContext context, Exception exception)
     {
-        var (statusCode, message) = exception switch
+        var (statusCode, code, message) = exception switch
         {
-            InvalidOperationException => (HttpStatusCode.BadRequest, exception.Message),
-            UnauthorizedAccessException => (HttpStatusCode.Forbidden, "Access denied."),
-            KeyNotFoundException => (HttpStatusCode.NotFound, "Resource not found."),
-            _ => (HttpStatusCode.InternalServerError,
+            ApiException apiException => ((HttpStatusCode)apiException.StatusCode, apiException.Code, apiException.Message),
+            InvalidOperationException => (HttpStatusCode.BadRequest, "BAD_REQUEST", exception.Message),
+            UnauthorizedAccessException => (HttpStatusCode.Forbidden, "FORBIDDEN", "Access denied."),
+            KeyNotFoundException => (HttpStatusCode.NotFound, "NOT_FOUND", "Resource not found."),
+            _ => (HttpStatusCode.InternalServerError, "UNEXPECTED_ERROR",
                 _env.IsDevelopment() ? exception.Message : "An unexpected error occurred.")
         };
 
@@ -44,7 +46,7 @@ public class ExceptionHandlingMiddleware
         context.Response.ContentType = "application/json";
         context.Response.StatusCode = (int)statusCode;
 
-        var response = JsonSerializer.Serialize(new { error = message });
+        var response = JsonSerializer.Serialize(new { code, message });
         await context.Response.WriteAsync(response);
     }
 }

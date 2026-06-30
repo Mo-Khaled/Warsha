@@ -11,10 +11,12 @@ class BroadcastNotificationScreen extends StatefulWidget {
   const BroadcastNotificationScreen({super.key});
 
   @override
-  State<BroadcastNotificationScreen> createState() => _BroadcastNotificationScreenState();
+  State<BroadcastNotificationScreen> createState() =>
+      _BroadcastNotificationScreenState();
 }
 
-class _BroadcastNotificationScreenState extends State<BroadcastNotificationScreen> {
+class _BroadcastNotificationScreenState
+    extends State<BroadcastNotificationScreen> {
   final _titleController = TextEditingController();
   final _messageController = TextEditingController();
   String _type = 'SYSTEM';
@@ -33,42 +35,58 @@ class _BroadcastNotificationScreenState extends State<BroadcastNotificationScree
       listener: (context, state) {
         if (state is AdminBroadcastSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.notificationSent), backgroundColor: Colors.green));
+            SnackBar(
+              content: Text(l10n.notificationSent),
+              backgroundColor: Colors.green,
+            ),
+          );
           context.pop();
         } else if (state is AdminBroadcastError) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message), backgroundColor: Colors.red));
+            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
+          );
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF5F5F5),
-        appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0,
-          title: Text(l10n.broadcast, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)), centerTitle: true),
+        appBar: AppBar(
+          title: Text(
+            l10n.broadcast,
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+          ),
+          centerTitle: true,
+        ),
         body: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              DropdownButtonFormField<String>(
-                value: _type,
-                decoration: InputDecoration(labelText: l10n.notificationType),
-                items: [
-                  DropdownMenuItem(value: 'SYSTEM', child: Text(l10n.system)),
-                  DropdownMenuItem(value: 'PROMOTION', child: Text(l10n.promotion)),
-                  DropdownMenuItem(value: 'REMINDER', child: Text(l10n.reminder)),
+              DropdownMenu<String>(
+                expandedInsets: EdgeInsets.zero,
+                label: Text(l10n.notificationType),
+                initialSelection: _type,
+                dropdownMenuEntries: [
+                  DropdownMenuEntry(value: 'SYSTEM', label: l10n.system),
+                  DropdownMenuEntry(value: 'PROMOTION', label: l10n.promotion),
+                  DropdownMenuEntry(value: 'REMINDER', label: l10n.reminder),
                 ],
-                onChanged: (v) => setState(() => _type = v!),
+                onSelected: (v) => setState(() => _type = v ?? _type),
               ),
               const SizedBox(height: 16),
               AppTextField(controller: _titleController, label: l10n.title),
               const SizedBox(height: 16),
-              AppTextField(controller: _messageController, label: l10n.message, maxLines: 5),
+              AppTextField(
+                controller: _messageController,
+                label: l10n.message,
+                maxLines: 5,
+              ),
               const Spacer(),
               BlocBuilder<AdminBroadcastCubit, AdminBroadcastState>(
                 builder: (context, state) {
                   return AppButton(
                     text: l10n.sendNotification,
-                    onPressed: state is AdminBroadcastSubmitting ? null : _onSend,
+                    onPressed: state is AdminBroadcastSubmitting
+                        ? null
+                        : _onSend,
                   );
                 },
               ),
@@ -81,12 +99,22 @@ class _BroadcastNotificationScreenState extends State<BroadcastNotificationScree
 
   void _onSend() {
     final l10n = S.of(context)!;
-    if (_titleController.text.trim().isEmpty || _messageController.text.trim().isEmpty) {
+    if (_titleController.text.trim().isEmpty ||
+        _messageController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.fillAllFields), backgroundColor: Colors.orange));
+        SnackBar(
+          content: Text(l10n.fillAllFields),
+          backgroundColor: Colors.orange,
+        ),
+      );
       return;
     }
-    context.read<AdminBroadcastCubit>().send(AdminBroadcastRequestModel(
-      type: _type, title: _titleController.text.trim(), message: _messageController.text.trim()));
+    context.read<AdminBroadcastCubit>().send(
+      AdminBroadcastRequestModel(
+        type: _type,
+        title: _titleController.text.trim(),
+        message: _messageController.text.trim(),
+      ),
+    );
   }
 }

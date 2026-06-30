@@ -1,9 +1,12 @@
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Npgsql;
 using Warsha.API.Application.DTOs.Auth;
 using Warsha.API.Application.DTOs.User;
+using Warsha.API.Application.Exceptions;
 using Warsha.API.Application.Interfaces;
 using Warsha.API.Domain.Entities;
 using Warsha.API.Domain.Enums;
@@ -31,6 +34,8 @@ public class AuthService : IAuthService
         if (request.Role is not ("CUSTOMER" or "WORKSHOP_OWNER"))
             throw new InvalidOperationException("Role must be CUSTOMER or WORKSHOP_OWNER.");
 
+        var normalizedPhone = NormalizePhone(request.Phone);
+
         var role = await _context.Roles.FirstOrDefaultAsync(r => r.Name == request.Role)
             ?? throw new InvalidOperationException("Invalid role.");
 
@@ -40,9 +45,11 @@ public class AuthService : IAuthService
             if (existingUser.EmailVerified)
                 throw new InvalidOperationException("Unable to complete registration. Please try again or use a different email.");
 
+            await EnsurePhoneIsAvailableAsync(normalizedPhone, existingUser.Id);
+
             existingUser.FullName = request.FullName;
             existingUser.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
-            existingUser.Phone = request.Phone;
+            existingUser.Phone = normalizedPhone;
             existingUser.RoleId = role.Id;
             existingUser.IsActive = true;
 
@@ -56,6 +63,8 @@ public class AuthService : IAuthService
             };
         }
 
+        await EnsurePhoneIsAvailableAsync(normalizedPhone);
+
         var user = new User
         {
             Email = request.Email,
@@ -63,13 +72,13 @@ public class AuthService : IAuthService
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
             Provider = AuthProvider.EMAIL,
             FullName = request.FullName,
-            Phone = request.Phone,
+            Phone = normalizedPhone,
             RoleId = role.Id,
             IsActive = true
         };
 
         _context.Users.Add(user);
-        await _context.SaveChangesAsync();
+        await SaveChangesHandlingPhoneConflictAsync();
 
         await GenerateAndSendOtpAsync(user);
 
@@ -306,7 +315,7 @@ public class AuthService : IAuthService
         };
 
         _context.EmailOtps.Add(emailOtp);
-        await _context.SaveChangesAsync();
+        await SaveChangesHandlingPhoneConflictAsync();
 
         await _emailService.SendOtpAsync(user.Email, code);
     }
@@ -332,6 +341,49 @@ public class AuthService : IAuthService
         }
 
         return latestOtp;
+    }
+
+    private async Task EnsurePhoneIsAvailableAsync(string? normalizedPhone, Guid? currentUserId = null)
+    {
+        if (string.IsNullOrWhiteSpace(normalizedPhone))
+            return;
+
+        var phoneExists = await _context.Users.AnyAsync(u =>
+            u.Phone == normalizedPhone && (currentUserId == null || u.Id != currentUserId.Value));
+
+        if (!phoneExists)
+            return;
+
+        throw PhoneAlreadyExistsException();
+    }
+
+    private async Task SaveChangesHandlingPhoneConflictAsync()
+    {
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException exception) when (IsPhoneUniqueViolation(exception))
+        {
+            throw PhoneAlreadyExistsException();
+        }
+    }
+
+    private static bool IsPhoneUniqueViolation(DbUpdateException exception)
+    {
+        return exception.InnerException is PostgresException postgresException
+            && postgresException.SqlState == PostgresErrorCodes.UniqueViolation
+            && postgresException.ConstraintName?.Contains("Phone", StringComparison.OrdinalIgnoreCase) == true;
+    }
+
+    private static ApiException PhoneAlreadyExistsException() => new(
+        StatusCodes.Status409Conflict,
+        ApiErrorCodes.PhoneAlreadyExists,
+        "This phone number is already associated with an existing account.");
+
+    private static string? NormalizePhone(string? phone)
+    {
+        return string.IsNullOrWhiteSpace(phone) ? null : phone.Trim();
     }
 
     private static string HashToken(string token)

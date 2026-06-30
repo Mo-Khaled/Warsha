@@ -7,7 +7,8 @@ class CreateVehicleRequestModel {
   final String brandId;
   final String modelId;
   final int year;
-  final String plateNumber;
+  final String? plateNumber;
+  final String? plateType;
   final String? colorId;
   final String? fuelTypeId;
   final String? transmissionTypeId;
@@ -17,7 +18,8 @@ class CreateVehicleRequestModel {
     required this.brandId,
     required this.modelId,
     required this.year,
-    required this.plateNumber,
+    this.plateNumber,
+    this.plateType,
     this.colorId,
     this.fuelTypeId,
     this.transmissionTypeId,

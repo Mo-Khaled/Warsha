@@ -16,7 +16,6 @@ class ProfileScreen extends StatelessWidget {
         final user = state is UserLoaded ? state.user : null;
         final l10n = S.of(context)!;
         return Scaffold(
-          backgroundColor: const Color(0xFFF5F5F5),
           body: SafeArea(
             child: SingleChildScrollView(
               child: Column(
@@ -29,23 +28,27 @@ class ProfileScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                   CircleAvatar(
                     radius: 40,
-                    backgroundColor: const Color(0xFFE5E7EB),
+                    backgroundColor: AppColors.darkCard,
                     backgroundImage: user?.profileImage != null
                         ? NetworkImage(user!.profileImage!)
                         : null,
                     child: user?.profileImage == null
-                        ? const Icon(Icons.person, size: 44, color: Color(0xFF9CA3AF))
+                        ? const Icon(Icons.person, size: 44, color: Color(0xFF6B7280))
                         : null,
                   ),
                   const SizedBox(height: 12),
                   Text(
                     user?.fullName ?? '',
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     user?.email ?? '',
-                    style: const TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
+                    style: const TextStyle(fontSize: 14, color: Color(0xFF9CA3AF)),
                   ),
                   const SizedBox(height: 28),
                   Padding(
@@ -121,11 +124,9 @@ class _MenuCard extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.darkCard,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: const [
-          BoxShadow(color: Color(0x19000000), blurRadius: 3, offset: Offset(0, 1)),
-        ],
+        border: Border.all(color: AppColors.darkBorder),
       ),
       child: Column(
         children: items
@@ -133,20 +134,24 @@ class _MenuCard extends StatelessWidget {
                   leading: CircleAvatar(
                     radius: 18,
                     backgroundColor: item.color != null
-                        ? const Color(0xFFFEF2F2)
-                        : const Color(0xFFF3F4F6),
-                    child: Icon(item.icon, size: 18, color: item.color ?? AppColors.textPrimary),
+                        ? AppColors.error.withValues(alpha: 0.15)
+                        : AppColors.glowBlue.withValues(alpha: 0.13),
+                    child: Icon(
+                      item.icon,
+                      size: 18,
+                      color: item.color ?? AppColors.glowBlue,
+                    ),
                   ),
                   title: Text(
                     item.label,
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: item.color != null ? FontWeight.w600 : FontWeight.w500,
-                      color: item.color ?? const Color(0xFF1A1A1A),
+                      color: item.color ?? Colors.white,
                     ),
                   ),
                   trailing: item.color == null
-                      ? const Icon(Icons.chevron_right, size: 18, color: Color(0xFF9CA3AF))
+                      ? const Icon(Icons.chevron_right, size: 18, color: Color(0xFF6B7280))
                       : null,
                   onTap: item.onTap,
                 ))

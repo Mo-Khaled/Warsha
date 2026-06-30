@@ -27,4 +27,16 @@ class AppColors {
   static const statusCompleted = Color(0xFF3B82F6);
   static const statusInProgress = Color(0xFF8B5CF6);
   static const statusWaiting = Color(0xFFFBBF24);
+
+  static const darkBg = Color(0xFF0D1117);
+  static const darkSurface = Color(0xFF161B22);
+  static const darkCard = Color(0xFF1C2333);
+  static const darkBorder = Color(0xFF30363D);
+
+  static const glowBlue = Color(0xFF2563EB);
+  static const glowBlueDim = Color(0x402563EB);
+
+  static const gradientTop = Color(0xFF0D1117);
+  static const gradientMid = Color(0xFF111827);
+  static const gradientBottom = Color(0xFF0A0F1A);
 }

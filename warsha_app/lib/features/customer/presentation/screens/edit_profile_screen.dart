@@ -17,6 +17,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   bool _initialized = false;
+  String? _nameError;
 
   @override
   void dispose() {
@@ -34,9 +35,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           );
           context.pop();
         } else if (state is UserError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
-          );
+          final msg = state.message;
+          final m = msg.toLowerCase();
+          if (m.contains('name')) {
+            setState(() => _nameError = msg);
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(msg), backgroundColor: Colors.red),
+            );
+          }
         }
       },
       builder: (context, state) {
@@ -64,6 +71,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     controller: _nameController,
                     label: 'Full Name',
                     prefixIcon: const Icon(Icons.person_outlined),
+                    errorText: _nameError,
                     validator: (v) => v == null || v.isEmpty ? 'Name is required' : null,
                   ),
                   const SizedBox(height: 16),
@@ -94,6 +102,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   void _onSave() {
+    setState(() => _nameError = null);
     if (!_formKey.currentState!.validate()) return;
     context.read<UserCubit>().updateProfile(fullName: _nameController.text.trim());
   }

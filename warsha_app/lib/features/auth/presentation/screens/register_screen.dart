@@ -5,6 +5,7 @@ import 'package:warsha_app/generated/app_localizations.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
+import 'package:warsha_app/core/error/auth_error_codes.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:warsha_app/features/auth/presentation/widgets/password_requirements.dart';
 
@@ -25,6 +26,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   String _selectedRole = 'CUSTOMER';
+  String? _emailError;
+  String? _phoneError;
+  String? _rejectedPhone;
 
   @override
   void dispose() {
@@ -44,9 +48,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
         if (state is OtpRequired) {
           context.go('/verify-otp');
         } else if (state is AuthError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
-          );
+          final msg = state.message;
+          if (state.code == AuthErrorCodes.phoneAlreadyExists) {
+            setState(() {
+              _rejectedPhone = _normalizedPhone;
+              _phoneError =
+                  'This phone number is already associated with an existing account. Please sign in or use a different phone number.';
+            });
+          } else if (state.code == AuthErrorCodes.emailAlreadyExists ||
+              _isEmailError(msg)) {
+            setState(() => _emailError = msg);
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(msg), backgroundColor: Colors.red),
+            );
+          }
         }
       },
       child: Scaffold(
@@ -72,6 +88,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   label: l10n.email,
                   keyboardType: TextInputType.emailAddress,
                   prefixIcon: const Icon(Icons.email_outlined),
+                  errorText: _emailError,
+                  onChanged: (_) {
+                    if (_emailError != null) {
+                      setState(() => _emailError = null);
+                    }
+                  },
                   validator: (v) => v == null || v.isEmpty ? l10n.email : null,
                 ),
                 const SizedBox(height: 16),
@@ -80,6 +102,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   label: l10n.phone,
                   keyboardType: TextInputType.phone,
                   prefixIcon: const Icon(Icons.phone_outlined),
+                  errorText: _phoneError,
+                  onChanged: (_) => _clearRejectedPhoneIfChanged(),
+                  validator: _validatePhone,
                 ),
                 const SizedBox(height: 16),
                 AppTextField(
@@ -158,7 +183,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   builder: (context, state) {
                     return AppButton(
                       text: l10n.register,
-                      onPressed: state is AuthLoading ? null : _onRegister,
+                      isLoading: state is AuthLoading,
+                      onPressed:
+                          state is AuthLoading || _isRejectedPhoneUnchanged
+                          ? null
+                          : _onRegister,
                     );
                   },
                 ),
@@ -181,15 +210,61 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
+  // Egyptian mobile numbers: 11 digits starting with 010, 011, 012, or 015.
+  String? _validatePhone(String? value) {
+    final v = value?.trim() ?? '';
+    if (v.isEmpty) return 'Phone number is required';
+    final digits = v.replaceAll(RegExp(r'[\s\-\+\(\)]'), '');
+    // Accept +201x or 01x formats
+    final local = digits.startsWith('20') ? digits.substring(2) : digits;
+    if (!RegExp(r'^01[0125]\d{8}$').hasMatch(local)) {
+      return 'Enter a valid Egyptian mobile number\n(e.g. 01012345678)';
+    }
+    return null;
+  }
+
+  bool _isEmailError(String msg) {
+    final m = msg.toLowerCase();
+    return m.contains('email') &&
+        (m.contains('already') ||
+            m.contains('taken') ||
+            m.contains('exist') ||
+            m.contains('use') ||
+            m.contains('duplicate'));
+  }
+
+  String get _normalizedPhone =>
+      _phoneController.text.trim().replaceAll(RegExp(r'[\s\-\+\(\)]'), '');
+
+  bool get _isRejectedPhoneUnchanged =>
+      _phoneError != null &&
+      _rejectedPhone != null &&
+      _normalizedPhone == _rejectedPhone;
+
+  void _clearRejectedPhoneIfChanged() {
+    if (_phoneError == null) return;
+    if (_normalizedPhone == _rejectedPhone) return;
+    setState(() {
+      _phoneError = null;
+      _rejectedPhone = null;
+    });
+  }
+
   void _onRegister() {
+    if (_isRejectedPhoneUnchanged) return;
+    setState(() {
+      _emailError = null;
+      if (_normalizedPhone != _rejectedPhone) {
+        _phoneError = null;
+        _rejectedPhone = null;
+      }
+    });
     if (!_formKey.currentState!.validate()) return;
     context.read<AuthBloc>().add(
       RegisterRequested(
         fullName: _nameController.text.trim(),
         email: _emailController.text.trim(),
-        phone: _phoneController.text.trim().isEmpty
-            ? null
-            : _phoneController.text.trim(),
+        phone: _phoneController.text.trim(),
         password: _passwordController.text.trim(),
         role: _selectedRole,
       ),

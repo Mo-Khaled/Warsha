@@ -18,11 +18,7 @@ class WarshaLogo extends StatelessWidget {
   final double size;
   final bool showBackground;
 
-  const WarshaLogo({
-    super.key,
-    this.size = 80,
-    this.showBackground = false,
-  });
+  const WarshaLogo({super.key, this.size = 80, this.showBackground = false});
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +27,7 @@ class WarshaLogo extends StatelessWidget {
       width: size,
       height: size,
       fit: BoxFit.contain,
-      errorBuilder: (_, __, ___) => _FallbackLogo(size: size),
+      errorBuilder: (_, _, _) => _FallbackLogo(size: size),
     );
 
     if (showBackground) {
@@ -66,10 +62,7 @@ class _FallbackLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: Size(size, size),
-      painter: _WarshaLogoPainter(),
-    );
+    return CustomPaint(size: Size(size, size), painter: _WarshaLogoPainter());
   }
 }
 
@@ -98,14 +91,14 @@ class _WarshaLogoPainter extends CustomPainter {
 
     // ── Draw "W" shape ────────────────────────────────────────────────
     final wPath = Path();
-    final left   = w * 0.08;
-    final right  = w * 0.82;
-    final top    = h * 0.18;
+    final left = w * 0.08;
+    final right = w * 0.82;
+    final top = h * 0.18;
     final bottom = h * 0.78;
-    final midX   = w * 0.45;
+    final midX = w * 0.45;
     final midDip = h * 0.58;
-    final q1x    = w * 0.27;
-    final q3x    = w * 0.63;
+    final q1x = w * 0.27;
+    final q3x = w * 0.63;
 
     // Outer W
     wPath.moveTo(left, top);
@@ -136,7 +129,7 @@ class _WarshaLogoPainter extends CustomPainter {
     // ── Draw wrench (overlaid on right arm of W) ──────────────────────
     final wrenchCx = w * 0.67;
     final wrenchCy = h * 0.38;
-    final headR    = w * 0.09;
+    final headR = w * 0.09;
 
     // Wrench head (ring)
     final headRing = Paint()
@@ -160,8 +153,13 @@ class _WarshaLogoPainter extends CustomPainter {
     canvas.drawLine(Offset(wrenchCx, wrenchCy), handleEnd, handlePaint);
 
     // Wrench nut (small circle at handle end)
-    canvas.drawCircle(handleEnd, w * 0.035,
-        Paint()..color = _lightBlue..style = PaintingStyle.fill);
+    canvas.drawCircle(
+      handleEnd,
+      w * 0.035,
+      Paint()
+        ..color = _lightBlue
+        ..style = PaintingStyle.fill,
+    );
 
     // ── Speed lines (right side) ──────────────────────────────────────
     final lines = [
@@ -178,7 +176,9 @@ class _WarshaLogoPainter extends CustomPainter {
     }
 
     // ── Cloud bumps (bottom right) ────────────────────────────────────
-    final cloudPaint = Paint()..color = _blue..style = PaintingStyle.fill;
+    final cloudPaint = Paint()
+      ..color = _blue
+      ..style = PaintingStyle.fill;
     final cloudY = h * 0.79;
     final cloudCenters = [
       [w * 0.83, w * 0.04],
@@ -194,7 +194,6 @@ class _WarshaLogoPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
-
 
 /// A rounded placeholder for hero/banner images (workshop cover, vehicle image, etc.)
 class PlaceholderBanner extends StatelessWidget {
@@ -222,7 +221,6 @@ class PlaceholderBanner extends StatelessWidget {
     );
   }
 }
-
 
 /// A circular avatar placeholder (for workshop/user avatars).
 class PlaceholderAvatar extends StatelessWidget {
