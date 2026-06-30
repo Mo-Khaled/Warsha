@@ -340,6 +340,7 @@ class _PlateSection extends StatelessWidget {
         // ── Plate type ─────────────────────────────────────────────
         DropdownMenu<EgyptianPlateType>(
           expandedInsets: EdgeInsets.zero,
+          menuHeight: 240,
           label: const Text('Plate Type'),
           initialSelection: plateType,
           dropdownMenuEntries: EgyptianPlateType.values

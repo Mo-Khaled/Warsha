@@ -9,7 +9,6 @@ enum EgyptianPlateType {
   diplomatic,
   customs,
   police,
-  motorcycle,
 }
 
 extension EgyptianPlateTypeX on EgyptianPlateType {
@@ -22,7 +21,6 @@ extension EgyptianPlateTypeX on EgyptianPlateType {
         EgyptianPlateType.diplomatic => 'Diplomatic',
         EgyptianPlateType.customs => 'Customs / Temporary',
         EgyptianPlateType.police => 'Police',
-        EgyptianPlateType.motorcycle => 'Motorcycle',
       };
 
   String get apiKey => name.toUpperCase();
@@ -36,7 +34,6 @@ extension EgyptianPlateTypeX on EgyptianPlateType {
         EgyptianPlateType.diplomatic => const Color(0xFF008040),
         EgyptianPlateType.customs => const Color(0xFFFFDD33),
         EgyptianPlateType.police => const Color(0xFF003399),
-        EgyptianPlateType.motorcycle => const Color(0xFF6DB8FF),
       };
 
   // Band text is white for most, except light colors need dark text
