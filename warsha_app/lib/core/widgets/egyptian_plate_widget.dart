@@ -157,7 +157,7 @@ class EgyptianPlateWidget extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: width * 0.045),
                     child: Text(
-                      letters.isEmpty ? '---' : letters,
+                      letters.isEmpty ? '---' : letters.characters.join(' '),
                       textAlign: TextAlign.center,
                       textDirection: TextDirection.rtl,
                       style: TextStyle(
