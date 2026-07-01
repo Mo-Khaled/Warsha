@@ -1,6 +1,10 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/utils/haptics.dart';
+import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 
 // The five root tab paths — nav bar is ONLY visible on these exact routes.
@@ -12,7 +16,7 @@ const _customerMainRoutes = {
   '/customer/profile',
 };
 
-class CustomerShellScreen extends StatelessWidget {
+class CustomerShellScreen extends StatefulWidget {
   final String location;
   final Widget child;
   const CustomerShellScreen({
@@ -22,23 +26,41 @@ class CustomerShellScreen extends StatelessWidget {
   });
 
   @override
+  State<CustomerShellScreen> createState() => _CustomerShellScreenState();
+}
+
+class _CustomerShellScreenState extends State<CustomerShellScreen> {
+  // 0 = top of page (nav bar fully expanded), 1 = scrolled down (shrunk).
+  double _scrollShrink = 0;
+
+  bool _onScrollNotification(ScrollNotification notification) {
+    final shrink = (notification.metrics.pixels / 80).clamp(0.0, 1.0);
+    if (shrink != _scrollShrink) setState(() => _scrollShrink = shrink);
+    return false; // let the notification keep bubbling.
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
-    final normalizedLocation = _normalizeLocation(location);
+    final normalizedLocation = _normalizeLocation(widget.location);
     final showNav = _customerMainRoutes.contains(normalizedLocation);
 
     return Scaffold(
       extendBody: showNav,
-      body: child,
+      body: NotificationListener<ScrollNotification>(
+        onNotification: _onScrollNotification,
+        child: widget.child,
+      ),
       bottomNavigationBar: showNav
           ? _PremiumNavBar(
               currentIndex: _currentIndex(normalizedLocation),
+              scrollShrink: _scrollShrink,
               onTap: (index) => _onTap(context, index),
               items: [
                 _PremiumNavItem(icon: Icons.home_rounded, label: l10n.home),
-                _PremiumNavItem(
+                const _PremiumNavItem(
                   icon: Icons.directions_car_rounded,
-                  label: l10n.myVehicles,
+                  label: 'Vehicles',
                 ),
                 _PremiumNavItem(
                   icon: Icons.smart_toy_rounded,
@@ -92,11 +114,13 @@ class CustomerShellScreen extends StatelessWidget {
 
 class _PremiumNavBar extends StatelessWidget {
   final int currentIndex;
+  final double scrollShrink;
   final ValueChanged<int> onTap;
   final List<_PremiumNavItem> items;
 
   const _PremiumNavBar({
     required this.currentIndex,
+    required this.scrollShrink,
     required this.onTap,
     required this.items,
   });
@@ -104,35 +128,66 @@ class _PremiumNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final height = lerpDouble(72, 60, scrollShrink)!;
+    final horizontalMargin = lerpDouble(16, 24, scrollShrink)!;
+    final cardOpacity = lerpDouble(0.85, 0.55, scrollShrink)!;
+    final blurSigma = lerpDouble(20, 8, scrollShrink)!;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, bottomInset + 16),
-      child: SizedBox(
-        height: 72,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.darkCard,
-            borderRadius: BorderRadius.circular(32),
-            border: Border.all(color: AppColors.darkBorder),
-            boxShadow: const [
-              BoxShadow(
-                color: AppColors.glowBlueDim,
-                blurRadius: 28,
-                spreadRadius: -2,
-                offset: Offset(0, 12),
+      padding: EdgeInsets.fromLTRB(
+        horizontalMargin,
+        0,
+        horizontalMargin,
+        bottomInset + 8,
+      ),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        height: height,
+        // Stack (not ClipRRect around everything) so the glass background can
+        // be clipped to the rounded rect while the Row on top — including the
+        // AI button that floats above the bar via Transform.translate — stays
+        // unclipped and doesn't get its top sliced off.
+        child: Stack(
+          alignment: Alignment.center,
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(32),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppColors.darkCard.withValues(alpha: cardOpacity),
+                      borderRadius: BorderRadius.circular(32),
+                      border: Border.all(
+                        color: AppColors.darkBorder.withValues(alpha: 0.72),
+                      ),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: AppColors.glowBlueDim,
+                          blurRadius: 28,
+                          spreadRadius: -2,
+                          offset: Offset(0, 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: List.generate(items.length, (index) {
-              return _PremiumNavButton(
-                item: items[index],
-                isActive: currentIndex == index,
-                onTap: () => onTap(index),
-              );
-            }),
-          ),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: List.generate(items.length, (index) {
+                return _PremiumNavButton(
+                  item: items[index],
+                  isActive: currentIndex == index,
+                  onTap: () => onTap(index),
+                );
+              }),
+            ),
+          ],
         ),
       ),
     );
@@ -151,7 +206,7 @@ class _PremiumNavItem {
   });
 }
 
-class _PremiumNavButton extends StatelessWidget {
+class _PremiumNavButton extends StatefulWidget {
   final _PremiumNavItem item;
   final bool isActive;
   final VoidCallback onTap;
@@ -163,40 +218,76 @@ class _PremiumNavButton extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final iconColor = isActive ? AppColors.glowBlue : const Color(0xFF6B7280);
+  State<_PremiumNavButton> createState() => _PremiumNavButtonState();
+}
 
-    if (item.isCenter) {
+class _PremiumNavButtonState extends State<_PremiumNavButton>
+    with TickerProviderStateMixin {
+  // Slow idle "breathing" pulse for the center AI button.
+  late final AnimationController _breatheController;
+
+  @override
+  void initState() {
+    super.initState();
+    _breatheController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1800),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _breatheController.dispose();
+    super.dispose();
+  }
+
+  void _handleTap() {
+    Haptics.light();
+    widget.onTap();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.item.isCenter) {
       return Expanded(
         child: Tooltip(
-          message: item.label,
+          message: widget.item.label,
           child: Transform.translate(
-            offset: const Offset(0, -12),
-            child: GestureDetector(
-              onTap: onTap,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeOut,
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: AppColors.glowBlue,
-                  shape: BoxShape.circle,
-                  boxShadow: const [
-                    BoxShadow(
-                      color: AppColors.glowBlueDim,
-                      blurRadius: 24,
-                      offset: Offset(0, 10),
+            offset: const Offset(0, -14),
+            child: AnimatedBuilder(
+              animation: _breatheController,
+              builder: (context, child) {
+                final breathe = 1.0 + _breatheController.value * 0.05;
+                return Transform.scale(scale: breathe, child: child);
+              },
+              child: PressScale(
+                onTap: _handleTap,
+                scaleTo: 0.9,
+                child: Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: AppColors.glowBlue,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color:
+                            AppColors.glowBlue.withValues(alpha: 0.55),
+                        blurRadius: 28,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                    border: Border.all(
+                      color: widget.isActive
+                          ? Colors.white24
+                          : Colors.transparent,
                     ),
-                  ],
-                  border: Border.all(
-                    color: isActive ? Colors.white24 : Colors.transparent,
                   ),
-                ),
-                child: const Icon(
-                  Icons.smart_toy_rounded,
-                  color: Colors.white,
-                  size: 26,
+                  child: const Icon(
+                    Icons.smart_toy_rounded,
+                    color: Colors.white,
+                    size: 28,
+                  ),
                 ),
               ),
             ),
@@ -205,37 +296,79 @@ class _PremiumNavButton extends StatelessWidget {
       );
     }
 
+    final iconColor =
+        widget.isActive ? AppColors.glowBlue : const Color(0xFF6B7280);
+
     return Expanded(
       child: Tooltip(
-        message: item.label,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Center(
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOut,
-              width: 52,
-              height: 40,
-              decoration: BoxDecoration(
-                color: isActive
-                    ? AppColors.glowBlue.withValues(alpha: 0.10)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(end: isActive ? -2 : 0),
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeOut,
-                builder: (context, dy, child) {
-                  return Transform.translate(
-                    offset: Offset(0, dy),
-                    child: child,
-                  );
-                },
-                child: Icon(item.icon, color: iconColor, size: 24),
-              ),
-            ),
+        message: widget.item.label,
+        child: PressScale(
+          onTap: _handleTap,
+          scaleTo: 0.94,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: widget.isActive ? 1.0 : 0.0),
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeOutBack,
+            builder: (context, t, _) {
+              // `t` intentionally overshoots past 1.0 mid-bounce (that's what
+              // Curves.easeOutBack does) — fine for the transform below, but
+              // Opacity/withValues(alpha:) assert their input stays in
+              // [0, 1], so anything derived from `t` for color/opacity must
+              // use the clamped value instead.
+              final visualT = t.clamp(0.0, 1.0);
+              final lift = -6.0 * t;
+              final scale = 1.0 + 0.1 * t;
+              return Transform.translate(
+                offset: Offset(0, lift),
+                child: Transform.scale(
+                  scale: scale,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color:
+                          AppColors.glowBlue.withValues(alpha: 0.10 * visualT),
+                      borderRadius: BorderRadius.circular(999),
+                      boxShadow: visualT > 0.4
+                          ? [
+                              BoxShadow(
+                                color: AppColors.glowBlue
+                                    .withValues(alpha: 0.3 * visualT),
+                                blurRadius: 6 * visualT,
+                                spreadRadius: -1,
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(widget.item.icon, color: iconColor, size: 24),
+                        if (visualT > 0.5)
+                          Opacity(
+                            opacity: (visualT - 0.5) * 2,
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Text(
+                                widget.item.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.glowBlue,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ),

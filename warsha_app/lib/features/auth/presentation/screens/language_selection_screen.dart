@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warsha_app/app.dart';
 import 'package:warsha_app/core/constants/app_constants.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 import 'package:warsha_app/injection_container.dart';
 
@@ -90,14 +91,14 @@ class LanguageSelectionScreen extends StatelessWidget {
                   _LanguageCard(
                     flag: '🇪🇬',
                     title: l10n.arabic,
-                    subtitle: 'العربية',
+                    textDirection: TextDirection.rtl,
                     onTap: () => _selectLanguage(context, 'ar'),
                   ),
                   const SizedBox(height: 14),
                   _LanguageCard(
                     flag: '🇬🇧',
                     title: l10n.english,
-                    subtitle: 'English',
+                    textDirection: TextDirection.ltr,
                     onTap: () => _selectLanguage(context, 'en'),
                   ),
                   const Spacer(flex: 2),
@@ -120,70 +121,45 @@ class LanguageSelectionScreen extends StatelessWidget {
   }
 }
 
-class _LanguageCard extends StatefulWidget {
+class _LanguageCard extends StatelessWidget {
   final String flag;
   final String title;
-  final String subtitle;
+  final TextDirection textDirection;
   final VoidCallback onTap;
 
   const _LanguageCard({
     required this.flag,
     required this.title,
-    required this.subtitle,
+    required this.textDirection,
     required this.onTap,
   });
 
   @override
-  State<_LanguageCard> createState() => _LanguageCardState();
-}
-
-class _LanguageCardState extends State<_LanguageCard> {
-  bool _pressed = false;
-
-  @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapUp: (_) {
-        setState(() => _pressed = false);
-        widget.onTap();
-      },
-      onTapCancel: () => setState(() => _pressed = false),
-      child: AnimatedScale(
-        scale: _pressed ? 0.97 : 1.0,
-        duration: const Duration(milliseconds: 120),
-        child: Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: AppColors.darkCard,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.darkBorder),
-          ),
+    return PressScale(
+      onTap: onTap,
+      scaleTo: 0.97,
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: AppColors.darkCard,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.darkBorder),
+        ),
+        child: Directionality(
+          textDirection: textDirection,
           child: Row(
             children: [
-              Text(widget.flag, style: const TextStyle(fontSize: 28)),
+              Text(flag, style: const TextStyle(fontSize: 28)),
               const SizedBox(width: 16),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.title,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      widget.subtitle,
-                      style: const TextStyle(
-                        color: Color(0xFF6B7280),
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const Icon(

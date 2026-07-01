@@ -1,8 +1,12 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/error/auth_error_codes.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/utils/haptics.dart';
+import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
@@ -17,14 +21,20 @@ class RegisterScreen extends StatefulWidget {
   State<RegisterScreen> createState() => _RegisterScreenState();
 }
 
-class _RegisterScreenState extends State<RegisterScreen> {
+class _RegisterScreenState extends State<RegisterScreen>
+    with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  final _nameFocusNode = FocusNode();
+  final _emailFocusNode = FocusNode();
+  final _phoneFocusNode = FocusNode();
   final _passwordFocusNode = FocusNode();
+  final _confirmPasswordFocusNode = FocusNode();
+  late final AnimationController _shakeController;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   String _selectedRole = 'CUSTOMER';
@@ -33,14 +43,33 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String? _rejectedPhone;
 
   @override
+  void initState() {
+    super.initState();
+    _shakeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 420),
+    );
+  }
+
+  @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _nameFocusNode.dispose();
+    _emailFocusNode.dispose();
+    _phoneFocusNode.dispose();
     _passwordFocusNode.dispose();
+    _confirmPasswordFocusNode.dispose();
+    _shakeController.dispose();
     super.dispose();
+  }
+
+  void _shakeInvalidForm() {
+    Haptics.medium();
+    _shakeController.forward(from: 0);
   }
 
   @override
@@ -73,14 +102,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
         title: l10n.register,
         body: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+          child: AnimatedBuilder(
+            animation: _shakeController,
+            builder: (context, child) => Transform.translate(
+              offset: Offset(_shakeOffset(_shakeController.value), 0),
+              child: child,
+            ),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                 AppTextField(
                   controller: _nameController,
+                  focusNode: _nameFocusNode,
                   label: l10n.fullName,
+                  textInputAction: TextInputAction.next,
+                  onFieldSubmitted: (_) => _emailFocusNode.requestFocus(),
                   prefixIcon: const Icon(Icons.person_outline_rounded),
                   validator: (v) =>
                       v == null || v.isEmpty ? l10n.fullName : null,
@@ -88,8 +126,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 16),
                 AppTextField(
                   controller: _emailController,
+                  focusNode: _emailFocusNode,
                   label: l10n.email,
                   keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  onFieldSubmitted: (_) => _phoneFocusNode.requestFocus(),
                   prefixIcon: const Icon(Icons.email_outlined),
                   errorText: _emailError,
                   onChanged: (_) {
@@ -101,8 +142,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 16),
                 AppTextField(
                   controller: _phoneController,
+                  focusNode: _phoneFocusNode,
                   label: l10n.phone,
                   keyboardType: TextInputType.phone,
+                  textInputAction: TextInputAction.next,
+                  onFieldSubmitted: (_) => _passwordFocusNode.requestFocus(),
                   prefixIcon: const Icon(Icons.phone_outlined),
                   errorText: _phoneError,
                   onChanged: (_) => _clearRejectedPhoneIfChanged(),
@@ -114,6 +158,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   focusNode: _passwordFocusNode,
                   label: l10n.password,
                   obscureText: _obscurePassword,
+                  textInputAction: TextInputAction.next,
+                  onFieldSubmitted: (_) =>
+                      _confirmPasswordFocusNode.requestFocus(),
                   prefixIcon: const Icon(Icons.lock_outline_rounded),
                   suffixIcon: IconButton(
                     icon: Icon(
@@ -134,8 +181,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 16),
                 AppTextField(
                   controller: _confirmPasswordController,
+                  focusNode: _confirmPasswordFocusNode,
                   label: l10n.confirmPassword,
                   obscureText: _obscureConfirmPassword,
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _onRegister(),
                   prefixIcon: const Icon(Icons.lock_outline_rounded),
                   suffixIcon: IconButton(
                     icon: Icon(
@@ -219,12 +269,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ],
                 ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  double _shakeOffset(double t) {
+    // Decaying oscillation: a few quick side-to-side wobbles that settle.
+    return sin(t * pi * 6) * 10 * (1 - t);
   }
 
   String? _validatePhone(String? value) {
@@ -274,7 +330,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _rejectedPhone = null;
       }
     });
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      _shakeInvalidForm();
+      return;
+    }
     context.read<AuthBloc>().add(
       RegisterRequested(
         fullName: _nameController.text.trim(),
@@ -302,7 +361,7 @@ class _RoleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return PressScale(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),

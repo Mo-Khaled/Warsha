@@ -1,0 +1,315 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/widgets/glass_card.dart';
+import 'package:warsha_app/core/widgets/rating_stars.dart';
+import 'package:warsha_app/core/widgets/skeleton_loader.dart';
+import 'package:warsha_app/features/workshop/data/models/workshop_model.dart';
+import 'package:warsha_app/features/workshop/presentation/bloc/workshop_search_cubit.dart';
+import 'package:warsha_app/injection_container.dart';
+
+/// Featured workshop card for the Home dashboard, backed by real
+/// [WorkshopModel] data (rating, review count, open/closed, premium badge —
+/// all fields that exist on the model). Prefers a workshop flagged
+/// `isFeatured`; falls back to the highest-rated one; renders nothing if no
+/// workshops are available, rather than fabricating a placeholder.
+class FeaturedWorkshopSection extends StatelessWidget {
+  const FeaturedWorkshopSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<WorkshopSearchCubit>(
+      create: (_) => sl<WorkshopSearchCubit>()..search(),
+      child: BlocBuilder<WorkshopSearchCubit, WorkshopSearchState>(
+        builder: (context, state) {
+          if (state is WorkshopSearchLoading || state is WorkshopSearchInitial) {
+            return const SkeletonCard(height: 132);
+          }
+          if (state is WorkshopSearchLoaded) {
+            final workshop = _pickFeatured(state.workshops);
+            if (workshop == null) return const SizedBox.shrink();
+            return _FeaturedWorkshopCard(workshop: workshop);
+          }
+          return const SizedBox.shrink();
+        },
+      ),
+    );
+  }
+
+  WorkshopModel? _pickFeatured(List<WorkshopModel> workshops) {
+    if (workshops.isEmpty) return null;
+    final featured = workshops.where((w) => w.isFeatured == true);
+    if (featured.isNotEmpty) return featured.first;
+    final sorted = [...workshops]
+      ..sort((a, b) => b.ratingAverage.compareTo(a.ratingAverage));
+    return sorted.first;
+  }
+}
+
+class _FeaturedWorkshopCard extends StatelessWidget {
+  final WorkshopModel workshop;
+
+  const _FeaturedWorkshopCard({required this.workshop});
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassCard(
+      onTap: () => context.push('/customer/workshops/${workshop.id}'),
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: AppColors.glowBlue.withValues(alpha: 0.13),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            alignment: Alignment.center,
+            child: const Icon(
+              Icons.storefront_rounded,
+              color: AppColors.glowBlue,
+              size: 26,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        workshop.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    if (workshop.isPremium == true)
+                      const Padding(
+                        padding: EdgeInsets.only(left: 6),
+                        child: Icon(
+                          Icons.verified_rounded,
+                          color: AppColors.glowBlue,
+                          size: 16,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    RatingStars(rating: workshop.ratingAverage, size: 13),
+                    const SizedBox(width: 6),
+                    Text(
+                      '(${workshop.reviewCount})',
+                      style: const TextStyle(
+                        color: Color(0xFF9CA3AF),
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: workshop.isOpen
+                            ? AppColors.success
+                            : AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      workshop.isOpen ? 'Open' : 'Closed',
+                      style: TextStyle(
+                        color: workshop.isOpen
+                            ? AppColors.success
+                            : const Color(0xFF9CA3AF),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const Icon(
+            Icons.chevron_right_rounded,
+            color: Color(0xFF6B7280),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sample promotional content — there is no promotions/discounts backend
+/// concept yet. Kept as static local data per product decision (frontend
+/// polish now, wire to a real endpoint once one exists).
+class _PromotionData {
+  final String title;
+  final String workshopName;
+  final String validUntil;
+
+  const _PromotionData({
+    required this.title,
+    required this.workshopName,
+    required this.validUntil,
+  });
+}
+
+const _samplePromotions = [
+  _PromotionData(
+    title: '20% off Oil Change',
+    workshopName: 'Royal Motors',
+    validUntil: 'Valid until Aug 31',
+  ),
+  _PromotionData(
+    title: 'Free Inspection',
+    workshopName: 'Cairo Auto Care',
+    validUntil: 'Valid until Aug 15',
+  ),
+  _PromotionData(
+    title: 'Buy 3 services, get 1 free',
+    workshopName: 'Nile Garage',
+    validUntil: 'Valid until Sep 5',
+  ),
+];
+
+class PromotionsSection extends StatelessWidget {
+  const PromotionsSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 128,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _samplePromotions.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 10),
+        itemBuilder: (context, index) {
+          final promo = _samplePromotions[index];
+          return SizedBox(
+            width: 220,
+            child: GlassCard(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.secondary.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Text(
+                      'OFFER',
+                      style: TextStyle(
+                        color: AppColors.secondary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    promo.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      height: 1.2,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    promo.workshopName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF9CA3AF),
+                      fontSize: 12,
+                    ),
+                  ),
+                  Text(
+                    promo.validUntil,
+                    style: const TextStyle(
+                      color: Color(0xFF6B7280),
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Sample news feed — same rationale as [PromotionsSection]: no backend
+/// news/announcements model exists yet.
+const _sampleNews = [
+  'A new verified workshop just joined Warsha.',
+  'Summer maintenance campaign is live — check nearby offers.',
+  'AI Assistant can now answer questions about your vehicle.',
+];
+
+class WarshaNewsSection extends StatelessWidget {
+  const WarshaNewsSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: List.generate(_sampleNews.length, (index) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 3),
+                  child: Icon(
+                    Icons.campaign_rounded,
+                    color: AppColors.glowBlue,
+                    size: 16,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    _sampleNews[index],
+                    style: const TextStyle(
+                      color: Color(0xFFD1D5DB),
+                      fontSize: 13,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}

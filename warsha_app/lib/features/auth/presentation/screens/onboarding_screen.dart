@@ -1,8 +1,13 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warsha_app/core/constants/app_constants.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/utils/haptics.dart';
+import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
+import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 import 'package:warsha_app/injection_container.dart';
 
@@ -25,6 +30,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _nextPage() {
+    Haptics.light();
     if (_currentPage < _totalPages - 1) {
       _controller.animateToPage(
         _currentPage + 1,
@@ -35,6 +41,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Future<void> _finish() async {
+    Haptics.light();
     final prefs = sl<SharedPreferences>();
     await prefs.setBool(AppConstants.onboardingKey, true);
     if (!mounted) return;
@@ -97,9 +104,32 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       controller: _controller,
                       itemCount: _totalPages,
                       onPageChanged: (i) => setState(() => _currentPage = i),
-                      itemBuilder: (context, index) => _OnboardingPage(
-                        data: pages[index],
-                      ),
+                      itemBuilder: (context, index) {
+                        return AnimatedBuilder(
+                          // Listening directly to the PageController means
+                          // only this Transform/Opacity wrapper rebuilds per
+                          // scroll frame — the page content below (`child`)
+                          // is built once and reused.
+                          animation: _controller,
+                          builder: (context, child) {
+                            final delta =
+                                (index - (_controller.page ?? _currentPage.toDouble()))
+                                    .clamp(-1.0, 1.0);
+                            return Transform.translate(
+                              offset: Offset(delta * 40, 0),
+                              child: Opacity(
+                                opacity: 1 - delta.abs() * 0.4,
+                                child: child,
+                              ),
+                            );
+                          },
+                          child: _OnboardingPage(
+                            key: ValueKey(index),
+                            data: pages[index],
+                            active: index == _currentPage,
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ),
@@ -113,9 +143,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         children: List.generate(_totalPages, (i) {
                           final isActive = _currentPage == i;
                           return AnimatedContainer(
-                            duration: const Duration(milliseconds: 250),
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeOutCubic,
                             margin: const EdgeInsets.symmetric(horizontal: 4),
-                            width: isActive ? 24 : 8,
+                            width: isActive ? 28 : 8,
                             height: 8,
                             decoration: BoxDecoration(
                               color: isActive
@@ -127,22 +158,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         }),
                       ),
                       const SizedBox(height: 28),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 52,
-                        child: ElevatedButton(
-                          onPressed: isLastPage ? _finish : _nextPage,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.glowBlue,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            elevation: 0,
+                      PressScale(
+                        onTap: isLastPage ? _finish : _nextPage,
+                        scaleTo: 0.97,
+                        child: Container(
+                          width: double.infinity,
+                          height: 52,
+                          decoration: BoxDecoration(
+                            color: AppColors.glowBlue,
+                            borderRadius: BorderRadius.circular(16),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.glowBlue.withValues(alpha: 0.35),
+                                blurRadius: 20,
+                                offset: const Offset(0, 8),
+                              ),
+                            ],
                           ),
+                          alignment: Alignment.center,
                           child: Text(
                             isLastPage ? l10n.getStarted : l10n.next,
                             style: const TextStyle(
+                              color: Colors.white,
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                             ),
@@ -152,11 +189,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       if (!isLastPage)
                         TextButton(
                           onPressed: _finish,
-                          child: Text(
+                          child: const Text(
                             'Skip',
-                            style: const TextStyle(
-                              color: Color(0xFF6B7280),
-                              fontWeight: FontWeight.w500,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
                             ),
                           ),
                         ),
@@ -188,51 +226,75 @@ class _PageData {
 
 class _OnboardingPage extends StatelessWidget {
   final _PageData data;
+  final bool active;
 
-  const _OnboardingPage({required this.data});
+  const _OnboardingPage({super.key, required this.data, required this.active});
 
   @override
   Widget build(BuildContext context) {
+    // Re-key on `active` so entrance animations replay each time a page
+    // becomes current (icon -> title -> description -> ...).
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 40),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            width: 100,
-            height: 100,
-            decoration: BoxDecoration(
-              color: data.color.withValues(alpha: 0.13),
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: data.color.withValues(alpha: 0.25),
-                  blurRadius: 32,
-                  offset: const Offset(0, 12),
+          EntranceFadeSlide(
+            key: ValueKey('icon-$active'),
+            delay: const Duration(milliseconds: 0),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(32),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                child: Container(
+                  width: 112,
+                  height: 112,
+                  decoration: BoxDecoration(
+                    color: data.color.withValues(alpha: 0.16),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: data.color.withValues(alpha: 0.35),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: data.color.withValues(alpha: 0.35),
+                        blurRadius: 40,
+                        offset: const Offset(0, 14),
+                      ),
+                    ],
+                  ),
+                  child: Icon(data.icon, size: 52, color: data.color),
                 ),
-              ],
+              ),
             ),
-            child: Icon(data.icon, size: 46, color: data.color),
           ),
           const SizedBox(height: 40),
-          Text(
-            data.title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-              height: 1.2,
+          EntranceFadeSlide(
+            key: ValueKey('title-$active'),
+            delay: const Duration(milliseconds: 100),
+            child: Text(
+              data.title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+                height: 1.2,
+              ),
             ),
           ),
           const SizedBox(height: 16),
-          Text(
-            data.description,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Color(0xFF9CA3AF),
-              fontSize: 15,
-              height: 1.6,
+          EntranceFadeSlide(
+            key: ValueKey('desc-$active'),
+            delay: const Duration(milliseconds: 180),
+            child: Text(
+              data.description,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Color(0xFF9CA3AF),
+                fontSize: 15,
+                height: 1.6,
+              ),
             ),
           ),
         ],

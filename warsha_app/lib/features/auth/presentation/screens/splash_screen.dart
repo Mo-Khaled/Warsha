@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/constants/app_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/warsha_logo_widget.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
@@ -65,7 +66,7 @@ class _SplashScreenState extends State<SplashScreen>
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) => _navigateWhenReady(state),
       child: Scaffold(
-        backgroundColor: const Color(0xFF0D1015),
+        backgroundColor: AppColors.darkBg,
         body: Container(
           width: double.infinity,
           height: double.infinity,
@@ -73,7 +74,11 @@ class _SplashScreenState extends State<SplashScreen>
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFF18274A), Color(0xFF1E232E), Color(0xFF0D1015)],
+              colors: [
+                AppColors.gradientTop,
+                AppColors.gradientMid,
+                AppColors.gradientBottom,
+              ],
             ),
           ),
           child: SafeArea(
@@ -93,9 +98,20 @@ class _SplashScreenState extends State<SplashScreen>
                       children: [
                         ScaleTransition(
                           scale: _logoScale,
-                          child: const WarshaLogo(
-                            size: 104,
-                            showBackground: true,
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.glowBlue
+                                      .withValues(alpha: 0.45),
+                                  blurRadius: 40,
+                                  spreadRadius: 2,
+                                ),
+                              ],
+                            ),
+                            child: const WarshaLogo(size: 112),
                           ),
                         ),
                         const SizedBox(height: 28),

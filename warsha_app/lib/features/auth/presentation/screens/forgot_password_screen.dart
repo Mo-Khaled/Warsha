@@ -33,7 +33,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is PasswordResetCodeSent) {
-          context.go('/reset-password', extra: state.email);
+          context.push('/reset-password', extra: state.email);
         } else if (state is AuthError) {
           final msg = state.message;
           final m = msg.toLowerCase();

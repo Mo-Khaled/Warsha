@@ -1,15 +1,19 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
-import 'package:warsha_app/core/widgets/app_button.dart';
+import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/egyptian_plate_widget.dart';
+import 'package:warsha_app/core/widgets/loaders/tire_loading_indicator.dart';
 import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
 import 'package:warsha_app/features/vehicle/data/models/create_vehicle_request_model.dart';
+import 'package:warsha_app/features/vehicle/data/models/update_vehicle_request_model.dart';
+import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_form_cubit.dart';
 
 // Valid Arabic letters used on Egyptian license plates
@@ -65,20 +69,44 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   final _plateNumbersController = TextEditingController();
 
   String? _brandId;
+  String? _brandName;
   String? _modelId;
+  String? _modelName;
   String? _colorId;
   String? _fuelTypeId;
-  String? _transmissionTypeId;
   EgyptianPlateType _plateType = EgyptianPlateType.private;
   List<VehicleModelLookup> _models = [];
 
   // Show plate errors only after user has touched a plate field
   bool _plateTouched = false;
 
+  // Set once from the route's `extra` on first didChangeDependencies. A
+  // non-null value means this screen is editing that vehicle rather than
+  // creating a new one.
+  VehicleModel? _editingVehicle;
+  bool _prefilled = false;
+  bool _saveSucceeded = false;
+
+  bool get _isEditMode => _editingVehicle != null;
+
   @override
   void initState() {
     super.initState();
     context.read<LookupCubit>().loadAll();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_prefilled) return;
+    final extra = GoRouterState.of(context).extra;
+    if (extra is VehicleModel) {
+      _editingVehicle = extra;
+      _colorId = extra.colorId;
+      _fuelTypeId = extra.fuelTypeId;
+      _mileageController.text = '${extra.mileage}';
+    }
+    _prefilled = true;
   }
 
   @override
@@ -104,13 +132,10 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
     return BlocListener<VehicleFormCubit, VehicleFormState>(
       listener: (context, state) {
         if (state is VehicleFormSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Vehicle saved'),
-              backgroundColor: AppColors.success,
-            ),
-          );
-          context.pop();
+          setState(() => _saveSucceeded = true);
+          Future.delayed(const Duration(milliseconds: 650), () {
+            if (mounted) context.pop();
+          });
         } else if (state is VehicleFormError) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -121,7 +146,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
         }
       },
       child: DarkScaffold(
-        title: 'Add Vehicle',
+        title: _isEditMode ? 'Edit Vehicle' : 'Add Vehicle',
         body: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
             24,
@@ -132,43 +157,38 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _DarkDropdownMenu<String>(
-                label: 'Brand',
-                items: lookupState.brands
-                    .map((e) => DropdownMenuEntry(value: e.id, label: e.name))
-                    .toList(),
-                initialValue: _brandId,
-                onSelected: (id) async {
-                  setState(() {
-                    _brandId = id;
-                    _modelId = null;
-                    _models = [];
-                  });
-                  if (id != null) {
-                    final models =
-                        await context.read<LookupCubit>().getModels(id);
-                    if (mounted) setState(() => _models = models);
-                  }
-                },
-              ),
-              const SizedBox(height: 16),
-              _DarkDropdownMenu<String>(
-                label: 'Model',
-                items: _models
-                    .map((e) => DropdownMenuEntry(value: e.id, label: e.name))
-                    .toList(),
-                initialValue: _modelId,
-                enabled: _models.isNotEmpty,
-                onSelected: (id) => setState(() => _modelId = id),
-              ),
-              const SizedBox(height: 16),
-              AppTextField(
-                controller: _yearController,
-                label: 'Year',
-                keyboardType: TextInputType.number,
-                prefixIcon: const Icon(Icons.calendar_today_outlined),
-              ),
-              const SizedBox(height: 16),
+              if (_isEditMode) ...[
+                _ImmutableVehicleSummary(vehicle: _editingVehicle!),
+                const SizedBox(height: 20),
+              ] else ...[
+                _PickerField(
+                  label: 'Brand',
+                  value: _brandName,
+                  icon: Icons.directions_car_filled_outlined,
+                  onTap: () => _pickBrand(lookupState.brands),
+                ),
+                const SizedBox(height: 16),
+                _PickerField(
+                  label: 'Model',
+                  value: _modelName,
+                  icon: Icons.directions_car_outlined,
+                  enabled: _models.isNotEmpty,
+                  placeholder: _brandId == null
+                      ? 'Select a brand first'
+                      : 'Select model',
+                  onTap: _models.isEmpty ? null : _pickModel,
+                ),
+                const SizedBox(height: 16),
+                _PickerField(
+                  label: 'Year',
+                  value: _yearController.text.isEmpty
+                      ? null
+                      : _yearController.text,
+                  icon: Icons.calendar_today_outlined,
+                  onTap: _pickYear,
+                ),
+                const SizedBox(height: 16),
+              ],
               _DarkDropdownMenu<String>(
                 label: 'Color',
                 items: lookupState.colors
@@ -187,15 +207,6 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
                 onSelected: (id) => setState(() => _fuelTypeId = id),
               ),
               const SizedBox(height: 16),
-              _DarkDropdownMenu<String>(
-                label: 'Transmission',
-                items: lookupState.transmissionTypes
-                    .map((e) => DropdownMenuEntry(value: e.id, label: e.name))
-                    .toList(),
-                initialValue: _transmissionTypeId,
-                onSelected: (id) => setState(() => _transmissionTypeId = id),
-              ),
-              const SizedBox(height: 16),
               AppTextField(
                 controller: _mileageController,
                 label: 'Mileage (km)',
@@ -204,37 +215,41 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
               ),
               const SizedBox(height: 24),
 
-              // ── Plate Type dropdown ───────────────────────────────
-              _DarkDropdownMenu<EgyptianPlateType>(
-                label: 'Plate Type',
-                items: EgyptianPlateType.values
-                    .map((t) => DropdownMenuEntry(value: t, label: t.label))
-                    .toList(),
-                initialValue: _plateType,
-                onSelected: (t) {
-                  if (t != null) setState(() => _plateType = t);
-                },
-              ),
-              const SizedBox(height: 12),
+              if (!_isEditMode) ...[
+                // ── Plate Type dropdown ─────────────────────────────
+                _DarkDropdownMenu<EgyptianPlateType>(
+                  label: 'Plate Type',
+                  items: EgyptianPlateType.values
+                      .map((t) => DropdownMenuEntry(value: t, label: t.label))
+                      .toList(),
+                  initialValue: _plateType,
+                  onSelected: (t) {
+                    if (t != null) setState(() => _plateType = t);
+                  },
+                ),
+                const SizedBox(height: 12),
 
-              // ── Egyptian Plate Section ────────────────────────────
-              _PlateSection(
-                plateType: _plateType,
-                lettersController: _plateLettersController,
-                numbersController: _plateNumbersController,
-                errorText: _plateError,
-                onTypeChanged: (t) => setState(() => _plateType = t),
-                onChanged: () => setState(() => _plateTouched = true),
-              ),
-              const SizedBox(height: 32),
+                // ── Egyptian Plate Section ──────────────────────────
+                _PlateSection(
+                  plateType: _plateType,
+                  lettersController: _plateLettersController,
+                  numbersController: _plateNumbersController,
+                  errorText: _plateError,
+                  onTypeChanged: (t) => setState(() => _plateType = t),
+                  onChanged: () => setState(() => _plateTouched = true),
+                ),
+                const SizedBox(height: 32),
+              ],
 
               BlocBuilder<VehicleFormCubit, VehicleFormState>(
                 builder: (context, state) {
-                  return AppButton(
-                    text: 'Save Vehicle',
-                    onPressed:
-                        state is VehicleFormSubmitting ? null : _onSave,
+                  return _GlowSaveButton(
+                    text: _isEditMode ? 'Save Changes' : 'Save Vehicle',
                     isLoading: state is VehicleFormSubmitting,
+                    isSuccess: _saveSucceeded,
+                    onTap: state is VehicleFormSubmitting || _saveSucceeded
+                        ? null
+                        : _onSave,
                   );
                 },
               ),
@@ -245,7 +260,131 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
     );
   }
 
+  Future<void> _pickBrand(List<LookupModel> brands) async {
+    final selected = await _showSearchablePicker<LookupModel>(
+      context,
+      title: 'Select Brand',
+      items: brands,
+      labelOf: (b) => b.name,
+    );
+    if (selected == null || !mounted) return;
+    setState(() {
+      _brandId = selected.id;
+      _brandName = selected.name;
+      _modelId = null;
+      _modelName = null;
+      _models = [];
+    });
+    final lookupCubit = context.read<LookupCubit>();
+    final models = await lookupCubit.getModels(selected.id);
+    if (mounted) setState(() => _models = models);
+  }
+
+  Future<void> _pickModel() async {
+    final selected = await _showSearchablePicker<VehicleModelLookup>(
+      context,
+      title: 'Select Model',
+      items: _models,
+      labelOf: (m) => m.name,
+    );
+    if (selected == null) return;
+    setState(() {
+      _modelId = selected.id;
+      _modelName = selected.name;
+    });
+  }
+
+  Future<void> _pickYear() async {
+    final currentYear = DateTime.now().year;
+    final years = List.generate(currentYear + 1 - 1970 + 1, (i) => currentYear + 1 - i);
+    final selectedYear = int.tryParse(_yearController.text);
+    var initialIndex = selectedYear == null ? 1 : years.indexOf(selectedYear);
+    if (initialIndex < 0) initialIndex = 1;
+
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: AppColors.darkCard,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        var tempIndex = initialIndex;
+        return SafeArea(
+          child: SizedBox(
+            height: 260,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () =>
+                            Navigator.pop(context, years[tempIndex]),
+                        child: const Text('Done'),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: CupertinoPicker(
+                    scrollController:
+                        FixedExtentScrollController(initialItem: initialIndex),
+                    itemExtent: 40,
+                    onSelectedItemChanged: (i) => tempIndex = i,
+                    children: years
+                        .map((y) => Center(
+                              child: Text(
+                                '$y',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 18,
+                                ),
+                              ),
+                            ))
+                        .toList(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (picked != null) setState(() => _yearController.text = '$picked');
+  }
+
   void _onSave() {
+    if (_isEditMode) {
+      _onSaveEdit();
+    } else {
+      _onSaveCreate();
+    }
+  }
+
+  void _onSaveEdit() {
+    if (_mileageController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please fill in the mileage'),
+          backgroundColor: Color(0xFFF59E0B),
+        ),
+      );
+      return;
+    }
+
+    context.read<VehicleFormCubit>().updateVehicle(
+          _editingVehicle!.id,
+          UpdateVehicleRequestModel(
+            colorId: _colorId,
+            fuelTypeId: _fuelTypeId,
+            mileage: int.tryParse(_mileageController.text.trim()),
+          ),
+        );
+  }
+
+  void _onSaveCreate() {
     if (_yearController.text.trim().isEmpty ||
         _mileageController.text.trim().isEmpty ||
         _brandId == null ||
@@ -287,14 +426,335 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
             plateType: hasPlate ? _plateType.apiKey : null,
             colorId: _colorId,
             fuelTypeId: _fuelTypeId,
-            transmissionTypeId: _transmissionTypeId,
             mileage: int.tryParse(_mileageController.text.trim()) ?? 0,
           ),
         );
   }
 }
 
+// ── Tappable field that opens a picker (searchable list or year wheel) ─────
+
+// ── Gradient/glow save button with a brief success checkmark ───────────────
+
+class _GlowSaveButton extends StatelessWidget {
+  final String text;
+  final bool isLoading;
+  final bool isSuccess;
+  final VoidCallback? onTap;
+
+  const _GlowSaveButton({
+    required this.text,
+    required this.isLoading,
+    required this.isSuccess,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return PressScale(
+      onTap: onTap,
+      scaleTo: 0.97,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        height: 52,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: isSuccess
+                ? [AppColors.success, const Color(0xFF15803D)]
+                : [AppColors.glowBlue, const Color(0xFF1E40AF)],
+          ),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: (isSuccess ? AppColors.success : AppColors.glowBlue)
+                  .withValues(alpha: 0.4),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        alignment: Alignment.center,
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          child: isSuccess
+              ? const Icon(
+                  Icons.check_rounded,
+                  key: ValueKey('success'),
+                  color: Colors.white,
+                  size: 26,
+                )
+              : isLoading
+                  ? const TireLoadingIndicator(
+                      key: ValueKey('loading'),
+                      size: 22,
+                      color: Colors.white,
+                    )
+                  : Text(
+                      text,
+                      key: const ValueKey('label'),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PickerField extends StatelessWidget {
+  final String label;
+  final String? value;
+  final IconData icon;
+  final String? placeholder;
+  final bool enabled;
+  final VoidCallback? onTap;
+
+  const _PickerField({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.onTap,
+    this.placeholder,
+    this.enabled = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return PressScale(
+      onTap: onTap,
+      scaleTo: 0.98,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        decoration: BoxDecoration(
+          color: AppColors.darkCard,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: AppColors.darkBorder.withValues(alpha: enabled ? 1 : 0.4),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: 20,
+              color: enabled ? const Color(0xFF9CA3AF) : const Color(0xFF4B5563),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: enabled
+                          ? const Color(0xFF9CA3AF)
+                          : const Color(0xFF4B5563),
+                      fontSize: 11,
+                    ),
+                  ),
+                  Text(
+                    value ?? placeholder ?? 'Select $label',
+                    style: TextStyle(
+                      color: value == null
+                          ? const Color(0xFF6B7280)
+                          : Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: enabled ? const Color(0xFF6B7280) : const Color(0xFF4B5563),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Generic searchable bottom-sheet picker ──────────────────────────────────
+
+Future<T?> _showSearchablePicker<T>(
+  BuildContext context, {
+  required String title,
+  required List<T> items,
+  required String Function(T) labelOf,
+}) {
+  return showModalBottomSheet<T>(
+    context: context,
+    backgroundColor: AppColors.darkCard,
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (context) => _SearchablePickerSheet<T>(
+      title: title,
+      items: items,
+      labelOf: labelOf,
+    ),
+  );
+}
+
+class _SearchablePickerSheet<T> extends StatefulWidget {
+  final String title;
+  final List<T> items;
+  final String Function(T) labelOf;
+
+  const _SearchablePickerSheet({
+    required this.title,
+    required this.items,
+    required this.labelOf,
+  });
+
+  @override
+  State<_SearchablePickerSheet<T>> createState() =>
+      _SearchablePickerSheetState<T>();
+}
+
+class _SearchablePickerSheetState<T>
+    extends State<_SearchablePickerSheet<T>> {
+  String _query = '';
+
+  List<T> get _filtered {
+    if (_query.isEmpty) return widget.items;
+    final q = _query.toLowerCase();
+    return widget.items
+        .where((item) => widget.labelOf(item).toLowerCase().contains(q))
+        .toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.75,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              child: Text(
+                widget.title,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: AppTextField(
+                autofocus: true,
+                hint: 'Search...',
+                prefixIcon: const Icon(Icons.search_rounded),
+                onChanged: (v) => setState(() => _query = v),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: _filtered.isEmpty
+                  ? const Center(
+                      child: Text(
+                        'No matches',
+                        style: TextStyle(color: Color(0xFF9CA3AF)),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      itemCount: _filtered.length,
+                      separatorBuilder: (_, _) => Divider(
+                        height: 1,
+                        color: AppColors.darkBorder.withValues(alpha: 0.4),
+                      ),
+                      itemBuilder: (context, index) {
+                        final item = _filtered[index];
+                        return ListTile(
+                          title: Text(
+                            widget.labelOf(item),
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                          onTap: () => Navigator.pop(context, item),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 // ── Dark-themed DropdownMenu wrapper ────────────────────────────────────────
+
+// Brand, model, year and plate can't be changed via the update API once a
+// vehicle exists, so edit mode shows them read-only instead of as editable
+// fields the user could mistake for changeable.
+class _ImmutableVehicleSummary extends StatelessWidget {
+  final VehicleModel vehicle;
+
+  const _ImmutableVehicleSummary({required this.vehicle});
+
+  @override
+  Widget build(BuildContext context) {
+    final name = '${vehicle.brandName ?? ''} ${vehicle.modelName ?? ''}'.trim();
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.darkCard,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.darkBorder),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name.isEmpty ? 'Vehicle' : name,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  vehicle.plateNumber != null
+                      ? '${vehicle.year} — ${vehicle.plateNumber}'
+                      : '${vehicle.year}',
+                  style: const TextStyle(
+                    color: Color(0xFF9CA3AF),
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Tooltip(
+            message: "Brand, model, year and plate can't be changed "
+                'after a vehicle is added.',
+            child: Icon(
+              Icons.lock_outline_rounded,
+              color: Color(0xFF6B7280),
+              size: 18,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class _DarkDropdownMenu<T> extends StatelessWidget {
   final String label;

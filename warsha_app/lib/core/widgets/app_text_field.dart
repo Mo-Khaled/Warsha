@@ -15,6 +15,10 @@ class AppTextField extends StatelessWidget {
   final bool readOnly;
   final VoidCallback? onTap;
   final FocusNode? focusNode;
+  final Iterable<String>? autofillHints;
+  final TextInputAction? textInputAction;
+  final void Function(String)? onFieldSubmitted;
+  final bool autofocus;
 
   const AppTextField({
     super.key,
@@ -32,6 +36,10 @@ class AppTextField extends StatelessWidget {
     this.readOnly = false,
     this.onTap,
     this.focusNode,
+    this.autofillHints,
+    this.textInputAction,
+    this.onFieldSubmitted,
+    this.autofocus = false,
   });
 
   @override
@@ -46,6 +54,10 @@ class AppTextField extends StatelessWidget {
       onChanged: onChanged,
       readOnly: readOnly,
       onTap: onTap,
+      autofillHints: autofillHints,
+      textInputAction: textInputAction,
+      onFieldSubmitted: onFieldSubmitted,
+      autofocus: autofocus,
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,

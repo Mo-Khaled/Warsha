@@ -29,7 +29,10 @@ class VehicleDetailScreen extends StatelessWidget {
                   color: AppColors.glowBlue,
                   size: 22,
                 ),
-                onPressed: () => context.push('/customer/vehicles/add'),
+                onPressed: () => context.push(
+                  '/customer/vehicles/add',
+                  extra: state.vehicle,
+                ),
               ),
           ],
           body: _buildBody(state),

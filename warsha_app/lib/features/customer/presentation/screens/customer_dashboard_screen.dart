@@ -4,12 +4,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
+import 'package:warsha_app/core/widgets/monogram_avatar.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
+import 'package:warsha_app/core/widgets/status_badge.dart';
 import 'package:warsha_app/core/widgets/vehicle_image_fallback.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:warsha_app/features/booking/data/models/booking_model.dart';
 import 'package:warsha_app/features/booking/presentation/bloc/booking_list_cubit.dart';
+import 'package:warsha_app/features/customer/presentation/widgets/dashboard_extra_sections.dart';
 import 'package:warsha_app/features/dashboard/data/models/dashboard_model.dart';
 import 'package:warsha_app/features/dashboard/presentation/bloc/customer_dashboard_cubit.dart';
 import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
@@ -70,6 +74,18 @@ class DashboardScreen extends StatelessWidget {
                           _SectionLabel(label: 'Quick Access'),
                           const SizedBox(height: 12),
                           const _DashboardStatsGrid(),
+                          const SizedBox(height: 24),
+                          _SectionLabel(label: 'Promotions & Offers'),
+                          const SizedBox(height: 12),
+                          const PromotionsSection(),
+                          const SizedBox(height: 24),
+                          _SectionLabel(label: 'Featured Workshop'),
+                          const SizedBox(height: 12),
+                          const FeaturedWorkshopSection(),
+                          const SizedBox(height: 24),
+                          _SectionLabel(label: 'Warsha News'),
+                          const SizedBox(height: 12),
+                          const WarshaNewsSection(),
                         ],
                       ),
                     ),
@@ -118,65 +134,80 @@ class _DashboardHeader extends StatelessWidget {
 
     return Row(
       children: [
-        Container(
-          width: 46,
-          height: 46,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [AppColors.glowBlue, Color(0xFF1E40AF)],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.glowBlue.withValues(alpha: 0.35),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Center(
-            child: Text(
-              initials,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                fontSize: 16,
-              ),
+        Expanded(
+          child: PressScale(
+            onTap: () => context.go('/customer/profile'),
+            scaleTo: 0.97,
+            child: Row(
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [AppColors.glowBlue, Color(0xFF1E40AF)],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.glowBlue.withValues(alpha: 0.35),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: Text(
+                      initials,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        greeting,
+                        style: const TextStyle(
+                          color: Color(0xFF6B7280),
+                          fontSize: 12,
+                        ),
+                      ),
+                      Text(
+                        user?.fullName ?? 'Warsha',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          height: 1.2,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ),
         const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                greeting,
-                style: const TextStyle(color: Color(0xFF6B7280), fontSize: 12),
-              ),
-              Text(
-                user?.fullName ?? 'Warsha',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  height: 1.2,
-                ),
-              ),
-            ],
-          ),
-        ),
         BlocBuilder<CustomerDashboardCubit, CustomerDashboardState>(
           builder: (context, state) {
             final count = state is CustomerDashboardLoaded
                 ? state.stats.unreadNotifications
                 : 0;
-            return GestureDetector(
+            return PressScale(
               onTap: () => context.push('/customer/notifications'),
+              scaleTo: 0.88,
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
@@ -336,13 +367,21 @@ class _HeroVehicleCard extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
+                  Row(
+                    children: [
+                      if (vehicle.brandName != null) ...[
+                        MonogramAvatar(
+                          name: vehicle.brandName!,
+                          size: 28,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      Expanded(
+                        child: Text(
                           name.isEmpty ? 'Your vehicle' : name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -352,68 +391,99 @@ class _HeroVehicleCard extends StatelessWidget {
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            if (vehicle.plateNumber != null) ...[
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.glowBlue.withValues(
-                                    alpha: 0.15,
-                                  ),
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(
-                                    color: AppColors.glowBlue.withValues(
-                                      alpha: 0.3,
-                                    ),
-                                  ),
-                                ),
-                                child: Text(
-                                  vehicle.plateNumber!,
-                                  style: const TextStyle(
-                                    color: AppColors.glowBlue,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      if (vehicle.plateNumber != null) ...[
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.glowBlue.withValues(
+                              alpha: 0.15,
+                            ),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: AppColors.glowBlue.withValues(
+                                alpha: 0.3,
                               ),
-                              const SizedBox(width: 8),
-                            ],
-                            Text(
-                              '${vehicle.year}',
-                              style: const TextStyle(
-                                color: Color(0xFF9CA3AF),
+                            ),
+                          ),
+                          child: Text(
+                            vehicle.plateNumber!,
+                            style: const TextStyle(
+                              color: AppColors.glowBlue,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      Text(
+                        '${vehicle.year}',
+                        style: const TextStyle(
+                          color: Color(0xFF9CA3AF),
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: PressScale(
+                          onTap: () =>
+                              context.push('/customer/bookings/create'),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            decoration: BoxDecoration(
+                              color: AppColors.glowBlue,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            alignment: Alignment.center,
+                            child: const Text(
+                              'Book Service',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
                                 fontSize: 13,
                               ),
                             ),
-                          ],
+                          ),
                         ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  TextButton(
-                    onPressed: () =>
-                        context.push('/customer/vehicles/${vehicle.id}'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      backgroundColor: AppColors.glowBlue,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
+                      const SizedBox(width: 10),
+                      PressScale(
+                        onTap: () =>
+                            context.push('/customer/vehicles/${vehicle.id}'),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.darkCard,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: AppColors.darkBorder),
+                          ),
+                          child: const Text(
+                            'Details',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    child: const Text(
-                      'View Details',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
+                    ],
                   ),
                 ],
               ),
@@ -653,27 +723,19 @@ class _UpcomingBookingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final statusColor = _statusColor(booking.status);
-    final statusLabel = _statusLabel(booking.status);
+    final workshopName = booking.workshopName ?? 'Workshop';
 
     return GlassCard(
+      onTap: () => context.push('/customer/bookings/${booking.id}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AppColors.glowBlue.withValues(alpha: 0.13),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.calendar_today_rounded,
-                  color: AppColors.glowBlue,
-                  size: 18,
-                ),
+              MonogramAvatar(
+                name: workshopName,
+                background: AppColors.glowBlue.withValues(alpha: 0.13),
+                foreground: AppColors.glowBlue,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -691,7 +753,9 @@ class _UpcomingBookingCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      booking.workshopName ?? 'Workshop',
+                      workshopName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Color(0xFF9CA3AF),
                         fontSize: 12,
@@ -700,27 +764,7 @@ class _UpcomingBookingCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: statusColor.withValues(alpha: 0.4),
-                  ),
-                ),
-                child: Text(
-                  statusLabel,
-                  style: TextStyle(
-                    color: statusColor,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
+              StatusBadge(status: _statusLabel(booking.status)),
             ],
           ),
           const SizedBox(height: 14),
@@ -771,30 +815,18 @@ class _UpcomingBookingCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              GestureDetector(
-                onTap: () =>
-                    context.push('/customer/bookings/${booking.id}'),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.glowBlue.withValues(alpha: 0.13),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: AppColors.glowBlue.withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: const Text(
-                    'View',
-                    style: TextStyle(
-                      color: AppColors.glowBlue,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+              const SizedBox(width: 10),
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: AppColors.glowBlue.withValues(alpha: 0.13),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.arrow_forward_rounded,
+                  color: AppColors.glowBlue,
+                  size: 20,
                 ),
               ),
             ],
@@ -844,19 +876,6 @@ class _UpcomingBookingCard extends StatelessWidget {
     );
   }
 
-  Color _statusColor(String status) {
-    switch (status.toLowerCase()) {
-      case 'confirmed':
-        return AppColors.success;
-      case 'pending':
-        return AppColors.warning;
-      case 'in_progress':
-        return AppColors.primaryLight;
-      default:
-        return AppColors.textSecondary;
-    }
-  }
-
   String _statusLabel(String status) {
     switch (status.toLowerCase()) {
       case 'confirmed':
@@ -878,6 +897,7 @@ class _UpcomingBookingCard extends StatelessWidget {
     return booking.bookingTime == null ? date : '$date at ${booking.bookingTime}';
   }
 }
+
 
 class _ScheduleServiceCard extends StatelessWidget {
   const _ScheduleServiceCard();
@@ -1024,7 +1044,7 @@ class _DashboardStatsGridState extends State<_DashboardStatsGrid>
             accentColor: const Color(0xFF2563EB),
             value: stats.vehiclesCount,
             label: l10n.myVehicles,
-            onTap: () => context.go('/customer/vehicles'),
+            onTap: () => context.push('/customer/vehicles'),
           ),
           (
             icon: Icons.calendar_today_rounded,
@@ -1045,7 +1065,7 @@ class _DashboardStatsGridState extends State<_DashboardStatsGrid>
             accentColor: const Color(0xFF8B5CF6),
             value: -1,
             label: 'Find Workshop',
-            onTap: () => context.go('/customer/workshops'),
+            onTap: () => context.push('/customer/workshops'),
           ),
         ];
 
@@ -1111,76 +1131,65 @@ class _DashboardGridCard extends StatefulWidget {
 }
 
 class _DashboardGridCardState extends State<_DashboardGridCard> {
-  bool _pressed = false;
-
   @override
   Widget build(BuildContext context) {
     final isNav = widget.numericValue < 0;
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapUp: (_) {
-        setState(() => _pressed = false);
-        widget.onTap();
-      },
-      onTapCancel: () => setState(() => _pressed = false),
-      child: AnimatedScale(
-        scale: _pressed ? 0.94 : 1.0,
-        duration: const Duration(milliseconds: 120),
-        curve: Curves.easeOut,
-        child: GlassCard(
-          padding: const EdgeInsets.all(16),
-          borderRadius: BorderRadius.circular(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: widget.accentColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  widget.icon,
-                  color: widget.accentColor,
-                  size: 20,
-                ),
+    return PressScale(
+      onTap: widget.onTap,
+      scaleTo: 0.95,
+      child: GlassCard(
+        padding: const EdgeInsets.all(16),
+        borderRadius: BorderRadius.circular(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: widget.accentColor.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(14),
               ),
-              const Spacer(),
-              if (isNav)
-                Icon(
-                  Icons.arrow_forward_rounded,
-                  color: widget.accentColor,
-                  size: 26,
-                )
-              else
-                TweenAnimationBuilder<int>(
-                  tween: IntTween(begin: 0, end: widget.numericValue),
-                  duration: const Duration(milliseconds: 800),
-                  curve: Curves.easeOut,
-                  builder: (context, value, _) => Text(
-                    '$value',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 28,
-                      fontWeight: FontWeight.w900,
-                      height: 1,
-                    ),
+              child: Icon(
+                widget.icon,
+                color: widget.accentColor,
+                size: 26,
+              ),
+            ),
+            const Spacer(),
+            if (isNav)
+              Icon(
+                Icons.arrow_forward_rounded,
+                color: widget.accentColor,
+                size: 22,
+              )
+            else
+              TweenAnimationBuilder<int>(
+                tween: IntTween(begin: 0, end: widget.numericValue),
+                duration: const Duration(milliseconds: 800),
+                curve: Curves.easeOut,
+                builder: (context, value, _) => Text(
+                  '$value',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    height: 1,
                   ),
                 ),
-              const SizedBox(height: 4),
-              Text(
-                widget.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Color(0xFF9CA3AF),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                ),
               ),
-            ],
-          ),
+            const SizedBox(height: 6),
+            Text(
+              widget.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
         ),
       ),
     );

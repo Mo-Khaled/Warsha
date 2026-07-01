@@ -16,41 +16,18 @@ import 'package:flutter/material.dart';
 /// Then drop the PNG as assets/images/warsha_logo.png
 class WarshaLogo extends StatelessWidget {
   final double size;
-  final bool showBackground;
 
-  const WarshaLogo({super.key, this.size = 80, this.showBackground = false});
+  const WarshaLogo({super.key, this.size = 80});
 
   @override
   Widget build(BuildContext context) {
-    Widget logo = Image.asset(
+    return Image.asset(
       'assets/images/warsha_logo.jpeg',
       width: size,
       height: size,
       fit: BoxFit.contain,
       errorBuilder: (_, _, _) => _FallbackLogo(size: size),
     );
-
-    if (showBackground) {
-      logo = Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(size * 0.22),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x1A000000),
-              blurRadius: 12,
-              offset: Offset(0, 4),
-            ),
-          ],
-        ),
-        padding: EdgeInsets.all(size * 0.08),
-        child: logo,
-      );
-    }
-
-    return logo;
   }
 }
 

@@ -1,0 +1,146 @@
+# Skipped / Deferred Features
+
+Running log of features requested in the UI-polish pass that were **not**
+implemented, and why. Updated every time a feature gets skipped during a
+batch. Each entry says what's blocking it so it can be picked up later
+without re-deriving the reasoning.
+
+---
+
+## Batch 2 — Loading Screens (partially done)
+
+- **Wrench/gear loading animation for booking flow** — `TireLoadingIndicator`
+  was built and wired into the shared `AppButton` (Batch 3), but the
+  booking-specific wrench-around-gear loader was never created or wired into
+  the booking-confirmation states ("Preparing your booking / Contacting the
+  workshop / Scheduling / Confirming").
+- **`loading_indicator.dart` default swap** — the general-purpose
+  `LoadingIndicator` widget still uses the plain `CircularProgressIndicator`;
+  it was never swapped to `TireLoadingIndicator`.
+- **Tire pull-to-refresh wrapper** — no shared `RefreshIndicator` replacement
+  was built or applied to any list screen (My Vehicles, Find Workshop, etc.).
+
+Blocking: none — just not gotten to yet. Pick up in a future pass.
+
+## Batch 3 — Login & Register
+
+- **Biometric login (Face ID / Touch ID)** — skipped per explicit user
+  decision during planning. Needs the `local_auth` package added to
+  `pubspec.yaml` plus native platform config (Info.plist / AndroidManifest
+  entries); no external credentials required, but it's a distinct scoped
+  task.
+- **Social login (Google / Apple)** — skipped per explicit user decision.
+  Needs `google_sign_in` / `sign_in_with_apple` packages plus OAuth
+  credentials/configuration the user has to provide (Google Cloud console
+  app, Apple Developer capability). Cannot be done from code alone.
+- **Workshop info captured during signup** — skipped, not blocked. The app
+  already has a dedicated `/workshop/setup` route (`EditWorkshopScreen`) for
+  a workshop owner to fill in their profile after registering. Adding
+  workshop fields to the register form would create two disconnected places
+  to enter the same data, so the role selector was left as-is.
+
+## Batch 5 — Home Content Sections
+
+- **"Next Service Due" label on the vehicle hero card** — skipped.
+  `VehicleModel` has no next-service-date/mileage-interval field. Rather than
+  fabricate a due date, the label was omitted entirely.
+  Needs: a real field (e.g. `nextServiceDueDate` or a service-interval rule)
+  on `VehicleModel` + backend support.
+- **Recommended Service section** — skipped for the same reason as above:
+  no service-interval concept exists to honestly compute "due soon" from
+  mileage. The plan's own spec said "only show if data is present" — there
+  currently is no such data.
+  Needs: a service-interval field/rule on the vehicle or a maintenance
+  schedule concept from the backend.
+- **Recently Visited Workshops section** — skipped. No visit-tracking
+  mechanism exists anywhere in the app (nothing records when a user views a
+  workshop's detail page).
+  Needs: a lightweight local (SharedPreferences) or backend-tracked
+  "recently viewed workshop IDs" list, written whenever a workshop detail
+  screen opens.
+- **"Continue Your Booking" banner** — skipped. There is no concept of an
+  incomplete/draft booking anywhere in the booking-creation flow — bookings
+  are submitted as a single completed action, nothing is persisted
+  mid-flow.
+  Needs: draft-state persistence in `create_booking_screen.dart` (e.g. save
+  in-progress form state to `shared_preferences`, similar to what's planned
+  for the Add Vehicle draft-save in Batch 6) plus dashboard logic to detect
+  and surface it.
+- **Promotions & Offers / Warsha News content** — implemented, but as
+  clearly-commented **static sample data**, not real content. No
+  promotions/discounts or news/announcements backend model exists yet.
+  Needs: real API endpoints before this can show live content; the UI
+  shell is ready to receive them.
+- **Featured Workshop entrance stagger** — the 3 new sections (Promotions,
+  Featured Workshop, Warsha News) don't have the per-section
+  `EntranceFadeSlide` stagger that the rest of the dashboard uses. Skipped
+  for time; not blocked by anything.
+
+## Batch 6 — My Vehicles + Add/Edit Vehicle
+
+- **Photo upload on Add/Edit Vehicle** — skipped this round. `image_picker`
+  is already in `pubspec.yaml` and unused elsewhere, so it's not blocked —
+  just not implemented yet. Needs: an image-picker UI section on the form,
+  plus confirming whether `CreateVehicleRequestModel`/`UpdateVehicleRequestModel`
+  or the upload flow expects a multipart image upload vs. a separate
+  endpoint (not yet checked against the backend).
+- **Draft persistence on Add Vehicle** (save in-progress form state to
+  `shared_preferences`, restore on return) — skipped this round for time.
+  Not blocked by anything; can be added the same way `_prefilled`/edit-mode
+  state is already handled in `add_edit_vehicle_screen.dart`.
+- **Maintenance summary / vehicle statistics / documents / recent activity /
+  reminders sections** on My Vehicles — all skipped. Every one of these
+  needs data that doesn't exist on `VehicleModel` today (service history,
+  mileage-based intervals, insurance/registration documents, activity log).
+  Same root cause as the Batch 5 "Recommended Service" skip — no backend
+  concept to honestly render.
+
+## Batch 7 — Find a Workshop
+
+- **Map view toggle (List ↔ Map)** — skipped. `google_maps_flutter` is
+  already a dependency and unused elsewhere, so it's not blocked by a
+  missing package — just a substantial standalone feature (map rendering,
+  markers, camera controls) that didn't fit this pass. Needs: a map screen/
+  widget using the workshop lat/lng (both real fields) to place markers.
+- **"Verified" badge** — skipped. `WorkshopModel` has `isPremium` and
+  `isFeatured` (both used — Premium badge, Featured Workshop on the
+  dashboard) but no separate "verified" concept. Didn't fabricate a badge
+  for a field that doesn't exist.
+- **Recently Visited Workshops / Recent Searches sections** — skipped, same
+  root cause as the Batch 5 skip: no visit/search history tracking exists
+  anywhere in the app yet.
+- **"Recommended for your vehicle" section** (e.g. "BMW Specialists" based on
+  the user's vehicle brand) — skipped. `workshop.services` is a flat list of
+  plain strings (e.g. "Oil Change"), not structured brand-specialization
+  data, so there's nothing to honestly match against a vehicle's brand.
+- **Favorites as a separate top section/list** — implemented differently
+  than specced: instead of a dedicated "Favorites" browse section, it's a
+  toggle filter chip (❤ icon in the header) that filters the current list
+  down to favorited workshops. Simpler, still delivers the core ask
+  (surface your favorites), but isn't literally what was described.
+- **Pull-to-refresh with the tire animation** — skipped here; ties back to
+  the still-pending Batch 2 `TirePullToRefresh` wrapper.
+- **Card "preview expand before opening details"** micro-interaction —
+  skipped; tapping a card navigates straight to the detail page instead of
+  an intermediate expand animation.
+
+Implemented and backed by real data: distance (computed live via
+`Geolocator.distanceBetween` using the workshop's real lat/lng — not
+fabricated), Premium badge (`isPremium`), Open/Closed (`isOpen`), rating
+and review count. Favorite toggle and category/rating/open-now/premium/
+nearby filter chips, sort menu, searchable suggestions, "Quick Book"
+(pushes to the existing booking-creation flow with the workshop
+pre-selected), and workshops loading immediately on page open (using last
+known location silently if permission already granted, otherwise the
+default list — no cold-open permission prompt) are all fully wired.
+
+---
+
+## Not yet started (later batches, not "skipped")
+
+Batches 6–9 (My Vehicles/Add Vehicle, Find a Workshop, Profile + global
+animation pass, and the optional-extras batch: loyalty program, fuel
+widget, emergency SOS, AI insight quotes, vehicle documents, vehicle
+statistics) haven't been executed yet — they're scheduled, not dropped.
+Entries will be added here if anything inside them ends up skipped once
+implemented.

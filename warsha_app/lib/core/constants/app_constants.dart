@@ -10,6 +10,9 @@ class AppConstants {
   static const String localeKey = 'locale';
   static const String languageSelectedKey = 'language_selected';
   static const String onboardingKey = 'onboarding_completed';
+  static const String rememberedEmailKey = 'remembered_email';
+  static const String primaryVehicleIdKey = 'primary_vehicle_id';
+  static const String favoriteWorkshopIdsKey = 'favorite_workshop_ids';
   static const int connectTimeout = 15000;
   static const int receiveTimeout = 15000;
   static const double defaultNearbyRadius = 10.0;

@@ -56,7 +56,7 @@ class SEn extends S {
       'Track your car maintenance status in real time';
 
   @override
-  String get getStarted => 'Let\'s Start';
+  String get getStarted => 'Get Started';
 
   @override
   String get next => 'Next';
