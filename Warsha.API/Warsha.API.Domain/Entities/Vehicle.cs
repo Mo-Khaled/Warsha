@@ -10,7 +10,7 @@ public class Vehicle : BaseEntity
     public int Year { get; set; }
     public string PlateNumber { get; set; } = string.Empty;
     public Guid? ColorId { get; set; }
-    public Guid? TransmissionTypeId { get; set; }
+    public Guid TransmissionTypeId { get; set; }
     public int Mileage { get; set; }
     public string? ImageUrl { get; set; }
 
@@ -18,7 +18,7 @@ public class Vehicle : BaseEntity
     public VehicleBrand Brand { get; set; } = null!;
     public VehicleModel Model { get; set; } = null!;
     public VehicleColor? Color { get; set; }
-    public TransmissionType? TransmissionType { get; set; }
+    public TransmissionType TransmissionType { get; set; } = null!;
     public ICollection<VehiclePhoto> Photos { get; set; } = new List<VehiclePhoto>();
     public ICollection<MediaAsset> MediaAssets { get; set; } = new List<MediaAsset>();
     public ICollection<Booking> Bookings { get; set; } = new List<Booking>();

@@ -70,6 +70,8 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   String? _modelName;
   String? _colorId;
   String? _colorName;
+  String? _transmissionTypeId;
+  String? _transmissionTypeName;
   EgyptianPlateType _plateType = EgyptianPlateType.private;
   List<VehicleModelLookup> _models = [];
   File? _selectedImageFile;
@@ -101,6 +103,8 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
       _editingVehicle = extra;
       _colorId = extra.colorId;
       _colorName = extra.colorName;
+      _transmissionTypeId = extra.transmissionTypeId;
+      _transmissionTypeName = extra.transmissionTypeName;
       _mileageController.text = '${extra.mileage}';
     }
     _prefilled = true;
@@ -204,6 +208,19 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
                 onTap: () => _pickColor(lookupState.colors),
               ),
               const SizedBox(height: 16),
+              _PickerField(
+                label: 'Transmission',
+                value: _transmissionTypeName,
+                icon: Icons.settings_outlined,
+                enabled: lookupState.transmissionTypes.isNotEmpty,
+                placeholder: lookupState.transmissionTypes.isEmpty
+                    ? 'Loading...'
+                    : 'Select transmission',
+                onTap: lookupState.transmissionTypes.isEmpty
+                    ? null
+                    : () => _pickTransmissionType(lookupState.transmissionTypes),
+              ),
+              const SizedBox(height: 16),
               AppTextField(
                 controller: _mileageController,
                 label: 'Mileage (km)',
@@ -302,6 +319,20 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
     setState(() {
       _colorId = selected.id;
       _colorName = selected.name;
+    });
+  }
+
+  Future<void> _pickTransmissionType(List<LookupModel> transmissionTypes) async {
+    final selected = await _showSearchablePicker<LookupModel>(
+      context,
+      title: 'Select Transmission',
+      items: transmissionTypes,
+      labelOf: (t) => t.name,
+    );
+    if (selected == null) return;
+    setState(() {
+      _transmissionTypeId = selected.id;
+      _transmissionTypeName = selected.name;
     });
   }
 
@@ -406,6 +437,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
       _editingVehicle!.id,
       UpdateVehicleRequestModel(
         colorId: _colorId,
+        transmissionTypeId: _transmissionTypeId,
         mileage: int.tryParse(_mileageController.text.trim()),
       ),
       imageFile: _selectedImageFile,
@@ -416,10 +448,13 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
     if (_yearController.text.trim().isEmpty ||
         _mileageController.text.trim().isEmpty ||
         _brandId == null ||
-        _modelId == null) {
+        _modelId == null ||
+        _transmissionTypeId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please fill brand, model, year and mileage'),
+          content: Text(
+            'Please fill brand, model, year, transmission and mileage',
+          ),
           backgroundColor: Color(0xFFF59E0B),
         ),
       );
@@ -453,6 +488,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
         plateNumber: plateNumber,
         plateType: hasPlate ? _plateType.apiKey : null,
         colorId: _colorId,
+        transmissionTypeId: _transmissionTypeId!,
         mileage: int.tryParse(_mileageController.text.trim()) ?? 0,
       ),
       imageFile: _selectedImageFile,

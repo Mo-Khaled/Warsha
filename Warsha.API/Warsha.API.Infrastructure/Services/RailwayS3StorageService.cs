@@ -124,7 +124,23 @@ public class RailwayS3StorageService : IStorageService
             ForcePathStyle = forcePathStyle
         };
 
-        _client = new AmazonS3Client(credentials, config);
+        try
+        {
+            _client = new AmazonS3Client(credentials, config);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "Failed to initialize Railway S3 client. Endpoint={Endpoint}, Bucket={Bucket}, Region={Region}",
+                _endpoint,
+                _bucket,
+                region);
+            throw new InvalidOperationException(
+                "Storage client could not be initialized. Check Railway bucket endpoint, region, and credentials.",
+                ex);
+        }
+
         return (_client, _bucket, _endpoint);
     }
 

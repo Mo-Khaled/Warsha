@@ -263,15 +263,16 @@ class AppRouter {
       ),
       GoRoute(
         path: '/customer/workshops/:id',
-        pageBuilder: (_, state) => _slideFadePage(
-          state,
-          BlocProvider(
-            create: (_) =>
-                sl<WorkshopDetailCubit>()
-                  ..loadWorkshop(state.pathParameters['id']!),
-            child: const WorkshopDetailScreen(),
-          ),
-        ),
+        pageBuilder: (_, state) {
+          final id = state.pathParameters['id']!;
+          return _slideFadePage(
+            state,
+            BlocProvider(
+              create: (_) => sl<WorkshopDetailCubit>()..loadWorkshop(id),
+              child: WorkshopDetailScreen(workshopId: id),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/customer/bookings',

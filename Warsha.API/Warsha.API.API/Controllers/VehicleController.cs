@@ -63,6 +63,11 @@ public class VehicleController : ControllerBase
         if (model.BrandId != request.BrandId)
             throw new InvalidOperationException("Model does not belong to the selected brand.");
 
+        var transmissionTypeExists = await _context.TransmissionTypes
+            .AnyAsync(t => t.Id == request.TransmissionTypeId);
+        if (!transmissionTypeExists)
+            throw new InvalidOperationException("Invalid transmission type.");
+
         if (request.Year < 1900 || request.Year > DateTime.UtcNow.Year + 1)
             throw new InvalidOperationException("Invalid vehicle year.");
 
@@ -117,7 +122,15 @@ public class VehicleController : ControllerBase
             ?? throw new KeyNotFoundException("Vehicle not found.");
 
         if (request.ColorId.HasValue) vehicle.ColorId = request.ColorId;
-        if (request.TransmissionTypeId.HasValue) vehicle.TransmissionTypeId = request.TransmissionTypeId;
+        if (request.TransmissionTypeId.HasValue)
+        {
+            var transmissionTypeExists = await _context.TransmissionTypes
+                .AnyAsync(t => t.Id == request.TransmissionTypeId.Value);
+            if (!transmissionTypeExists)
+                throw new InvalidOperationException("Invalid transmission type.");
+
+            vehicle.TransmissionTypeId = request.TransmissionTypeId.Value;
+        }
         if (request.Mileage.HasValue)
         {
             if (request.Mileage.Value < 0)
@@ -196,7 +209,7 @@ public class VehicleController : ControllerBase
             ModelId = v.ModelId, ModelName = v.Model.Name,
             Year = v.Year, PlateNumber = v.PlateNumber,
             ColorId = v.ColorId, ColorName = v.Color != null ? v.Color.Name : null,
-            TransmissionTypeId = v.TransmissionTypeId, TransmissionTypeName = v.TransmissionType != null ? v.TransmissionType.Name : null,
+            TransmissionTypeId = v.TransmissionTypeId, TransmissionTypeName = v.TransmissionType.Name,
             Mileage = v.Mileage, ImageUrl = v.ImageUrl, CreatedAt = v.CreatedAt
         });
 

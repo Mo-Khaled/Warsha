@@ -63,8 +63,7 @@ public static class SeedData
         var now = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         modelBuilder.Entity<TransmissionType>().HasData(
             new TransmissionType { Id = Guid.Parse("40000000-0000-0000-0000-000000000001"), Name = "Automatic", CreatedAt = now, UpdatedAt = now },
-            new TransmissionType { Id = Guid.Parse("40000000-0000-0000-0000-000000000002"), Name = "Manual", CreatedAt = now, UpdatedAt = now },
-            new TransmissionType { Id = Guid.Parse("40000000-0000-0000-0000-000000000003"), Name = "CVT", CreatedAt = now, UpdatedAt = now }
+            new TransmissionType { Id = Guid.Parse("40000000-0000-0000-0000-000000000002"), Name = "Manual", CreatedAt = now, UpdatedAt = now }
         );
     }
 

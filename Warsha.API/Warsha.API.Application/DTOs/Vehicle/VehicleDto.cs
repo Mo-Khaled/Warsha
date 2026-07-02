@@ -12,8 +12,8 @@ public class VehicleDto
     public string PlateNumber { get; set; } = string.Empty;
     public Guid? ColorId { get; set; }
     public string? ColorName { get; set; }
-    public Guid? TransmissionTypeId { get; set; }
-    public string? TransmissionTypeName { get; set; }
+    public Guid TransmissionTypeId { get; set; }
+    public string TransmissionTypeName { get; set; } = string.Empty;
     public int Mileage { get; set; }
     public string? ImageUrl { get; set; }
     public DateTime CreatedAt { get; set; }

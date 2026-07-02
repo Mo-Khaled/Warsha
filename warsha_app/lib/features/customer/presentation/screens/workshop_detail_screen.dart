@@ -1,15 +1,73 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
+import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
-import 'package:warsha_app/core/widgets/location_link.dart';
+import 'package:warsha_app/core/widgets/rating_stars.dart';
+import 'package:warsha_app/core/widgets/skeleton_loader.dart';
+import 'package:warsha_app/features/review/data/models/review_model.dart';
+import 'package:warsha_app/features/review/data/repositories/review_repository.dart';
+import 'package:warsha_app/features/workshop/data/models/working_hours_model.dart';
+import 'package:warsha_app/features/workshop/data/models/workshop_model.dart';
+import 'package:warsha_app/features/workshop/data/repositories/workshop_repository.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/workshop_detail_cubit.dart';
+import 'package:warsha_app/injection_container.dart';
 
-class WorkshopDetailScreen extends StatelessWidget {
-  const WorkshopDetailScreen({super.key});
+class WorkshopDetailScreen extends StatefulWidget {
+  final String workshopId;
+
+  const WorkshopDetailScreen({super.key, required this.workshopId});
+
+  @override
+  State<WorkshopDetailScreen> createState() => _WorkshopDetailScreenState();
+}
+
+class _WorkshopDetailScreenState extends State<WorkshopDetailScreen> {
+  bool _isFavorite = false;
+  late final Future<List<ReviewModel>> _reviewsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFavoriteStatus();
+    _reviewsFuture = sl<ReviewRepository>()
+        .getWorkshopReviews(widget.workshopId)
+        .then((result) => result.fold((_) => const [], (reviews) => reviews));
+  }
+
+  Future<void> _loadFavoriteStatus() async {
+    final result = await sl<WorkshopRepository>().getFavoriteWorkshopIds();
+    if (!mounted) return;
+    result.fold(
+      (_) {},
+      (ids) => setState(() => _isFavorite = ids.contains(widget.workshopId)),
+    );
+  }
+
+  Future<void> _toggleFavorite() async {
+    final wasFavorite = _isFavorite;
+    setState(() => _isFavorite = !wasFavorite);
+
+    final repository = sl<WorkshopRepository>();
+    final result = wasFavorite
+        ? await repository.removeFavorite(widget.workshopId)
+        : await repository.addFavorite(widget.workshopId);
+
+    if (!mounted) return;
+    result.fold((failure) {
+      setState(() => _isFavorite = wasFavorite);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(failure.message)));
+    }, (_) {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -19,15 +77,12 @@ class WorkshopDetailScreen extends StatelessWidget {
             ? state.workshop.name
             : 'Workshop';
 
-        return DarkScaffold(
-          title: title,
-          body: _buildBody(context, state),
-        );
+        return DarkScaffold(title: title, body: _buildBody(state));
       },
     );
   }
 
-  Widget _buildBody(BuildContext context, WorkshopDetailState state) {
+  Widget _buildBody(WorkshopDetailState state) {
     if (state is WorkshopDetailLoading) return const LoadingIndicator();
     if (state is WorkshopDetailError) {
       return Center(
@@ -38,279 +93,779 @@ class WorkshopDetailScreen extends StatelessWidget {
       );
     }
     if (state is WorkshopDetailLoaded) {
-      final w = state.workshop;
-      return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      return _buildLoaded(state.workshop);
+    }
+    return const SizedBox.shrink();
+  }
+
+  Widget _buildLoaded(WorkshopModel w) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _CoverGallery(
+            photos: w.photos,
+            isPremium: w.isPremium == true,
+            isFavorite: _isFavorite,
+            onToggleFavorite: _toggleFavorite,
+          ),
+          const SizedBox(height: 20),
+          EntranceFadeSlide(child: _Header(workshop: w)),
+          const SizedBox(height: 14),
+          EntranceFadeSlide(
+            delay: const Duration(milliseconds: 60),
+            child: _QuickActions(workshop: w),
+          ),
+          if ((w.description?.trim().isNotEmpty ?? false) ||
+              (w.services?.isNotEmpty ?? false)) ...[
+            const SizedBox(height: 18),
+            EntranceFadeSlide(
+              delay: const Duration(milliseconds: 100),
+              child: _AboutServicesCard(
+                description: w.description,
+                services: w.services,
+              ),
+            ),
+          ],
+          if (w.workingHours != null && w.workingHours!.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            EntranceFadeSlide(
+              delay: const Duration(milliseconds: 180),
+              child: _SectionCard(
+                icon: Icons.schedule_rounded,
+                label: 'WORKING HOURS',
+                child: Column(
+                  children: w.workingHours!
+                      .map(
+                        (h) => _WorkingHoursRow(
+                          hours: h,
+                          isLast: w.workingHours!.last == h,
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          EntranceFadeSlide(
+            delay: const Duration(milliseconds: 220),
+            child: _SectionCard(
+              icon: Icons.star_rounded,
+              label: 'REVIEWS',
+              child: _ReviewsSection(
+                reviewsFuture: _reviewsFuture,
+                ratingAverage: w.ratingAverage,
+                reviewCount: w.reviewCount,
+              ),
+            ),
+          ),
+          const SizedBox(height: 32),
+          EntranceFadeSlide(
+            delay: const Duration(milliseconds: 260),
+            child: _BookServiceButton(workshopId: w.id),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Cover gallery ────────────────────────────────────────────────────────────
+
+class _CoverGallery extends StatefulWidget {
+  final List<String>? photos;
+  final bool isPremium;
+  final bool isFavorite;
+  final VoidCallback onToggleFavorite;
+
+  const _CoverGallery({
+    required this.photos,
+    required this.isPremium,
+    required this.isFavorite,
+    required this.onToggleFavorite,
+  });
+
+  @override
+  State<_CoverGallery> createState() => _CoverGalleryState();
+}
+
+class _CoverGalleryState extends State<_CoverGallery> {
+  final _pageController = PageController();
+  int _page = 0;
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final photos = widget.photos ?? const [];
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: SizedBox(
+        height: 200,
+        width: double.infinity,
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            // ── Cover ───────────────────────────────────────────────
-            ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: Container(
-                width: double.infinity,
-                height: 180,
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFF111827), AppColors.glowBlue],
+            if (photos.isEmpty)
+              const _CoverFallback()
+            else
+              PageView.builder(
+                controller: _pageController,
+                itemCount: photos.length,
+                onPageChanged: (i) => setState(() => _page = i),
+                itemBuilder: (_, i) => CachedNetworkImage(
+                  imageUrl: photos[i],
+                  fit: BoxFit.cover,
+                  placeholder: (_, _) => const SkeletonBox(
+                    width: double.infinity,
+                    height: 200,
+                    radius: 0,
                   ),
-                ),
-                child: const Icon(
-                  Icons.store_rounded,
-                  size: 64,
-                  color: Colors.white54,
+                  errorWidget: (_, _, _) => const _CoverFallback(),
                 ),
               ),
-            ),
-            const SizedBox(height: 20),
-            // ── Header row ──────────────────────────────────────────
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    w.name,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
+            if (photos.length > 1)
+              Positioned(
+                bottom: 12,
+                left: 0,
+                right: 0,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(
+                    photos.length,
+                    (i) => AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      width: i == _page ? 18 : 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: i == _page
+                            ? Colors.white
+                            : Colors.white.withValues(alpha: 0.4),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
                     ),
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 5,
-                  ),
+              ),
+            if (widget.isPremium)
+              const Positioned(top: 12, left: 12, child: _PremiumBadge()),
+            Positioned(
+              top: 12,
+              right: 12,
+              child: PressScale(
+                onTap: widget.onToggleFavorite,
+                scaleTo: 0.8,
+                child: Container(
+                  width: 38,
+                  height: 38,
                   decoration: BoxDecoration(
-                    color: w.isOpen
-                        ? AppColors.success.withValues(alpha: 0.13)
-                        : AppColors.error.withValues(alpha: 0.13),
-                    borderRadius: BorderRadius.circular(999),
+                    color: Colors.black.withValues(alpha: 0.45),
+                    shape: BoxShape.circle,
                   ),
-                  child: Text(
-                    w.isOpen ? 'Open' : 'Closed',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: w.isOpen ? AppColors.success : AppColors.error,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                const Icon(
-                  Icons.star_rounded,
-                  size: 16,
-                  color: Color(0xFFF59E0B),
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  '${w.ratingAverage.toStringAsFixed(1)} (${w.reviewCount} reviews)',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: Color(0xFF9CA3AF),
-                  ),
-                ),
-              ],
-            ),
-            if (w.address != null) ...[
-              const SizedBox(height: 14),
-              LocationLink(
-                address: w.address!,
-                latitude: w.latitude,
-                longitude: w.longitude,
-              ),
-            ],
-            if (w.phone != null) ...[
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.phone_outlined,
-                    size: 16,
-                    color: Color(0xFF6B7280),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    w.phone!,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF9CA3AF),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-            if (w.description != null) ...[
-              const SizedBox(height: 20),
-              GlassCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'ABOUT',
-                      style: TextStyle(
-                        color: Color(0xFF6B7280),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      w.description!,
-                      style: const TextStyle(
-                        color: Color(0xFF9CA3AF),
-                        fontSize: 14,
-                        height: 1.6,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-            if (w.services != null && w.services!.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              GlassCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'SERVICES',
-                      style: TextStyle(
-                        color: Color(0xFF6B7280),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: w.services!
-                          .map((s) => Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.glowBlue
-                                      .withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(999),
-                                  border: Border.all(
-                                    color: AppColors.glowBlue
-                                        .withValues(alpha: 0.25),
-                                  ),
-                                ),
-                                child: Text(
-                                  s,
-                                  style: const TextStyle(
-                                    color: AppColors.glowBlue,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ))
-                          .toList(),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-            if (w.workingHours != null && w.workingHours!.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              GlassCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'WORKING HOURS',
-                      style: TextStyle(
-                        color: Color(0xFF6B7280),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    ...w.workingHours!.map((h) {
-                      final isLast = w.workingHours!.last == h;
-                      return Column(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  h.dayName ?? 'Day ${h.dayOfWeek}',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  h.isClosed
-                                      ? 'Closed'
-                                      : '${h.openTime ?? ''} – ${h.closeTime ?? ''}',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: h.isClosed
-                                        ? AppColors.error
-                                        : AppColors.success,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (!isLast)
-                            Divider(
-                              height: 1,
-                              color: AppColors.darkBorder
-                                  .withValues(alpha: 0.5),
-                            ),
-                        ],
-                      );
-                    }),
-                  ],
-                ),
-              ),
-            ],
-            const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
-                onPressed: () =>
-                    context.push('/customer/bookings/create', extra: w.id),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.glowBlue,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  elevation: 0,
-                ),
-                child: const Text(
-                  'Book a Service',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                  child: Icon(
+                    widget.isFavorite
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
+                    color: widget.isFavorite ? AppColors.error : Colors.white,
+                    size: 20,
                   ),
                 ),
               ),
             ),
           ],
         ),
-      );
+      ),
+    );
+  }
+}
+
+class _CoverFallback extends StatelessWidget {
+  const _CoverFallback();
+
+  @override
+  Widget build(BuildContext context) {
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF111827), AppColors.glowBlue],
+        ),
+      ),
+      child: Icon(Icons.store_rounded, size: 64, color: Colors.white54),
+    );
+  }
+}
+
+class _PremiumBadge extends StatelessWidget {
+  const _PremiumBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppColors.glowBlue,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.verified_rounded, size: 14, color: Colors.white),
+          SizedBox(width: 4),
+          Text(
+            'Premium',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Header ───────────────────────────────────────────────────────────────────
+
+class _Header extends StatelessWidget {
+  final WorkshopModel workshop;
+
+  const _Header({required this.workshop});
+
+  @override
+  Widget build(BuildContext context) {
+    final w = workshop;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
+                w.name,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              decoration: BoxDecoration(
+                color: w.isOpen
+                    ? AppColors.success.withValues(alpha: 0.13)
+                    : AppColors.error.withValues(alpha: 0.13),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                w.isOpen ? 'Open' : 'Closed',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: w.isOpen ? AppColors.success : AppColors.error,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            RatingStars(rating: w.ratingAverage, size: 16),
+            const SizedBox(width: 6),
+            Text(
+              '${w.ratingAverage.toStringAsFixed(1)} (${w.reviewCount} reviews)',
+              style: const TextStyle(fontSize: 14, color: Color(0xFF9CA3AF)),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+// ── Quick actions (call / directions) ───────────────────────────────────────
+
+class _QuickActions extends StatelessWidget {
+  final WorkshopModel workshop;
+
+  const _QuickActions({required this.workshop});
+
+  @override
+  Widget build(BuildContext context) {
+    final hasPhone = workshop.phone != null;
+    final hasAddress = workshop.address != null;
+    if (!hasPhone && !hasAddress) return const SizedBox.shrink();
+
+    return Row(
+      children: [
+        if (hasPhone)
+          Expanded(
+            child: _QuickActionButton(
+              icon: Icons.call_rounded,
+              label: 'Call',
+              onTap: () => _callPhone(workshop.phone!),
+            ),
+          ),
+        if (hasPhone && hasAddress) const SizedBox(width: 12),
+        if (hasAddress)
+          Expanded(
+            child: _QuickActionButton(
+              icon: Icons.directions_rounded,
+              label: 'Directions',
+              onTap: () => _openDirections(workshop),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _callPhone(String phone) async {
+    final uri = Uri(scheme: 'tel', path: phone);
+    if (await canLaunchUrl(uri)) await launchUrl(uri);
+  }
+
+  Future<void> _openDirections(WorkshopModel w) async {
+    final uri = w.latitude != null && w.longitude != null
+        ? Uri.parse(
+            'https://www.google.com/maps/search/?api=1&query=${w.latitude},${w.longitude}',
+          )
+        : Uri.parse(
+            'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(w.address!)}',
+          );
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
-    return const SizedBox.shrink();
+  }
+}
+
+class _QuickActionButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _QuickActionButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return PressScale(
+      onTap: onTap,
+      scaleTo: 0.96,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 13),
+        decoration: BoxDecoration(
+          color: AppColors.darkCard.withValues(alpha: 0.72),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.darkBorder),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 18, color: AppColors.glowBlue),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Shared section card ─────────────────────────────────────────────────────
+
+class _SectionCard extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Widget child;
+
+  const _SectionCard({
+    required this.icon,
+    required this.label,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _SectionLabel(icon: icon, label: label),
+          const SizedBox(height: 12),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  final IconData icon;
+  final String label;
+
+  const _SectionLabel({required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 14, color: AppColors.glowBlue),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: const TextStyle(
+            color: Color(0xFF6B7280),
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.0,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Merged about + services card ────────────────────────────────────────────
+
+class _AboutServicesCard extends StatelessWidget {
+  final String? description;
+  final List<String>? services;
+
+  const _AboutServicesCard({required this.description, required this.services});
+
+  @override
+  Widget build(BuildContext context) {
+    final hasDescription = description?.trim().isNotEmpty ?? false;
+    final hasServices = services?.isNotEmpty ?? false;
+
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (hasDescription) ...[
+            const _SectionLabel(icon: Icons.info_outline_rounded, label: 'ABOUT'),
+            const SizedBox(height: 10),
+            Text(
+              description!,
+              style: const TextStyle(
+                color: Color(0xFF9CA3AF),
+                fontSize: 14,
+                height: 1.6,
+              ),
+            ),
+          ],
+          if (hasDescription && hasServices) ...[
+            const SizedBox(height: 18),
+            Divider(height: 1, color: AppColors.darkBorder.withValues(alpha: 0.5)),
+            const SizedBox(height: 18),
+          ],
+          if (hasServices) ...[
+            const _SectionLabel(icon: Icons.build_rounded, label: 'SERVICES'),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: services!.map((s) => _ServiceChip(label: s)).toList(),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ServiceChip extends StatelessWidget {
+  final String label;
+
+  const _ServiceChip({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.glowBlue.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppColors.glowBlue.withValues(alpha: 0.25)),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: AppColors.glowBlue,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+// ── Working hours ────────────────────────────────────────────────────────────
+
+class _WorkingHoursRow extends StatelessWidget {
+  final WorkingHoursModel hours;
+  final bool isLast;
+
+  const _WorkingHoursRow({required this.hours, required this.isLast});
+
+  // Backend stores DayOfWeek using .NET's System.DayOfWeek (Sunday = 0),
+  // while Dart's DateTime.weekday uses Monday = 1..Sunday = 7.
+  bool get _isToday => hours.dayOfWeek == DateTime.now().weekday % 7;
+
+  @override
+  Widget build(BuildContext context) {
+    final today = _isToday;
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          margin: const EdgeInsets.symmetric(vertical: 2),
+          decoration: BoxDecoration(
+            color: today
+                ? AppColors.glowBlue.withValues(alpha: 0.1)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.schedule_rounded,
+                    size: 15,
+                    color: today ? AppColors.glowBlue : const Color(0xFF6B7280),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    hours.dayName ?? 'Day ${hours.dayOfWeek}',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: today ? FontWeight.w700 : FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
+              Text(
+                hours.isClosed
+                    ? 'Closed'
+                    : '${hours.openTime ?? ''} – ${hours.closeTime ?? ''}',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: hours.isClosed ? AppColors.error : AppColors.success,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (!isLast)
+          Divider(height: 1, color: AppColors.darkBorder.withValues(alpha: 0.5)),
+      ],
+    );
+  }
+}
+
+// ── Reviews ──────────────────────────────────────────────────────────────────
+
+class _ReviewsSection extends StatelessWidget {
+  final Future<List<ReviewModel>> reviewsFuture;
+  final double ratingAverage;
+  final int reviewCount;
+
+  const _ReviewsSection({
+    required this.reviewsFuture,
+    required this.ratingAverage,
+    required this.reviewCount,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<ReviewModel>>(
+      future: reviewsFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Column(
+            children: [
+              SkeletonBox(width: double.infinity, height: 56),
+              SizedBox(height: 8),
+              SkeletonBox(width: double.infinity, height: 56),
+            ],
+          );
+        }
+
+        final reviews = snapshot.data ?? const [];
+        if (reviews.isEmpty) {
+          return const Text(
+            'No reviews yet. Be the first to book and review this workshop.',
+            style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 13),
+          );
+        }
+
+        final shown = reviews.take(3).toList();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final review in shown) ...[
+              _ReviewTile(review: review),
+              if (review != shown.last) const SizedBox(height: 14),
+            ],
+            if (reviewCount > shown.length) ...[
+              const SizedBox(height: 10),
+              Text(
+                'and ${reviewCount - shown.length} more review${reviewCount - shown.length == 1 ? '' : 's'}',
+                style: const TextStyle(
+                  color: Color(0xFF6B7280),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ReviewTile extends StatelessWidget {
+  final ReviewModel review;
+
+  const _ReviewTile({required this.review});
+
+  @override
+  Widget build(BuildContext context) {
+    final name = review.customerName?.trim().isNotEmpty == true
+        ? review.customerName!
+        : 'Customer';
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CircleAvatar(
+          radius: 16,
+          backgroundColor: AppColors.glowBlue.withValues(alpha: 0.15),
+          child: Text(
+            name.characters.first.toUpperCase(),
+            style: const TextStyle(
+              color: AppColors.glowBlue,
+              fontWeight: FontWeight.w800,
+              fontSize: 13,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    DateFormat('MMM d').format(review.createdAt),
+                    style: const TextStyle(
+                      color: Color(0xFF6B7280),
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              RatingStars(rating: review.rating.toDouble(), size: 13),
+              if (review.comment != null && review.comment!.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  review.comment!,
+                  style: const TextStyle(
+                    color: Color(0xFF9CA3AF),
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Book service button ─────────────────────────────────────────────────────
+
+class _BookServiceButton extends StatelessWidget {
+  final String workshopId;
+
+  const _BookServiceButton({required this.workshopId});
+
+  @override
+  Widget build(BuildContext context) {
+    return PressScale(
+      onTap: () =>
+          context.push('/customer/bookings/create', extra: workshopId),
+      scaleTo: 0.97,
+      child: Container(
+        width: double.infinity,
+        height: 52,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.glowBlue,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.glowBlue.withValues(alpha: 0.35),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        child: const Text(
+          'Book a Service',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+          ),
+        ),
+      ),
+    );
   }
 }

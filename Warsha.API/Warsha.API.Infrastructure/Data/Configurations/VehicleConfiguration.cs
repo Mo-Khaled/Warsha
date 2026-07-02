@@ -38,6 +38,6 @@ public class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
         builder.HasOne(v => v.TransmissionType)
             .WithMany()
             .HasForeignKey(v => v.TransmissionTypeId)
-            .OnDelete(DeleteBehavior.SetNull);
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
