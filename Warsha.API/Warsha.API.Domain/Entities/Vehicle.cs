@@ -20,6 +20,7 @@ public class Vehicle : BaseEntity
     public VehicleColor? Color { get; set; }
     public TransmissionType? TransmissionType { get; set; }
     public ICollection<VehiclePhoto> Photos { get; set; } = new List<VehiclePhoto>();
+    public ICollection<MediaAsset> MediaAssets { get; set; } = new List<MediaAsset>();
     public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
     public ICollection<Reminder> Reminders { get; set; } = new List<Reminder>();
     public ICollection<AiConversation> AiConversations { get; set; } = new List<AiConversation>();

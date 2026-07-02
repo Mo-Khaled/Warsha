@@ -465,6 +465,78 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.ToTable("job_photos", (string)null);
                 });
 
+            modelBuilder.Entity("Warsha.API.Domain.Entities.MediaAsset", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessToken")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<long>("ByteSize")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid>("RelatedEntityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RelatedEntityType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(700)
+                        .HasColumnType("character varying(700)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("VehicleId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccessToken")
+                        .IsUnique();
+
+                    b.HasIndex("StorageKey")
+                        .IsUnique();
+
+                    b.HasIndex("OwnerId", "RelatedEntityType", "RelatedEntityId");
+
+                    b.HasIndex("VehicleId", "Purpose", "IsPrimary");
+
+                    b.ToTable("media_assets", (string)null);
+                });
+
             modelBuilder.Entity("Warsha.API.Domain.Entities.Language", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3646,6 +3718,24 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Navigation("Job");
                 });
 
+            modelBuilder.Entity("Warsha.API.Domain.Entities.MediaAsset", b =>
+                {
+                    b.HasOne("Warsha.API.Domain.Entities.User", "Owner")
+                        .WithMany("MediaAssets")
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Warsha.API.Domain.Entities.Vehicle", "Vehicle")
+                        .WithMany("MediaAssets")
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Owner");
+
+                    b.Navigation("Vehicle");
+                });
+
             modelBuilder.Entity("Warsha.API.Domain.Entities.Notification", b =>
                 {
                     b.HasOne("Warsha.API.Domain.Entities.User", "User")
@@ -4010,6 +4100,8 @@ namespace Warsha.API.Infrastructure.Data.Migrations
 
                     b.Navigation("Bookings");
 
+                    b.Navigation("MediaAssets");
+
                     b.Navigation("Notifications");
 
                     b.Navigation("PaymentMethods");
@@ -4037,6 +4129,8 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Navigation("AiConversations");
 
                     b.Navigation("Bookings");
+
+                    b.Navigation("MediaAssets");
 
                     b.Navigation("Photos");
 

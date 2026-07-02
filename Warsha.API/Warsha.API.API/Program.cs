@@ -183,6 +183,7 @@ builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddScoped<IStorageService, RailwayS3StorageService>();
 builder.Services.AddScoped<Warsha.API.Infrastructure.Services.IAuditService, Warsha.API.Infrastructure.Services.AuditService>();
 
 // Payment & Subscription

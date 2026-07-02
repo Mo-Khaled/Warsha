@@ -29,6 +29,7 @@ public class WarshaDbContext : DbContext
 
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
     public DbSet<VehiclePhoto> VehiclePhotos => Set<VehiclePhoto>();
+    public DbSet<MediaAsset> MediaAssets => Set<MediaAsset>();
 
     public DbSet<Workshop> Workshops => Set<Workshop>();
     public DbSet<WorkshopPhoto> WorkshopPhotos => Set<WorkshopPhoto>();

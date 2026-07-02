@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:warsha_app/features/vehicle/data/models/create_vehicle_request_model.dart';
@@ -33,27 +35,50 @@ class VehicleFormCubit extends Cubit<VehicleFormState> {
   final VehicleRepository _vehicleRepository;
 
   VehicleFormCubit({required VehicleRepository vehicleRepository})
-      : _vehicleRepository = vehicleRepository,
-        super(VehicleFormInitial());
+    : _vehicleRepository = vehicleRepository,
+      super(VehicleFormInitial());
 
-  Future<void> createVehicle(CreateVehicleRequestModel request) async {
+  Future<void> createVehicle(
+    CreateVehicleRequestModel request, {
+    File? imageFile,
+  }) async {
     emit(VehicleFormSubmitting());
     final result = await _vehicleRepository.createVehicle(request);
-    result.fold(
-      (failure) => emit(VehicleFormError(failure.message)),
-      (vehicle) => emit(VehicleFormSuccess(vehicle)),
+    await result.fold(
+      (failure) async => emit(VehicleFormError(failure.message)),
+      (vehicle) async => _uploadPhotoOrComplete(vehicle, imageFile),
     );
   }
 
   Future<void> updateVehicle(
     String id,
-    UpdateVehicleRequestModel request,
-  ) async {
+    UpdateVehicleRequestModel request, {
+    File? imageFile,
+  }) async {
     emit(VehicleFormSubmitting());
     final result = await _vehicleRepository.updateVehicle(id, request);
-    result.fold(
+    await result.fold(
+      (failure) async => emit(VehicleFormError(failure.message)),
+      (vehicle) async => _uploadPhotoOrComplete(vehicle, imageFile),
+    );
+  }
+
+  Future<void> _uploadPhotoOrComplete(
+    VehicleModel vehicle,
+    File? imageFile,
+  ) async {
+    if (imageFile == null) {
+      emit(VehicleFormSuccess(vehicle));
+      return;
+    }
+
+    final uploadResult = await _vehicleRepository.uploadPhoto(
+      vehicle.id,
+      imageFile,
+    );
+    uploadResult.fold(
       (failure) => emit(VehicleFormError(failure.message)),
-      (vehicle) => emit(VehicleFormSuccess(vehicle)),
+      (updatedVehicle) => emit(VehicleFormSuccess(updatedVehicle)),
     );
   }
 }

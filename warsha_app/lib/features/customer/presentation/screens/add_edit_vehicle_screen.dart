@@ -1,8 +1,12 @@
+import 'dart:io';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
@@ -58,6 +62,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   final _mileageController = TextEditingController();
   final _plateLettersController = TextEditingController();
   final _plateNumbersController = TextEditingController();
+  final _imagePicker = ImagePicker();
 
   String? _brandId;
   String? _brandName;
@@ -67,6 +72,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   String? _colorName;
   EgyptianPlateType _plateType = EgyptianPlateType.private;
   List<VehicleModelLookup> _models = [];
+  File? _selectedImageFile;
 
   // Show plate errors only after user has touched a plate field
   bool _plateTouched = false;
@@ -123,9 +129,10 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
     return BlocListener<VehicleFormCubit, VehicleFormState>(
       listener: (context, state) {
         if (state is VehicleFormSuccess) {
+          final router = GoRouter.of(context);
           setState(() => _saveSucceeded = true);
           Future.delayed(const Duration(milliseconds: 650), () {
-            if (mounted) context.pop();
+            if (mounted) router.pop();
           });
         } else if (state is VehicleFormError) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -151,7 +158,17 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
               if (_isEditMode) ...[
                 _ImmutableVehicleSummary(vehicle: _editingVehicle!),
                 const SizedBox(height: 20),
-              ] else ...[
+              ],
+              _VehiclePhotoPicker(
+                selectedImageFile: _selectedImageFile,
+                currentImageUrl: _editingVehicle?.imageUrl,
+                onPick: _pickVehiclePhoto,
+                onClear: _selectedImageFile == null
+                    ? null
+                    : () => setState(() => _selectedImageFile = null),
+              ),
+              const SizedBox(height: 20),
+              if (!_isEditMode) ...[
                 _PickerField(
                   label: 'Brand',
                   value: _brandName,
@@ -290,7 +307,10 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
 
   Future<void> _pickYear() async {
     final currentYear = DateTime.now().year;
-    final years = List.generate(currentYear + 1 - 1970 + 1, (i) => currentYear + 1 - i);
+    final years = List.generate(
+      currentYear + 1 - 1970 + 1,
+      (i) => currentYear + 1 - i,
+    );
     final selectedYear = int.tryParse(_yearController.text);
     var initialIndex = selectedYear == null ? 1 : years.indexOf(selectedYear);
     if (initialIndex < 0) initialIndex = 1;
@@ -323,20 +343,23 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
                 ),
                 Expanded(
                   child: CupertinoPicker(
-                    scrollController:
-                        FixedExtentScrollController(initialItem: initialIndex),
+                    scrollController: FixedExtentScrollController(
+                      initialItem: initialIndex,
+                    ),
                     itemExtent: 40,
                     onSelectedItemChanged: (i) => tempIndex = i,
                     children: years
-                        .map((y) => Center(
-                              child: Text(
-                                '$y',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 18,
-                                ),
+                        .map(
+                          (y) => Center(
+                            child: Text(
+                              '$y',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
                               ),
-                            ))
+                            ),
+                          ),
+                        )
                         .toList(),
                   ),
                 ),
@@ -347,6 +370,17 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
       },
     );
     if (picked != null) setState(() => _yearController.text = '$picked');
+  }
+
+  Future<void> _pickVehiclePhoto() async {
+    final picked = await _imagePicker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 82,
+      maxWidth: 1600,
+    );
+    if (picked == null || !mounted) return;
+
+    setState(() => _selectedImageFile = File(picked.path));
   }
 
   void _onSave() {
@@ -369,12 +403,13 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
     }
 
     context.read<VehicleFormCubit>().updateVehicle(
-          _editingVehicle!.id,
-          UpdateVehicleRequestModel(
-            colorId: _colorId,
-            mileage: int.tryParse(_mileageController.text.trim()),
-          ),
-        );
+      _editingVehicle!.id,
+      UpdateVehicleRequestModel(
+        colorId: _colorId,
+        mileage: int.tryParse(_mileageController.text.trim()),
+      ),
+      imageFile: _selectedImageFile,
+    );
   }
 
   void _onSaveCreate() {
@@ -411,22 +446,186 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
     final plateNumber = hasPlate ? '${l.trim()} ${n.trim()}'.trim() : null;
 
     context.read<VehicleFormCubit>().createVehicle(
-          CreateVehicleRequestModel(
-            brandId: _brandId!,
-            modelId: _modelId!,
-            year: int.tryParse(_yearController.text.trim()) ?? 0,
-            plateNumber: plateNumber,
-            plateType: hasPlate ? _plateType.apiKey : null,
-            colorId: _colorId,
-            mileage: int.tryParse(_mileageController.text.trim()) ?? 0,
-          ),
-        );
+      CreateVehicleRequestModel(
+        brandId: _brandId!,
+        modelId: _modelId!,
+        year: int.tryParse(_yearController.text.trim()) ?? 0,
+        plateNumber: plateNumber,
+        plateType: hasPlate ? _plateType.apiKey : null,
+        colorId: _colorId,
+        mileage: int.tryParse(_mileageController.text.trim()) ?? 0,
+      ),
+      imageFile: _selectedImageFile,
+    );
   }
 }
 
 // ── Tappable field that opens a picker (searchable list or year wheel) ─────
 
 // ── Gradient/glow save button with a brief success checkmark ───────────────
+
+class _VehiclePhotoPicker extends StatelessWidget {
+  final File? selectedImageFile;
+  final String? currentImageUrl;
+  final VoidCallback onPick;
+  final VoidCallback? onClear;
+
+  const _VehiclePhotoPicker({
+    required this.selectedImageFile,
+    required this.currentImageUrl,
+    required this.onPick,
+    required this.onClear,
+  });
+
+  bool get _hasPhoto =>
+      selectedImageFile != null ||
+      (currentImageUrl != null && currentImageUrl!.isNotEmpty);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.darkCard,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.darkBorder),
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(width: 84, height: 84, child: _buildPreview()),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Vehicle photo',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'JPEG, PNG or WebP up to 5 MB',
+                  style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 12),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _PhotoActionButton(
+                      icon: Icons.photo_library_outlined,
+                      label: _hasPhoto ? 'Change' : 'Add photo',
+                      onTap: onPick,
+                    ),
+                    if (selectedImageFile != null)
+                      _PhotoActionButton(
+                        icon: Icons.close_rounded,
+                        label: 'Remove',
+                        onTap: onClear,
+                        isDestructive: true,
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPreview() {
+    if (selectedImageFile != null) {
+      return Image.file(selectedImageFile!, fit: BoxFit.cover);
+    }
+
+    if (currentImageUrl != null && currentImageUrl!.isNotEmpty) {
+      return CachedNetworkImage(
+        imageUrl: currentImageUrl!,
+        fit: BoxFit.cover,
+        placeholder: (_, _) => const _PhotoPlaceholder(isLoading: true),
+        errorWidget: (_, _, _) => const _PhotoPlaceholder(),
+      );
+    }
+
+    return const _PhotoPlaceholder();
+  }
+}
+
+class _PhotoPlaceholder extends StatelessWidget {
+  final bool isLoading;
+
+  const _PhotoPlaceholder({this.isLoading = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: const Color(0xFF111827),
+      alignment: Alignment.center,
+      child: isLoading
+          ? const TireLoadingIndicator(size: 24)
+          : const Icon(
+              Icons.directions_car_filled_outlined,
+              color: Color(0xFF6B7280),
+              size: 30,
+            ),
+    );
+  }
+}
+
+class _PhotoActionButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final bool isDestructive;
+
+  const _PhotoActionButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.isDestructive = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isDestructive ? AppColors.error : AppColors.glowBlue;
+    return PressScale(
+      onTap: onTap,
+      scaleTo: 0.97,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withValues(alpha: 0.28)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 17, color: color),
+            const SizedBox(width: 7),
+            Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class _GlowSaveButton extends StatelessWidget {
   final String text;
@@ -476,20 +675,20 @@ class _GlowSaveButton extends StatelessWidget {
                   size: 26,
                 )
               : isLoading
-                  ? const TireLoadingIndicator(
-                      key: ValueKey('loading'),
-                      size: 22,
-                      color: Colors.white,
-                    )
-                  : Text(
-                      text,
-                      key: const ValueKey('label'),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+              ? const TireLoadingIndicator(
+                  key: ValueKey('loading'),
+                  size: 22,
+                  color: Colors.white,
+                )
+              : Text(
+                  text,
+                  key: const ValueKey('label'),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
         ),
       ),
     );
@@ -532,7 +731,9 @@ class _PickerField extends StatelessWidget {
             Icon(
               icon,
               size: 20,
-              color: enabled ? const Color(0xFF9CA3AF) : const Color(0xFF4B5563),
+              color: enabled
+                  ? const Color(0xFF9CA3AF)
+                  : const Color(0xFF4B5563),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -563,7 +764,9 @@ class _PickerField extends StatelessWidget {
             ),
             Icon(
               Icons.chevron_right_rounded,
-              color: enabled ? const Color(0xFF6B7280) : const Color(0xFF4B5563),
+              color: enabled
+                  ? const Color(0xFF6B7280)
+                  : const Color(0xFF4B5563),
             ),
           ],
         ),
@@ -587,11 +790,8 @@ Future<T?> _showSearchablePicker<T>(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
-    builder: (context) => _SearchablePickerSheet<T>(
-      title: title,
-      items: items,
-      labelOf: labelOf,
-    ),
+    builder: (context) =>
+        _SearchablePickerSheet<T>(title: title, items: items, labelOf: labelOf),
   );
 }
 
@@ -611,8 +811,7 @@ class _SearchablePickerSheet<T> extends StatefulWidget {
       _SearchablePickerSheetState<T>();
 }
 
-class _SearchablePickerSheetState<T>
-    extends State<_SearchablePickerSheet<T>> {
+class _SearchablePickerSheetState<T> extends State<_SearchablePickerSheet<T>> {
   String _query = '';
 
   List<T> get _filtered {
@@ -734,7 +933,8 @@ class _ImmutableVehicleSummary extends StatelessWidget {
             ),
           ),
           const Tooltip(
-            message: "Brand, model, year and plate can't be changed "
+            message:
+                "Brand, model, year and plate can't be changed "
                 'after a vehicle is added.',
             child: Icon(
               Icons.lock_outline_rounded,
@@ -793,7 +993,9 @@ class _DarkDropdownMenu<T> extends StatelessWidget {
         ),
         disabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.darkBorder.withValues(alpha: 0.4)),
+          borderSide: BorderSide(
+            color: AppColors.darkBorder.withValues(alpha: 0.4),
+          ),
         ),
       ),
       textStyle: const TextStyle(color: Colors.white, fontSize: 15),
@@ -1055,8 +1257,11 @@ class _PlateError extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_outline_rounded,
-              color: AppColors.error, size: 16),
+          const Icon(
+            Icons.error_outline_rounded,
+            color: AppColors.error,
+            size: 16,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -1077,8 +1282,11 @@ class _PlateValid extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Row(
       children: [
-        Icon(Icons.check_circle_outline_rounded,
-            color: AppColors.success, size: 15),
+        Icon(
+          Icons.check_circle_outline_rounded,
+          color: AppColors.success,
+          size: 15,
+        ),
         SizedBox(width: 6),
         Text(
           'Valid plate format',
