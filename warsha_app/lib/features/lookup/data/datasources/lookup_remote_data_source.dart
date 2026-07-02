@@ -5,7 +5,6 @@ import 'package:warsha_app/core/network/dio_client.dart';
 abstract class LookupRemoteDataSource {
   Future<List<LookupModel>> getBrands();
   Future<List<VehicleModelLookup>> getModels(String brandId);
-  Future<List<LookupModel>> getFuelTypes();
   Future<List<LookupModel>> getTransmissionTypes();
   Future<List<LookupModel>> getColors();
   Future<List<LookupModel>> getServiceCategories();
@@ -33,14 +32,6 @@ class LookupRemoteDataSourceImpl implements LookupRemoteDataSource {
         await _dioClient.dio.get(ApiConstants.brandModels(brandId));
     return (response.data as List)
         .map((e) => VehicleModelLookup.fromJson(e as Map<String, dynamic>))
-        .toList();
-  }
-
-  @override
-  Future<List<LookupModel>> getFuelTypes() async {
-    final response = await _dioClient.dio.get(ApiConstants.fuelTypes);
-    return (response.data as List)
-        .map((e) => LookupModel.fromJson(e as Map<String, dynamic>))
         .toList();
   }
 

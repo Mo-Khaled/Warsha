@@ -16,10 +16,8 @@ import 'package:warsha_app/features/vehicle/data/models/update_vehicle_request_m
 import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_form_cubit.dart';
 
-// Valid Arabic letters used on Egyptian license plates
-const _validPlateLetters = 'أبجدرسصطعفقلمنهوي';
-// Regex: Arabic plate letters and spaces
-final _letterInputRegex = RegExp(r'[\sأبجدرسصطعفقلمنهوي]');
+// Regex: any Arabic letter and spaces (Arabic Unicode block, U+0621–U+064A)
+final _letterInputRegex = RegExp(r'[\sء-ي]');
 // Regex: Western + Eastern Arabic digits and spaces
 final _digitInputRegex = RegExp(r'[\s\d٠١٢٣٤٥٦٧٨٩]');
 
@@ -31,7 +29,7 @@ String? _validatePlate(String letters, String numbers) {
 
   if (l.isEmpty && n.isEmpty) return null;
 
-  if (l.isEmpty) return 'Enter the Arabic letters for the plate (e.g. سجط)';
+  if (l.isEmpty) return 'Enter at least 1 Arabic letter for the plate';
   if (n.isEmpty) return 'Enter the plate number digits (e.g. 2594)';
 
   if (l.length > 3) {
@@ -39,13 +37,6 @@ String? _validatePlate(String letters, String numbers) {
   }
   if (n.length > 4) {
     return 'Too many digits — max 4\n(e.g. 2594 or ٢٥٩٤)';
-  }
-
-  for (final char in l.characters) {
-    if (!_validPlateLetters.contains(char)) {
-      return 'Invalid letter "$char"\n'
-          'Use only: أ ب ج د ر س ص ط ع ف ق ل م ن هـ و ي';
-    }
   }
 
   if (!RegExp(r'^[\d٠١٢٣٤٥٦٧٨٩]+$').hasMatch(n)) {
@@ -73,7 +64,6 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   String? _modelId;
   String? _modelName;
   String? _colorId;
-  String? _fuelTypeId;
   EgyptianPlateType _plateType = EgyptianPlateType.private;
   List<VehicleModelLookup> _models = [];
 
@@ -103,7 +93,6 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
     if (extra is VehicleModel) {
       _editingVehicle = extra;
       _colorId = extra.colorId;
-      _fuelTypeId = extra.fuelTypeId;
       _mileageController.text = '${extra.mileage}';
     }
     _prefilled = true;
@@ -196,15 +185,6 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
                     .toList(),
                 initialValue: _colorId,
                 onSelected: (id) => setState(() => _colorId = id),
-              ),
-              const SizedBox(height: 16),
-              _DarkDropdownMenu<String>(
-                label: 'Fuel Type',
-                items: lookupState.fuelTypes
-                    .map((e) => DropdownMenuEntry(value: e.id, label: e.name))
-                    .toList(),
-                initialValue: _fuelTypeId,
-                onSelected: (id) => setState(() => _fuelTypeId = id),
               ),
               const SizedBox(height: 16),
               AppTextField(
@@ -378,7 +358,6 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
           _editingVehicle!.id,
           UpdateVehicleRequestModel(
             colorId: _colorId,
-            fuelTypeId: _fuelTypeId,
             mileage: int.tryParse(_mileageController.text.trim()),
           ),
         );
@@ -425,7 +404,6 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
             plateNumber: plateNumber,
             plateType: hasPlate ? _plateType.apiKey : null,
             colorId: _colorId,
-            fuelTypeId: _fuelTypeId,
             mileage: int.tryParse(_mileageController.text.trim()) ?? 0,
           ),
         );
@@ -885,6 +863,7 @@ class _PlateSection extends StatelessWidget {
                 hintLine2: 'Numbers',
                 inputFormatters: [
                   FilteringTextInputFormatter.allow(_digitInputRegex),
+                  _ArabicIndicDigitsFormatter(),
                   _MaxPlateCharsFormatter(maxChars: 4),
                 ],
                 hasError: hasError && numbers.isEmpty,
@@ -943,6 +922,26 @@ class _PlateSection extends StatelessWidget {
         ],
       ],
     );
+  }
+}
+
+// Converts any ASCII digit (0-9) the user types to its Arabic-Indic
+// equivalent (٠-٩), so the plate number field — and therefore the plate
+// preview and the saved value — always display Arabic-Indic digits
+// regardless of which digit system was typed with.
+class _ArabicIndicDigitsFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final normalized = newValue.text.replaceAllMapped(
+      RegExp(r'[0-9]'),
+      (m) => String.fromCharCode(m[0]!.codeUnitAt(0) - 0x30 + 0x0660),
+    );
+    return normalized == newValue.text
+        ? newValue
+        : newValue.copyWith(text: normalized);
   }
 }
 

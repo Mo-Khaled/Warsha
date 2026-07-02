@@ -23,7 +23,6 @@ public static class SeedData
     {
         SeedRoles(modelBuilder);
         SeedLanguages(modelBuilder);
-        SeedFuelTypes(modelBuilder);
         SeedTransmissionTypes(modelBuilder);
         SeedVehicleColors(modelBuilder);
         SeedReminderTypes(modelBuilder);
@@ -56,20 +55,6 @@ public static class SeedData
         modelBuilder.Entity<Language>().HasData(
             new Language { Id = ArabicLangId, Name = "Arabic", Code = "ar", CreatedAt = now, UpdatedAt = now },
             new Language { Id = EnglishLangId, Name = "English", Code = "en", CreatedAt = now, UpdatedAt = now }
-        );
-    }
-
-    private static void SeedFuelTypes(ModelBuilder modelBuilder)
-    {
-        var now = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        var fuelTypes = new[] { "Petrol 80", "Petrol 92", "Petrol 95", "Diesel", "Hybrid", "Electric" };
-        var counter = 1;
-        modelBuilder.Entity<FuelType>().HasData(
-            fuelTypes.Select(f => new FuelType
-            {
-                Id = Guid.Parse($"30000000-0000-0000-0000-{counter++:D12}"),
-                Name = f, CreatedAt = now, UpdatedAt = now
-            }).ToArray()
         );
     }
 
@@ -315,7 +300,6 @@ public static class SeedData
                 ModelId = Guid.Parse("71000000-0000-0000-0000-000000000001"), // Corolla
                 Year = 2022, PlateNumber = "ABC 1234",
                 ColorId = Guid.Parse("50000000-0000-0000-0000-000000000001"), // White
-                FuelTypeId = Guid.Parse("30000000-0000-0000-0000-000000000002"), // Petrol 92
                 TransmissionTypeId = Guid.Parse("40000000-0000-0000-0000-000000000001"), // Automatic
                 Mileage = 35000, CreatedAt = now, UpdatedAt = now
             },
@@ -326,7 +310,6 @@ public static class SeedData
                 ModelId = Guid.Parse("71000000-0000-0000-0000-000000000007"), // Elantra
                 Year = 2021, PlateNumber = "DEF 5678",
                 ColorId = Guid.Parse("50000000-0000-0000-0000-000000000003"), // Silver
-                FuelTypeId = Guid.Parse("30000000-0000-0000-0000-000000000002"), // Petrol 92
                 TransmissionTypeId = Guid.Parse("40000000-0000-0000-0000-000000000001"), // Automatic
                 Mileage = 48000, CreatedAt = now, UpdatedAt = now
             },
@@ -337,7 +320,6 @@ public static class SeedData
                 ModelId = Guid.Parse("71000000-0000-0000-0000-000000000013"), // Sportage
                 Year = 2023, PlateNumber = "GHI 9012",
                 ColorId = Guid.Parse("50000000-0000-0000-0000-000000000002"), // Black
-                FuelTypeId = Guid.Parse("30000000-0000-0000-0000-000000000003"), // Petrol 95
                 TransmissionTypeId = Guid.Parse("40000000-0000-0000-0000-000000000001"), // Automatic
                 Mileage = 18000, CreatedAt = now, UpdatedAt = now
             }

@@ -123,47 +123,6 @@ public class AdminLookupController : ControllerBase
         return NoContent();
     }
 
-    // Fuel Types
-
-    [HttpPost("fuel-types")]
-    public async Task<IActionResult> CreateFuelType([FromBody] LookupRequest request)
-    {
-        if (await _context.FuelTypes.AnyAsync(f => f.Name == request.Name))
-            throw new InvalidOperationException("Fuel type already exists.");
-
-        var fuelType = new FuelType { Name = request.Name };
-        _context.FuelTypes.Add(fuelType);
-        await _context.SaveChangesAsync();
-        await _cache.RemoveByPrefixAsync("lookup:");
-        return Ok(new { fuelType.Id, fuelType.Name });
-    }
-
-    [HttpPut("fuel-types/{id}")]
-    public async Task<IActionResult> UpdateFuelType(Guid id, [FromBody] LookupRequest request)
-    {
-        var fuelType = await _context.FuelTypes.FindAsync(id)
-            ?? throw new KeyNotFoundException("Fuel type not found.");
-        fuelType.Name = request.Name;
-        await _context.SaveChangesAsync();
-        await _cache.RemoveByPrefixAsync("lookup:");
-        return NoContent();
-    }
-
-    [HttpDelete("fuel-types/{id}")]
-    public async Task<IActionResult> DeleteFuelType(Guid id)
-    {
-        var fuelType = await _context.FuelTypes.FindAsync(id)
-            ?? throw new KeyNotFoundException("Fuel type not found.");
-
-        if (await _context.Vehicles.IgnoreQueryFilters().AnyAsync(v => v.FuelTypeId == id))
-            throw new InvalidOperationException("Cannot delete fuel type with existing vehicles.");
-
-        _context.FuelTypes.Remove(fuelType);
-        await _context.SaveChangesAsync();
-        await _cache.RemoveByPrefixAsync("lookup:");
-        return NoContent();
-    }
-
     // Transmission Types
 
     [HttpPost("transmission-types")]

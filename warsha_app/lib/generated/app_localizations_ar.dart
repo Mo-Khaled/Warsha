@@ -96,9 +96,6 @@ class SAr extends S {
   String get color => 'اللون';
 
   @override
-  String get fuelType => 'نوع الوقود';
-
-  @override
   String get transmissionType => 'ناقل الحركة';
 
   @override

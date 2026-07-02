@@ -271,12 +271,6 @@ abstract class S {
   /// **'اللون'**
   String get color;
 
-  /// No description provided for @fuelType.
-  ///
-  /// In ar, this message translates to:
-  /// **'نوع الوقود'**
-  String get fuelType;
-
   /// No description provided for @transmissionType.
   ///
   /// In ar, this message translates to:

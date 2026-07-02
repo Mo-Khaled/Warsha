@@ -56,7 +56,6 @@ public class VehicleController : ControllerBase
             Year = request.Year,
             PlateNumber = request.PlateNumber,
             ColorId = request.ColorId,
-            FuelTypeId = request.FuelTypeId,
             TransmissionTypeId = request.TransmissionTypeId,
             Mileage = request.Mileage
         };
@@ -92,7 +91,6 @@ public class VehicleController : ControllerBase
             ?? throw new KeyNotFoundException("Vehicle not found.");
 
         if (request.ColorId.HasValue) vehicle.ColorId = request.ColorId;
-        if (request.FuelTypeId.HasValue) vehicle.FuelTypeId = request.FuelTypeId;
         if (request.TransmissionTypeId.HasValue) vehicle.TransmissionTypeId = request.TransmissionTypeId;
         if (request.Mileage.HasValue)
         {
@@ -141,7 +139,7 @@ public class VehicleController : ControllerBase
 
     private IQueryable<VehicleDto> VehicleQuery() => _context.Vehicles
         .Include(v => v.Brand).Include(v => v.Model)
-        .Include(v => v.Color).Include(v => v.FuelType).Include(v => v.TransmissionType)
+        .Include(v => v.Color).Include(v => v.TransmissionType)
         .Select(v => new VehicleDto
         {
             Id = v.Id, OwnerId = v.OwnerId,
@@ -149,7 +147,6 @@ public class VehicleController : ControllerBase
             ModelId = v.ModelId, ModelName = v.Model.Name,
             Year = v.Year, PlateNumber = v.PlateNumber,
             ColorId = v.ColorId, ColorName = v.Color != null ? v.Color.Name : null,
-            FuelTypeId = v.FuelTypeId, FuelTypeName = v.FuelType != null ? v.FuelType.Name : null,
             TransmissionTypeId = v.TransmissionTypeId, TransmissionTypeName = v.TransmissionType != null ? v.TransmissionType.Name : null,
             Mileage = v.Mileage, ImageUrl = v.ImageUrl, CreatedAt = v.CreatedAt
         });

@@ -7,7 +7,6 @@ import 'package:warsha_app/features/lookup/data/repositories/lookup_repository_i
 
 class LookupState extends Equatable {
   final List<LookupModel> brands;
-  final List<LookupModel> fuelTypes;
   final List<LookupModel> transmissionTypes;
   final List<LookupModel> colors;
   final List<LookupModel> serviceCategories;
@@ -17,7 +16,6 @@ class LookupState extends Equatable {
 
   const LookupState({
     this.brands = const [],
-    this.fuelTypes = const [],
     this.transmissionTypes = const [],
     this.colors = const [],
     this.serviceCategories = const [],
@@ -28,7 +26,6 @@ class LookupState extends Equatable {
 
   LookupState copyWith({
     List<LookupModel>? brands,
-    List<LookupModel>? fuelTypes,
     List<LookupModel>? transmissionTypes,
     List<LookupModel>? colors,
     List<LookupModel>? serviceCategories,
@@ -38,7 +35,6 @@ class LookupState extends Equatable {
   }) {
     return LookupState(
       brands: brands ?? this.brands,
-      fuelTypes: fuelTypes ?? this.fuelTypes,
       transmissionTypes: transmissionTypes ?? this.transmissionTypes,
       colors: colors ?? this.colors,
       serviceCategories: serviceCategories ?? this.serviceCategories,
@@ -51,7 +47,6 @@ class LookupState extends Equatable {
   @override
   List<Object?> get props => [
         brands,
-        fuelTypes,
         transmissionTypes,
         colors,
         serviceCategories,
@@ -78,7 +73,6 @@ class LookupCubit extends Cubit<LookupState> {
 
     final results = await Future.wait([
       _lookupRepository.getBrands(),
-      _lookupRepository.getFuelTypes(),
       _lookupRepository.getTransmissionTypes(),
       _lookupRepository.getColors(),
       _lookupRepository.getServiceCategories(),
@@ -86,16 +80,14 @@ class LookupCubit extends Cubit<LookupState> {
     ]);
 
     final brands = results[0].fold((_) => <LookupModel>[], (v) => v as List<LookupModel>);
-    final fuelTypes = results[1].fold((_) => <LookupModel>[], (v) => v as List<LookupModel>);
-    final transmissionTypes = results[2].fold((_) => <LookupModel>[], (v) => v as List<LookupModel>);
-    final colors = results[3].fold((_) => <LookupModel>[], (v) => v as List<LookupModel>);
-    final serviceCategories = results[4].fold((_) => <LookupModel>[], (v) => v as List<LookupModel>);
-    final services = results[5].fold((_) => <ServiceModel>[], (v) => v as List<ServiceModel>);
+    final transmissionTypes = results[1].fold((_) => <LookupModel>[], (v) => v as List<LookupModel>);
+    final colors = results[2].fold((_) => <LookupModel>[], (v) => v as List<LookupModel>);
+    final serviceCategories = results[3].fold((_) => <LookupModel>[], (v) => v as List<LookupModel>);
+    final services = results[4].fold((_) => <ServiceModel>[], (v) => v as List<ServiceModel>);
 
     _loaded = true;
     emit(state.copyWith(
       brands: brands,
-      fuelTypes: fuelTypes,
       transmissionTypes: transmissionTypes,
       colors: colors,
       serviceCategories: serviceCategories,

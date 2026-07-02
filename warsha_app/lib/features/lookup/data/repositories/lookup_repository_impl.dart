@@ -16,9 +16,6 @@ class LookupRepository with BaseRepository {
   Future<Either<Failure, List<VehicleModelLookup>>> getModels(String brandId) =>
       call(() => _remoteDataSource.getModels(brandId));
 
-  Future<Either<Failure, List<LookupModel>>> getFuelTypes() =>
-      call(() => _remoteDataSource.getFuelTypes());
-
   Future<Either<Failure, List<LookupModel>>> getTransmissionTypes() =>
       call(() => _remoteDataSource.getTransmissionTypes());
 

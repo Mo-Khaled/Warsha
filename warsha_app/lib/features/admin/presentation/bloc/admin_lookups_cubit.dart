@@ -124,30 +124,6 @@ class AdminLookupsCubit extends Cubit<AdminLookupsState> {
     );
   }
 
-  Future<void> createFuelType(String name) async {
-    final result = await _adminRepository.createFuelType(AdminLookupRequestModel(name: name));
-    await result.fold(
-      (failure) async => emit(AdminLookupsError(failure.message)),
-      (_) async => await _reloadFuelTypes(),
-    );
-  }
-
-  Future<void> updateFuelType(String id, String name) async {
-    final result = await _adminRepository.updateFuelType(id, AdminLookupRequestModel(name: name));
-    await result.fold(
-      (failure) async => emit(AdminLookupsError(failure.message)),
-      (_) async => await _reloadFuelTypes(),
-    );
-  }
-
-  Future<void> deleteFuelType(String id) async {
-    final result = await _adminRepository.deleteFuelType(id);
-    await result.fold(
-      (failure) async => emit(AdminLookupsError(failure.message)),
-      (_) async => await _reloadFuelTypes(),
-    );
-  }
-
   Future<void> createTransmissionType(String name) async {
     final result = await _adminRepository.createTransmissionType(AdminLookupRequestModel(name: name));
     await result.fold(
@@ -193,14 +169,6 @@ class AdminLookupsCubit extends Cubit<AdminLookupsState> {
     await result.fold(
       (failure) async => emit(AdminLookupsError(failure.message)),
       (_) async => await _reloadReminderTypes(),
-    );
-  }
-
-  Future<void> _reloadFuelTypes() async {
-    final result = await _lookupRepository.getFuelTypes();
-    result.fold(
-      (failure) => emit(AdminLookupsError(failure.message)),
-      (items) => emit(AdminLookupsLoaded(items)),
     );
   }
 

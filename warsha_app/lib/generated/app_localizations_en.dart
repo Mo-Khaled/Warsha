@@ -98,9 +98,6 @@ class SEn extends S {
   String get color => 'Color';
 
   @override
-  String get fuelType => 'Fuel Type';
-
-  @override
   String get transmissionType => 'Transmission';
 
   @override

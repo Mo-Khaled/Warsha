@@ -35,11 +35,6 @@ public class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
             .HasForeignKey(v => v.ColorId)
             .OnDelete(DeleteBehavior.SetNull);
 
-        builder.HasOne(v => v.FuelType)
-            .WithMany()
-            .HasForeignKey(v => v.FuelTypeId)
-            .OnDelete(DeleteBehavior.SetNull);
-
         builder.HasOne(v => v.TransmissionType)
             .WithMany()
             .HasForeignKey(v => v.TransmissionTypeId)

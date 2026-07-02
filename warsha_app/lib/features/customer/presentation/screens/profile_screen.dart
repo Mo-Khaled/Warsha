@@ -3,10 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/models/user_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/utils/haptics.dart';
+import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:warsha_app/features/user/presentation/bloc/user_cubit.dart';
+import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_list_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
+import 'package:warsha_app/injection_container.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -96,9 +100,12 @@ class _ProfileScreenState extends State<ProfileScreen>
                               ),
                               const SizedBox(height: 32),
                               _AvatarHero(user: user),
-                              const SizedBox(height: 32),
+                              const SizedBox(height: 24),
+                              const _GarageSummaryCard(),
+                              const SizedBox(height: 20),
                               _ProfileSection(
                                 label: 'Account',
+                                accentColor: AppColors.glowBlue,
                                 items: [
                                   _ProfileItem(
                                     icon: Icons.edit_rounded,
@@ -113,23 +120,25 @@ class _ProfileScreenState extends State<ProfileScreen>
                                       '/customer/profile/change-password',
                                     ),
                                   ),
+                                ],
+                              ),
+                              const SizedBox(height: 20),
+                              _ProfileSection(
+                                label: 'Notifications',
+                                accentColor: const Color(0xFFEAB308),
+                                items: [
                                   _ProfileItem(
                                     icon: Icons.notifications_rounded,
                                     label: 'Notifications',
                                     onTap: () =>
                                         context.push('/customer/notifications'),
                                   ),
-                                  _ProfileItem(
-                                    icon: Icons.directions_car_rounded,
-                                    label: 'My Vehicles',
-                                    onTap: () =>
-                                        context.go('/customer/vehicles'),
-                                  ),
                                 ],
                               ),
                               const SizedBox(height: 20),
                               _ProfileSection(
                                 label: 'Legal',
+                                accentColor: const Color(0xFF9CA3AF),
                                 items: [
                                   _ProfileItem(
                                     icon: Icons.description_rounded,
@@ -226,55 +235,101 @@ class _ProfileScreenState extends State<ProfileScreen>
 
 // ── Avatar hero section ──────────────────────────────────────────────────────
 
-class _AvatarHero extends StatelessWidget {
+class _AvatarHero extends StatefulWidget {
   final UserModel? user;
   const _AvatarHero({required this.user});
 
   @override
+  State<_AvatarHero> createState() => _AvatarHeroState();
+}
+
+class _AvatarHeroState extends State<_AvatarHero>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulseController;
+  late final Animation<double> _scale;
+  late final Animation<double> _glow;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 220),
+      reverseDuration: const Duration(milliseconds: 320),
+    );
+    _scale = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.94), weight: 40),
+      TweenSequenceItem(tween: Tween(begin: 0.94, end: 1.0), weight: 60),
+    ]).animate(CurvedAnimation(parent: _pulseController, curve: Curves.easeOut));
+    _glow = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 0.4, end: 0.85), weight: 40),
+      TweenSequenceItem(tween: Tween(begin: 0.85, end: 0.4), weight: 60),
+    ]).animate(_pulseController);
+  }
+
+  @override
+  void dispose() {
+    _pulseController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final initials = _initials(user?.fullName ?? 'W');
+    final initials = _initials(widget.user?.fullName ?? 'W');
 
     return Column(
       children: [
-        Container(
-          width: 88,
-          height: 88,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [AppColors.glowBlue, Color(0xFF1E40AF)],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.glowBlue.withValues(alpha: 0.4),
-                blurRadius: 28,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: user?.profileImage != null
-              ? ClipOval(
-                  child: Image.network(
-                    user!.profileImage!,
-                    fit: BoxFit.cover,
+        GestureDetector(
+          onTap: () {
+            Haptics.light();
+            _pulseController.forward(from: 0);
+          },
+          child: AnimatedBuilder(
+            animation: _pulseController,
+            builder: (context, child) => Transform.scale(
+              scale: _scale.value,
+              child: Container(
+                width: 88,
+                height: 88,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [AppColors.glowBlue, Color(0xFF1E40AF)],
                   ),
-                )
-              : Center(
-                  child: Text(
-                    initials,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 32,
-                      fontWeight: FontWeight.w900,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.glowBlue.withValues(alpha: _glow.value),
+                      blurRadius: 28,
+                      offset: const Offset(0, 8),
                     ),
-                  ),
+                  ],
                 ),
+                child: widget.user?.profileImage != null
+                    ? ClipOval(
+                        child: Image.network(
+                          widget.user!.profileImage!,
+                          fit: BoxFit.cover,
+                        ),
+                      )
+                    : Center(
+                        child: Text(
+                          initials,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 32,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+              ),
+            ),
+          ),
         ),
         const SizedBox(height: 14),
         Text(
-          user?.fullName ?? '',
+          widget.user?.fullName ?? '',
           style: const TextStyle(
             color: Colors.white,
             fontSize: 24,
@@ -283,13 +338,13 @@ class _AvatarHero extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          user?.email ?? '',
+          widget.user?.email ?? '',
           style: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 14),
         ),
-        if (user?.phone != null) ...[
+        if (widget.user?.phone != null) ...[
           const SizedBox(height: 2),
           Text(
-            user!.phone!,
+            widget.user!.phone!,
             style: const TextStyle(color: Color(0xFF6B7280), fontSize: 13),
           ),
         ],
@@ -306,13 +361,87 @@ class _AvatarHero extends StatelessWidget {
   }
 }
 
+// ── Garage summary card ──────────────────────────────────────────────────────
+
+class _GarageSummaryCard extends StatelessWidget {
+  const _GarageSummaryCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<VehicleListCubit>(
+      create: (_) => sl<VehicleListCubit>()..loadVehicles(),
+      child: Builder(
+        builder: (context) {
+          final state = context.watch<VehicleListCubit>().state;
+          final count = state is VehicleListLoaded ? state.vehicles.length : 0;
+
+          return GlassCard(
+            onTap: () => context.go('/customer/vehicles'),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF97316).withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.garage_rounded,
+                    color: Color(0xFFF97316),
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'My Garage',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        count == 0
+                            ? 'No vehicles yet'
+                            : '$count vehicle${count == 1 ? '' : 's'}',
+                        style: const TextStyle(
+                          color: Color(0xFF9CA3AF),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: Color(0xFF6B7280),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
 // ── Section with label ───────────────────────────────────────────────────────
 
 class _ProfileSection extends StatelessWidget {
   final String label;
+  final Color accentColor;
   final List<_ProfileItem> items;
 
-  const _ProfileSection({required this.label, required this.items});
+  const _ProfileSection({
+    required this.label,
+    required this.accentColor,
+    required this.items,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -338,6 +467,7 @@ class _ProfileSection extends StatelessWidget {
               for (int i = 0; i < items.length; i++) ...[
                 _ProfileTile(
                   icon: items[i].icon,
+                  iconColor: accentColor,
                   label: items[i].label,
                   onTap: items[i].onTap,
                 ),
@@ -371,7 +501,7 @@ class _ProfileItem {
 
 // ── Individual tile ──────────────────────────────────────────────────────────
 
-class _ProfileTile extends StatefulWidget {
+class _ProfileTile extends StatelessWidget {
   final IconData icon;
   final Color? iconColor;
   final String label;
@@ -389,59 +519,44 @@ class _ProfileTile extends StatefulWidget {
   });
 
   @override
-  State<_ProfileTile> createState() => _ProfileTileState();
-}
-
-class _ProfileTileState extends State<_ProfileTile> {
-  bool _pressed = false;
-
-  @override
   Widget build(BuildContext context) {
-    final accent = widget.iconColor ?? AppColors.glowBlue;
-    final textColor = widget.textColor ?? Colors.white;
+    final accent = iconColor ?? AppColors.glowBlue;
+    final tileTextColor = textColor ?? Colors.white;
 
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapUp: (_) {
-        setState(() => _pressed = false);
-        widget.onTap();
-      },
-      onTapCancel: () => setState(() => _pressed = false),
-      child: AnimatedOpacity(
-        opacity: _pressed ? 0.65 : 1.0,
-        duration: const Duration(milliseconds: 80),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.13),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(widget.icon, color: accent, size: 18),
+    return PressScale(
+      onTap: onTap,
+      scaleTo: 0.98,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.13),
+                borderRadius: BorderRadius.circular(10),
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Text(
-                  widget.label,
-                  style: TextStyle(
-                    color: textColor,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                  ),
+              child: Icon(icon, color: accent, size: 18),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: tileTextColor,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-              if (widget.showChevron)
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: Color(0xFF4B5563),
-                  size: 20,
-                ),
-            ],
-          ),
+            ),
+            if (showChevron)
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: Color(0xFF4B5563),
+                size: 20,
+              ),
+          ],
         ),
       ),
     );

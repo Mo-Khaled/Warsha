@@ -37,9 +37,6 @@ abstract class AdminRemoteDataSource {
   Future<LookupModel> createModel(String brandId, AdminLookupRequestModel request);
   Future<void> updateModel(String id, AdminLookupRequestModel request);
   Future<void> deleteModel(String id);
-  Future<LookupModel> createFuelType(AdminLookupRequestModel request);
-  Future<void> updateFuelType(String id, AdminLookupRequestModel request);
-  Future<void> deleteFuelType(String id);
   Future<LookupModel> createTransmissionType(AdminLookupRequestModel request);
   Future<void> updateTransmissionType(String id, AdminLookupRequestModel request);
   Future<void> deleteTransmissionType(String id);
@@ -208,27 +205,6 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
   @override
   Future<void> deleteModel(String id) async {
     await _dioClient.dio.delete(ApiConstants.adminModel(id));
-  }
-
-  // ── Fuel Types ──
-
-  @override
-  Future<LookupModel> createFuelType(AdminLookupRequestModel request) async {
-    final response = await _dioClient.dio.post(
-      ApiConstants.adminFuelTypes,
-      data: request.toJson(),
-    );
-    return LookupModel.fromJson(response.data as Map<String, dynamic>);
-  }
-
-  @override
-  Future<void> updateFuelType(String id, AdminLookupRequestModel request) async {
-    await _dioClient.dio.put(ApiConstants.adminFuelType(id), data: request.toJson());
-  }
-
-  @override
-  Future<void> deleteFuelType(String id) async {
-    await _dioClient.dio.delete(ApiConstants.adminFuelType(id));
   }
 
   // ── Transmission Types ──

@@ -21,7 +21,6 @@ public class WarshaDbContext : DbContext
 
     public DbSet<VehicleBrand> VehicleBrands => Set<VehicleBrand>();
     public DbSet<VehicleModel> VehicleModels => Set<VehicleModel>();
-    public DbSet<FuelType> FuelTypes => Set<FuelType>();
     public DbSet<TransmissionType> TransmissionTypes => Set<TransmissionType>();
     public DbSet<VehicleColor> VehicleColors => Set<VehicleColor>();
     public DbSet<ServiceCategory> ServiceCategories => Set<ServiceCategory>();

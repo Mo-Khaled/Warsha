@@ -17,7 +17,6 @@ public class CreateVehicleRequest
     public string PlateNumber { get; set; } = string.Empty;
 
     public Guid? ColorId { get; set; }
-    public Guid? FuelTypeId { get; set; }
     public Guid? TransmissionTypeId { get; set; }
 
     [Range(0, 10_000_000)]

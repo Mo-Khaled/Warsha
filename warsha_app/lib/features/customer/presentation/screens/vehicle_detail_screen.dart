@@ -4,11 +4,19 @@ import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
+import 'package:warsha_app/core/widgets/loaders/tire_loading_indicator.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_detail_cubit.dart';
 
-class VehicleDetailScreen extends StatelessWidget {
+class VehicleDetailScreen extends StatefulWidget {
   const VehicleDetailScreen({super.key});
+
+  @override
+  State<VehicleDetailScreen> createState() => _VehicleDetailScreenState();
+}
+
+class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
+  bool _isDeleting = false;
 
   @override
   Widget build(BuildContext context) {
@@ -22,22 +30,94 @@ class VehicleDetailScreen extends StatelessWidget {
         return DarkScaffold(
           title: title,
           actions: [
-            if (state is VehicleDetailLoaded)
+            if (state is VehicleDetailLoaded) ...[
               IconButton(
                 icon: const Icon(
                   Icons.edit_outlined,
                   color: AppColors.glowBlue,
                   size: 22,
                 ),
-                onPressed: () => context.push(
-                  '/customer/vehicles/add',
-                  extra: state.vehicle,
-                ),
+                onPressed: _isDeleting
+                    ? null
+                    : () => context.push(
+                          '/customer/vehicles/add',
+                          extra: state.vehicle,
+                        ),
               ),
+              IconButton(
+                icon: _isDeleting
+                    ? const TireLoadingIndicator(size: 20, color: AppColors.error)
+                    : const Icon(
+                        Icons.delete_outline_rounded,
+                        color: AppColors.error,
+                        size: 22,
+                      ),
+                onPressed: _isDeleting
+                    ? null
+                    : () => _confirmDelete(state.vehicle.id),
+              ),
+            ],
           ],
           body: _buildBody(state),
         );
       },
+    );
+  }
+
+  Future<void> _confirmDelete(String vehicleId) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.darkCard,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(
+          'Delete Vehicle',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+        ),
+        content: const Text(
+          'This will permanently delete this vehicle and its history. '
+          'This action cannot be undone.',
+          style: TextStyle(color: Color(0xFF9CA3AF), height: 1.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text(
+              'Delete',
+              style: TextStyle(
+                color: AppColors.error,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isDeleting = true);
+    final errorMessage =
+        await context.read<VehicleDetailCubit>().deleteVehicle(vehicleId);
+    if (!mounted) return;
+
+    if (errorMessage == null) {
+      // Tell the My Vehicles list (a separate screen/cubit instance) that a
+      // vehicle was removed, so it knows to reload instead of showing a
+      // deleted vehicle until the user manually refreshes.
+      context.pop(true);
+      return;
+    }
+
+    setState(() => _isDeleting = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(errorMessage), backgroundColor: AppColors.error),
     );
   }
 
@@ -106,7 +186,6 @@ class VehicleDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   _DetailRow(icon: Icons.palette_outlined, label: 'Color', value: v.colorName ?? '—'),
-                  _DetailRow(icon: Icons.local_gas_station_outlined, label: 'Fuel Type', value: v.fuelTypeName ?? '—'),
                   _DetailRow(icon: Icons.settings_outlined, label: 'Transmission', value: v.transmissionTypeName ?? '—'),
                   _DetailRow(icon: Icons.speed_outlined, label: 'Mileage', value: '${v.mileage} km', isLast: true),
                 ],

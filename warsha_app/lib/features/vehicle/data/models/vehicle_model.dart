@@ -15,8 +15,6 @@ class VehicleModel {
   final String? plateType;
   final String? colorId;
   final String? colorName;
-  final String? fuelTypeId;
-  final String? fuelTypeName;
   final String? transmissionTypeId;
   final String? transmissionTypeName;
   final int mileage;
@@ -35,8 +33,6 @@ class VehicleModel {
     this.plateType,
     this.colorId,
     this.colorName,
-    this.fuelTypeId,
-    this.fuelTypeName,
     this.transmissionTypeId,
     this.transmissionTypeName,
     required this.mileage,

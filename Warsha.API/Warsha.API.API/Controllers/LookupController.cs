@@ -42,16 +42,6 @@ public class LookupController : ControllerBase
         return Ok(result);
     }
 
-    [HttpGet("fuel-types")]
-    public async Task<ActionResult<List<LookupDto>>> GetFuelTypes()
-    {
-        var result = await _cache.GetOrSetAsync("lookup:fuel-types",
-            () => _context.FuelTypes.OrderBy(f => f.Name)
-                .Select(f => new LookupDto { Id = f.Id, Name = f.Name }).ToListAsync(),
-            LookupCacheDuration);
-        return Ok(result);
-    }
-
     [HttpGet("transmission-types")]
     public async Task<ActionResult<List<LookupDto>>> GetTransmissionTypes()
     {

@@ -335,9 +335,9 @@ class _PremiumNavButtonState extends State<_PremiumNavButton>
                           ? [
                               BoxShadow(
                                 color: AppColors.glowBlue
-                                    .withValues(alpha: 0.3 * visualT),
-                                blurRadius: 6 * visualT,
-                                spreadRadius: -1,
+                                    .withValues(alpha: 0.25 * visualT),
+                                blurRadius: 3 * visualT,
+                                spreadRadius: -2,
                               ),
                             ]
                           : null,

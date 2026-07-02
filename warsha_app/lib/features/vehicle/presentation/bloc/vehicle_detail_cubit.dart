@@ -50,4 +50,13 @@ class VehicleDetailCubit extends Cubit<VehicleDetailState> {
       (_) async => await loadVehicle(id),
     );
   }
+
+  /// Deletes the vehicle without touching [state] — the caller keeps the
+  /// currently loaded vehicle on screen and manages its own "deleting" UI
+  /// state, since this is a one-off destructive action, not a data refresh.
+  /// Returns null on success, or an error message on failure.
+  Future<String?> deleteVehicle(String id) async {
+    final result = await _vehicleRepository.deleteVehicle(id);
+    return result.fold((failure) => failure.message, (_) => null);
+  }
 }

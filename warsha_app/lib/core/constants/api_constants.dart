@@ -76,7 +76,6 @@ class ApiConstants {
   // Lookup
   static const String brands = '/Lookup/brands';
   static String brandModels(String brandId) => '/Lookup/brands/$brandId/models';
-  static const String fuelTypes = '/Lookup/fuel-types';
   static const String transmissionTypes = '/Lookup/transmission-types';
   static const String colors = '/Lookup/colors';
   static const String serviceCategories = '/Lookup/service-categories';
@@ -116,8 +115,6 @@ class ApiConstants {
   static String adminBrandModels(String brandId) =>
       '/Admin/brands/$brandId/models';
   static String adminModel(String id) => '/Admin/models/$id';
-  static const String adminFuelTypes = '/Admin/fuel-types';
-  static String adminFuelType(String id) => '/Admin/fuel-types/$id';
   static const String adminTransmissionTypes = '/Admin/transmission-types';
   static String adminTransmissionType(String id) =>
       '/Admin/transmission-types/$id';

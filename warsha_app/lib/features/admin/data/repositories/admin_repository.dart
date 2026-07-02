@@ -77,14 +77,6 @@ class AdminRepository with BaseRepository {
   Future<Either<Failure, void>> deleteModel(String id) =>
       call(() => _remoteDataSource.deleteModel(id));
 
-  // Fuel Types
-  Future<Either<Failure, LookupModel>> createFuelType(AdminLookupRequestModel request) =>
-      call(() => _remoteDataSource.createFuelType(request));
-  Future<Either<Failure, void>> updateFuelType(String id, AdminLookupRequestModel request) =>
-      call(() => _remoteDataSource.updateFuelType(id, request));
-  Future<Either<Failure, void>> deleteFuelType(String id) =>
-      call(() => _remoteDataSource.deleteFuelType(id));
-
   // Transmission Types
   Future<Either<Failure, LookupModel>> createTransmissionType(AdminLookupRequestModel request) =>
       call(() => _remoteDataSource.createTransmissionType(request));

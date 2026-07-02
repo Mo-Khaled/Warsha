@@ -39,6 +39,17 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
     if (mounted) setState(() => _primaryVehicleId = vehicleId);
   }
 
+  // The detail screen pops with `true` if the vehicle was deleted there —
+  // this list has its own separate VehicleListCubit instance, so it won't
+  // otherwise know to drop the deleted vehicle from view.
+  Future<void> _openDetail(BuildContext context, String vehicleId) async {
+    final wasDeleted =
+        await context.push<bool>('/customer/vehicles/$vehicleId');
+    if (wasDeleted == true && context.mounted) {
+      context.read<VehicleListCubit>().loadVehicles();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -177,8 +188,9 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
                               vehicle: state.vehicles.first,
                               isPrimary: false,
                               showPrimaryBadge: false,
-                              onTap: () => context.push(
-                                '/customer/vehicles/${state.vehicles.first.id}',
+                              onTap: () => _openDetail(
+                                context,
+                                state.vehicles.first.id,
                               ),
                               onSetPrimary: null,
                             ),
@@ -188,6 +200,7 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
                           vehicles: state.vehicles,
                           primaryVehicleId: _primaryVehicleId,
                           onSetPrimary: _setPrimary,
+                          onOpenDetail: (id) => _openDetail(context, id),
                         );
                       }
                       return const SizedBox.shrink();
@@ -209,11 +222,13 @@ class _VehicleSwiper extends StatefulWidget {
   final List<VehicleModel> vehicles;
   final String? primaryVehicleId;
   final ValueChanged<String> onSetPrimary;
+  final ValueChanged<String> onOpenDetail;
 
   const _VehicleSwiper({
     required this.vehicles,
     required this.primaryVehicleId,
     required this.onSetPrimary,
+    required this.onOpenDetail,
   });
 
   @override
@@ -249,8 +264,7 @@ class _VehicleSwiperState extends State<_VehicleSwiper> {
                     vehicle: vehicle,
                     isPrimary: vehicle.id == widget.primaryVehicleId,
                     showPrimaryBadge: true,
-                    onTap: () =>
-                        context.push('/customer/vehicles/${vehicle.id}'),
+                    onTap: () => widget.onOpenDetail(vehicle.id),
                     onSetPrimary: () => widget.onSetPrimary(vehicle.id),
                   ),
                 ),
@@ -406,11 +420,6 @@ class _VehicleCard extends StatelessWidget {
                         ),
                         if (vehicle.colorName != null)
                           _Tag(label: vehicle.colorName!),
-                        if (vehicle.fuelTypeName != null)
-                          _Tag(
-                            icon: Icons.local_gas_station_rounded,
-                            label: vehicle.fuelTypeName!,
-                          ),
                         if (vehicle.transmissionTypeName != null)
                           _Tag(label: vehicle.transmissionTypeName!),
                       ],

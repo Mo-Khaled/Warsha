@@ -336,75 +336,6 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.ToTable("email_otps", (string)null);
                 });
 
-            modelBuilder.Entity("Warsha.API.Domain.Entities.FuelType", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Name")
-                        .IsUnique();
-
-                    b.ToTable("fuel_types", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("30000000-0000-0000-0000-000000000001"),
-                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Name = "Petrol 80",
-                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
-                        },
-                        new
-                        {
-                            Id = new Guid("30000000-0000-0000-0000-000000000002"),
-                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Name = "Petrol 92",
-                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
-                        },
-                        new
-                        {
-                            Id = new Guid("30000000-0000-0000-0000-000000000003"),
-                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Name = "Petrol 95",
-                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
-                        },
-                        new
-                        {
-                            Id = new Guid("30000000-0000-0000-0000-000000000004"),
-                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Name = "Diesel",
-                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
-                        },
-                        new
-                        {
-                            Id = new Guid("30000000-0000-0000-0000-000000000005"),
-                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Name = "Hybrid",
-                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
-                        },
-                        new
-                        {
-                            Id = new Guid("30000000-0000-0000-0000-000000000006"),
-                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Name = "Electric",
-                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
-                        });
-                });
-
             modelBuilder.Entity("Warsha.API.Domain.Entities.Job", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1962,9 +1893,6 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid?>("FuelTypeId")
-                        .HasColumnType("uuid");
-
                     b.Property<string>("ImageUrl")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
@@ -1998,8 +1926,6 @@ namespace Warsha.API.Infrastructure.Data.Migrations
 
                     b.HasIndex("ColorId");
 
-                    b.HasIndex("FuelTypeId");
-
                     b.HasIndex("ModelId");
 
                     b.HasIndex("TransmissionTypeId");
@@ -2016,7 +1942,6 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                             BrandId = new Guid("70000000-0000-0000-0000-000000000001"),
                             ColorId = new Guid("50000000-0000-0000-0000-000000000001"),
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            FuelTypeId = new Guid("30000000-0000-0000-0000-000000000002"),
                             Mileage = 35000,
                             ModelId = new Guid("71000000-0000-0000-0000-000000000001"),
                             OwnerId = new Guid("a0000000-0000-0000-0000-000000000002"),
@@ -2031,7 +1956,6 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                             BrandId = new Guid("70000000-0000-0000-0000-000000000002"),
                             ColorId = new Guid("50000000-0000-0000-0000-000000000003"),
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            FuelTypeId = new Guid("30000000-0000-0000-0000-000000000002"),
                             Mileage = 48000,
                             ModelId = new Guid("71000000-0000-0000-0000-000000000007"),
                             OwnerId = new Guid("a0000000-0000-0000-0000-000000000003"),
@@ -2046,7 +1970,6 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                             BrandId = new Guid("70000000-0000-0000-0000-000000000003"),
                             ColorId = new Guid("50000000-0000-0000-0000-000000000002"),
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            FuelTypeId = new Guid("30000000-0000-0000-0000-000000000003"),
                             Mileage = 18000,
                             ModelId = new Guid("71000000-0000-0000-0000-000000000013"),
                             OwnerId = new Guid("a0000000-0000-0000-0000-000000000004"),
@@ -3905,11 +3828,6 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                         .HasForeignKey("ColorId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("Warsha.API.Domain.Entities.FuelType", "FuelType")
-                        .WithMany()
-                        .HasForeignKey("FuelTypeId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
                     b.HasOne("Warsha.API.Domain.Entities.VehicleModel", "Model")
                         .WithMany()
                         .HasForeignKey("ModelId")
@@ -3930,8 +3848,6 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Navigation("Brand");
 
                     b.Navigation("Color");
-
-                    b.Navigation("FuelType");
 
                     b.Navigation("Model");
 

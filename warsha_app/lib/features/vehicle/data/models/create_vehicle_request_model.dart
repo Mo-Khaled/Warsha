@@ -10,7 +10,6 @@ class CreateVehicleRequestModel {
   final String? plateNumber;
   final String? plateType;
   final String? colorId;
-  final String? fuelTypeId;
   final String? transmissionTypeId;
   final int mileage;
 
@@ -21,7 +20,6 @@ class CreateVehicleRequestModel {
     this.plateNumber,
     this.plateType,
     this.colorId,
-    this.fuelTypeId,
     this.transmissionTypeId,
     required this.mileage,
   });
