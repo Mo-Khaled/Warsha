@@ -65,7 +65,15 @@ class VehicleRemoteDataSourceImpl implements VehicleRemoteDataSource {
   Future<VehicleModel> uploadPhoto(String id, File imageFile) async {
     final fileName = imageFile.path.split(Platform.pathSeparator).last;
     final formData = FormData.fromMap({
-      'file': await MultipartFile.fromFile(imageFile.path, filename: fileName),
+      'file': await MultipartFile.fromFile(
+        imageFile.path,
+        filename: fileName,
+        // MultipartFile.fromFile defaults to application/octet-stream when
+        // no contentType is given — the backend rejects anything that
+        // isn't image/jpeg, image/png, or image/webp, so the upload must
+        // carry the real MIME type inferred from the file extension.
+        contentType: MultipartFile.lookupMediaType(fileName),
+      ),
     });
 
     final response = await _dioClient.dio.post(

@@ -59,6 +59,11 @@ class ApiConstants {
       '/Review/workshop/$workshopId';
   static String reviewReply(String id) => '/Review/$id/reply';
 
+  // Favorite Workshop
+  static const String favoriteWorkshops = '/FavoriteWorkshop';
+  static String favoriteWorkshop(String workshopId) =>
+      '/FavoriteWorkshop/$workshopId';
+
   // Notification
   static const String notifications = '/Notification';
   static String notification(String id) => '/Notification/$id';

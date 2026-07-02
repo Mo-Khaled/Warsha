@@ -27,4 +27,5 @@ public class Workshop : BaseEntity
     public ICollection<WorkshopPendingUpdate> PendingUpdates { get; set; } = new List<WorkshopPendingUpdate>();
     public ICollection<WorkshopApproval> Approvals { get; set; } = new List<WorkshopApproval>();
     public ICollection<WorkshopWorkingHours> WorkingHours { get; set; } = new List<WorkshopWorkingHours>();
+    public ICollection<FavoriteWorkshop> FavoritedBy { get; set; } = new List<FavoriteWorkshop>();
 }

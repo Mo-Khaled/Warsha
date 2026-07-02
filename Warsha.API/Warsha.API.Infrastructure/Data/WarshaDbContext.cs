@@ -30,6 +30,7 @@ public class WarshaDbContext : DbContext
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
     public DbSet<VehiclePhoto> VehiclePhotos => Set<VehiclePhoto>();
     public DbSet<MediaAsset> MediaAssets => Set<MediaAsset>();
+    public DbSet<FavoriteWorkshop> FavoriteWorkshops => Set<FavoriteWorkshop>();
 
     public DbSet<Workshop> Workshops => Set<Workshop>();
     public DbSet<WorkshopPhoto> WorkshopPhotos => Set<WorkshopPhoto>();
@@ -68,6 +69,9 @@ public class WarshaDbContext : DbContext
 
         modelBuilder.Entity<Vehicle>()
             .HasQueryFilter(v => _currentUserId == Guid.Empty || v.OwnerId == _currentUserId);
+
+        modelBuilder.Entity<FavoriteWorkshop>()
+            .HasQueryFilter(f => _currentUserId == Guid.Empty || f.CustomerId == _currentUserId);
 
         modelBuilder.Entity<Notification>()
             .HasQueryFilter(n => _currentUserId == Guid.Empty || n.UserId == _currentUserId);

@@ -16,6 +16,9 @@ abstract class WorkshopRemoteDataSource {
   Future<void> toggleOpen(String id);
   Future<void> setWorkingHours(String id, SetWorkingHoursRequestModel request);
   Future<List<WorkingHoursModel>> getWorkingHours(String id);
+  Future<List<String>> getFavoriteWorkshopIds();
+  Future<void> addFavorite(String workshopId);
+  Future<void> removeFavorite(String workshopId);
 }
 
 class WorkshopRemoteDataSourceImpl implements WorkshopRemoteDataSource {
@@ -107,5 +110,23 @@ class WorkshopRemoteDataSourceImpl implements WorkshopRemoteDataSource {
     return (response.data as List)
         .map((e) => WorkingHoursModel.fromJson(e as Map<String, dynamic>))
         .toList();
+  }
+
+  @override
+  Future<List<String>> getFavoriteWorkshopIds() async {
+    final response = await _dioClient.dio.get(ApiConstants.favoriteWorkshops);
+    return (response.data as List)
+        .map((e) => (e as Map<String, dynamic>)['workshopId'] as String)
+        .toList();
+  }
+
+  @override
+  Future<void> addFavorite(String workshopId) async {
+    await _dioClient.dio.post(ApiConstants.favoriteWorkshop(workshopId));
+  }
+
+  @override
+  Future<void> removeFavorite(String workshopId) async {
+    await _dioClient.dio.delete(ApiConstants.favoriteWorkshop(workshopId));
   }
 }

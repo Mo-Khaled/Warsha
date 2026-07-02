@@ -170,6 +170,18 @@ the last item from the Batch 2 log.
 
 ---
 
+## Post-batch follow-up — Workshop favorites moved to the backend
+
+The Batch 7 entry above ("Favorites as a separate top section/list") noted
+favorites were local-only via `SharedPreferences`. That has since changed:
+a `FavoriteWorkshop` entity/table, `POST/DELETE/GET api/FavoriteWorkshop`
+endpoints, and a `dotnet ef` migration were added on the backend, and
+`workshop_search_screen.dart` now reads/writes favorites through
+`WorkshopRepository` instead of local storage. Favorites now sync across
+devices and survive reinstalls. The "separate top section" UX gap noted
+above still stands — this only fixed the storage layer, not the browsing
+pattern.
+
 ## Not yet started (later batches, not "skipped")
 
 Batches 6–9 (My Vehicles/Add Vehicle, Find a Workshop, Profile + global

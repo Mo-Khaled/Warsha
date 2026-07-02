@@ -336,6 +336,34 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.ToTable("email_otps", (string)null);
                 });
 
+            modelBuilder.Entity("Warsha.API.Domain.Entities.FavoriteWorkshop", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("WorkshopId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WorkshopId");
+
+                    b.HasIndex("CustomerId", "WorkshopId")
+                        .IsUnique();
+
+                    b.ToTable("favorite_workshops", (string)null);
+                });
+
             modelBuilder.Entity("Warsha.API.Domain.Entities.Job", b =>
                 {
                     b.Property<Guid>("Id")
@@ -465,6 +493,54 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.ToTable("job_photos", (string)null);
                 });
 
+            modelBuilder.Entity("Warsha.API.Domain.Entities.Language", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("languages", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000001"),
+                            Code = "ar",
+                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Arabic",
+                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000002"),
+                            Code = "en",
+                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "English",
+                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        });
+                });
+
             modelBuilder.Entity("Warsha.API.Domain.Entities.MediaAsset", b =>
                 {
                     b.Property<Guid>("Id")
@@ -535,54 +611,6 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.HasIndex("VehicleId", "Purpose", "IsPrimary");
 
                     b.ToTable("media_assets", (string)null);
-                });
-
-            modelBuilder.Entity("Warsha.API.Domain.Entities.Language", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Code")
-                        .IsUnique();
-
-                    b.ToTable("languages", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("20000000-0000-0000-0000-000000000001"),
-                            Code = "ar",
-                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Name = "Arabic",
-                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
-                        },
-                        new
-                        {
-                            Id = new Guid("20000000-0000-0000-0000-000000000002"),
-                            Code = "en",
-                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Name = "English",
-                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
-                        });
                 });
 
             modelBuilder.Entity("Warsha.API.Domain.Entities.Notification", b =>
@@ -3661,6 +3689,25 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Warsha.API.Domain.Entities.FavoriteWorkshop", b =>
+                {
+                    b.HasOne("Warsha.API.Domain.Entities.User", "Customer")
+                        .WithMany("FavoriteWorkshops")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Warsha.API.Domain.Entities.Workshop", "Workshop")
+                        .WithMany("FavoritedBy")
+                        .HasForeignKey("WorkshopId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Workshop");
+                });
+
             modelBuilder.Entity("Warsha.API.Domain.Entities.Job", b =>
                 {
                     b.HasOne("Warsha.API.Domain.Entities.Booking", "Booking")
@@ -4100,6 +4147,8 @@ namespace Warsha.API.Infrastructure.Data.Migrations
 
                     b.Navigation("Bookings");
 
+                    b.Navigation("FavoriteWorkshops");
+
                     b.Navigation("MediaAssets");
 
                     b.Navigation("Notifications");
@@ -4147,6 +4196,8 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Navigation("Approvals");
 
                     b.Navigation("Bookings");
+
+                    b.Navigation("FavoritedBy");
 
                     b.Navigation("Jobs");
 

@@ -45,4 +45,13 @@ class WorkshopRepository with BaseRepository {
 
   Future<Either<Failure, List<WorkingHoursModel>>> getWorkingHours(String id) =>
       call(() => _remoteDataSource.getWorkingHours(id));
+
+  Future<Either<Failure, List<String>>> getFavoriteWorkshopIds() =>
+      call(() => _remoteDataSource.getFavoriteWorkshopIds());
+
+  Future<Either<Failure, void>> addFavorite(String workshopId) =>
+      call(() => _remoteDataSource.addFavorite(workshopId));
+
+  Future<Either<Failure, void>> removeFavorite(String workshopId) =>
+      call(() => _remoteDataSource.removeFavorite(workshopId));
 }

@@ -5,8 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:warsha_app/core/constants/app_constants.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
@@ -16,6 +14,7 @@ import 'package:warsha_app/core/widgets/page_back_button.dart';
 import 'package:warsha_app/core/widgets/rating_stars.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
 import 'package:warsha_app/features/workshop/data/models/workshop_model.dart';
+import 'package:warsha_app/features/workshop/data/repositories/workshop_repository.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/workshop_search_cubit.dart';
 import 'package:warsha_app/injection_container.dart';
 
@@ -53,6 +52,22 @@ enum _SortOption {
   const _SortOption(this.label);
 }
 
+typedef _WorkshopFilters = ({
+  bool minRating,
+  bool openNow,
+  bool premium,
+  bool nearby,
+  bool favoritesOnly,
+});
+
+const _clearedFilters = (
+  minRating: false,
+  openNow: false,
+  premium: false,
+  nearby: false,
+  favoritesOnly: false,
+);
+
 class WorkshopSearchScreen extends StatefulWidget {
   const WorkshopSearchScreen({super.key});
 
@@ -66,11 +81,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
 
   String _query = '';
   String? _selectedCategory;
-  bool _minRatingFilter = false;
-  bool _openNowFilter = false;
-  bool _premiumFilter = false;
-  bool _favoritesFilter = false;
-  bool _nearbyFilter = false;
+  _WorkshopFilters _filters = _clearedFilters;
   final _SortOption _sort = _SortOption.highestRated;
 
   Position? _userPosition;
@@ -92,11 +103,11 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
   }
 
   int get _activeFilterCount => [
-    _minRatingFilter,
-    _openNowFilter,
-    _premiumFilter,
-    _nearbyFilter,
-    _favoritesFilter,
+    _filters.minRating,
+    _filters.openNow,
+    _filters.premium,
+    _filters.nearby,
+    _filters.favoritesOnly,
   ].where((isOn) => isOn).length;
 
   Future<void> _openFiltersSheet() async {
@@ -108,46 +119,47 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) => _FiltersSheet(
-        minRating: _minRatingFilter,
-        openNow: _openNowFilter,
-        premium: _premiumFilter,
-        nearby: _nearbyFilter,
-        favoritesOnly: _favoritesFilter,
-        onMinRatingChanged: (v) => setState(() => _minRatingFilter = v),
-        onOpenNowChanged: (v) => setState(() => _openNowFilter = v),
-        onPremiumChanged: (v) => setState(() => _premiumFilter = v),
-        onFavoritesOnlyChanged: (v) => setState(() => _favoritesFilter = v),
-        onNearbyChanged: _setNearbyFilter,
-        onClearAll: () => setState(() {
-          _minRatingFilter = false;
-          _openNowFilter = false;
-          _premiumFilter = false;
-          _nearbyFilter = false;
-          _favoritesFilter = false;
-        }),
+        filters: _filters,
+        onFiltersChanged: (f) => setState(() => _filters = f),
+        onNearbyToggle: _setNearbyFilter,
       ),
     );
   }
 
-  void _loadFavorites() {
-    final saved = sl<SharedPreferences>().getStringList(
-      AppConstants.favoriteWorkshopIdsKey,
-    );
-    if (saved != null) setState(() => _favoriteIds = saved.toSet());
+  Future<void> _loadFavorites() async {
+    final result = await sl<WorkshopRepository>().getFavoriteWorkshopIds();
+    if (!mounted) return;
+    result.fold((_) {}, (ids) => setState(() => _favoriteIds = ids.toSet()));
   }
 
   Future<void> _toggleFavorite(String workshopId) async {
+    final wasFavorite = _favoriteIds.contains(workshopId);
     setState(() {
-      if (_favoriteIds.contains(workshopId)) {
+      if (wasFavorite) {
         _favoriteIds.remove(workshopId);
       } else {
         _favoriteIds.add(workshopId);
       }
     });
-    await sl<SharedPreferences>().setStringList(
-      AppConstants.favoriteWorkshopIdsKey,
-      _favoriteIds.toList(),
-    );
+
+    final repository = sl<WorkshopRepository>();
+    final result = wasFavorite
+        ? await repository.removeFavorite(workshopId)
+        : await repository.addFavorite(workshopId);
+
+    if (!mounted) return;
+    result.fold((failure) {
+      setState(() {
+        if (wasFavorite) {
+          _favoriteIds.add(workshopId);
+        } else {
+          _favoriteIds.remove(workshopId);
+        }
+      });
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(failure.message)));
+    }, (_) {});
   }
 
   // Loads workshops immediately on open — using the user's location silently
@@ -183,14 +195,26 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
 
   Future<bool> _setNearbyFilter(bool enabled) async {
     if (!enabled) {
-      setState(() => _nearbyFilter = false);
+      setState(() => _filters = (
+        minRating: _filters.minRating,
+        openNow: _filters.openNow,
+        premium: _filters.premium,
+        nearby: false,
+        favoritesOnly: _filters.favoritesOnly,
+      ));
       return true;
     }
 
     final hasLocation = await _ensureLocation();
     if (!mounted || !hasLocation) return false;
 
-    setState(() => _nearbyFilter = true);
+    setState(() => _filters = (
+      minRating: _filters.minRating,
+      openNow: _filters.openNow,
+      premium: _filters.premium,
+      nearby: true,
+      favoritesOnly: _filters.favoritesOnly,
+    ));
     return true;
   }
 
@@ -267,11 +291,11 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
         )) {
       return false;
     }
-    if (_minRatingFilter && w.ratingAverage < 4.5) return false;
-    if (_openNowFilter && !w.isOpen) return false;
-    if (_premiumFilter && w.isPremium != true) return false;
-    if (_favoritesFilter && !_favoriteIds.contains(w.id)) return false;
-    if (_nearbyFilter) {
+    if (_filters.minRating && w.ratingAverage < 4.5) return false;
+    if (_filters.openNow && !w.isOpen) return false;
+    if (_filters.premium && w.isPremium != true) return false;
+    if (_filters.favoritesOnly && !_favoriteIds.contains(w.id)) return false;
+    if (_filters.nearby) {
       final distance = _distanceKmTo(w);
       if (distance == null || distance > 5) return false;
     }
@@ -809,30 +833,14 @@ class _FilterButton extends StatelessWidget {
 // ── Filters bottom sheet ─────────────────────────────────────────────────────
 
 class _FiltersSheet extends StatefulWidget {
-  final bool minRating;
-  final bool openNow;
-  final bool premium;
-  final bool nearby;
-  final bool favoritesOnly;
-  final ValueChanged<bool> onMinRatingChanged;
-  final ValueChanged<bool> onOpenNowChanged;
-  final ValueChanged<bool> onPremiumChanged;
-  final ValueChanged<bool> onFavoritesOnlyChanged;
-  final Future<bool> Function(bool value) onNearbyChanged;
-  final VoidCallback onClearAll;
+  final _WorkshopFilters filters;
+  final ValueChanged<_WorkshopFilters> onFiltersChanged;
+  final Future<bool> Function(bool value) onNearbyToggle;
 
   const _FiltersSheet({
-    required this.minRating,
-    required this.openNow,
-    required this.premium,
-    required this.nearby,
-    required this.favoritesOnly,
-    required this.onMinRatingChanged,
-    required this.onOpenNowChanged,
-    required this.onPremiumChanged,
-    required this.onFavoritesOnlyChanged,
-    required this.onNearbyChanged,
-    required this.onClearAll,
+    required this.filters,
+    required this.onFiltersChanged,
+    required this.onNearbyToggle,
   });
 
   @override
@@ -840,11 +848,12 @@ class _FiltersSheet extends StatefulWidget {
 }
 
 class _FiltersSheetState extends State<_FiltersSheet> {
-  late bool _minRating = widget.minRating;
-  late bool _openNow = widget.openNow;
-  late bool _premium = widget.premium;
-  late bool _nearby = widget.nearby;
-  late bool _favoritesOnly = widget.favoritesOnly;
+  late _WorkshopFilters _local = widget.filters;
+
+  void _update(_WorkshopFilters next) {
+    setState(() => _local = next);
+    widget.onFiltersChanged(next);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -867,16 +876,7 @@ class _FiltersSheetState extends State<_FiltersSheet> {
                 ),
                 const Spacer(),
                 TextButton(
-                  onPressed: () {
-                    setState(() {
-                      _minRating = false;
-                      _openNow = false;
-                      _premium = false;
-                      _nearby = false;
-                      _favoritesOnly = false;
-                    });
-                    widget.onClearAll();
-                  },
+                  onPressed: () => _update(_clearedFilters),
                   child: const Text(
                     'Clear all',
                     style: TextStyle(color: AppColors.glowBlue),
@@ -888,48 +888,66 @@ class _FiltersSheetState extends State<_FiltersSheet> {
             _FilterSwitchRow(
               icon: Icons.star_rounded,
               label: 'Rating 4.5+',
-              value: _minRating,
-              onChanged: (v) {
-                setState(() => _minRating = v);
-                widget.onMinRatingChanged(v);
-              },
+              value: _local.minRating,
+              onChanged: (v) => _update((
+                minRating: v,
+                openNow: _local.openNow,
+                premium: _local.premium,
+                nearby: _local.nearby,
+                favoritesOnly: _local.favoritesOnly,
+              )),
             ),
             _FilterSwitchRow(
               icon: Icons.schedule_rounded,
               label: 'Open Now',
-              value: _openNow,
-              onChanged: (v) {
-                setState(() => _openNow = v);
-                widget.onOpenNowChanged(v);
-              },
+              value: _local.openNow,
+              onChanged: (v) => _update((
+                minRating: _local.minRating,
+                openNow: v,
+                premium: _local.premium,
+                nearby: _local.nearby,
+                favoritesOnly: _local.favoritesOnly,
+              )),
             ),
             _FilterSwitchRow(
               icon: Icons.verified_rounded,
               label: 'Premium',
-              value: _premium,
-              onChanged: (v) {
-                setState(() => _premium = v);
-                widget.onPremiumChanged(v);
-              },
+              value: _local.premium,
+              onChanged: (v) => _update((
+                minRating: _local.minRating,
+                openNow: _local.openNow,
+                premium: v,
+                nearby: _local.nearby,
+                favoritesOnly: _local.favoritesOnly,
+              )),
             ),
             _FilterSwitchRow(
               icon: Icons.near_me_rounded,
               label: 'Within 5 km',
+              value: _local.nearby,
               onChanged: (v) async {
-                final changed = await widget.onNearbyChanged(v);
+                final changed = await widget.onNearbyToggle(v);
                 if (!mounted || !changed) return;
-                setState(() => _nearby = v);
+                _update((
+                  minRating: _local.minRating,
+                  openNow: _local.openNow,
+                  premium: _local.premium,
+                  nearby: v,
+                  favoritesOnly: _local.favoritesOnly,
+                ));
               },
-              value: _nearby,
             ),
             _FilterSwitchRow(
               icon: Icons.favorite_rounded,
               label: 'Favorites Only',
-              value: _favoritesOnly,
-              onChanged: (v) {
-                setState(() => _favoritesOnly = v);
-                widget.onFavoritesOnlyChanged(v);
-              },
+              value: _local.favoritesOnly,
+              onChanged: (v) => _update((
+                minRating: _local.minRating,
+                openNow: _local.openNow,
+                premium: _local.premium,
+                nearby: _local.nearby,
+                favoritesOnly: v,
+              )),
             ),
             const SizedBox(height: 12),
             SizedBox(
