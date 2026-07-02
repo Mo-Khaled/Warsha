@@ -134,7 +134,6 @@ public class VehicleController : ControllerBase
     public async Task<ActionResult<VehicleDto>> UploadPhoto(Guid id, [FromForm] IFormFile file, CancellationToken cancellationToken)
     {
         var vehicle = await GetOwnedVehicleAsync(id, cancellationToken);
-        await EnsurePhotoUploadsAllowedAsync(cancellationToken);
         ValidateVehiclePhoto(file);
 
         await using var stream = file.OpenReadStream();
@@ -230,12 +229,6 @@ public class VehicleController : ControllerBase
             throw new UnauthorizedAccessException("Access denied.");
 
         return vehicle;
-    }
-
-    private async Task EnsurePhotoUploadsAllowedAsync(CancellationToken cancellationToken)
-    {
-        if (!await _featureGate.CanUploadPhotosAsync(_currentUser.UserId))
-            throw new InvalidOperationException("Photo upload is not available on your current plan.");
     }
 
     private async Task<string> UploadVehiclePhotoAsync(
