@@ -8,6 +8,7 @@ import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/empty_state.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
+import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
 import 'package:warsha_app/core/widgets/monogram_avatar.dart';
 import 'package:warsha_app/core/widgets/page_back_button.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
@@ -29,13 +30,16 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
   @override
   void initState() {
     super.initState();
-    _primaryVehicleId =
-        sl<SharedPreferences>().getString(AppConstants.primaryVehicleIdKey);
+    _primaryVehicleId = sl<SharedPreferences>().getString(
+      AppConstants.primaryVehicleIdKey,
+    );
   }
 
   Future<void> _setPrimary(String vehicleId) async {
-    await sl<SharedPreferences>()
-        .setString(AppConstants.primaryVehicleIdKey, vehicleId);
+    await sl<SharedPreferences>().setString(
+      AppConstants.primaryVehicleIdKey,
+      vehicleId,
+    );
     if (mounted) setState(() => _primaryVehicleId = vehicleId);
   }
 
@@ -43,8 +47,9 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
   // this list has its own separate VehicleListCubit instance, so it won't
   // otherwise know to drop the deleted vehicle from view.
   Future<void> _openDetail(BuildContext context, String vehicleId) async {
-    final wasDeleted =
-        await context.push<bool>('/customer/vehicles/$vehicleId');
+    final wasDeleted = await context.push<bool>(
+      '/customer/vehicles/$vehicleId',
+    );
     if (wasDeleted == true && context.mounted) {
       context.read<VehicleListCubit>().loadVehicles();
     }
@@ -103,8 +108,9 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
                             borderRadius: BorderRadius.circular(14),
                             boxShadow: [
                               BoxShadow(
-                                color:
-                                    AppColors.glowBlue.withValues(alpha: 0.35),
+                                color: AppColors.glowBlue.withValues(
+                                  alpha: 0.35,
+                                ),
                                 blurRadius: 16,
                                 offset: const Offset(0, 6),
                               ),
@@ -113,8 +119,11 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.add_rounded,
-                                  size: 18, color: Colors.white),
+                              Icon(
+                                Icons.add_rounded,
+                                size: 18,
+                                color: Colors.white,
+                              ),
                               SizedBox(width: 6),
                               Text(
                                 'Add Vehicle',
@@ -132,79 +141,88 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
                   ),
                 ),
                 Expanded(
-                  child: BlocBuilder<VehicleListCubit, VehicleListState>(
-                    builder: (context, state) {
-                      if (state is VehicleListLoading) {
-                        return ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(24, 12, 24, 112),
-                          itemCount: 4,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 16),
-                          itemBuilder: (_, _) => const SkeletonVehicleCard(),
-                        );
-                      }
-                      if (state is VehicleListError) {
-                        return Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                state.message,
-                                style:
-                                    const TextStyle(color: AppColors.error),
-                              ),
-                              const SizedBox(height: 8),
-                              TextButton(
-                                onPressed: () => context
-                                    .read<VehicleListCubit>()
-                                    .loadVehicles(),
-                                child: const Text(
-                                  'Retry',
-                                  style:
-                                      TextStyle(color: AppColors.glowBlue),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }
-                      if (state is VehicleListLoaded) {
-                        if (state.vehicles.isEmpty) {
-                          return EmptyState(
-                            icon: Icons.directions_car_outlined,
-                            message: 'No vehicles added yet.\n'
-                                'Add your first vehicle to start tracking '
-                                'maintenance.',
-                            actionLabel: 'Add Vehicle',
-                            onAction: () =>
-                                context.push('/customer/vehicles/add'),
+                  child: TirePullToRefresh(
+                    onRefresh: () =>
+                        context.read<VehicleListCubit>().loadVehicles(),
+                    child: BlocBuilder<VehicleListCubit, VehicleListState>(
+                      builder: (context, state) {
+                        if (state is VehicleListLoading) {
+                          return ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(24, 12, 24, 112),
+                            itemCount: 4,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 16),
+                            itemBuilder: (_, _) => const SkeletonVehicleCard(),
                           );
                         }
-                        if (state.vehicles.length == 1) {
-                          return SingleChildScrollView(
-                            padding:
-                                const EdgeInsets.fromLTRB(24, 12, 24, 112),
-                            child: _VehicleCard(
-                              vehicle: state.vehicles.first,
-                              isPrimary: false,
-                              showPrimaryBadge: false,
-                              onTap: () => _openDetail(
-                                context,
-                                state.vehicles.first.id,
-                              ),
-                              onSetPrimary: null,
+                        if (state is VehicleListError) {
+                          return Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  state.message,
+                                  style: const TextStyle(
+                                    color: AppColors.error,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                TextButton(
+                                  onPressed: () => context
+                                      .read<VehicleListCubit>()
+                                      .loadVehicles(),
+                                  child: const Text(
+                                    'Retry',
+                                    style: TextStyle(color: AppColors.glowBlue),
+                                  ),
+                                ),
+                              ],
                             ),
                           );
                         }
-                        return _VehicleSwiper(
-                          vehicles: state.vehicles,
-                          primaryVehicleId: _primaryVehicleId,
-                          onSetPrimary: _setPrimary,
-                          onOpenDetail: (id) => _openDetail(context, id),
-                        );
-                      }
-                      return const SizedBox.shrink();
-                    },
+                        if (state is VehicleListLoaded) {
+                          if (state.vehicles.isEmpty) {
+                            return EmptyState(
+                              icon: Icons.directions_car_outlined,
+                              message:
+                                  'No vehicles added yet.\n'
+                                  'Add your first vehicle to start tracking '
+                                  'maintenance.',
+                              actionLabel: 'Add Vehicle',
+                              onAction: () =>
+                                  context.push('/customer/vehicles/add'),
+                            );
+                          }
+                          if (state.vehicles.length == 1) {
+                            return SingleChildScrollView(
+                              padding: const EdgeInsets.fromLTRB(
+                                24,
+                                12,
+                                24,
+                                112,
+                              ),
+                              child: _VehicleCard(
+                                vehicle: state.vehicles.first,
+                                isPrimary: false,
+                                showPrimaryBadge: false,
+                                onTap: () => _openDetail(
+                                  context,
+                                  state.vehicles.first.id,
+                                ),
+                                onSetPrimary: null,
+                              ),
+                            );
+                          }
+                          return _VehicleSwiper(
+                            vehicles: state.vehicles,
+                            primaryVehicleId: _primaryVehicleId,
+                            onSetPrimary: _setPrimary,
+                            onOpenDetail: (id) => _openDetail(context, id),
+                          );
+                        }
+                        return const SizedBox.shrink();
+                      },
+                    ),
                   ),
                 ),
               ],
@@ -285,8 +303,7 @@ class _VehicleSwiperState extends State<_VehicleSwiper> {
                 width: isActive ? 20 : 6,
                 height: 6,
                 decoration: BoxDecoration(
-                  color:
-                      isActive ? AppColors.glowBlue : AppColors.darkBorder,
+                  color: isActive ? AppColors.glowBlue : AppColors.darkBorder,
                   borderRadius: BorderRadius.circular(3),
                 ),
               );
@@ -327,8 +344,7 @@ class _VehicleCard extends StatelessWidget {
         child: GlassCard(
           padding: EdgeInsets.zero,
           borderRadius: BorderRadius.circular(24),
-          borderColor:
-              isPrimary ? AppColors.glowBlue : AppColors.darkBorder,
+          borderColor: isPrimary ? AppColors.glowBlue : AppColors.darkBorder,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -347,8 +363,7 @@ class _VehicleCard extends StatelessWidget {
                           height: 180,
                           radius: 0,
                         ),
-                        errorWidget: (_, _, _) =>
-                            const VehicleImageFallback(),
+                        errorWidget: (_, _, _) => const VehicleImageFallback(),
                       )
                     else
                       const VehicleImageFallback(),
@@ -424,7 +439,9 @@ class _VehicleCard extends StatelessWidget {
                           _Tag(label: vehicle.transmissionTypeName!),
                       ],
                     ),
-                    if (showPrimaryBadge && !isPrimary && onSetPrimary != null) ...[
+                    if (showPrimaryBadge &&
+                        !isPrimary &&
+                        onSetPrimary != null) ...[
                       const SizedBox(height: 12),
                       PressScale(
                         onTap: onSetPrimary,
@@ -442,8 +459,11 @@ class _VehicleCard extends StatelessWidget {
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.star_outline_rounded,
-                                  size: 14, color: Color(0xFF9CA3AF)),
+                              Icon(
+                                Icons.star_outline_rounded,
+                                size: 14,
+                                color: Color(0xFF9CA3AF),
+                              ),
                               SizedBox(width: 6),
                               Text(
                                 'Set as Primary',

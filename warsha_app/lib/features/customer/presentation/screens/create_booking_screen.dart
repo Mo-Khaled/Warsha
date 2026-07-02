@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +7,7 @@ import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
+import 'package:warsha_app/core/widgets/loaders/wrench_gear_loading_indicator.dart';
 import 'package:warsha_app/core/widgets/rating_stars.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
 import 'package:warsha_app/features/booking/data/models/create_booking_request_model.dart';
@@ -51,7 +54,8 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
       (failure) => ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-              '${S.of(context)!.failedToLoadVehicles}: ${failure.message}'),
+            '${S.of(context)!.failedToLoadVehicles}: ${failure.message}',
+          ),
           backgroundColor: AppColors.error,
         ),
       ),
@@ -65,29 +69,24 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
       _recommendedWorkshops = [];
       _selectedWorkshopId = null;
     });
-    final result =
-        await sl<WorkshopRepository>().searchWorkshops(query: null);
+    final result = await sl<WorkshopRepository>().searchWorkshops(query: null);
     if (!mounted) return;
-    result.fold(
-      (_) => setState(() => _loadingWorkshops = false),
-      (workshops) {
-        final filtered = workshops.where((w) {
-          if (w.approvalStatus.toUpperCase() != 'APPROVED') return false;
-          final svcs = w.services;
-          if (svcs == null || svcs.isEmpty) return true;
-          return svcs.any(
-            (s) =>
-                s.toLowerCase().contains(serviceName.toLowerCase()) ||
-                serviceName.toLowerCase().contains(s.toLowerCase()),
-          );
-        }).toList()
-          ..sort((a, b) => b.ratingAverage.compareTo(a.ratingAverage));
-        setState(() {
-          _recommendedWorkshops = filtered.take(4).toList();
-          _loadingWorkshops = false;
-        });
-      },
-    );
+    result.fold((_) => setState(() => _loadingWorkshops = false), (workshops) {
+      final filtered = workshops.where((w) {
+        if (w.approvalStatus.toUpperCase() != 'APPROVED') return false;
+        final svcs = w.services;
+        if (svcs == null || svcs.isEmpty) return true;
+        return svcs.any(
+          (s) =>
+              s.toLowerCase().contains(serviceName.toLowerCase()) ||
+              serviceName.toLowerCase().contains(s.toLowerCase()),
+        );
+      }).toList()..sort((a, b) => b.ratingAverage.compareTo(a.ratingAverage));
+      setState(() {
+        _recommendedWorkshops = filtered.take(4).toList();
+        _loadingWorkshops = false;
+      });
+    });
   }
 
   @override
@@ -116,150 +115,163 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
         } else if (state is CreateBookingError) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-                content: Text(state.message),
-                backgroundColor: AppColors.error),
+              content: Text(state.message),
+              backgroundColor: AppColors.error,
+            ),
           );
         }
       },
-      child: DarkScaffold(
-        title: l10n.bookAService,
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Vehicle picker
-              _DarkDropdownMenu<String>(
-                label: l10n.selectVehicle,
-                items: _vehicles
-                    .map(
-                      (v) => DropdownMenuEntry(
-                        value: v.id,
-                        label:
-                            '${v.brandName ?? ''} ${v.modelName ?? ''} (${v.year})',
-                      ),
-                    )
-                    .toList(),
-                onSelected: (id) => setState(() => _vehicleId = id),
-              ),
-              const SizedBox(height: 16),
+      child: Stack(
+        children: [
+          DarkScaffold(
+            title: l10n.bookAService,
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Vehicle picker
+                  _DarkDropdownMenu<String>(
+                    label: l10n.selectVehicle,
+                    items: _vehicles
+                        .map(
+                          (v) => DropdownMenuEntry(
+                            value: v.id,
+                            label:
+                                '${v.brandName ?? ''} ${v.modelName ?? ''} (${v.year})',
+                          ),
+                        )
+                        .toList(),
+                    onSelected: (id) => setState(() => _vehicleId = id),
+                  ),
+                  const SizedBox(height: 16),
 
-              // Service picker
-              _DarkDropdownMenu<String>(
-                label: l10n.selectService,
-                items: lookupState.services
-                    .map(
-                      (s) => DropdownMenuEntry(value: s.id, label: s.name),
-                    )
-                    .toList(),
-                onSelected: (id) {
-                  if (id == null) return;
-                  final service =
-                      lookupState.services.firstWhere((s) => s.id == id);
-                  setState(() {
-                    _serviceId = id;
-                    _serviceName = service.name;
-                  });
-                  if (needsWorkshopPicker) {
-                    _loadRecommendedWorkshops(service.name);
-                  }
-                },
-              ),
-              const SizedBox(height: 16),
+                  // Service picker
+                  _DarkDropdownMenu<String>(
+                    label: l10n.selectService,
+                    items: lookupState.services
+                        .map(
+                          (s) => DropdownMenuEntry(value: s.id, label: s.name),
+                        )
+                        .toList(),
+                    onSelected: (id) {
+                      if (id == null) return;
+                      final service = lookupState.services.firstWhere(
+                        (s) => s.id == id,
+                      );
+                      setState(() {
+                        _serviceId = id;
+                        _serviceName = service.name;
+                      });
+                      if (needsWorkshopPicker) {
+                        _loadRecommendedWorkshops(service.name);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 16),
 
-              // Workshop picker (shown only when arriving without a preset workshopId)
-              if (needsWorkshopPicker && _serviceId != null)
-                _WorkshopPickerSection(
-                  loading: _loadingWorkshops,
-                  workshops: _recommendedWorkshops,
-                  selectedId: _selectedWorkshopId,
-                  serviceName: _serviceName ?? '',
-                  onSelect: (id, _) =>
-                      setState(() => _selectedWorkshopId = id),
-                ),
-
-              // Date picker
-              _PickerTile(
-                icon: Icons.calendar_today,
-                label: _selectedDate != null
-                    ? '${_selectedDate!.year}-'
-                        '${_selectedDate!.month.toString().padLeft(2, '0')}-'
-                        '${_selectedDate!.day.toString().padLeft(2, '0')}'
-                    : l10n.selectDate,
-                placeholder: _selectedDate == null,
-                onTap: () async {
-                  final date = await showDatePicker(
-                    context: context,
-                    initialDate:
-                        DateTime.now().add(const Duration(days: 1)),
-                    firstDate: DateTime.now(),
-                    lastDate:
-                        DateTime.now().add(const Duration(days: 90)),
-                    builder: (context, child) => Theme(
-                      data: Theme.of(context).copyWith(
-                        colorScheme: const ColorScheme.dark(
-                          primary: AppColors.glowBlue,
-                          surface: AppColors.darkCard,
-                          onSurface: Colors.white,
-                        ),
-                      ),
-                      child: child!,
+                  // Workshop picker (shown only when arriving without a preset workshopId)
+                  if (needsWorkshopPicker && _serviceId != null)
+                    _WorkshopPickerSection(
+                      loading: _loadingWorkshops,
+                      workshops: _recommendedWorkshops,
+                      selectedId: _selectedWorkshopId,
+                      serviceName: _serviceName ?? '',
+                      onSelect: (id, _) =>
+                          setState(() => _selectedWorkshopId = id),
                     ),
-                  );
-                  if (date != null) setState(() => _selectedDate = date);
-                },
-              ),
-              const SizedBox(height: 12),
 
-              // Time picker
-              _PickerTile(
-                icon: Icons.access_time,
-                label: _selectedTime != null
-                    ? _selectedTime!.format(context)
-                    : l10n.selectTime,
-                placeholder: _selectedTime == null,
-                onTap: () async {
-                  final time = await showTimePicker(
-                    context: context,
-                    initialTime: TimeOfDay.now(),
-                    builder: (context, child) => Theme(
-                      data: Theme.of(context).copyWith(
-                        colorScheme: const ColorScheme.dark(
-                          primary: AppColors.glowBlue,
-                          surface: AppColors.darkCard,
-                          onSurface: Colors.white,
+                  // Date picker
+                  _PickerTile(
+                    icon: Icons.calendar_today,
+                    label: _selectedDate != null
+                        ? '${_selectedDate!.year}-'
+                              '${_selectedDate!.month.toString().padLeft(2, '0')}-'
+                              '${_selectedDate!.day.toString().padLeft(2, '0')}'
+                        : l10n.selectDate,
+                    placeholder: _selectedDate == null,
+                    onTap: () async {
+                      final date = await showDatePicker(
+                        context: context,
+                        initialDate: DateTime.now().add(
+                          const Duration(days: 1),
                         ),
-                      ),
-                      child: child!,
-                    ),
-                  );
-                  if (time != null) setState(() => _selectedTime = time);
-                },
-              ),
-              const SizedBox(height: 16),
+                        firstDate: DateTime.now(),
+                        lastDate: DateTime.now().add(const Duration(days: 90)),
+                        builder: (context, child) => Theme(
+                          data: Theme.of(context).copyWith(
+                            colorScheme: const ColorScheme.dark(
+                              primary: AppColors.glowBlue,
+                              surface: AppColors.darkCard,
+                              onSurface: Colors.white,
+                            ),
+                          ),
+                          child: child!,
+                        ),
+                      );
+                      if (date != null) setState(() => _selectedDate = date);
+                    },
+                  ),
+                  const SizedBox(height: 12),
 
-              AppTextField(
-                controller: _notesController,
-                label: l10n.notesOptional,
-                hint: l10n.anySpecialRequests,
-                maxLines: 3,
-              ),
-              const SizedBox(height: 32),
+                  // Time picker
+                  _PickerTile(
+                    icon: Icons.access_time,
+                    label: _selectedTime != null
+                        ? _selectedTime!.format(context)
+                        : l10n.selectTime,
+                    placeholder: _selectedTime == null,
+                    onTap: () async {
+                      final time = await showTimePicker(
+                        context: context,
+                        initialTime: TimeOfDay.now(),
+                        builder: (context, child) => Theme(
+                          data: Theme.of(context).copyWith(
+                            colorScheme: const ColorScheme.dark(
+                              primary: AppColors.glowBlue,
+                              surface: AppColors.darkCard,
+                              onSurface: Colors.white,
+                            ),
+                          ),
+                          child: child!,
+                        ),
+                      );
+                      if (time != null) setState(() => _selectedTime = time);
+                    },
+                  ),
+                  const SizedBox(height: 16),
 
-              BlocBuilder<CreateBookingCubit, CreateBookingState>(
-                builder: (context, state) {
-                  return AppButton(
-                    text: l10n.confirmBooking,
-                    isLoading: state is CreateBookingSubmitting,
-                    onPressed: state is CreateBookingSubmitting
-                        ? null
-                        : () => _onSubmit(passedWorkshopId),
-                  );
-                },
+                  AppTextField(
+                    controller: _notesController,
+                    label: l10n.notesOptional,
+                    hint: l10n.anySpecialRequests,
+                    maxLines: 3,
+                  ),
+                  const SizedBox(height: 32),
+
+                  BlocBuilder<CreateBookingCubit, CreateBookingState>(
+                    builder: (context, state) {
+                      return AppButton(
+                        text: l10n.confirmBooking,
+                        // Loading feedback is the full-screen wrench/gear
+                        // overlay below, not a second spinner in the button.
+                        isLoading: false,
+                        onPressed: state is CreateBookingSubmitting
+                            ? null
+                            : () => _onSubmit(passedWorkshopId),
+                      );
+                    },
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+          BlocBuilder<CreateBookingCubit, CreateBookingState>(
+            builder: (context, state) => state is CreateBookingSubmitting
+                ? const _BookingProgressOverlay()
+                : const SizedBox.shrink(),
+          ),
+        ],
       ),
     );
   }
@@ -286,17 +298,85 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
         '${_selectedTime!.hour.toString().padLeft(2, '0')}:${_selectedTime!.minute.toString().padLeft(2, '0')}';
 
     context.read<CreateBookingCubit>().createBooking(
-          CreateBookingRequestModel(
-            vehicleId: _vehicleId!,
-            workshopId: workshopId,
-            serviceId: _serviceId!,
-            bookingDate: dateStr,
-            bookingTime: timeStr,
-            notes: _notesController.text.trim().isEmpty
-                ? null
-                : _notesController.text.trim(),
+      CreateBookingRequestModel(
+        vehicleId: _vehicleId!,
+        workshopId: workshopId,
+        serviceId: _serviceId!,
+        bookingDate: dateStr,
+        bookingTime: timeStr,
+        notes: _notesController.text.trim().isEmpty
+            ? null
+            : _notesController.text.trim(),
+      ),
+    );
+  }
+}
+
+// ── Booking-confirmation loading overlay ────────────────────────────────────
+
+const _bookingProgressCaptions = [
+  'Preparing your booking',
+  'Contacting the workshop',
+  'Scheduling your appointment',
+  'Confirming your booking',
+];
+
+class _BookingProgressOverlay extends StatefulWidget {
+  const _BookingProgressOverlay();
+
+  @override
+  State<_BookingProgressOverlay> createState() =>
+      _BookingProgressOverlayState();
+}
+
+class _BookingProgressOverlayState extends State<_BookingProgressOverlay> {
+  int _captionIndex = 0;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(milliseconds: 900), (_) {
+      setState(() {
+        _captionIndex = (_captionIndex + 1) % _bookingProgressCaptions.length;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned.fill(
+      child: ColoredBox(
+        color: const Color(0xCC0A0F1A),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const WrenchGearLoadingIndicator(size: 64),
+              const SizedBox(height: 24),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                child: Text(
+                  _bookingProgressCaptions[_captionIndex],
+                  key: ValueKey(_captionIndex),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
           ),
-        );
+        ),
+      ),
+    );
   }
 }
 
@@ -343,8 +423,7 @@ class _DarkDropdownMenu<T> extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide:
-              const BorderSide(color: AppColors.glowBlue, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.glowBlue, width: 1.5),
         ),
       ),
       textStyle: const TextStyle(color: Colors.white, fontSize: 15),
@@ -406,19 +485,20 @@ class _WorkshopPickerSection extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'No workshops found for this service. You can still proceed by selecting a workshop from the Workshops tab.',
-                    style:
-                        TextStyle(color: Color(0xFF9CA3AF), fontSize: 12),
+                    style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 12),
                   ),
                 ),
               ],
             ),
           )
         else
-          ...workshops.map((w) => _WorkshopOptionCard(
-                workshop: w,
-                isSelected: w.id == selectedId,
-                onTap: () => onSelect(w.id, null),
-              )),
+          ...workshops.map(
+            (w) => _WorkshopOptionCard(
+              workshop: w,
+              isSelected: w.id == selectedId,
+              onTap: () => onSelect(w.id, null),
+            ),
+          ),
         const SizedBox(height: 16),
       ],
     );
@@ -485,8 +565,7 @@ class _WorkshopOptionCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      RatingStars(
-                          rating: workshop.ratingAverage, size: 12),
+                      RatingStars(rating: workshop.ratingAverage, size: 12),
                       const SizedBox(width: 6),
                       Text(
                         '${workshop.reviewCount} reviews',
@@ -523,8 +602,11 @@ class _WorkshopOptionCard extends StatelessWidget {
               ),
             ),
             if (isSelected)
-              const Icon(Icons.check_circle_rounded,
-                  color: AppColors.glowBlue, size: 22),
+              const Icon(
+                Icons.check_circle_rounded,
+                color: AppColors.glowBlue,
+                size: 22,
+              ),
           ],
         ),
       ),
@@ -550,8 +632,7 @@ class _PickerTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: AppColors.darkCard,
           borderRadius: BorderRadius.circular(12),
@@ -564,8 +645,7 @@ class _PickerTile extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                color:
-                    placeholder ? const Color(0xFF6B7280) : Colors.white,
+                color: placeholder ? const Color(0xFF6B7280) : Colors.white,
                 fontSize: 14,
               ),
             ),

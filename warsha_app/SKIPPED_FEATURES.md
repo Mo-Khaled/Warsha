@@ -7,19 +7,24 @@ without re-deriving the reasoning.
 
 ---
 
-## Batch 2 — Loading Screens (mostly done)
+## Batch 2 — Loading Screens (done)
 
-- **Wrench/gear loading animation for booking flow** — still not built.
-  `TireLoadingIndicator` is now the app-wide default (`AppButton`, and as of
-  Batch 8, `LoadingIndicator` used across 24 screens) but the
-  booking-specific wrench-around-gear loader for "Preparing your booking /
-  Contacting the workshop / Scheduling / Confirming" was never created.
-- **Tire pull-to-refresh wrapper** — no shared `RefreshIndicator` replacement
-  was built or applied to any list screen (My Vehicles, Find Workshop, etc.).
+✅ `TireLoadingIndicator` — app-wide default (`AppButton`, `LoadingIndicator`
+across 24 screens).
 
-✅ `loading_indicator.dart` default swap — done in Batch 8.
+✅ `WrenchGearLoadingIndicator` — a gear rotating with a wrench orbiting it,
+shown as a full-screen overlay on `create_booking_screen.dart` while
+`CreateBookingSubmitting`, with captions cycling through "Preparing your
+booking" → "Contacting the workshop" → "Scheduling your appointment" →
+"Confirming your booking" every 900ms until the real request resolves.
 
-Blocking: none — just not gotten to yet. Pick up in a future pass.
+✅ `TirePullToRefresh` — applied to My Vehicles and Find a Workshop lists.
+**Caveat, not a fabrication**: Flutter's `RefreshIndicator` only lets you tint
+its built-in circular glyph, not swap in custom artwork, without a
+considerably larger custom scroll-physics widget. What shipped is a themed
+(dark card + blue glow) wrapper around the stock indicator, not a literal
+spinning-tire silhouette during the pull gesture. If a literal tire shape
+during the pull itself matters, that's a separate, bigger task.
 
 ## Batch 3 — Login & Register
 

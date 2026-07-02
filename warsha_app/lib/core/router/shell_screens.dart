@@ -156,7 +156,10 @@ class _PremiumNavBar extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(32),
                 child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+                  filter: ImageFilter.blur(
+                    sigmaX: blurSigma,
+                    sigmaY: blurSigma,
+                  ),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: AppColors.darkCard.withValues(alpha: cardOpacity),
@@ -177,15 +180,37 @@ class _PremiumNavBar extends StatelessWidget {
                 ),
               ),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: List.generate(items.length, (index) {
-                return _PremiumNavButton(
-                  item: items[index],
-                  isActive: currentIndex == index,
-                  onTap: () => onTap(index),
-                );
-              }),
+            // Side tabs are clipped to the bar's rounded rect so their
+            // active-state scale/glow can never poke outside it.
+            // `Positioned.fill` forces tight constraints down through the
+            // ClipRRect to the Row, so the clip matches the full bar height
+            // (not just the Row's shrink-wrapped content height) while
+            // normal content stays centered and unclipped inside it.
+            // The center AI button is deliberately excluded from this clip
+            // (rendered separately below) since it's meant to float above
+            // the bar.
+            Positioned.fill(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(32),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: List.generate(items.length, (index) {
+                    if (items[index].isCenter) {
+                      return const Expanded(child: SizedBox());
+                    }
+                    return _PremiumNavButton(
+                      item: items[index],
+                      isActive: currentIndex == index,
+                      onTap: () => onTap(index),
+                    );
+                  }),
+                ),
+              ),
+            ),
+            _PremiumNavButton(
+              item: items.firstWhere((i) => i.isCenter),
+              isActive: currentIndex == items.indexWhere((i) => i.isCenter),
+              onTap: () => onTap(items.indexWhere((i) => i.isCenter)),
             ),
           ],
         ),
@@ -249,45 +274,45 @@ class _PremiumNavButtonState extends State<_PremiumNavButton>
   @override
   Widget build(BuildContext context) {
     if (widget.item.isCenter) {
-      return Expanded(
-        child: Tooltip(
-          message: widget.item.label,
-          child: Transform.translate(
-            offset: const Offset(0, -14),
-            child: AnimatedBuilder(
-              animation: _breatheController,
-              builder: (context, child) {
-                final breathe = 1.0 + _breatheController.value * 0.05;
-                return Transform.scale(scale: breathe, child: child);
-              },
-              child: PressScale(
-                onTap: _handleTap,
-                scaleTo: 0.9,
-                child: Container(
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    color: AppColors.glowBlue,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color:
-                            AppColors.glowBlue.withValues(alpha: 0.55),
-                        blurRadius: 28,
-                        offset: const Offset(0, 10),
-                      ),
-                    ],
-                    border: Border.all(
-                      color: widget.isActive
-                          ? Colors.white24
-                          : Colors.transparent,
+      // Rendered directly in the Stack (not inside the clipped Row) so it
+      // can float above the navbar without being clipped — no `Expanded`
+      // here since that requires a Flex ancestor, not a Stack.
+      return Tooltip(
+        message: widget.item.label,
+        child: Transform.translate(
+          offset: const Offset(0, -14),
+          child: AnimatedBuilder(
+            animation: _breatheController,
+            builder: (context, child) {
+              final breathe = 1.0 + _breatheController.value * 0.05;
+              return Transform.scale(scale: breathe, child: child);
+            },
+            child: PressScale(
+              onTap: _handleTap,
+              scaleTo: 0.9,
+              child: Container(
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(
+                  color: AppColors.glowBlue,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.glowBlue.withValues(alpha: 0.55),
+                      blurRadius: 28,
+                      offset: const Offset(0, 10),
                     ),
+                  ],
+                  border: Border.all(
+                    color: widget.isActive
+                        ? Colors.white24
+                        : Colors.transparent,
                   ),
-                  child: const Icon(
-                    Icons.smart_toy_rounded,
-                    color: Colors.white,
-                    size: 28,
-                  ),
+                ),
+                child: const Icon(
+                  Icons.smart_toy_rounded,
+                  color: Colors.white,
+                  size: 28,
                 ),
               ),
             ),
@@ -296,8 +321,9 @@ class _PremiumNavButtonState extends State<_PremiumNavButton>
       );
     }
 
-    final iconColor =
-        widget.isActive ? AppColors.glowBlue : const Color(0xFF6B7280);
+    final iconColor = widget.isActive
+        ? AppColors.glowBlue
+        : const Color(0xFF6B7280);
 
     return Expanded(
       child: Tooltip(
@@ -316,55 +342,66 @@ class _PremiumNavButtonState extends State<_PremiumNavButton>
               // [0, 1], so anything derived from `t` for color/opacity must
               // use the clamped value instead.
               final visualT = t.clamp(0.0, 1.0);
-              final lift = -6.0 * t;
-              final scale = 1.0 + 0.1 * t;
-              return Transform.translate(
-                offset: Offset(0, lift),
-                child: Transform.scale(
-                  scale: scale,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color:
-                          AppColors.glowBlue.withValues(alpha: 0.10 * visualT),
-                      borderRadius: BorderRadius.circular(999),
-                      boxShadow: visualT > 0.4
-                          ? [
-                              BoxShadow(
-                                color: AppColors.glowBlue
-                                    .withValues(alpha: 0.25 * visualT),
-                                blurRadius: 3 * visualT,
-                                spreadRadius: -2,
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(widget.item.icon, color: iconColor, size: 24),
-                        if (visualT > 0.5)
-                          Opacity(
-                            opacity: (visualT - 0.5) * 2,
-                            child: Padding(
-                              padding: const EdgeInsets.only(top: 2),
-                              child: Text(
-                                widget.item.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: AppColors.glowBlue,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
+              final scale = 1.0 + 0.04 * t;
+              return Transform.scale(
+                scale: scale,
+                child: SizedBox(
+                  height: 58,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: 42,
+                        height: 42,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          clipBehavior: Clip.none,
+                          children: [
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: AppColors.glowBlue.withValues(
+                                  alpha: 0.14 * visualT,
                                 ),
+                                border: Border.all(
+                                  color: AppColors.glowBlue.withValues(
+                                    alpha: 0.22 * visualT,
+                                  ),
+                                ),
+                                boxShadow: visualT > 0.02
+                                    ? [
+                                        BoxShadow(
+                                          color: AppColors.glowBlue.withValues(
+                                            alpha: 0.42 * visualT,
+                                          ),
+                                          blurRadius: 18 * visualT,
+                                          spreadRadius: 2 * visualT,
+                                        ),
+                                      ]
+                                    : null,
                               ),
+                              child: const SizedBox.expand(),
+                            ),
+                            Icon(widget.item.icon, color: iconColor, size: 24),
+                          ],
+                        ),
+                      ),
+                      if (visualT > 0.5)
+                        Opacity(
+                          opacity: (visualT - 0.5) * 2,
+                          child: Text(
+                            widget.item.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.glowBlue,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
                 ),
               );

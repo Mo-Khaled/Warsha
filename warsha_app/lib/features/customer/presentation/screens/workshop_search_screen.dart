@@ -10,8 +10,8 @@ import 'package:warsha_app/core/constants/app_constants.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
-import 'package:warsha_app/core/widgets/app_text_field.dart';
 import 'package:warsha_app/core/widgets/empty_state.dart';
+import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
 import 'package:warsha_app/core/widgets/page_back_button.dart';
 import 'package:warsha_app/core/widgets/rating_stars.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
@@ -71,7 +71,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
   bool _premiumFilter = false;
   bool _favoritesFilter = false;
   bool _nearbyFilter = false;
-  _SortOption _sort = _SortOption.highestRated;
+  final _SortOption _sort = _SortOption.highestRated;
 
   Position? _userPosition;
   Set<String> _favoriteIds = {};
@@ -91,9 +91,48 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
     super.dispose();
   }
 
+  int get _activeFilterCount => [
+    _minRatingFilter,
+    _openNowFilter,
+    _premiumFilter,
+    _nearbyFilter,
+    _favoritesFilter,
+  ].where((isOn) => isOn).length;
+
+  Future<void> _openFiltersSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.darkCard,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => _FiltersSheet(
+        minRating: _minRatingFilter,
+        openNow: _openNowFilter,
+        premium: _premiumFilter,
+        nearby: _nearbyFilter,
+        favoritesOnly: _favoritesFilter,
+        onMinRatingChanged: (v) => setState(() => _minRatingFilter = v),
+        onOpenNowChanged: (v) => setState(() => _openNowFilter = v),
+        onPremiumChanged: (v) => setState(() => _premiumFilter = v),
+        onFavoritesOnlyChanged: (v) => setState(() => _favoritesFilter = v),
+        onNearbyChanged: _setNearbyFilter,
+        onClearAll: () => setState(() {
+          _minRatingFilter = false;
+          _openNowFilter = false;
+          _premiumFilter = false;
+          _nearbyFilter = false;
+          _favoritesFilter = false;
+        }),
+      ),
+    );
+  }
+
   void _loadFavorites() {
-    final saved =
-        sl<SharedPreferences>().getStringList(AppConstants.favoriteWorkshopIdsKey);
+    final saved = sl<SharedPreferences>().getStringList(
+      AppConstants.favoriteWorkshopIdsKey,
+    );
     if (saved != null) setState(() => _favoriteIds = saved.toSet());
   }
 
@@ -117,7 +156,8 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
   // explicitly filters/sorts by distance.
   Future<void> _loadInitialWorkshops() async {
     final permission = await Geolocator.checkPermission();
-    final hasPermission = permission == LocationPermission.always ||
+    final hasPermission =
+        permission == LocationPermission.always ||
         permission == LocationPermission.whileInUse;
     if (hasPermission && await Geolocator.isLocationServiceEnabled()) {
       try {
@@ -129,9 +169,9 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
         if (!mounted) return;
         setState(() => _userPosition = position);
         context.read<WorkshopSearchCubit>().searchNearby(
-              position.latitude,
-              position.longitude,
-            );
+          position.latitude,
+          position.longitude,
+        );
         return;
       } catch (_) {
         // Fall through to the default list below.
@@ -141,33 +181,58 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
     context.read<WorkshopSearchCubit>().search();
   }
 
-  Future<void> _ensureLocation() async {
-    if (_userPosition != null) return;
+  Future<bool> _setNearbyFilter(bool enabled) async {
+    if (!enabled) {
+      setState(() => _nearbyFilter = false);
+      return true;
+    }
+
+    final hasLocation = await _ensureLocation();
+    if (!mounted || !hasLocation) return false;
+
+    setState(() => _nearbyFilter = true);
+    return true;
+  }
+
+  Future<bool> _ensureLocation() async {
+    if (_userPosition != null) return true;
     final permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       final requested = await Geolocator.requestPermission();
       if (requested == LocationPermission.denied ||
           requested == LocationPermission.deniedForever) {
-        if (!mounted) return;
+        if (!mounted) return false;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Location permission is required for this'),
           ),
         );
-        return;
+        return false;
       }
+    } else if (permission == LocationPermission.deniedForever) {
+      if (!mounted) return false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Location permission is required for this'),
+        ),
+      );
+      return false;
     }
     if (!await Geolocator.isLocationServiceEnabled()) {
-      if (!mounted) return;
+      if (!mounted) return false;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enable location services')),
       );
-      return;
+      return false;
     }
     final position = await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium),
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.medium,
+      ),
     );
-    if (mounted) setState(() => _userPosition = position);
+    if (!mounted) return false;
+    setState(() => _userPosition = position);
+    return true;
   }
 
   double? _distanceKmTo(WorkshopModel workshop) {
@@ -283,12 +348,6 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                             ],
                           ),
                         ),
-                        _FavoritesToggle(
-                          isActive: _favoritesFilter,
-                          onTap: () => setState(
-                            () => _favoritesFilter = !_favoritesFilter,
-                          ),
-                        ),
                       ],
                     ),
                   ),
@@ -301,14 +360,19 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                     child: _SearchBar(
                       controller: _searchController,
                       focusNode: _searchFocusNode,
+                      activeFilterCount: _activeFilterCount,
                       onChanged: (v) => setState(() => _query = v),
                       onSubmitted: (_) => setState(() {}),
+                      onFilterTap: _openFiltersSheet,
                       suggestions: _query.isEmpty
                           ? const []
                           : _searchSuggestions
-                              .where((s) =>
-                                  s.toLowerCase().contains(_query.toLowerCase()))
-                              .toList(),
+                                .where(
+                                  (s) => s.toLowerCase().contains(
+                                    _query.toLowerCase(),
+                                  ),
+                                )
+                                .toList(),
                       onSuggestionTap: (s) {
                         _searchController.text = s;
                         setState(() => _query = s);
@@ -317,63 +381,16 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 EntranceFadeSlide(
                   delay: const Duration(milliseconds: 140),
                   child: SizedBox(
-                    height: 34,
-                    child: ListView(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        _FilterChip(
-                          label: '⭐ 4.5+',
-                          isActive: _minRatingFilter,
-                          onTap: () => setState(
-                              () => _minRatingFilter = !_minRatingFilter),
-                        ),
-                        const SizedBox(width: 8),
-                        _FilterChip(
-                          label: '🟢 Open Now',
-                          isActive: _openNowFilter,
-                          onTap: () =>
-                              setState(() => _openNowFilter = !_openNowFilter),
-                        ),
-                        const SizedBox(width: 8),
-                        _FilterChip(
-                          label: 'Premium',
-                          isActive: _premiumFilter,
-                          onTap: () =>
-                              setState(() => _premiumFilter = !_premiumFilter),
-                        ),
-                        const SizedBox(width: 8),
-                        _FilterChip(
-                          label: '📍 Within 5 km',
-                          isActive: _nearbyFilter,
-                          onTap: () async {
-                            if (!_nearbyFilter) await _ensureLocation();
-                            setState(() => _nearbyFilter = !_nearbyFilter);
-                          },
-                        ),
-                        const SizedBox(width: 8),
-                        _SortButton(
-                          selected: _sort,
-                          onSelected: (s) => setState(() => _sort = s),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                EntranceFadeSlide(
-                  delay: const Duration(milliseconds: 200),
-                  child: SizedBox(
-                    height: 36,
+                    height: 48,
                     child: ListView.separated(
                       padding: const EdgeInsets.symmetric(horizontal: 24),
                       scrollDirection: Axis.horizontal,
                       itemCount: _serviceCategories.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      separatorBuilder: (_, _) => const SizedBox(width: 14),
                       itemBuilder: (context, index) {
                         final category = _serviceCategories[index];
                         final isActive = _selectedCategory == category;
@@ -381,7 +398,8 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                           label: category,
                           isActive: isActive,
                           onTap: () => setState(
-                            () => _selectedCategory = isActive ? null : category,
+                            () =>
+                                _selectedCategory = isActive ? null : category,
                           ),
                         );
                       },
@@ -390,64 +408,88 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                 ),
                 const SizedBox(height: 16),
                 Expanded(
-                  child: BlocBuilder<WorkshopSearchCubit, WorkshopSearchState>(
-                    builder: (context, state) {
-                      if (state is WorkshopSearchLoading) {
-                        return ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(24, 0, 24, 112),
-                          itemCount: 4,
-                          separatorBuilder: (_, _) => const SizedBox(height: 12),
-                          itemBuilder: (_, _) => const SkeletonCard(height: 280),
-                        );
-                      }
-                      if (state is WorkshopSearchError) {
-                        return Center(
-                          child: Text(
-                            state.message,
-                            style: const TextStyle(color: AppColors.error),
-                          ),
-                        );
-                      }
-                      if (state is WorkshopSearchLoaded) {
-                        final results = _applyFiltersAndSort(state.workshops);
-                        if (results.isEmpty) {
-                          return const EmptyState(
-                            icon: Icons.store_outlined,
-                            message: "No results found.\n"
-                                'Try changing your filters or increasing '
-                                'your search radius.',
-                          );
-                        }
-                        return ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(24, 0, 24, 112),
-                          itemCount: results.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 12),
-                          itemBuilder: (context, index) {
-                            final workshop = results[index];
-                            return EntranceFadeSlide(
-                              delay: Duration(
-                                milliseconds: 40 * index.clamp(0, 6),
-                              ),
-                              child: _WorkshopCard(
-                                workshop: workshop,
-                                distanceKm: _distanceKmTo(workshop),
-                                isFavorite: _favoriteIds.contains(workshop.id),
-                                onToggleFavorite: () =>
-                                    _toggleFavorite(workshop.id),
-                                onTap: () => context.push(
-                                  '/customer/workshops/${workshop.id}',
+                  child: TirePullToRefresh(
+                    onRefresh: _loadInitialWorkshops,
+                    child:
+                        BlocBuilder<WorkshopSearchCubit, WorkshopSearchState>(
+                          builder: (context, state) {
+                            if (state is WorkshopSearchLoading) {
+                              return ListView.separated(
+                                padding: const EdgeInsets.fromLTRB(
+                                  24,
+                                  0,
+                                  24,
+                                  112,
                                 ),
-                                onQuickBook: () => context.push(
-                                  '/customer/bookings/create',
-                                  extra: workshop.id,
+                                itemCount: 4,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(height: 12),
+                                itemBuilder: (_, _) =>
+                                    const SkeletonCard(height: 280),
+                              );
+                            }
+                            if (state is WorkshopSearchError) {
+                              return Center(
+                                child: Text(
+                                  state.message,
+                                  style: const TextStyle(
+                                    color: AppColors.error,
+                                  ),
                                 ),
-                              ),
-                            );
+                              );
+                            }
+                            if (state is WorkshopSearchLoaded) {
+                              final results = _applyFiltersAndSort(
+                                state.workshops,
+                              );
+                              if (results.isEmpty) {
+                                return const EmptyState(
+                                  icon: Icons.store_outlined,
+                                  message:
+                                      "No results found.\n"
+                                      'Try changing your filters or increasing '
+                                      'your search radius.',
+                                );
+                              }
+                              return ListView.separated(
+                                padding: const EdgeInsets.fromLTRB(
+                                  24,
+                                  0,
+                                  24,
+                                  112,
+                                ),
+                                itemCount: results.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(height: 12),
+                                itemBuilder: (context, index) {
+                                  final workshop = results[index];
+                                  return EntranceFadeSlide(
+                                    delay: Duration(
+                                      milliseconds: 40 * index.clamp(0, 6),
+                                    ),
+                                    child: _WorkshopCard(
+                                      workshop: workshop,
+                                      distanceKm: _distanceKmTo(workshop),
+                                      isFavorite: _favoriteIds.contains(
+                                        workshop.id,
+                                      ),
+                                      onToggleFavorite: () =>
+                                          _toggleFavorite(workshop.id),
+                                      onTap: () => context.push(
+                                        '/customer/workshops/${workshop.id}',
+                                      ),
+                                      onQuickBook: () => context.push(
+                                        '/customer/bookings/create',
+                                        extra: workshop.id,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              );
+                            }
+                            return const SizedBox.shrink();
                           },
-                        );
-                      }
-                      return const SizedBox.shrink();
-                    },
+                        ),
                   ),
                 ),
               ],
@@ -464,16 +506,20 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
 class _SearchBar extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
+  final int activeFilterCount;
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onSubmitted;
+  final VoidCallback onFilterTap;
   final List<String> suggestions;
   final ValueChanged<String> onSuggestionTap;
 
   const _SearchBar({
     required this.controller,
     required this.focusNode,
+    required this.activeFilterCount,
     required this.onChanged,
     required this.onSubmitted,
+    required this.onFilterTap,
     required this.suggestions,
     required this.onSuggestionTap,
   });
@@ -485,58 +531,90 @@ class _SearchBar extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              height: 56,
-              decoration: BoxDecoration(
-                color: AppColors.darkCard.withValues(alpha: 0.72),
+        Row(
+          children: [
+            Expanded(
+              child: ClipRRect(
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: isFocused
-                      ? AppColors.glowBlue
-                      : AppColors.darkBorder,
-                  width: isFocused ? 1.5 : 1,
-                ),
-                boxShadow: isFocused
-                    ? [
-                        BoxShadow(
-                          color: AppColors.glowBlue.withValues(alpha: 0.3),
-                          blurRadius: 20,
-                        ),
-                      ]
-                    : null,
-              ),
-              child: AppTextField(
-                controller: controller,
-                focusNode: focusNode,
-                hint: 'Search workshops, brands, services...',
-                textInputAction: TextInputAction.search,
-                onChanged: onChanged,
-                onFieldSubmitted: onSubmitted,
-                prefixIcon: const Icon(
-                  Icons.search_rounded,
-                  color: Color(0xFF9CA3AF),
-                ),
-                suffixIcon: controller.text.isEmpty
-                    ? null
-                    : IconButton(
-                        icon: const Icon(
-                          Icons.close_rounded,
-                          color: Color(0xFF9CA3AF),
-                          size: 20,
-                        ),
-                        onPressed: () {
-                          controller.clear();
-                          onChanged('');
-                        },
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: AppColors.darkCard.withValues(alpha: 0.72),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: isFocused
+                            ? AppColors.glowBlue
+                            : AppColors.darkBorder,
+                        width: isFocused ? 1.5 : 1,
                       ),
+                      boxShadow: isFocused
+                          ? [
+                              BoxShadow(
+                                color: AppColors.glowBlue.withValues(
+                                  alpha: 0.3,
+                                ),
+                                blurRadius: 20,
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: TextFormField(
+                      controller: controller,
+                      focusNode: focusNode,
+                      textInputAction: TextInputAction.search,
+                      onChanged: onChanged,
+                      onFieldSubmitted: onSubmitted,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        height: 1.2,
+                      ),
+                      cursorColor: AppColors.glowBlue,
+                      decoration: InputDecoration(
+                        hintText: 'Search workshops, brands, services...',
+                        hintStyle: const TextStyle(
+                          color: Color(0xFF6B7280),
+                          fontSize: 14,
+                        ),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        focusedErrorBorder: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 0,
+                          vertical: 18,
+                        ),
+                        prefixIcon: const Icon(
+                          Icons.search_rounded,
+                          color: Color(0xFF9CA3AF),
+                        ),
+                        suffixIcon: controller.text.isEmpty
+                            ? null
+                            : IconButton(
+                                icon: const Icon(
+                                  Icons.close_rounded,
+                                  color: Color(0xFF9CA3AF),
+                                  size: 20,
+                                ),
+                                onPressed: () {
+                                  controller.clear();
+                                  onChanged('');
+                                },
+                              ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
+            const SizedBox(width: 10),
+            _FilterButton(activeCount: activeFilterCount, onTap: onFilterTap),
+          ],
         ),
         if (suggestions.isNotEmpty)
           Padding(
@@ -597,111 +675,322 @@ class _FilterChip extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.fromLTRB(2, 0, 2, 4),
+        decoration: const BoxDecoration(),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                color: isActive
+                    ? AppColors.glowBlue.withValues(alpha: 0.14)
+                    : AppColors.darkCard.withValues(alpha: 0.66),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: isActive
+                      ? AppColors.glowBlue.withValues(alpha: 0.44)
+                      : AppColors.darkBorder.withValues(alpha: 0.84),
+                ),
+              ),
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                  color: isActive ? Colors.white : const Color(0xFF9CA3AF),
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              width: isActive ? 20 : 0,
+              height: 2,
+              decoration: BoxDecoration(
+                color: AppColors.glowBlue,
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Filters entry point (button + count badge) ──────────────────────────────
+
+class _FilterButton extends StatelessWidget {
+  final int activeCount;
+  final VoidCallback onTap;
+
+  const _FilterButton({required this.activeCount, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final isActive = activeCount > 0;
+    return PressScale(
+      onTap: onTap,
+      scaleTo: 0.96,
+      child: Container(
+        width: 56,
+        height: 56,
         decoration: BoxDecoration(
           color: isActive ? AppColors.glowBlue : AppColors.darkCard,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(18),
           border: isActive ? null : Border.all(color: AppColors.darkBorder),
           boxShadow: isActive
               ? [
                   BoxShadow(
-                    color: AppColors.glowBlue.withValues(alpha: 0.3),
-                    blurRadius: 10,
+                    color: AppColors.glowBlue.withValues(alpha: 0.28),
+                    blurRadius: 16,
+                    offset: const Offset(0, 8),
                   ),
                 ]
               : null,
         ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-            color: isActive ? Colors.white : const Color(0xFF9CA3AF),
-          ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Icon(
+              Icons.tune_rounded,
+              size: 22,
+              color: isActive ? Colors.white : const Color(0xFF9CA3AF),
+            ),
+            if (isActive)
+              Positioned(
+                top: 9,
+                right: 9,
+                child: Container(
+                  width: 16,
+                  height: 16,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.glowBlue, width: 1.2),
+                  ),
+                  child: Text(
+                    '$activeCount',
+                    style: const TextStyle(
+                      color: AppColors.glowBlue,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      height: 1,
+                    ),
+                  ),
+                ),
+              ),
+            if (!isActive)
+              Positioned(
+                right: 10,
+                bottom: 10,
+                child: Container(
+                  width: 5,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: AppColors.darkBorder.withValues(alpha: 0.9),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _FavoritesToggle extends StatelessWidget {
-  final bool isActive;
-  final VoidCallback onTap;
+// ── Filters bottom sheet ─────────────────────────────────────────────────────
 
-  const _FavoritesToggle({required this.isActive, required this.onTap});
+class _FiltersSheet extends StatefulWidget {
+  final bool minRating;
+  final bool openNow;
+  final bool premium;
+  final bool nearby;
+  final bool favoritesOnly;
+  final ValueChanged<bool> onMinRatingChanged;
+  final ValueChanged<bool> onOpenNowChanged;
+  final ValueChanged<bool> onPremiumChanged;
+  final ValueChanged<bool> onFavoritesOnlyChanged;
+  final Future<bool> Function(bool value) onNearbyChanged;
+  final VoidCallback onClearAll;
+
+  const _FiltersSheet({
+    required this.minRating,
+    required this.openNow,
+    required this.premium,
+    required this.nearby,
+    required this.favoritesOnly,
+    required this.onMinRatingChanged,
+    required this.onOpenNowChanged,
+    required this.onPremiumChanged,
+    required this.onFavoritesOnlyChanged,
+    required this.onNearbyChanged,
+    required this.onClearAll,
+  });
 
   @override
-  Widget build(BuildContext context) {
-    return PressScale(
-      onTap: onTap,
-      scaleTo: 0.88,
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: AppColors.darkCard.withValues(alpha: 0.78),
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: isActive ? AppColors.error : AppColors.darkBorder,
-          ),
-        ),
-        child: Icon(
-          isActive ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-          color: isActive ? AppColors.error : Colors.white,
-          size: 20,
-        ),
-      ),
-    );
-  }
+  State<_FiltersSheet> createState() => _FiltersSheetState();
 }
 
-class _SortButton extends StatelessWidget {
-  final _SortOption selected;
-  final ValueChanged<_SortOption> onSelected;
-
-  const _SortButton({required this.selected, required this.onSelected});
+class _FiltersSheetState extends State<_FiltersSheet> {
+  late bool _minRating = widget.minRating;
+  late bool _openNow = widget.openNow;
+  late bool _premium = widget.premium;
+  late bool _nearby = widget.nearby;
+  late bool _favoritesOnly = widget.favoritesOnly;
 
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton<_SortOption>(
-      initialValue: selected,
-      onSelected: onSelected,
-      color: AppColors.darkCard,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.darkBorder),
-      ),
-      itemBuilder: (context) => _SortOption.values
-          .map(
-            (option) => PopupMenuItem(
-              value: option,
-              child: Text(
-                option.label,
-                style: TextStyle(
-                  color: option == selected ? AppColors.glowBlue : Colors.white,
-                  fontWeight:
-                      option == selected ? FontWeight.w700 : FontWeight.w500,
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Text(
+                  'Filters',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const Spacer(),
+                TextButton(
+                  onPressed: () {
+                    setState(() {
+                      _minRating = false;
+                      _openNow = false;
+                      _premium = false;
+                      _nearby = false;
+                      _favoritesOnly = false;
+                    });
+                    widget.onClearAll();
+                  },
+                  child: const Text(
+                    'Clear all',
+                    style: TextStyle(color: AppColors.glowBlue),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            _FilterSwitchRow(
+              icon: Icons.star_rounded,
+              label: 'Rating 4.5+',
+              value: _minRating,
+              onChanged: (v) {
+                setState(() => _minRating = v);
+                widget.onMinRatingChanged(v);
+              },
+            ),
+            _FilterSwitchRow(
+              icon: Icons.schedule_rounded,
+              label: 'Open Now',
+              value: _openNow,
+              onChanged: (v) {
+                setState(() => _openNow = v);
+                widget.onOpenNowChanged(v);
+              },
+            ),
+            _FilterSwitchRow(
+              icon: Icons.verified_rounded,
+              label: 'Premium',
+              value: _premium,
+              onChanged: (v) {
+                setState(() => _premium = v);
+                widget.onPremiumChanged(v);
+              },
+            ),
+            _FilterSwitchRow(
+              icon: Icons.near_me_rounded,
+              label: 'Within 5 km',
+              onChanged: (v) async {
+                final changed = await widget.onNearbyChanged(v);
+                if (!mounted || !changed) return;
+                setState(() => _nearby = v);
+              },
+              value: _nearby,
+            ),
+            _FilterSwitchRow(
+              icon: Icons.favorite_rounded,
+              label: 'Favorites Only',
+              value: _favoritesOnly,
+              onChanged: (v) {
+                setState(() => _favoritesOnly = v);
+                widget.onFavoritesOnlyChanged(v);
+              },
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 48,
+              child: ElevatedButton(
+                onPressed: () => Navigator.pop(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.glowBlue,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  elevation: 0,
+                ),
+                child: const Text(
+                  'Done',
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
             ),
-          )
-          .toList(),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: AppColors.darkCard,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: AppColors.darkBorder),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+class _FilterSwitchRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  const _FilterSwitchRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () => onChanged(!value),
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.sort_rounded, size: 15, color: Color(0xFF9CA3AF)),
-            const SizedBox(width: 6),
-            Text(
-              selected.label,
-              style: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 13),
+            Icon(icon, size: 20, color: const Color(0xFF9CA3AF)),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(color: Colors.white, fontSize: 15),
+              ),
+            ),
+            Switch(
+              value: value,
+              onChanged: onChanged,
+              activeThumbColor: AppColors.glowBlue,
             ),
           ],
         ),
@@ -775,11 +1064,7 @@ class _WorkshopCard extends StatelessWidget {
                     ),
                   ),
                   if (workshop.isPremium == true)
-                    const Positioned(
-                      top: 10,
-                      left: 10,
-                      child: _PremiumBadge(),
-                    ),
+                    const Positioned(top: 10, left: 10, child: _PremiumBadge()),
                 ],
               ),
             ),

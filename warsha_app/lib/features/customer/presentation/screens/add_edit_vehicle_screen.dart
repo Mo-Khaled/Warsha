@@ -64,6 +64,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   String? _modelId;
   String? _modelName;
   String? _colorId;
+  String? _colorName;
   EgyptianPlateType _plateType = EgyptianPlateType.private;
   List<VehicleModelLookup> _models = [];
 
@@ -93,6 +94,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
     if (extra is VehicleModel) {
       _editingVehicle = extra;
       _colorId = extra.colorId;
+      _colorName = extra.colorName;
       _mileageController.text = '${extra.mileage}';
     }
     _prefilled = true;
@@ -178,13 +180,11 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
                 ),
                 const SizedBox(height: 16),
               ],
-              _DarkDropdownMenu<String>(
+              _PickerField(
                 label: 'Color',
-                items: lookupState.colors
-                    .map((e) => DropdownMenuEntry(value: e.id, label: e.name))
-                    .toList(),
-                initialValue: _colorId,
-                onSelected: (id) => setState(() => _colorId = id),
+                value: _colorName,
+                icon: Icons.palette_outlined,
+                onTap: () => _pickColor(lookupState.colors),
               ),
               const SizedBox(height: 16),
               AppTextField(
@@ -271,6 +271,20 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
     setState(() {
       _modelId = selected.id;
       _modelName = selected.name;
+    });
+  }
+
+  Future<void> _pickColor(List<LookupModel> colors) async {
+    final selected = await _showSearchablePicker<LookupModel>(
+      context,
+      title: 'Select Color',
+      items: colors,
+      labelOf: (c) => c.name,
+    );
+    if (selected == null) return;
+    setState(() {
+      _colorId = selected.id;
+      _colorName = selected.name;
     });
   }
 
