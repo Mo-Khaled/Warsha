@@ -47,10 +47,17 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
   // this list has its own separate VehicleListCubit instance, so it won't
   // otherwise know to drop the deleted vehicle from view.
   Future<void> _openDetail(BuildContext context, String vehicleId) async {
-    final wasDeleted = await context.push<bool>(
-      '/customer/vehicles/$vehicleId',
+    await context.push<bool>('/customer/vehicles/$vehicleId');
+    if (context.mounted) {
+      context.read<VehicleListCubit>().loadVehicles();
+    }
+  }
+
+  Future<void> _openAddVehicle(BuildContext context) async {
+    final savedVehicle = await context.push<VehicleModel>(
+      '/customer/vehicles/add',
     );
-    if (wasDeleted == true && context.mounted) {
+    if (savedVehicle != null && context.mounted) {
       context.read<VehicleListCubit>().loadVehicles();
     }
   }
@@ -96,7 +103,7 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
                         ),
                       ),
                       PressScale(
-                        onTap: () => context.push('/customer/vehicles/add'),
+                        onTap: () => _openAddVehicle(context),
                         scaleTo: 0.95,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
@@ -189,8 +196,7 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
                                   'Add your first vehicle to start tracking '
                                   'maintenance.',
                               actionLabel: 'Add Vehicle',
-                              onAction: () =>
-                                  context.push('/customer/vehicles/add'),
+                              onAction: () => _openAddVehicle(context),
                             );
                           }
                           if (state.vehicles.length == 1) {

@@ -132,7 +132,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
           final router = GoRouter.of(context);
           setState(() => _saveSucceeded = true);
           Future.delayed(const Duration(milliseconds: 650), () {
-            if (mounted) router.pop();
+            if (mounted) router.pop(state.vehicle);
           });
         } else if (state is VehicleFormError) {
           ScaffoldMessenger.of(context).showSnackBar(

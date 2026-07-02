@@ -6,6 +6,7 @@ import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loaders/tire_loading_indicator.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
+import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_detail_cubit.dart';
 
 class VehicleDetailScreen extends StatefulWidget {
@@ -24,7 +25,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
       builder: (context, state) {
         final title = state is VehicleDetailLoaded
             ? '${state.vehicle.brandName ?? ''} ${state.vehicle.modelName ?? ''}'
-                .trim()
+                  .trim()
             : 'Vehicle Details';
 
         return DarkScaffold(
@@ -37,16 +38,14 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                   color: AppColors.glowBlue,
                   size: 22,
                 ),
-                onPressed: _isDeleting
-                    ? null
-                    : () => context.push(
-                          '/customer/vehicles/add',
-                          extra: state.vehicle,
-                        ),
+                onPressed: _isDeleting ? null : () => _openEdit(state.vehicle),
               ),
               IconButton(
                 icon: _isDeleting
-                    ? const TireLoadingIndicator(size: 20, color: AppColors.error)
+                    ? const TireLoadingIndicator(
+                        size: 20,
+                        color: AppColors.error,
+                      )
                     : const Icon(
                         Icons.delete_outline_rounded,
                         color: AppColors.error,
@@ -62,6 +61,16 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
         );
       },
     );
+  }
+
+  Future<void> _openEdit(VehicleModel vehicle) async {
+    final savedVehicle = await context.push<VehicleModel>(
+      '/customer/vehicles/add',
+      extra: vehicle,
+    );
+    if (savedVehicle != null && mounted) {
+      context.read<VehicleDetailCubit>().loadVehicle(savedVehicle.id);
+    }
   }
 
   Future<void> _confirmDelete(String vehicleId) async {
@@ -84,7 +93,10 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
             onPressed: () => Navigator.pop(ctx, false),
             child: const Text(
               'Cancel',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           TextButton(
@@ -103,8 +115,9 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
     if (confirmed != true || !mounted) return;
 
     setState(() => _isDeleting = true);
-    final errorMessage =
-        await context.read<VehicleDetailCubit>().deleteVehicle(vehicleId);
+    final errorMessage = await context.read<VehicleDetailCubit>().deleteVehicle(
+      vehicleId,
+    );
     if (!mounted) return;
 
     if (errorMessage == null) {
@@ -148,7 +161,8 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                     ? Image.network(
                         v.imageUrl!,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => _VehicleFallback(v.brandName),
+                        errorBuilder: (_, _, _) =>
+                            _VehicleFallback(v.brandName),
                       )
                     : _VehicleFallback(v.brandName),
               ),
@@ -165,10 +179,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
             const SizedBox(height: 4),
             Text(
               '${v.year} · ${v.plateNumber ?? '—'}',
-              style: const TextStyle(
-                color: Color(0xFF9CA3AF),
-                fontSize: 15,
-              ),
+              style: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 15),
             ),
             const SizedBox(height: 20),
             GlassCard(
@@ -185,9 +196,22 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _DetailRow(icon: Icons.palette_outlined, label: 'Color', value: v.colorName ?? '—'),
-                  _DetailRow(icon: Icons.settings_outlined, label: 'Transmission', value: v.transmissionTypeName ?? '—'),
-                  _DetailRow(icon: Icons.speed_outlined, label: 'Mileage', value: '${v.mileage} km', isLast: true),
+                  _DetailRow(
+                    icon: Icons.palette_outlined,
+                    label: 'Color',
+                    value: v.colorName ?? '—',
+                  ),
+                  _DetailRow(
+                    icon: Icons.settings_outlined,
+                    label: 'Transmission',
+                    value: v.transmissionTypeName ?? '—',
+                  ),
+                  _DetailRow(
+                    icon: Icons.speed_outlined,
+                    label: 'Mileage',
+                    value: '${v.mileage} km',
+                    isLast: true,
+                  ),
                 ],
               ),
             ),
@@ -247,10 +271,7 @@ class _DetailRow extends StatelessWidget {
               const SizedBox(width: 12),
               Text(
                 label,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: Color(0xFF9CA3AF),
-                ),
+                style: const TextStyle(fontSize: 14, color: Color(0xFF9CA3AF)),
               ),
               const Spacer(),
               Text(
@@ -265,7 +286,10 @@ class _DetailRow extends StatelessWidget {
           ),
         ),
         if (!isLast)
-          Divider(height: 1, color: AppColors.darkBorder.withValues(alpha: 0.5)),
+          Divider(
+            height: 1,
+            color: AppColors.darkBorder.withValues(alpha: 0.5),
+          ),
       ],
     );
   }

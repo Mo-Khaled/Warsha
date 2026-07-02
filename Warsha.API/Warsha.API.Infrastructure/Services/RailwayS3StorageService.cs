@@ -2,6 +2,7 @@ using Amazon.Runtime;
 using Amazon.S3;
 using Amazon.S3.Model;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Warsha.API.Application.Interfaces;
 
 namespace Warsha.API.Infrastructure.Services;
@@ -9,13 +10,17 @@ namespace Warsha.API.Infrastructure.Services;
 public class RailwayS3StorageService : IStorageService
 {
     private readonly IConfiguration _configuration;
+    private readonly ILogger<RailwayS3StorageService> _logger;
     private IAmazonS3? _client;
     private string? _bucket;
     private string? _endpoint;
 
-    public RailwayS3StorageService(IConfiguration configuration)
+    public RailwayS3StorageService(
+        IConfiguration configuration,
+        ILogger<RailwayS3StorageService> logger)
     {
         _configuration = configuration;
+        _logger = logger;
     }
 
     public async Task<string> UploadFileAsync(FileUploadRequest uploadRequest, CancellationToken cancellationToken = default)
@@ -31,15 +36,44 @@ public class RailwayS3StorageService : IStorageService
             AutoCloseStream = false
         };
 
-        await client.PutObjectAsync(request, cancellationToken);
+        try
+        {
+            await client.PutObjectAsync(request, cancellationToken);
+        }
+        catch (AmazonS3Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "Railway S3 upload failed for bucket {Bucket} and key {StorageKey}. StatusCode={StatusCode}, ErrorCode={ErrorCode}",
+                bucket,
+                storageKey,
+                ex.StatusCode,
+                ex.ErrorCode);
+            throw new InvalidOperationException("Storage upload failed. Check Railway bucket credentials, endpoint, bucket name, and region.", ex);
+        }
+
         return storageKey;
     }
 
     public async Task<Stream> OpenReadAsync(string filePath, CancellationToken cancellationToken = default)
     {
         var (client, bucket, _) = EnsureConfigured();
-        var response = await client.GetObjectAsync(bucket, filePath, cancellationToken);
-        return response.ResponseStream;
+        try
+        {
+            var response = await client.GetObjectAsync(bucket, filePath, cancellationToken);
+            return response.ResponseStream;
+        }
+        catch (AmazonS3Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "Railway S3 download failed for bucket {Bucket} and key {StorageKey}. StatusCode={StatusCode}, ErrorCode={ErrorCode}",
+                bucket,
+                filePath,
+                ex.StatusCode,
+                ex.ErrorCode);
+            throw new InvalidOperationException("Storage download failed. Check Railway bucket credentials, endpoint, bucket name, and region.", ex);
+        }
     }
 
     public Task DeleteFileAsync(string filePath, CancellationToken cancellationToken = default)
@@ -74,6 +108,7 @@ public class RailwayS3StorageService : IStorageService
         _bucket = GetRequired("Storage:Bucket");
         var accessKeyId = GetRequired("Storage:AccessKeyId");
         var secretAccessKey = GetRequired("Storage:SecretAccessKey");
+        var region = GetRequired("Storage:Region");
         var forcePathStyle = _configuration.GetValue("Storage:ForcePathStyle", true);
 
         if (!string.Equals(provider, "RailwayS3", StringComparison.OrdinalIgnoreCase))
@@ -85,6 +120,7 @@ public class RailwayS3StorageService : IStorageService
         var config = new AmazonS3Config
         {
             ServiceURL = _endpoint,
+            AuthenticationRegion = region,
             ForcePathStyle = forcePathStyle
         };
 
