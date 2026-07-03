@@ -1,14 +1,9 @@
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
-using Warsha.API.Infrastructure.Data;
 
 #nullable disable
 
 namespace Warsha.API.Infrastructure.Data.Migrations
 {
-    [DbContext(typeof(WarshaDbContext))]
-    [Migration("20260703000000_ResetAdminPassword")]
     public partial class ResetAdminPassword : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
