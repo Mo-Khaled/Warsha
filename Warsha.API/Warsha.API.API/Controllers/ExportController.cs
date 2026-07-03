@@ -16,9 +16,12 @@ public class ExportController : ControllerBase
     private static string SanitizeCsv(string? value)
     {
         if (string.IsNullOrEmpty(value)) return "";
-        if ("=+-@\t\r".Contains(value[0]))
-            return "'" + value.Replace("\"", "\"\"");
-        return value.Replace("\"", "\"\"");
+        // Strip leading whitespace/newlines that can hide a formula prefix
+        var trimmed = value.TrimStart('\n', '\r', '\t', ' ');
+        var escaped = value.Replace("\"", "\"\"");
+        return "=+-@\t\r".Contains(trimmed.Length > 0 ? trimmed[0] : '\0')
+            ? "'" + escaped
+            : escaped;
     }
 
     private readonly WarshaDbContext _context;

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Warsha.API.Application.DTOs.Admin;
 using Warsha.API.Application.DTOs.Notification;
+using Warsha.API.Application.DTOs.Review;
 using Warsha.API.Application.DTOs.User;
 using Warsha.API.Domain.Entities;
 using Warsha.API.Domain.Enums;
@@ -70,6 +71,43 @@ public class AdminUserController : ControllerBase
         await _context.SaveChangesAsync();
         await _audit.LogAsync("EnableUser", "User", id);
         return NoContent();
+    }
+
+    [HttpGet("reviews")]
+    public async Task<ActionResult<List<ReviewDto>>> ListReviews(
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 20,
+        [FromQuery] Guid? workshopId = null, [FromQuery] int? minRating = null,
+        [FromQuery] int? maxRating = null)
+    {
+        var query = _context.Reviews
+            .Include(r => r.Customer)
+            .Include(r => r.Workshop)
+            .Include(r => r.Reply)
+            .AsQueryable();
+
+        if (workshopId.HasValue) query = query.Where(r => r.WorkshopId == workshopId.Value);
+        if (minRating.HasValue)  query = query.Where(r => r.Rating >= minRating.Value);
+        if (maxRating.HasValue)  query = query.Where(r => r.Rating <= maxRating.Value);
+
+        var total = await query.CountAsync();
+        Response.Headers.Append("X-Total-Count", total.ToString());
+
+        var reviews = await query
+            .OrderByDescending(r => r.CreatedAt)
+            .Skip((page - 1) * pageSize).Take(pageSize)
+            .Select(r => new ReviewDto
+            {
+                Id = r.Id, BookingId = r.BookingId, CustomerId = r.CustomerId,
+                CustomerName = r.Customer.FullName, WorkshopId = r.WorkshopId, WorkshopName = r.Workshop.Name,
+                Rating = r.Rating, Comment = r.Comment,
+                Reply = r.Reply == null ? null : new ReviewReplyDto
+                {
+                    Id = r.Reply.Id, Content = r.Reply.Content, CreatedAt = r.Reply.CreatedAt
+                },
+                CreatedAt = r.CreatedAt
+            }).ToListAsync();
+
+        return Ok(reviews);
     }
 
     [HttpDelete("reviews/{id}")]

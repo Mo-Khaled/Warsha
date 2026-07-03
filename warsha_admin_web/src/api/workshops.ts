@@ -1,0 +1,75 @@
+import { apiClient } from './client';
+
+export interface AdminWorkshop {
+  id:             string;
+  ownerId:        string;
+  ownerName:      string;
+  name:           string;
+  description:    string | null;
+  phone:          string | null;
+  address:        string | null;
+  latitude:       number | null;
+  longitude:      number | null;
+  ratingAverage:  number;
+  reviewCount:    number;
+  approvalStatus: string;
+  isActive:       boolean;
+  isOpen:         boolean;
+  services:       string[];
+  photos:         string[];
+  createdAt:      string;
+}
+
+export interface AdminWorkshopsPage {
+  workshops:  AdminWorkshop[];
+  totalCount: number;
+}
+
+export interface WorkingHour {
+  dayOfWeek:  number;
+  openTime:   string | null;
+  closeTime:  string | null;
+  isClosed:   boolean;
+}
+
+// Alias kept for dashboard hook
+export type PendingWorkshop = Pick<AdminWorkshop,
+  'id' | 'name' | 'ownerName' | 'address' | 'description' | 'phone' | 'approvalStatus' | 'createdAt'
+>;
+
+export async function getAdminWorkshops(page = 1, pageSize = 20): Promise<AdminWorkshopsPage> {
+  const res = await apiClient.get<AdminWorkshop[]>('/Admin/workshops', { params: { page, pageSize } });
+  const totalCount = parseInt(res.headers['x-total-count'] ?? '0', 10);
+  return { workshops: res.data, totalCount };
+}
+
+export async function getPendingWorkshops(): Promise<PendingWorkshop[]> {
+  const res = await apiClient.get<PendingWorkshop[]>('/Admin/workshops/pending');
+  return res.data;
+}
+
+export async function getWorkshop(id: string): Promise<AdminWorkshop> {
+  const res = await apiClient.get<AdminWorkshop>(`/Workshop/${id}`);
+  return res.data;
+}
+
+export async function getWorkshopWorkingHours(id: string): Promise<WorkingHour[]> {
+  const res = await apiClient.get<WorkingHour[]>(`/Workshop/${id}/working-hours`);
+  return res.data;
+}
+
+export async function approveWorkshop(id: string): Promise<void> {
+  await apiClient.post(`/Admin/workshops/${id}/approve`);
+}
+
+export async function rejectWorkshop(id: string, notes?: string): Promise<void> {
+  await apiClient.post(`/Admin/workshops/${id}/reject`, { notes });
+}
+
+export async function suspendWorkshop(id: string): Promise<void> {
+  await apiClient.post(`/Admin/workshops/${id}/suspend`);
+}
+
+export async function restoreWorkshop(id: string): Promise<void> {
+  await apiClient.post(`/Admin/workshops/${id}/restore`);
+}

@@ -20,6 +20,12 @@ public class ServiceRequest
     public string? Description { get; set; }
 }
 
+public class RejectWorkshopRequest
+{
+    [StringLength(1000)]
+    public string? Notes { get; set; }
+}
+
 public class BroadcastRequest
 {
     [StringLength(50)]

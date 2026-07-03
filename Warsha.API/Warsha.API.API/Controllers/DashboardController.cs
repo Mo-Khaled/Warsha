@@ -54,6 +54,36 @@ public class DashboardController : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("admin")]
+    [Authorize(Roles = "ADMIN")]
+    public async Task<IActionResult> AdminDashboard()
+    {
+        const string cacheKey = "dashboard:admin";
+        var cached = await _cache.GetAsync<object>(cacheKey);
+        if (cached is not null) return Ok(cached);
+
+        var totalUsers       = await _context.Users.CountAsync();
+        var totalWorkshops   = await _context.Workshops.CountAsync();
+        var pendingApprovals = await _context.Workshops.CountAsync(w => w.ApprovalStatus == ApprovalStatus.PENDING);
+        var pendingUpdates   = await _context.WorkshopPendingUpdates.CountAsync(u => u.Status == ApprovalStatus.PENDING);
+        var activeBookings   = await _context.Bookings.CountAsync(b =>
+            b.Status == BookingStatus.PENDING || b.Status == BookingStatus.CONFIRMED);
+        var totalReviews     = await _context.Reviews.CountAsync();
+
+        var result = new
+        {
+            TotalUsers       = totalUsers,
+            TotalWorkshops   = totalWorkshops,
+            PendingApprovals = pendingApprovals,
+            PendingUpdates   = pendingUpdates,
+            ActiveBookings   = activeBookings,
+            TotalReviews     = totalReviews,
+        };
+
+        await _cache.SetAsync(cacheKey, result, DashboardCacheDuration);
+        return Ok(result);
+    }
+
     [HttpGet("workshop")]
     [Authorize(Roles = "WORKSHOP_OWNER")]
     public async Task<IActionResult> WorkshopDashboard()

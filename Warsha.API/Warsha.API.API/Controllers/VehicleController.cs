@@ -144,6 +144,7 @@ public class VehicleController : ControllerBase
 
     [HttpPost("{id}/photo")]
     [RequestSizeLimit(MaxVehiclePhotoBytes)]
+    [Consumes("multipart/form-data")]
     public async Task<ActionResult<VehicleDto>> UploadPhoto(Guid id, [FromForm] IFormFile file, CancellationToken cancellationToken)
     {
         var vehicle = await GetOwnedVehicleAsync(id, cancellationToken);

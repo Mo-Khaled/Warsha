@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -83,6 +84,12 @@ var jwtKey = Environment.GetEnvironmentVariable("JWT_KEY") ?? builder.Configurat
 var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ?? builder.Configuration["Jwt:Issuer"]!;
 var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ?? builder.Configuration["Jwt:Audience"]!;
 
+// Guard: prevent deploying with the well-known placeholder key
+const string JwtPlaceholderKey = "YourSuperSecretKeyThatIsAtLeast32Characters!";
+if (!builder.Environment.IsDevelopment() && jwtKey == JwtPlaceholderKey)
+    throw new InvalidOperationException(
+        "JWT_KEY must be set to a secure secret via the JWT_KEY environment variable before running in non-Development environments.");
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -112,6 +119,17 @@ builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = 429;
 
+    // Global baseline: 200 req/min per IP — protects anonymous endpoints
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, IPAddress>(ctx =>
+    {
+        var ip = ctx.Connection.RemoteIpAddress ?? IPAddress.Loopback;
+        return RateLimitPartition.GetFixedWindowLimiter(ip, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 200,
+            Window = TimeSpan.FromMinutes(1),
+        });
+    });
+
     options.AddFixedWindowLimiter("auth", limiter =>
     {
         limiter.PermitLimit = 10;
@@ -139,7 +157,7 @@ builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy =>
     {
         var allowedOrigins = Environment.GetEnvironmentVariable("ALLOWED_ORIGINS")?.Split(',')
-            ?? new[] { "http://localhost:3000", "http://localhost:8080" };
+            ?? new[] { "http://localhost:3000", "http://localhost:8080", "http://localhost:5173" };
         policy.WithOrigins(allowedOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod()

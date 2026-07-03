@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Warsha.API.Application.DTOs.Admin;
 using Warsha.API.Application.DTOs.Workshop;
 using Warsha.API.Application.Interfaces;
 using Warsha.API.Domain.Entities;
@@ -101,7 +102,7 @@ public class AdminWorkshopController : ControllerBase
     }
 
     [HttpPost("workshops/{id}/reject")]
-    public async Task<IActionResult> RejectWorkshop(Guid id, [FromBody] string? notes)
+    public async Task<IActionResult> RejectWorkshop(Guid id, [FromBody] RejectWorkshopRequest? request)
     {
         var workshop = await _context.Workshops.FindAsync(id)
             ?? throw new KeyNotFoundException("Workshop not found.");
@@ -111,17 +112,17 @@ public class AdminWorkshopController : ControllerBase
         _context.WorkshopApprovals.Add(new WorkshopApproval
         {
             WorkshopId = id, AdminId = _currentUser.UserId,
-            Decision = ApprovalStatus.REJECTED, Notes = notes
+            Decision = ApprovalStatus.REJECTED, Notes = request?.Notes
         });
 
         _context.Notifications.Add(new Notification
         {
             UserId = workshop.OwnerId, Type = NotificationType.SYSTEM,
-            Title = "Workshop Rejected", Message = notes ?? "Your workshop registration has been rejected."
+            Title = "Workshop Rejected", Message = request?.Notes ?? "Your workshop registration has been rejected."
         });
 
         await _context.SaveChangesAsync();
-        await _audit.LogAsync("RejectWorkshop", "Workshop", id, notes);
+        await _audit.LogAsync("RejectWorkshop", "Workshop", id, request?.Notes);
         return NoContent();
     }
 
