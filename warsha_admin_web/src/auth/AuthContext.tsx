@@ -30,13 +30,6 @@ interface AuthActions {
 
 type AuthContextValue = AuthState & AuthActions;
 
-// ── Dev bypass ────────────────────────────────────────────────────────────────
-// DEV BYPASS — remove before production.
-// Initialise state directly so useEffect never calls setState synchronously.
-const DEV_USER: AdminUser | null = import.meta.env.DEV
-  ? { id: 'dev', email: 'dev@warsha.app', fullName: 'Dev Admin', role: 'ADMIN', profileImage: null }
-  : null;
-
 // ── Context ──────────────────────────────────────────────────────────────────
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -44,27 +37,25 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 // ── Provider ─────────────────────────────────────────────────────────────────
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AdminUser | null>(DEV_USER);
+  const [user, setUser] = useState<AdminUser | null>(null);
 
-  // isLoading is true only when we have a token to validate (production only).
-  // Initialised lazily so it reads localStorage once on mount, not every render.
-  const [isLoading, setIsLoading] = useState<boolean>(() => {
-    if (import.meta.env.DEV) return false;
-    return !!localStorage.getItem(TOKEN_STORAGE_KEY);
-  });
+  // isLoading is true when a token is stored and we need to validate it.
+  const [isLoading, setIsLoading] = useState<boolean>(
+    () => !!localStorage.getItem(TOKEN_STORAGE_KEY),
+  );
 
-  // On mount: validate the stored token against the API (production only).
-  // All setState calls here happen inside async callbacks, not synchronously.
+  // On mount: validate the stored token against the API.
   useEffect(() => {
-    if (import.meta.env.DEV) return;
-
     const token = localStorage.getItem(TOKEN_STORAGE_KEY);
-    if (!token) return; // isLoading already false (no token → never true)
+    if (!token) return;
 
     apiClient
       .get<AdminUser>('/User/me')
       .then((res) => setUser(res.data))
-      .catch(() => localStorage.removeItem(TOKEN_STORAGE_KEY))
+      .catch(() => {
+        localStorage.removeItem(TOKEN_STORAGE_KEY);
+        localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);
+      })
       .finally(() => setIsLoading(false));
   }, []);
 
