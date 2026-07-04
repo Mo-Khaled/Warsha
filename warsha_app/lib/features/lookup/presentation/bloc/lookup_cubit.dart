@@ -68,6 +68,8 @@ class LookupState extends Equatable {
 // ── Cubit ──
 
 class LookupCubit extends Cubit<LookupState> {
+  static const _maxAge = Duration(seconds: 60);
+
   final LookupRepository _lookupRepository;
 
   LookupCubit({required LookupRepository lookupRepository})
@@ -75,9 +77,14 @@ class LookupCubit extends Cubit<LookupState> {
       super(const LookupState());
 
   bool _loaded = false;
+  DateTime? _lastLoadedAt;
+  final Map<String, DateTime> _modelsLoadedAt = {};
 
   Future<void> loadAll({bool force = false}) async {
-    if (_loaded && !force) return;
+    final stale =
+        _lastLoadedAt == null ||
+        DateTime.now().difference(_lastLoadedAt!) > _maxAge;
+    if (_loaded && !force && !stale) return;
     emit(state.copyWith(isLoading: true));
 
     final results = await Future.wait([
@@ -110,6 +117,7 @@ class LookupCubit extends Cubit<LookupState> {
     );
 
     _loaded = true;
+    _lastLoadedAt = DateTime.now();
     emit(
       state.copyWith(
         brands: brands,
@@ -126,7 +134,9 @@ class LookupCubit extends Cubit<LookupState> {
     String brandId, {
     bool force = false,
   }) async {
-    if (!force && state.modelsByBrand.containsKey(brandId)) {
+    final loadedAt = _modelsLoadedAt[brandId];
+    final stale = loadedAt == null || DateTime.now().difference(loadedAt) > _maxAge;
+    if (!force && !stale && state.modelsByBrand.containsKey(brandId)) {
       return state.modelsFor(brandId);
     }
 
@@ -136,6 +146,7 @@ class LookupCubit extends Cubit<LookupState> {
       (models) => models,
     );
 
+    _modelsLoadedAt[brandId] = DateTime.now();
     emit(
       state.copyWith(modelsByBrand: {...state.modelsByBrand, brandId: models}),
     );
