@@ -18,69 +18,69 @@ namespace Warsha.API.Infrastructure.Data.Migrations
             // can't be deleted, its password is rotated and it's deactivated instead, so
             // the known hardcoded credential stops working either way.
             migrationBuilder.Sql("""
-                DO $$ BEGIN DELETE FROM ai_messages WHERE "Id" = 'f4000000-0000-0000-0000-000000000001'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
-                DO $$ BEGIN DELETE FROM ai_messages WHERE "Id" = 'f4000000-0000-0000-0000-000000000002'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
-                DO $$ BEGIN DELETE FROM ai_messages WHERE "Id" = 'f4000000-0000-0000-0000-000000000003'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
-                DO $$ BEGIN DELETE FROM ai_messages WHERE "Id" = 'f4000000-0000-0000-0000-000000000004'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM ai_messages WHERE "Id" = 'f4000000-0000-0000-0000-000000000001'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM ai_messages WHERE "Id" = 'f4000000-0000-0000-0000-000000000002'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM ai_messages WHERE "Id" = 'f4000000-0000-0000-0000-000000000003'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM ai_messages WHERE "Id" = 'f4000000-0000-0000-0000-000000000004'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
 
-                DO $$ BEGIN DELETE FROM bookings WHERE "Id" = 'd0000000-0000-0000-0000-000000000001'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
-                DO $$ BEGIN DELETE FROM bookings WHERE "Id" = 'd0000000-0000-0000-0000-000000000003'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
-                DO $$ BEGIN DELETE FROM bookings WHERE "Id" = 'd0000000-0000-0000-0000-000000000004'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM bookings WHERE "Id" = 'd0000000-0000-0000-0000-000000000001'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM bookings WHERE "Id" = 'd0000000-0000-0000-0000-000000000003'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM bookings WHERE "Id" = 'd0000000-0000-0000-0000-000000000004'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
 
-                DO $$ BEGIN DELETE FROM jobs WHERE "Id" = 'e0000000-0000-0000-0000-000000000001'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
-                DO $$ BEGIN DELETE FROM jobs WHERE "Id" = 'e0000000-0000-0000-0000-000000000002'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM jobs WHERE "Id" = 'e0000000-0000-0000-0000-000000000001'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM jobs WHERE "Id" = 'e0000000-0000-0000-0000-000000000002'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
 
-                DO $$ BEGIN DELETE FROM notifications WHERE "Id" = 'f2000000-0000-0000-0000-000000000001'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
-                DO $$ BEGIN DELETE FROM notifications WHERE "Id" = 'f2000000-0000-0000-0000-000000000002'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
-                DO $$ BEGIN DELETE FROM notifications WHERE "Id" = 'f2000000-0000-0000-0000-000000000003'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
-                DO $$ BEGIN DELETE FROM notifications WHERE "Id" = 'f2000000-0000-0000-0000-000000000004'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
-                DO $$ BEGIN DELETE FROM notifications WHERE "Id" = 'f2000000-0000-0000-0000-000000000005'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM notifications WHERE "Id" = 'f2000000-0000-0000-0000-000000000001'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM notifications WHERE "Id" = 'f2000000-0000-0000-0000-000000000002'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM notifications WHERE "Id" = 'f2000000-0000-0000-0000-000000000003'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM notifications WHERE "Id" = 'f2000000-0000-0000-0000-000000000004'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM notifications WHERE "Id" = 'f2000000-0000-0000-0000-000000000005'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
 
-                DO $$ BEGIN DELETE FROM review_replies WHERE "Id" = 'f1000000-0000-0000-0000-000000000001'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM review_replies WHERE "Id" = 'f1000000-0000-0000-0000-000000000001'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
 
                 DO $$
                 BEGIN
                     DELETE FROM users WHERE "Id" = 'a0000000-0000-0000-0000-000000000001';
-                EXCEPTION WHEN foreign_key_violation THEN
+                EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN
                     UPDATE users
                     SET "PasswordHash" = md5(random()::text || clock_timestamp()::text),
                         "IsActive" = false
                     WHERE "Id" = 'a0000000-0000-0000-0000-000000000001';
                 END $$;
 
-                DO $$ BEGIN DELETE FROM workshop_services WHERE "Id" = 'b1000000-0000-0000-0000-000000000001'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
-                DO $$ BEGIN DELETE FROM workshop_services WHERE "Id" = 'b1000000-0000-0000-0000-000000000002'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
-                DO $$ BEGIN DELETE FROM workshop_services WHERE "Id" = 'b1000000-0000-0000-0000-000000000003'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
-                DO $$ BEGIN DELETE FROM workshop_services WHERE "Id" = 'b1000000-0000-0000-0000-000000000004'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
-                DO $$ BEGIN DELETE FROM workshop_services WHERE "Id" = 'b1000000-0000-0000-0000-000000000005'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM workshop_services WHERE "Id" = 'b1000000-0000-0000-0000-000000000001'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM workshop_services WHERE "Id" = 'b1000000-0000-0000-0000-000000000002'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM workshop_services WHERE "Id" = 'b1000000-0000-0000-0000-000000000003'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM workshop_services WHERE "Id" = 'b1000000-0000-0000-0000-000000000004'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM workshop_services WHERE "Id" = 'b1000000-0000-0000-0000-000000000005'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
 
-                DO $$ BEGIN DELETE FROM workshops WHERE "Id" = 'b0000000-0000-0000-0000-000000000002'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
-                DO $$ BEGIN DELETE FROM workshops WHERE "Id" = 'b0000000-0000-0000-0000-000000000003'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM workshops WHERE "Id" = 'b0000000-0000-0000-0000-000000000002'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM workshops WHERE "Id" = 'b0000000-0000-0000-0000-000000000003'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
 
-                DO $$ BEGIN DELETE FROM ai_conversations WHERE "Id" = 'f3000000-0000-0000-0000-000000000001'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
-                DO $$ BEGIN DELETE FROM ai_conversations WHERE "Id" = 'f3000000-0000-0000-0000-000000000002'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM ai_conversations WHERE "Id" = 'f3000000-0000-0000-0000-000000000001'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM ai_conversations WHERE "Id" = 'f3000000-0000-0000-0000-000000000002'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
 
-                DO $$ BEGIN DELETE FROM bookings WHERE "Id" = 'd0000000-0000-0000-0000-000000000002'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM bookings WHERE "Id" = 'd0000000-0000-0000-0000-000000000002'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
 
-                DO $$ BEGIN DELETE FROM reviews WHERE "Id" = 'f0000000-0000-0000-0000-000000000001'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM reviews WHERE "Id" = 'f0000000-0000-0000-0000-000000000001'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
 
-                DO $$ BEGIN DELETE FROM users WHERE "Id" = 'a0000000-0000-0000-0000-000000000006'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
-                DO $$ BEGIN DELETE FROM users WHERE "Id" = 'a0000000-0000-0000-0000-000000000007'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM users WHERE "Id" = 'a0000000-0000-0000-0000-000000000006'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM users WHERE "Id" = 'a0000000-0000-0000-0000-000000000007'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
 
-                DO $$ BEGIN DELETE FROM bookings WHERE "Id" = 'd0000000-0000-0000-0000-000000000005'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM bookings WHERE "Id" = 'd0000000-0000-0000-0000-000000000005'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
 
-                DO $$ BEGIN DELETE FROM vehicles WHERE "Id" = 'c0000000-0000-0000-0000-000000000001'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
-                DO $$ BEGIN DELETE FROM vehicles WHERE "Id" = 'c0000000-0000-0000-0000-000000000002'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM vehicles WHERE "Id" = 'c0000000-0000-0000-0000-000000000001'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM vehicles WHERE "Id" = 'c0000000-0000-0000-0000-000000000002'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
 
-                DO $$ BEGIN DELETE FROM users WHERE "Id" = 'a0000000-0000-0000-0000-000000000002'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
-                DO $$ BEGIN DELETE FROM users WHERE "Id" = 'a0000000-0000-0000-0000-000000000003'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM users WHERE "Id" = 'a0000000-0000-0000-0000-000000000002'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM users WHERE "Id" = 'a0000000-0000-0000-0000-000000000003'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
 
-                DO $$ BEGIN DELETE FROM vehicles WHERE "Id" = 'c0000000-0000-0000-0000-000000000003'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM vehicles WHERE "Id" = 'c0000000-0000-0000-0000-000000000003'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
 
-                DO $$ BEGIN DELETE FROM workshops WHERE "Id" = 'b0000000-0000-0000-0000-000000000001'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM workshops WHERE "Id" = 'b0000000-0000-0000-0000-000000000001'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
 
-                DO $$ BEGIN DELETE FROM users WHERE "Id" = 'a0000000-0000-0000-0000-000000000004'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
-                DO $$ BEGIN DELETE FROM users WHERE "Id" = 'a0000000-0000-0000-0000-000000000005'; EXCEPTION WHEN foreign_key_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM users WHERE "Id" = 'a0000000-0000-0000-0000-000000000004'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
+                DO $$ BEGIN DELETE FROM users WHERE "Id" = 'a0000000-0000-0000-0000-000000000005'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$;
                 """);
         }
 
