@@ -11,7 +11,7 @@ public static class AdminBootstrapper
 {
     public static async Task EnsureAdminExistsAsync(WarshaDbContext context, bool isDevelopment)
     {
-        var email = Environment.GetEnvironmentVariable("ADMIN_EMAIL");
+        var email = NormalizeEmail(Environment.GetEnvironmentVariable("ADMIN_EMAIL"));
         var password = Environment.GetEnvironmentVariable("ADMIN_PASSWORD");
 
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
@@ -21,25 +21,43 @@ public static class AdminBootstrapper
                 "ADMIN_EMAIL and ADMIN_PASSWORD must be set to bootstrap the admin account.");
         }
 
-        if (await context.Users.AnyAsync(u => u.Email == email))
-            return;
-
         var adminRoleId = await context.Roles
             .Where(r => r.Name == "ADMIN")
             .Select(r => r.Id)
             .FirstAsync();
 
-        context.Users.Add(new User
+        var admin = await context.Users
+            .FirstOrDefaultAsync(u => u.Email.ToLower() == email);
+
+        if (admin == null)
         {
-            Email = email,
-            EmailVerified = true,
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
-            Provider = AuthProvider.EMAIL,
-            FullName = "System Admin",
-            RoleId = adminRoleId,
-            IsActive = true
-        });
+            context.Users.Add(new User
+            {
+                Email = email,
+                EmailVerified = true,
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
+                Provider = AuthProvider.EMAIL,
+                FullName = "System Admin",
+                RoleId = adminRoleId,
+                IsActive = true
+            });
+
+            await context.SaveChangesAsync();
+            return;
+        }
+
+        admin.Email = email;
+        admin.EmailVerified = true;
+        admin.Provider = AuthProvider.EMAIL;
+        admin.RoleId = adminRoleId;
+        admin.IsActive = true;
+
+        if (!BCrypt.Net.BCrypt.Verify(password, admin.PasswordHash))
+            admin.PasswordHash = BCrypt.Net.BCrypt.HashPassword(password);
 
         await context.SaveChangesAsync();
     }
+
+    private static string? NormalizeEmail(string? email) =>
+        string.IsNullOrWhiteSpace(email) ? null : email.Trim().ToLowerInvariant();
 }

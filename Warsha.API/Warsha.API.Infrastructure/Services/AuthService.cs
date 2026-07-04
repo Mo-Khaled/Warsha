@@ -34,12 +34,13 @@ public class AuthService : IAuthService
         if (request.Role is not ("CUSTOMER" or "WORKSHOP_OWNER"))
             throw new InvalidOperationException("Role must be CUSTOMER or WORKSHOP_OWNER.");
 
+        var email = NormalizeEmail(request.Email);
         var normalizedPhone = NormalizePhone(request.Phone);
 
         var role = await _context.Roles.FirstOrDefaultAsync(r => r.Name == request.Role)
             ?? throw new InvalidOperationException("Invalid role.");
 
-        var existingUser = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email);
+        var existingUser = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
         if (existingUser != null)
         {
             if (existingUser.EmailVerified)
@@ -70,7 +71,7 @@ public class AuthService : IAuthService
 
         var user = new User
         {
-            Email = request.Email,
+            Email = email,
             EmailVerified = false,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
             Provider = AuthProvider.EMAIL,
@@ -95,9 +96,10 @@ public class AuthService : IAuthService
 
     public async Task<AuthResponse> VerifyOtpAsync(VerifyOtpRequest request)
     {
+        var email = NormalizeEmail(request.Email);
         var user = await _context.Users
             .Include(u => u.Role)
-            .FirstOrDefaultAsync(u => u.Email == request.Email)
+            .FirstOrDefaultAsync(u => u.Email == email)
             ?? throw new InvalidOperationException("User not found.");
 
         if (user.EmailVerified)
@@ -113,7 +115,8 @@ public class AuthService : IAuthService
 
     public async Task ResendOtpAsync(ResendOtpRequest request)
     {
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email)
+        var email = NormalizeEmail(request.Email);
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email)
             ?? throw new InvalidOperationException("User not found.");
 
         if (user.EmailVerified)
@@ -124,9 +127,10 @@ public class AuthService : IAuthService
 
     public async Task<AuthResponse> LoginAsync(LoginRequest request)
     {
+        var email = NormalizeEmail(request.Email);
         var user = await _context.Users
             .Include(u => u.Role)
-            .FirstOrDefaultAsync(u => u.Email == request.Email)
+            .FirstOrDefaultAsync(u => u.Email == email)
             ?? throw new InvalidOperationException("Invalid email or password.");
 
         if (!user.IsActive)
@@ -152,9 +156,10 @@ public class AuthService : IAuthService
 
     public async Task<AuthResponse> VerifyLoginOtpAsync(VerifyOtpRequest request)
     {
+        var email = NormalizeEmail(request.Email);
         var user = await _context.Users
             .Include(u => u.Role)
-            .FirstOrDefaultAsync(u => u.Email == request.Email)
+            .FirstOrDefaultAsync(u => u.Email == email)
             ?? throw new InvalidOperationException("Invalid or expired verification code.");
 
         if (!user.IsActive)
@@ -259,7 +264,8 @@ public class AuthService : IAuthService
 
     public async Task ForgotPasswordAsync(ForgotPasswordRequest request)
     {
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email);
+        var email = NormalizeEmail(request.Email);
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
         if (user == null || !user.IsActive)
             return;
 
@@ -268,7 +274,8 @@ public class AuthService : IAuthService
 
     public async Task ResetPasswordAsync(ResetPasswordRequest request)
     {
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email)
+        var email = NormalizeEmail(request.Email);
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email)
             ?? throw new InvalidOperationException("Invalid or expired verification code.");
 
         if (!user.IsActive)
@@ -406,6 +413,11 @@ public class AuthService : IAuthService
     private static string? NormalizePhone(string? phone)
     {
         return string.IsNullOrWhiteSpace(phone) ? null : phone.Trim();
+    }
+
+    private static string NormalizeEmail(string email)
+    {
+        return email.Trim().ToLowerInvariant();
     }
 
     private static string HashToken(string token)
