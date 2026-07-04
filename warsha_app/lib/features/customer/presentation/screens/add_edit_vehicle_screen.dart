@@ -73,7 +73,6 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   String? _transmissionTypeId;
   String? _transmissionTypeName;
   EgyptianPlateType _plateType = EgyptianPlateType.private;
-  List<VehicleModelLookup> _models = [];
   File? _selectedImageFile;
 
   // Show plate errors only after user has touched a plate field
@@ -129,6 +128,9 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   @override
   Widget build(BuildContext context) {
     final lookupState = context.watch<LookupCubit>().state;
+    final selectedModels = _brandId == null
+        ? const <VehicleModelLookup>[]
+        : lookupState.modelsFor(_brandId!);
 
     return BlocListener<VehicleFormCubit, VehicleFormState>(
       listener: (context, state) {
@@ -184,11 +186,13 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
                   label: 'Model',
                   value: _modelName,
                   icon: Icons.directions_car_outlined,
-                  enabled: _models.isNotEmpty,
+                  enabled: selectedModels.isNotEmpty,
                   placeholder: _brandId == null
                       ? 'Select a brand first'
                       : 'Select model',
-                  onTap: _models.isEmpty ? null : _pickModel,
+                  onTap: selectedModels.isEmpty
+                      ? null
+                      : () => _pickModel(selectedModels),
                 ),
                 const SizedBox(height: 16),
                 _PickerField(
@@ -218,7 +222,8 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
                     : 'Select transmission',
                 onTap: lookupState.transmissionTypes.isEmpty
                     ? null
-                    : () => _pickTransmissionType(lookupState.transmissionTypes),
+                    : () =>
+                          _pickTransmissionType(lookupState.transmissionTypes),
               ),
               const SizedBox(height: 16),
               AppTextField(
@@ -287,18 +292,15 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
       _brandName = selected.name;
       _modelId = null;
       _modelName = null;
-      _models = [];
     });
-    final lookupCubit = context.read<LookupCubit>();
-    final models = await lookupCubit.getModels(selected.id);
-    if (mounted) setState(() => _models = models);
+    await context.read<LookupCubit>().getModels(selected.id);
   }
 
-  Future<void> _pickModel() async {
+  Future<void> _pickModel(List<VehicleModelLookup> models) async {
     final selected = await _showSearchablePicker<VehicleModelLookup>(
       context,
       title: 'Select Model',
-      items: _models,
+      items: models,
       labelOf: (m) => m.name,
     );
     if (selected == null) return;
@@ -322,7 +324,9 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
     });
   }
 
-  Future<void> _pickTransmissionType(List<LookupModel> transmissionTypes) async {
+  Future<void> _pickTransmissionType(
+    List<LookupModel> transmissionTypes,
+  ) async {
     final selected = await _showSearchablePicker<LookupModel>(
       context,
       title: 'Select Transmission',

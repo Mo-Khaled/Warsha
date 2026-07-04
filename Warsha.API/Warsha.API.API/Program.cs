@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Net;
 using System.Text;
 using System.Threading.RateLimiting;
@@ -9,7 +10,9 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using StackExchange.Redis;
+using Warsha.API.API.Hubs;
 using Warsha.API.API.Middleware;
+using Warsha.API.API.Services;
 using Warsha.API.Application.Interfaces;
 using Warsha.API.Domain.Interfaces;
 using Warsha.API.Infrastructure.Data;
@@ -27,6 +30,11 @@ var enableSwagger = builder.Environment.IsDevelopment()
     || Environment.GetEnvironmentVariable("ENABLE_SWAGGER") == "true";
 
 builder.Services.AddControllers();
+builder.Services.AddSignalR()
+    .AddJsonProtocol(options =>
+    {
+        options.PayloadSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+    });
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -208,6 +216,7 @@ builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddScoped<ILookupChangeNotifier, SignalRLookupChangeNotifier>();
 builder.Services.AddScoped<IStorageService, RailwayS3StorageService>();
 builder.Services.AddScoped<Warsha.API.Infrastructure.Services.IAuditService, Warsha.API.Infrastructure.Services.AuditService>();
 
@@ -250,6 +259,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<Warsha.API.API.Middleware.TenantMiddleware>();
 app.MapControllers();
+app.MapHub<LookupHub>("/hubs/lookups");
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains("ready")

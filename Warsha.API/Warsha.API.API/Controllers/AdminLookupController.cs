@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Warsha.API.Application.DTOs.Admin;
+using Warsha.API.Application.DTOs.Lookup;
 using Warsha.API.Application.Interfaces;
 using Warsha.API.Domain.Entities;
 using Warsha.API.Infrastructure.Data;
@@ -15,11 +16,16 @@ public class AdminLookupController : ControllerBase
 {
     private readonly WarshaDbContext _context;
     private readonly ICacheService _cache;
+    private readonly ILookupChangeNotifier _lookupChangeNotifier;
 
-    public AdminLookupController(WarshaDbContext context, ICacheService cache)
+    public AdminLookupController(
+        WarshaDbContext context,
+        ICacheService cache,
+        ILookupChangeNotifier lookupChangeNotifier)
     {
         _context = context;
         _cache = cache;
+        _lookupChangeNotifier = lookupChangeNotifier;
     }
 
     // Brands
@@ -42,6 +48,7 @@ public class AdminLookupController : ControllerBase
         _context.VehicleBrands.Add(brand);
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.Brands, LookupChangeActions.Created, brand.Id);
         return Ok(new { brand.Id, brand.Name });
     }
 
@@ -53,6 +60,7 @@ public class AdminLookupController : ControllerBase
         brand.Name = request.Name;
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.Brands, LookupChangeActions.Updated, brand.Id);
         return NoContent();
     }
 
@@ -68,6 +76,7 @@ public class AdminLookupController : ControllerBase
         _context.VehicleBrands.Remove(brand);
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.Brands, LookupChangeActions.Deleted, id);
         return NoContent();
     }
 
@@ -94,6 +103,7 @@ public class AdminLookupController : ControllerBase
         _context.VehicleModels.Add(model);
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.Models, LookupChangeActions.Created, model.Id, brandId);
         return Ok(new { model.Id, model.BrandId, model.Name });
     }
 
@@ -102,9 +112,11 @@ public class AdminLookupController : ControllerBase
     {
         var model = await _context.VehicleModels.FindAsync(id)
             ?? throw new KeyNotFoundException("Model not found.");
+        var brandId = model.BrandId;
         model.Name = request.Name;
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.Models, LookupChangeActions.Updated, model.Id, brandId);
         return NoContent();
     }
 
@@ -117,9 +129,11 @@ public class AdminLookupController : ControllerBase
         if (await _context.Vehicles.IgnoreQueryFilters().AnyAsync(v => v.ModelId == id))
             throw new InvalidOperationException("Cannot delete model with existing vehicles.");
 
+        var brandId = model.BrandId;
         _context.VehicleModels.Remove(model);
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.Models, LookupChangeActions.Deleted, id, brandId);
         return NoContent();
     }
 
@@ -135,6 +149,7 @@ public class AdminLookupController : ControllerBase
         _context.TransmissionTypes.Add(transmissionType);
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.TransmissionTypes, LookupChangeActions.Created, transmissionType.Id);
         return Ok(new { transmissionType.Id, transmissionType.Name });
     }
 
@@ -146,6 +161,7 @@ public class AdminLookupController : ControllerBase
         transmissionType.Name = request.Name;
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.TransmissionTypes, LookupChangeActions.Updated, transmissionType.Id);
         return NoContent();
     }
 
@@ -161,6 +177,7 @@ public class AdminLookupController : ControllerBase
         _context.TransmissionTypes.Remove(transmissionType);
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.TransmissionTypes, LookupChangeActions.Deleted, id);
         return NoContent();
     }
 
@@ -176,6 +193,7 @@ public class AdminLookupController : ControllerBase
         _context.VehicleColors.Add(color);
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.Colors, LookupChangeActions.Created, color.Id);
         return Ok(new { color.Id, color.Name });
     }
 
@@ -187,6 +205,7 @@ public class AdminLookupController : ControllerBase
         color.Name = request.Name;
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.Colors, LookupChangeActions.Updated, color.Id);
         return NoContent();
     }
 
@@ -202,6 +221,7 @@ public class AdminLookupController : ControllerBase
         _context.VehicleColors.Remove(color);
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.Colors, LookupChangeActions.Deleted, id);
         return NoContent();
     }
 
@@ -217,6 +237,7 @@ public class AdminLookupController : ControllerBase
         _context.ServiceCategories.Add(category);
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.ServiceCategories, LookupChangeActions.Created, category.Id);
         return Ok(new { category.Id, category.Name });
     }
 
@@ -228,6 +249,7 @@ public class AdminLookupController : ControllerBase
         category.Name = request.Name;
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.ServiceCategories, LookupChangeActions.Updated, category.Id);
         return NoContent();
     }
 
@@ -243,6 +265,7 @@ public class AdminLookupController : ControllerBase
         _context.ServiceCategories.Remove(category);
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.ServiceCategories, LookupChangeActions.Deleted, id);
         return NoContent();
     }
 
@@ -261,6 +284,7 @@ public class AdminLookupController : ControllerBase
         _context.Services.Add(service);
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.Services, LookupChangeActions.Created, service.Id, service.CategoryId);
         return Ok(new { service.Id, service.CategoryId, service.Name, service.Description });
     }
 
@@ -274,6 +298,7 @@ public class AdminLookupController : ControllerBase
         if (request.CategoryId != Guid.Empty) service.CategoryId = request.CategoryId;
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.Services, LookupChangeActions.Updated, service.Id, service.CategoryId);
         return NoContent();
     }
 
@@ -289,6 +314,7 @@ public class AdminLookupController : ControllerBase
         _context.Services.Remove(service);
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.Services, LookupChangeActions.Deleted, id, service.CategoryId);
         return NoContent();
     }
 
@@ -304,6 +330,7 @@ public class AdminLookupController : ControllerBase
         _context.ReminderTypes.Add(reminderType);
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.ReminderTypes, LookupChangeActions.Created, reminderType.Id);
         return Ok(new { reminderType.Id, reminderType.Name });
     }
 
@@ -315,6 +342,7 @@ public class AdminLookupController : ControllerBase
         reminderType.Name = request.Name;
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.ReminderTypes, LookupChangeActions.Updated, reminderType.Id);
         return NoContent();
     }
 
@@ -326,6 +354,25 @@ public class AdminLookupController : ControllerBase
         _context.ReminderTypes.Remove(reminderType);
         await _context.SaveChangesAsync();
         await _cache.RemoveByPrefixAsync("lookup:");
+        await NotifyLookupChangedAsync(LookupChangeTypes.ReminderTypes, LookupChangeActions.Deleted, id);
         return NoContent();
     }
+
+    private Task NotifyLookupChangedAsync(
+        string type,
+        string action,
+        Guid entityId,
+        Guid? parentId = null)
+    {
+        return _lookupChangeNotifier.NotifyLookupChangedAsync(
+            new LookupChangedEvent
+            {
+                Type = type,
+                Action = action,
+                EntityId = entityId,
+                ParentId = parentId
+            },
+            HttpContext.RequestAborted);
+    }
 }
+

@@ -2,9 +2,11 @@ import axios from 'axios';
 
 const TOKEN_KEY         = 'warsha_admin_token';
 const REFRESH_TOKEN_KEY = 'warsha_admin_refresh_token';
+export const API_BASE_URL =
+  import.meta.env.VITE_API_URL ?? 'https://disciplined-joy-production-ba6b.up.railway.app/api';
 
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? 'https://disciplined-joy-production-ba6b.up.railway.app/api',
+  baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -30,7 +32,7 @@ apiClient.interceptors.response.use(
         const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
         if (!refreshToken) throw new Error('No refresh token');
         const refreshRes = await axios.post(
-          `${import.meta.env.VITE_API_URL ?? 'https://disciplined-joy-production-ba6b.up.railway.app/api'}/Auth/refresh`,
+          `${API_BASE_URL}/Auth/refresh`,
           { refreshToken },
         );
         const newToken: string = refreshRes.data.accessToken;

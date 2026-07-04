@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:warsha_app/core/models/lookup_model.dart';
+import 'package:warsha_app/core/realtime/lookup_changed_event.dart';
 import 'package:warsha_app/features/lookup/data/repositories/lookup_repository_impl.dart';
 
 // ── States ──
@@ -11,6 +12,7 @@ class LookupState extends Equatable {
   final List<LookupModel> colors;
   final List<LookupModel> serviceCategories;
   final List<ServiceModel> services;
+  final Map<String, List<VehicleModelLookup>> modelsByBrand;
   final bool isLoading;
   final String? error;
 
@@ -20,6 +22,7 @@ class LookupState extends Equatable {
     this.colors = const [],
     this.serviceCategories = const [],
     this.services = const [],
+    this.modelsByBrand = const {},
     this.isLoading = false,
     this.error,
   });
@@ -30,6 +33,7 @@ class LookupState extends Equatable {
     List<LookupModel>? colors,
     List<LookupModel>? serviceCategories,
     List<ServiceModel>? services,
+    Map<String, List<VehicleModelLookup>>? modelsByBrand,
     bool? isLoading,
     String? error,
   }) {
@@ -39,21 +43,26 @@ class LookupState extends Equatable {
       colors: colors ?? this.colors,
       serviceCategories: serviceCategories ?? this.serviceCategories,
       services: services ?? this.services,
+      modelsByBrand: modelsByBrand ?? this.modelsByBrand,
       isLoading: isLoading ?? this.isLoading,
       error: error,
     );
   }
 
+  List<VehicleModelLookup> modelsFor(String brandId) =>
+      modelsByBrand[brandId] ?? const [];
+
   @override
   List<Object?> get props => [
-        brands,
-        transmissionTypes,
-        colors,
-        serviceCategories,
-        services,
-        isLoading,
-        error,
-      ];
+    brands,
+    transmissionTypes,
+    colors,
+    serviceCategories,
+    services,
+    modelsByBrand,
+    isLoading,
+    error,
+  ];
 }
 
 // ── Cubit ──
@@ -62,8 +71,8 @@ class LookupCubit extends Cubit<LookupState> {
   final LookupRepository _lookupRepository;
 
   LookupCubit({required LookupRepository lookupRepository})
-      : _lookupRepository = lookupRepository,
-        super(const LookupState());
+    : _lookupRepository = lookupRepository,
+      super(const LookupState());
 
   bool _loaded = false;
 
@@ -79,25 +88,69 @@ class LookupCubit extends Cubit<LookupState> {
       _lookupRepository.getServices(),
     ]);
 
-    final brands = results[0].fold((_) => <LookupModel>[], (v) => v as List<LookupModel>);
-    final transmissionTypes = results[1].fold((_) => <LookupModel>[], (v) => v as List<LookupModel>);
-    final colors = results[2].fold((_) => <LookupModel>[], (v) => v as List<LookupModel>);
-    final serviceCategories = results[3].fold((_) => <LookupModel>[], (v) => v as List<LookupModel>);
-    final services = results[4].fold((_) => <ServiceModel>[], (v) => v as List<ServiceModel>);
+    final brands = results[0].fold(
+      (_) => <LookupModel>[],
+      (v) => v as List<LookupModel>,
+    );
+    final transmissionTypes = results[1].fold(
+      (_) => <LookupModel>[],
+      (v) => v as List<LookupModel>,
+    );
+    final colors = results[2].fold(
+      (_) => <LookupModel>[],
+      (v) => v as List<LookupModel>,
+    );
+    final serviceCategories = results[3].fold(
+      (_) => <LookupModel>[],
+      (v) => v as List<LookupModel>,
+    );
+    final services = results[4].fold(
+      (_) => <ServiceModel>[],
+      (v) => v as List<ServiceModel>,
+    );
 
     _loaded = true;
-    emit(state.copyWith(
-      brands: brands,
-      transmissionTypes: transmissionTypes,
-      colors: colors,
-      serviceCategories: serviceCategories,
-      services: services,
-      isLoading: false,
-    ));
+    emit(
+      state.copyWith(
+        brands: brands,
+        transmissionTypes: transmissionTypes,
+        colors: colors,
+        serviceCategories: serviceCategories,
+        services: services,
+        isLoading: false,
+      ),
+    );
   }
 
-  Future<List<VehicleModelLookup>> getModels(String brandId) async {
+  Future<List<VehicleModelLookup>> getModels(
+    String brandId, {
+    bool force = false,
+  }) async {
+    if (!force && state.modelsByBrand.containsKey(brandId)) {
+      return state.modelsFor(brandId);
+    }
+
     final result = await _lookupRepository.getModels(brandId);
-    return result.fold((_) => [], (models) => models);
+    final models = result.fold(
+      (_) => <VehicleModelLookup>[],
+      (models) => models,
+    );
+
+    emit(
+      state.copyWith(modelsByBrand: {...state.modelsByBrand, brandId: models}),
+    );
+
+    return models;
+  }
+
+  Future<void> applyRealtimeChange(LookupChangedEvent event) async {
+    if (event.type == 'models' && event.parentId != null) {
+      if (state.modelsByBrand.containsKey(event.parentId)) {
+        await getModels(event.parentId!, force: true);
+      }
+      return;
+    }
+
+    await loadAll(force: true);
   }
 }

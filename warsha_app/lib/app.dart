@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 import 'package:warsha_app/core/constants/app_constants.dart';
+import 'package:warsha_app/core/realtime/lookup_realtime_sync_service.dart';
 import 'package:warsha_app/core/router/app_router.dart';
 import 'package:warsha_app/core/theme/app_theme.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
@@ -19,6 +22,7 @@ class WarshaApp extends StatefulWidget {
 class _WarshaAppState extends State<WarshaApp> {
   late final AuthBloc _authBloc;
   late final LookupCubit _lookupCubit;
+  late final LookupRealtimeSyncService _lookupRealtimeSyncService;
   late final AppRouter _appRouter;
   Locale _locale = const Locale('ar');
 
@@ -27,9 +31,17 @@ class _WarshaAppState extends State<WarshaApp> {
     super.initState();
     _authBloc = sl<AuthBloc>();
     _lookupCubit = sl<LookupCubit>();
+    _lookupRealtimeSyncService = sl<LookupRealtimeSyncService>();
     _appRouter = AppRouter(authBloc: _authBloc);
     _loadLocale();
     _authBloc.add(AuthCheckRequested());
+    unawaited(_lookupRealtimeSyncService.start());
+  }
+
+  @override
+  void dispose() {
+    unawaited(_lookupRealtimeSyncService.stop());
+    super.dispose();
   }
 
   Future<void> _loadLocale() async {

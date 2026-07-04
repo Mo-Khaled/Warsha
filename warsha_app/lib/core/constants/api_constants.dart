@@ -1,6 +1,10 @@
 class ApiConstants {
   static const String baseUrl =
       'https://disciplined-joy-production-ba6b.up.railway.app/api';
+  static String get realtimeBaseUrl => baseUrl.endsWith('/api')
+      ? baseUrl.substring(0, baseUrl.length - 4)
+      : baseUrl;
+  static String get lookupHub => '$realtimeBaseUrl/hubs/lookups';
 
   // Auth
   static const String register = '/Auth/register';

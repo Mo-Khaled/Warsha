@@ -1,0 +1,140 @@
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Warsha.API.API.Controllers;
+using Warsha.API.Application.DTOs.Admin;
+using Warsha.API.Application.DTOs.Lookup;
+using Warsha.API.Application.Interfaces;
+using Warsha.API.Domain.Entities;
+using Warsha.API.Infrastructure.Data;
+
+namespace Warsha.API.Tests;
+
+public class AdminLookupRealtimeTests
+{
+    [Fact]
+    public async Task CreateBrand_RemovesLookupCacheAndBroadcastsLookupChanged()
+    {
+        using var context = CreateContext();
+        var cache = new RecordingCacheService();
+        var notifier = new RecordingLookupChangeNotifier();
+        var controller = CreateController(context, cache, notifier);
+
+        await controller.CreateBrand(new LookupRequest { Name = "Tesla" });
+
+        var brand = await context.VehicleBrands.SingleAsync();
+        Assert.Contains("lookup:", cache.RemovedPrefixes);
+        var change = Assert.Single(notifier.Changes);
+        Assert.Equal("brands", change.Type);
+        Assert.Equal("created", change.Action);
+        Assert.Equal(brand.Id, change.EntityId);
+        Assert.Null(change.ParentId);
+    }
+
+    [Fact]
+    public async Task CreateModel_BroadcastsParentBrandId()
+    {
+        using var context = CreateContext();
+        var brand = new VehicleBrand { Name = "BMW" };
+        context.VehicleBrands.Add(brand);
+        await context.SaveChangesAsync();
+
+        var notifier = new RecordingLookupChangeNotifier();
+        var controller = CreateController(context, new RecordingCacheService(), notifier);
+
+        await controller.CreateModel(brand.Id, new LookupRequest { Name = "M3" });
+
+        var model = await context.VehicleModels.SingleAsync();
+        var change = Assert.Single(notifier.Changes);
+        Assert.Equal("models", change.Type);
+        Assert.Equal("created", change.Action);
+        Assert.Equal(model.Id, change.EntityId);
+        Assert.Equal(brand.Id, change.ParentId);
+    }
+
+    [Fact]
+    public async Task CreateBrand_WhenDuplicate_DoesNotBroadcast()
+    {
+        using var context = CreateContext();
+        context.VehicleBrands.Add(new VehicleBrand { Name = "Porsche" });
+        await context.SaveChangesAsync();
+
+        var notifier = new RecordingLookupChangeNotifier();
+        var controller = CreateController(context, new RecordingCacheService(), notifier);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => controller.CreateBrand(new LookupRequest { Name = "Porsche" }));
+
+        Assert.Empty(notifier.Changes);
+    }
+
+    private static AdminLookupController CreateController(
+        WarshaDbContext context,
+        ICacheService cache,
+        ILookupChangeNotifier notifier)
+    {
+        return new AdminLookupController(context, cache, notifier)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext()
+            }
+        };
+    }
+
+    private static WarshaDbContext CreateContext()
+    {
+        var options = new DbContextOptionsBuilder<WarshaDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+
+        return new WarshaDbContext(options);
+    }
+
+    private sealed class RecordingLookupChangeNotifier : ILookupChangeNotifier
+    {
+        public List<LookupChangedEvent> Changes { get; } = [];
+
+        public Task NotifyLookupChangedAsync(
+            LookupChangedEvent change,
+            CancellationToken cancellationToken = default)
+        {
+            Changes.Add(change);
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class RecordingCacheService : ICacheService
+    {
+        public List<string> RemovedPrefixes { get; } = [];
+
+        public Task<T?> GetAsync<T>(string key, CancellationToken ct = default) =>
+            Task.FromResult<T?>(default);
+
+        public Task SetAsync<T>(
+            string key,
+            T value,
+            TimeSpan? expiration = null,
+            CancellationToken ct = default) => Task.CompletedTask;
+
+        public Task RemoveAsync(string key, CancellationToken ct = default) =>
+            Task.CompletedTask;
+
+        public Task RemoveByPrefixAsync(string prefix, CancellationToken ct = default)
+        {
+            RemovedPrefixes.Add(prefix);
+            return Task.CompletedTask;
+        }
+
+        public async Task<T?> GetOrSetAsync<T>(
+            string key,
+            Func<Task<T>> factory,
+            TimeSpan? expiration = null,
+            CancellationToken ct = default) => await factory();
+
+        public Task<bool> LockAsync(string key, TimeSpan expiry) =>
+            Task.FromResult(true);
+
+        public Task UnlockAsync(string key) => Task.CompletedTask;
+    }
+}
