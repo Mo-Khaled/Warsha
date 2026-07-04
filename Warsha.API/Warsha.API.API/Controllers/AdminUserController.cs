@@ -90,7 +90,7 @@ public class AdminUserController : ControllerBase
         if (maxRating.HasValue)  query = query.Where(r => r.Rating <= maxRating.Value);
 
         var total = await query.CountAsync();
-        Response.Headers.Append("X-Total-Count", total.ToString());
+        Response.Headers["X-Total-Count"] = total.ToString();
 
         var reviews = await query
             .OrderByDescending(r => r.CreatedAt)

@@ -51,6 +51,14 @@ public class AuthController : ControllerBase
         return Ok(result);
     }
 
+    [HttpPost("verify-login-otp")]
+    [EnableRateLimiting("otp")]
+    public async Task<ActionResult<AuthResponse>> VerifyLoginOtp([FromBody] VerifyOtpRequest request)
+    {
+        var result = await _authService.VerifyLoginOtpAsync(request);
+        return Ok(result);
+    }
+
     [HttpPost("forgot-password")]
     [EnableRateLimiting("auth")]
     public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request)

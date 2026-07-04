@@ -24,7 +24,8 @@ interface AuthState {
 }
 
 interface AuthActions {
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<{ requiresOtp: boolean }>;
+  verifyLoginOtp: (email: string, code: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -59,15 +60,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setIsLoading(false));
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const res = await apiClient.post<{ accessToken: string; refreshToken: string; user: AdminUser }>(
-      '/Auth/login',
-      { email, password },
-    );
-    localStorage.setItem(TOKEN_STORAGE_KEY, res.data.accessToken);
-    localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, res.data.refreshToken);
-    setUser(res.data.user);
-  }, []);
+  const applyAuthResult = useCallback(
+    (data: { accessToken: string; refreshToken: string; user: AdminUser }) => {
+      localStorage.setItem(TOKEN_STORAGE_KEY, data.accessToken);
+      localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, data.refreshToken);
+      setUser(data.user);
+    },
+    [],
+  );
+
+  const login = useCallback(
+    async (email: string, password: string) => {
+      const res = await apiClient.post<{
+        requiresOtp: boolean;
+        accessToken: string;
+        refreshToken: string;
+        user: AdminUser;
+      }>('/Auth/login', { email, password });
+
+      if (res.data.requiresOtp) return { requiresOtp: true };
+
+      applyAuthResult(res.data);
+      return { requiresOtp: false };
+    },
+    [applyAuthResult],
+  );
+
+  const verifyLoginOtp = useCallback(
+    async (email: string, code: string) => {
+      const res = await apiClient.post<{ accessToken: string; refreshToken: string; user: AdminUser }>(
+        '/Auth/verify-login-otp',
+        { email, code },
+      );
+      applyAuthResult(res.data);
+    },
+    [applyAuthResult],
+  );
 
   const logout = useCallback(async () => {
     const refreshToken = localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY) ?? '';
@@ -81,7 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, login, verifyLoginOtp, logout }}>
       {children}
     </AuthContext.Provider>
   );

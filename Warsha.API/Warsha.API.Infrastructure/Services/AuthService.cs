@@ -108,26 +108,7 @@ public class AuthService : IAuthService
         user.EmailVerified = true;
         await _context.SaveChangesAsync();
 
-        var accessToken = _jwtService.GenerateAccessToken(user, user.Role.Name);
-        var refreshToken = _jwtService.GenerateRefreshToken();
-
-        var session = new UserSession
-        {
-            UserId = user.Id,
-            RefreshToken = HashToken(refreshToken),
-            ExpiresAt = DateTime.UtcNow.AddDays(int.Parse(_configuration["Jwt:RefreshTokenExpirationDays"] ?? "30")),
-            IsRevoked = false
-        };
-
-        _context.UserSessions.Add(session);
-        await _context.SaveChangesAsync();
-
-        return new AuthResponse
-        {
-            AccessToken = accessToken,
-            RefreshToken = refreshToken,
-            User = MapToDto(user, user.Role.Name)
-        };
+        return await IssueAuthResponseAsync(user);
     }
 
     public async Task ResendOtpAsync(ResendOtpRequest request)
@@ -160,26 +141,36 @@ public class AuthService : IAuthService
             throw new InvalidOperationException("Email not verified. A new verification code has been sent.");
         }
 
-        var accessToken = _jwtService.GenerateAccessToken(user, user.Role.Name);
-        var refreshToken = _jwtService.GenerateRefreshToken();
-
-        var session = new UserSession
+        if (user.Role.Name == "ADMIN")
         {
-            UserId = user.Id,
-            RefreshToken = HashToken(refreshToken),
-            ExpiresAt = DateTime.UtcNow.AddDays(int.Parse(_configuration["Jwt:RefreshTokenExpirationDays"] ?? "30")),
-            IsRevoked = false
-        };
+            await GenerateAndSendOtpAsync(user);
+            return new AuthResponse { RequiresOtp = true };
+        }
 
-        _context.UserSessions.Add(session);
+        return await IssueAuthResponseAsync(user);
+    }
+
+    public async Task<AuthResponse> VerifyLoginOtpAsync(VerifyOtpRequest request)
+    {
+        var user = await _context.Users
+            .Include(u => u.Role)
+            .FirstOrDefaultAsync(u => u.Email == request.Email)
+            ?? throw new InvalidOperationException("Invalid or expired verification code.");
+
+        if (!user.IsActive)
+            throw new InvalidOperationException("Account is disabled.");
+
+        // This step only completes an already-verified account's login (e.g. admin 2FA).
+        // Without this check, the OTP that LoginAsync sends to an unverified account
+        // (to prompt them to verify) could be redeemed here to sign in while EmailVerified stays false.
+        if (!user.EmailVerified)
+            throw new InvalidOperationException("Invalid or expired verification code.");
+
+        var validOtp = await ValidateOtpAsync(user, request.Code);
+        validOtp.IsUsed = true;
         await _context.SaveChangesAsync();
 
-        return new AuthResponse
-        {
-            AccessToken = accessToken,
-            RefreshToken = refreshToken,
-            User = MapToDto(user, user.Role.Name)
-        };
+        return await IssueAuthResponseAsync(user);
     }
 
     public async Task<TokenResponse> RefreshTokenAsync(RefreshTokenRequest request)
@@ -296,6 +287,30 @@ public class AuthService : IAuthService
             session.IsRevoked = true;
 
         await _context.SaveChangesAsync();
+    }
+
+    private async Task<AuthResponse> IssueAuthResponseAsync(User user)
+    {
+        var accessToken = _jwtService.GenerateAccessToken(user, user.Role.Name);
+        var refreshToken = _jwtService.GenerateRefreshToken();
+
+        var session = new UserSession
+        {
+            UserId = user.Id,
+            RefreshToken = HashToken(refreshToken),
+            ExpiresAt = DateTime.UtcNow.AddDays(int.Parse(_configuration["Jwt:RefreshTokenExpirationDays"] ?? "30")),
+            IsRevoked = false
+        };
+
+        _context.UserSessions.Add(session);
+        await _context.SaveChangesAsync();
+
+        return new AuthResponse
+        {
+            AccessToken = accessToken,
+            RefreshToken = refreshToken,
+            User = MapToDto(user, user.Role.Name)
+        };
     }
 
     private async Task GenerateAndSendOtpAsync(User user)

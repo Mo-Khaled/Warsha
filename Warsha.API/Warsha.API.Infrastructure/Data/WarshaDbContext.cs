@@ -65,7 +65,7 @@ public class WarshaDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(WarshaDbContext).Assembly);
-        SeedData.SeedAll(modelBuilder);
+        SeedData.SeedReferenceData(modelBuilder);
 
         modelBuilder.Entity<Vehicle>()
             .HasQueryFilter(v => _currentUserId == Guid.Empty || v.OwnerId == _currentUserId);

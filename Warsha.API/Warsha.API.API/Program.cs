@@ -234,6 +234,9 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<WarshaDbContext>();
     db.Database.Migrate();
+    await Warsha.API.Infrastructure.Data.Seed.AdminBootstrapper.EnsureAdminExistsAsync(db, app.Environment.IsDevelopment());
+    if (app.Environment.IsDevelopment())
+        await Warsha.API.Infrastructure.Data.Seed.DemoDataSeeder.SeedAsync(db);
 }
 
 app.UseForwardedHeaders();
