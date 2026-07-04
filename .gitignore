@@ -39,8 +39,10 @@ desktop.ini
 
 # ── Claude Code (local config) ──
 .claude/settings.local.json
+.claude/settings.json
 .agents/
 skills-lock.json
+Warsha/99_Claude/
 
 # ── Unnecessary / Archived Files ──
 unnecessary/
@@ -54,6 +56,9 @@ lcov.info
 .pub/
 .packages
 pubspec.overrides.yaml
+
+# ── Admin Web ──
+warsha_admin_web/node_modules/
 
 # ── Miscellaneous ──
 *.log
