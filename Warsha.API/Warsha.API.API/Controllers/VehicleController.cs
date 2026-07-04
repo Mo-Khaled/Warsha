@@ -10,6 +10,11 @@ using Warsha.API.Infrastructure.Data;
 
 namespace Warsha.API.API.Controllers;
 
+public class UploadVehiclePhotoRequest
+{
+    public IFormFile File { get; set; } = null!;
+}
+
 [ApiController]
 [Route("api/[controller]")]
 [Authorize(Roles = "CUSTOMER")]
@@ -145,8 +150,9 @@ public class VehicleController : ControllerBase
     [HttpPost("{id}/photo")]
     [RequestSizeLimit(MaxVehiclePhotoBytes)]
     [Consumes("multipart/form-data")]
-    public async Task<ActionResult<VehicleDto>> UploadPhoto(Guid id, [FromForm] IFormFile file, CancellationToken cancellationToken)
+    public async Task<ActionResult<VehicleDto>> UploadPhoto(Guid id, [FromForm] UploadVehiclePhotoRequest request, CancellationToken cancellationToken)
     {
+        var file = request.File;
         var vehicle = await GetOwnedVehicleAsync(id, cancellationToken);
         ValidateVehiclePhoto(file);
 
