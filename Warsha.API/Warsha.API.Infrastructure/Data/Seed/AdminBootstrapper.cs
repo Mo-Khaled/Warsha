@@ -23,8 +23,11 @@ public static class AdminBootstrapper
                 "ADMIN_EMAIL and ADMIN_PASSWORD must be set to bootstrap the admin account.");
         }
 
+        var email2 = Environment.GetEnvironmentVariable("ADMIN_EMAIL2");
+
         var emails = emailsRaw
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Concat(string.IsNullOrWhiteSpace(email2) ? [] : [email2])
             .Select(e => e.Trim().ToLowerInvariant())
             .Where(e => !string.IsNullOrWhiteSpace(e))
             .Distinct()
