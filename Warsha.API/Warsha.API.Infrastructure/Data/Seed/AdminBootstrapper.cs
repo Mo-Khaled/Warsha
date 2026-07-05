@@ -4,60 +4,68 @@ using Warsha.API.Domain.Enums;
 
 namespace Warsha.API.Infrastructure.Data.Seed;
 
-// Creates the one real admin account from environment variables at startup.
+// Creates admin accounts from environment variables at startup.
+// ADMIN_EMAIL accepts a single email or comma-separated list.
+// All accounts share ADMIN_PASSWORD.
 // Never seeds a hardcoded password - required in non-Development environments,
 // skipped (with no fallback secret) if unset locally.
 public static class AdminBootstrapper
 {
     public static async Task EnsureAdminExistsAsync(WarshaDbContext context, bool isDevelopment)
     {
-        var email = NormalizeEmail(Environment.GetEnvironmentVariable("ADMIN_EMAIL"));
+        var emailsRaw = Environment.GetEnvironmentVariable("ADMIN_EMAIL");
         var password = Environment.GetEnvironmentVariable("ADMIN_PASSWORD");
 
-        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+        if (string.IsNullOrWhiteSpace(emailsRaw) || string.IsNullOrWhiteSpace(password))
         {
             if (isDevelopment) return;
             throw new InvalidOperationException(
                 "ADMIN_EMAIL and ADMIN_PASSWORD must be set to bootstrap the admin account.");
         }
 
+        var emails = emailsRaw
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(e => e.Trim().ToLowerInvariant())
+            .Where(e => !string.IsNullOrWhiteSpace(e))
+            .Distinct()
+            .ToList();
+
         var adminRoleId = await context.Roles
             .Where(r => r.Name == "ADMIN")
             .Select(r => r.Id)
             .FirstAsync();
 
-        var admin = await context.Users
-            .FirstOrDefaultAsync(u => u.Email.ToLower() == email);
-
-        if (admin == null)
+        foreach (var email in emails)
         {
-            context.Users.Add(new User
+            var admin = await context.Users
+                .FirstOrDefaultAsync(u => u.Email.ToLower() == email);
+
+            if (admin == null)
             {
-                Email = email,
-                EmailVerified = true,
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
-                Provider = AuthProvider.EMAIL,
-                FullName = "System Admin",
-                RoleId = adminRoleId,
-                IsActive = true
-            });
+                context.Users.Add(new User
+                {
+                    Email = email,
+                    EmailVerified = true,
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
+                    Provider = AuthProvider.EMAIL,
+                    FullName = "System Admin",
+                    RoleId = adminRoleId,
+                    IsActive = true
+                });
+            }
+            else
+            {
+                admin.Email = email;
+                admin.EmailVerified = true;
+                admin.Provider = AuthProvider.EMAIL;
+                admin.RoleId = adminRoleId;
+                admin.IsActive = true;
 
-            await context.SaveChangesAsync();
-            return;
+                if (!BCrypt.Net.BCrypt.Verify(password, admin.PasswordHash))
+                    admin.PasswordHash = BCrypt.Net.BCrypt.HashPassword(password);
+            }
         }
-
-        admin.Email = email;
-        admin.EmailVerified = true;
-        admin.Provider = AuthProvider.EMAIL;
-        admin.RoleId = adminRoleId;
-        admin.IsActive = true;
-
-        if (!BCrypt.Net.BCrypt.Verify(password, admin.PasswordHash))
-            admin.PasswordHash = BCrypt.Net.BCrypt.HashPassword(password);
 
         await context.SaveChangesAsync();
     }
-
-    private static string? NormalizeEmail(string? email) =>
-        string.IsNullOrWhiteSpace(email) ? null : email.Trim().ToLowerInvariant();
 }
