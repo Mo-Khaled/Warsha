@@ -23,7 +23,10 @@ class LookupRealtimeSyncService {
     _stopped = false;
 
     final connection = HubConnectionBuilder()
-        .withUrl(ApiConstants.lookupHub)
+        .withUrl(
+          ApiConstants.lookupHub,
+          options: HttpConnectionOptions(requestTimeout: 15000),
+        )
         .withAutomaticReconnect(retryDelays: _initialRetryDelays)
         .build();
 
