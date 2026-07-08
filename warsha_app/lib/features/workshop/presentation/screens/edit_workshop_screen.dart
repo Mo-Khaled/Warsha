@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
+import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
@@ -273,9 +274,9 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
   }
 }
 
-// ── Services chip picker ────────────────────────────────────────────────────
+// ── Services picker: search + grouped-by-category chips ────────────────────
 
-class _ServicesSelector extends StatelessWidget {
+class _ServicesSelector extends StatefulWidget {
   const _ServicesSelector({
     required this.selectedIds,
     required this.onToggle,
@@ -285,57 +286,247 @@ class _ServicesSelector extends StatelessWidget {
   final void Function(String id) onToggle;
 
   @override
+  State<_ServicesSelector> createState() => _ServicesSelectorState();
+}
+
+class _ServicesSelectorState extends State<_ServicesSelector> {
+  final _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Map<String, List<ServiceModel>> _groupByCategory(List<ServiceModel> services) {
+    final l10n = S.of(context)!;
+    final grouped = <String, List<ServiceModel>>{};
+    for (final svc in services) {
+      final category = svc.categoryName ?? l10n.otherServiceCategory;
+      grouped.putIfAbsent(category, () => []).add(svc);
+    }
+    return grouped;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
     return BlocBuilder<LookupCubit, LookupState>(
       buildWhen: (prev, curr) => prev.services != curr.services || prev.isLoading != curr.isLoading,
       builder: (context, state) {
+        final query = _query.trim().toLowerCase();
+        final filtered = query.isEmpty
+            ? state.services
+            : state.services
+                .where((svc) => svc.name.toLowerCase().contains(query))
+                .toList();
+        final grouped = _groupByCategory(filtered);
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.services,
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.textSecondary,
-                letterSpacing: 0.4,
-              ),
+            Row(
+              children: [
+                Text(
+                  l10n.services,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+                const Spacer(),
+                if (widget.selectedIds.isNotEmpty) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      l10n.servicesSelectedCount(widget.selectedIds.length),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primaryLight,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: () {
+                      for (final id in widget.selectedIds.toList()) {
+                        widget.onToggle(id);
+                      }
+                    },
+                    child: Text(
+                      l10n.clearSelection,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
             const SizedBox(height: 10),
+            TextField(
+              controller: _searchController,
+              onChanged: (v) => setState(() => _query = v),
+              style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: l10n.searchServices,
+                hintStyle: const TextStyle(fontSize: 14, color: AppColors.textMuted),
+                prefixIcon: const Icon(
+                  Icons.search,
+                  size: 20,
+                  color: AppColors.textMuted,
+                ),
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: const Icon(
+                          Icons.close,
+                          size: 18,
+                          color: AppColors.textMuted,
+                        ),
+                        onPressed: () => setState(() {
+                          _searchController.clear();
+                          _query = '';
+                        }),
+                      ),
+                filled: true,
+                fillColor: AppColors.darkCard,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: AppColors.textSecondary.withValues(alpha: 0.2),
+                  ),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: AppColors.textSecondary.withValues(alpha: 0.2),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
             if (state.isLoading)
               const Center(
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 24),
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                ),
+              )
+            else if (grouped.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Center(
+                  child: Column(
+                    children: [
+                      const Icon(
+                        Icons.search_off,
+                        size: 32,
+                        color: AppColors.textMuted,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        l10n.noServicesFound,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.tryDifferentSearchTerm,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               )
             else
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: state.services.map((svc) {
-                  final selected = selectedIds.contains(svc.id);
-                  return FilterChip(
-                    label: Text(svc.name),
-                    selected: selected,
-                    onSelected: (_) => onToggle(svc.id),
-                    selectedColor: AppColors.primary.withValues(alpha: 0.25),
-                    checkmarkColor: AppColors.primary,
-                    labelStyle: TextStyle(
-                      fontSize: 12,
-                      color: selected ? AppColors.primary : AppColors.textSecondary,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: grouped.entries.map((entry) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          entry.key.toUpperCase(),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.6,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: entry.value.map((svc) {
+                            final selected = widget.selectedIds.contains(svc.id);
+                            return FilterChip(
+                              label: Text(svc.name),
+                              selected: selected,
+                              onSelected: (_) => widget.onToggle(svc.id),
+                              showCheckmark: false,
+                              avatar: selected
+                                  ? const Icon(
+                                      Icons.check_circle,
+                                      size: 16,
+                                      color: AppColors.primaryLight,
+                                    )
+                                  : null,
+                              selectedColor: AppColors.primary.withValues(alpha: 0.18),
+                              labelStyle: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                                color: selected ? AppColors.primaryLight : AppColors.textSecondary,
+                              ),
+                              side: BorderSide(
+                                color: selected
+                                    ? AppColors.primary
+                                    : AppColors.textSecondary.withValues(alpha: 0.25),
+                                width: selected ? 1.2 : 1,
+                              ),
+                              backgroundColor: AppColors.darkCard,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              materialTapTargetSize: MaterialTapTargetSize.padded,
+                              visualDensity: VisualDensity.standard,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ],
                     ),
-                    side: BorderSide(
-                      color: selected
-                          ? AppColors.primary
-                          : AppColors.textSecondary.withValues(alpha: 0.3),
-                    ),
-                    backgroundColor: AppColors.darkCard,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
                   );
                 }).toList(),
               ),

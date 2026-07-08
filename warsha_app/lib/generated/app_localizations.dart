@@ -655,6 +655,42 @@ abstract class S {
   /// **'يرجى اختيار خدمة واحدة على الأقل'**
   String get selectAtLeastOneService;
 
+  /// No description provided for @searchServices.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن الخدمات'**
+  String get searchServices;
+
+  /// No description provided for @servicesSelectedCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم اختيار {count}'**
+  String servicesSelectedCount(int count);
+
+  /// No description provided for @clearSelection.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح'**
+  String get clearSelection;
+
+  /// No description provided for @noServicesFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم العثور على خدمات'**
+  String get noServicesFound;
+
+  /// No description provided for @tryDifferentSearchTerm.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب كلمة بحث مختلفة'**
+  String get tryDifferentSearchTerm;
+
+  /// No description provided for @otherServiceCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get otherServiceCategory;
+
   /// No description provided for @photos.
   ///
   /// In ar, this message translates to:

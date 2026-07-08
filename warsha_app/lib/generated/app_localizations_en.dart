@@ -290,6 +290,26 @@ class SEn extends S {
   String get selectAtLeastOneService => 'Please select at least one service';
 
   @override
+  String get searchServices => 'Search services';
+
+  @override
+  String servicesSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get clearSelection => 'Clear';
+
+  @override
+  String get noServicesFound => 'No services found';
+
+  @override
+  String get tryDifferentSearchTerm => 'Try a different search term';
+
+  @override
+  String get otherServiceCategory => 'Other';
+
+  @override
   String get photos => 'Photos';
 
   @override

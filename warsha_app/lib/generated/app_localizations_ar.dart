@@ -288,6 +288,26 @@ class SAr extends S {
   String get selectAtLeastOneService => 'يرجى اختيار خدمة واحدة على الأقل';
 
   @override
+  String get searchServices => 'ابحث عن الخدمات';
+
+  @override
+  String servicesSelectedCount(int count) {
+    return 'تم اختيار $count';
+  }
+
+  @override
+  String get clearSelection => 'مسح';
+
+  @override
+  String get noServicesFound => 'لم يتم العثور على خدمات';
+
+  @override
+  String get tryDifferentSearchTerm => 'جرّب كلمة بحث مختلفة';
+
+  @override
+  String get otherServiceCategory => 'أخرى';
+
+  @override
   String get photos => 'الصور';
 
   @override
