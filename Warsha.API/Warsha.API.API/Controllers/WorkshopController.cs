@@ -18,6 +18,9 @@ public class WorkshopController : ControllerBase
     private readonly ICurrentUserService _currentUser;
     private readonly ICacheService _cache;
     private static readonly TimeSpan WorkshopCacheDuration = TimeSpan.FromMinutes(10);
+    private static readonly TimeSpan WorkshopListCacheDuration = TimeSpan.FromMinutes(3);
+    private const string SearchKeySet = "workshop:search:keys";
+    private const string NearbyKeySet = "workshop:nearby:keys";
 
     public WorkshopController(WarshaDbContext context, ICurrentUserService currentUser, ICacheService cache)
     {
@@ -60,7 +63,8 @@ public class WorkshopController : ControllerBase
         }
         await _context.SaveChangesAsync();
 
-        await _cache.RemoveByPrefixAsync("workshop:");
+        await _cache.RemoveTrackedAsync(SearchKeySet);
+        await _cache.RemoveTrackedAsync(NearbyKeySet);
         return Ok(await GetWorkshopDto(workshop.Id));
     }
 
@@ -146,7 +150,8 @@ public class WorkshopController : ControllerBase
                 IsFeatured = w.Owner.Subscriptions.Any(s => s.Status == SubscriptionStatus.ACTIVE && s.EndDate > DateTime.UtcNow && s.Plan.AllowFeaturedBadge)
             }).ToListAsync();
 
-        await _cache.SetAsync(cacheKey, result, TimeSpan.FromMinutes(3));
+        await _cache.SetAsync(cacheKey, result, WorkshopListCacheDuration);
+        await _cache.TrackKeyAsync(SearchKeySet, cacheKey, WorkshopListCacheDuration);
         return Ok(result);
     }
 
@@ -189,7 +194,8 @@ public class WorkshopController : ControllerBase
                 CreatedAt = w.CreatedAt
             }).ToList();
 
-        await _cache.SetAsync(cacheKey, nearby, TimeSpan.FromMinutes(3));
+        await _cache.SetAsync(cacheKey, nearby, WorkshopListCacheDuration);
+        await _cache.TrackKeyAsync(NearbyKeySet, cacheKey, WorkshopListCacheDuration);
         return Ok(nearby);
     }
 
@@ -219,8 +225,8 @@ public class WorkshopController : ControllerBase
         await _context.SaveChangesAsync();
 
         await _cache.RemoveAsync($"workshop:detail:{id}");
-        await _cache.RemoveByPrefixAsync("workshop:search:");
-        await _cache.RemoveByPrefixAsync("workshop:nearby:");
+        await _cache.RemoveTrackedAsync(SearchKeySet);
+        await _cache.RemoveTrackedAsync(NearbyKeySet);
         return Ok(new { workshop.IsOpen });
     }
 
@@ -253,7 +259,8 @@ public class WorkshopController : ControllerBase
         await _context.SaveChangesAsync();
 
         await _cache.RemoveAsync($"workshop:detail:{id}");
-        await _cache.RemoveByPrefixAsync("workshop:nearby:");
+        await _cache.RemoveAsync($"workshop:hours:{id}");
+        await _cache.RemoveTrackedAsync(NearbyKeySet);
         return Ok(await GetWorkshopDto(id));
     }
 

@@ -126,6 +126,15 @@ public class AdminLookupRealtimeTests
         public Task RemoveByPrefixAsync(string prefix, CancellationToken ct = default) =>
             Task.CompletedTask;
 
+        public Task TrackKeyAsync(
+            string setKey,
+            string key,
+            TimeSpan? expiration = null,
+            CancellationToken ct = default) => Task.CompletedTask;
+
+        public Task RemoveTrackedAsync(string setKey, CancellationToken ct = default) =>
+            Task.CompletedTask;
+
         public async Task<T?> GetOrSetAsync<T>(
             string key,
             Func<Task<T>> factory,

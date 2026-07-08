@@ -87,6 +87,23 @@ public class RedisCacheServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TrackKeyAsync_And_RemoveTrackedAsync_DeletesAllTrackedKeys()
+    {
+        var setKey = "test:tracked:" + Guid.NewGuid().ToString("N")[..8] + ":keys";
+        var keyA = "test:tracked:a:" + Guid.NewGuid();
+        var keyB = "test:tracked:b:" + Guid.NewGuid();
+        await _cache.SetAsync(keyA, "one", TimeSpan.FromMinutes(1));
+        await _cache.SetAsync(keyB, "two", TimeSpan.FromMinutes(1));
+        await _cache.TrackKeyAsync(setKey, keyA, TimeSpan.FromMinutes(1));
+        await _cache.TrackKeyAsync(setKey, keyB, TimeSpan.FromMinutes(1));
+
+        await _cache.RemoveTrackedAsync(setKey);
+
+        Assert.Null(await _cache.GetAsync<string>(keyA));
+        Assert.Null(await _cache.GetAsync<string>(keyB));
+    }
+
+    [Fact]
     public async Task SetAsync_Overwrites_ExistingValue()
     {
         var key = "test:overwrite:" + Guid.NewGuid();

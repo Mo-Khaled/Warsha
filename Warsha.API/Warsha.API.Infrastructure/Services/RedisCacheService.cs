@@ -116,6 +116,41 @@ public class RedisCacheService : ICacheService
         return value;
     }
 
+    public async Task TrackKeyAsync(string setKey, string key, TimeSpan? expiration = null, CancellationToken ct = default)
+    {
+        try
+        {
+            var db = _redis.GetDatabase();
+            var rawSetKey = $"{_instanceName}{setKey}";
+            await db.SetAddAsync(rawSetKey, key);
+            if (expiration.HasValue)
+                await db.KeyExpireAsync(rawSetKey, expiration.Value);
+            _logger.LogDebug("Cache TRACK: {SetKey} += {Key}", setKey, key);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Redis TRACK failed for set {SetKey} key {Key}", setKey, key);
+        }
+    }
+
+    public async Task RemoveTrackedAsync(string setKey, CancellationToken ct = default)
+    {
+        try
+        {
+            var db = _redis.GetDatabase();
+            var rawSetKey = $"{_instanceName}{setKey}";
+            var members = await db.SetMembersAsync(rawSetKey);
+            foreach (var member in members)
+                await RemoveAsync(member.ToString(), ct);
+            await db.KeyDeleteAsync(rawSetKey);
+            _logger.LogDebug("Cache REMOVE tracked: {SetKey} ({Count} keys)", setKey, members.Length);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Redis REMOVE tracked failed for set {SetKey}", setKey);
+        }
+    }
+
     public async Task<bool> LockAsync(string key, TimeSpan expiry)
     {
         try
