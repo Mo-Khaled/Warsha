@@ -19,12 +19,25 @@ public class AdminWorkshopController : ControllerBase
     private readonly WarshaDbContext _context;
     private readonly ICurrentUserService _currentUser;
     private readonly IAuditService _audit;
+    private readonly ICacheService _cache;
 
-    public AdminWorkshopController(WarshaDbContext context, ICurrentUserService currentUser, IAuditService audit)
+    public AdminWorkshopController(
+        WarshaDbContext context,
+        ICurrentUserService currentUser,
+        IAuditService audit,
+        ICacheService cache)
     {
         _context = context;
         _currentUser = currentUser;
         _audit = audit;
+        _cache = cache;
+    }
+
+    private async Task InvalidateWorkshopCacheAsync(Guid id)
+    {
+        await _cache.RemoveAsync($"workshop:detail:{id}");
+        await _cache.RemoveTrackedAsync(WorkshopController.SearchKeySet);
+        await _cache.RemoveTrackedAsync(WorkshopController.NearbyKeySet);
     }
 
     [HttpGet("workshops")]
@@ -97,6 +110,7 @@ public class AdminWorkshopController : ControllerBase
         });
 
         await _context.SaveChangesAsync();
+        await InvalidateWorkshopCacheAsync(id);
         await _audit.LogAsync("ApproveWorkshop", "Workshop", id);
         return NoContent();
     }
@@ -122,6 +136,7 @@ public class AdminWorkshopController : ControllerBase
         });
 
         await _context.SaveChangesAsync();
+        await InvalidateWorkshopCacheAsync(id);
         await _audit.LogAsync("RejectWorkshop", "Workshop", id, request?.Notes);
         return NoContent();
     }
@@ -142,6 +157,7 @@ public class AdminWorkshopController : ControllerBase
         });
 
         await _context.SaveChangesAsync();
+        await InvalidateWorkshopCacheAsync(id);
         await _audit.LogAsync("SuspendWorkshop", "Workshop", id);
         return NoContent();
     }
@@ -162,6 +178,7 @@ public class AdminWorkshopController : ControllerBase
         });
 
         await _context.SaveChangesAsync();
+        await InvalidateWorkshopCacheAsync(id);
         return NoContent();
     }
 
@@ -199,6 +216,8 @@ public class AdminWorkshopController : ControllerBase
 
         update.Status = ApprovalStatus.APPROVED;
         await _context.SaveChangesAsync();
+        await _cache.RemoveAsync($"workshop:detail:{workshop.Id}");
+        await _cache.RemoveTrackedAsync(WorkshopController.SearchKeySet);
         return NoContent();
     }
 

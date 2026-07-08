@@ -47,8 +47,9 @@ export function useRejectWorkshop() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, notes }: { id: string; notes?: string }) => rejectWorkshop(id, notes),
-    onSuccess: () => {
+    onSuccess: (_data, { id }) => {
       void qc.invalidateQueries({ queryKey: ['admin-workshops'] });
+      void qc.invalidateQueries({ queryKey: ['admin-workshop', id] });
       void qc.invalidateQueries({ queryKey: ['admin-pending-workshops'] });
     },
   });

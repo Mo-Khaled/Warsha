@@ -19,8 +19,8 @@ public class WorkshopController : ControllerBase
     private readonly ICacheService _cache;
     private static readonly TimeSpan WorkshopCacheDuration = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan WorkshopListCacheDuration = TimeSpan.FromMinutes(3);
-    private const string SearchKeySet = "workshop:search:keys";
-    private const string NearbyKeySet = "workshop:nearby:keys";
+    internal const string SearchKeySet = "workshop:search:keys";
+    internal const string NearbyKeySet = "workshop:nearby:keys";
 
     public WorkshopController(WarshaDbContext context, ICurrentUserService currentUser, ICacheService cache)
     {
