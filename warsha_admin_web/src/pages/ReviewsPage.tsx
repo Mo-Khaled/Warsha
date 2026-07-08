@@ -195,6 +195,11 @@ export function ReviewsPage() {
     else { setSortField(f); setSortDir('asc'); }
   }
 
+  function ariaSort(f: SortField): 'ascending' | 'descending' | 'none' {
+    if (sortField !== f) return 'none';
+    return sortDir === 'asc' ? 'ascending' : 'descending';
+  }
+
   // ── Summary stats ─────────────────────────────────────────────────────────
 
   const stats = useMemo(() => {
@@ -276,9 +281,13 @@ export function ReviewsPage() {
                   {s.icon}
                 </span>
                 <div>
-                  <div style={{ color: s.accent ? C.error : C.text, fontSize: 22, fontWeight: 800, lineHeight: 1 }}>
-                    {s.value}
-                  </div>
+                  {isLoading ? (
+                    <Skeleton w={40} h={22} />
+                  ) : (
+                    <div style={{ color: s.accent ? C.error : C.text, fontSize: 22, fontWeight: 800, lineHeight: 1 }}>
+                      {s.value}
+                    </div>
+                  )}
                   <div style={{ color: C.textSecond, fontSize: 12, marginTop: 2 }}>{s.label}</div>
                 </div>
               </div>
@@ -346,17 +355,17 @@ export function ReviewsPage() {
             <table className="w-full">
               <thead>
                 <tr style={{ backgroundColor: '#F9FAFB' }}>
-                  <th scope="col" className="px-5 py-3" style={{ ...TH, width: '22%' }}>
+                  <th scope="col" aria-sort={ariaSort('customer')} className="px-5 py-3" style={{ ...TH, width: '22%' }}>
                     <SortBtn field="customer" sortField={sortField} sortDir={sortDir} onSort={toggleSort}>Customer</SortBtn>
                   </th>
-                  <th scope="col" className="px-3 py-3" style={{ ...TH, width: '18%' }}>
+                  <th scope="col" aria-sort={ariaSort('workshop')} className="px-3 py-3" style={{ ...TH, width: '18%' }}>
                     <SortBtn field="workshop" sortField={sortField} sortDir={sortDir} onSort={toggleSort}>Workshop</SortBtn>
                   </th>
-                  <th scope="col" className="px-3 py-3" style={{ ...TH, width: '10%' }}>
+                  <th scope="col" aria-sort={ariaSort('rating')} className="px-3 py-3" style={{ ...TH, width: '10%' }}>
                     <SortBtn field="rating" sortField={sortField} sortDir={sortDir} onSort={toggleSort}>Rating</SortBtn>
                   </th>
                   <th scope="col" className="px-3 py-3" style={{ ...TH, width: '30%' }}>Review</th>
-                  <th scope="col" className="px-3 py-3" style={{ ...TH, width: '10%' }}>
+                  <th scope="col" aria-sort={ariaSort('date')} className="px-3 py-3" style={{ ...TH, width: '10%' }}>
                     <SortBtn field="date" sortField={sortField} sortDir={sortDir} onSort={toggleSort}>Date</SortBtn>
                   </th>
                   <th scope="col" className="px-5 py-3" style={{ ...TH, width: '10%', textAlign: 'right' as const }}>Actions</th>
