@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:warsha_app/core/error/failures.dart';
 import 'package:warsha_app/features/job/data/models/job_model.dart';
 import 'package:warsha_app/features/job/data/repositories/job_repository.dart';
 
@@ -46,7 +47,13 @@ class JobListCubit extends Cubit<JobListState> {
     emit(JobListLoading());
     final result = await _jobRepository.getWorkshopJobs();
     result.fold(
-      (failure) => emit(JobListError(failure.message)),
+      (failure) {
+        if (failure is NotFoundFailure) {
+          emit(const JobListLoaded([]));
+        } else {
+          emit(JobListError(failure.message));
+        }
+      },
       (jobs) => emit(JobListLoaded(jobs)),
     );
   }

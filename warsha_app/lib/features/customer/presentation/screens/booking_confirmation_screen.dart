@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
+import 'package:warsha_app/core/widgets/error_view.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/core/widgets/status_badge.dart';
-import 'package:warsha_app/features/booking/data/repositories/booking_repository.dart';
 import 'package:warsha_app/features/booking/data/models/booking_model.dart';
-import 'package:warsha_app/injection_container.dart';
+import 'package:warsha_app/features/booking/presentation/bloc/booking_detail_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 
 class BookingConfirmationScreen extends StatefulWidget {
@@ -19,30 +20,16 @@ class BookingConfirmationScreen extends StatefulWidget {
 }
 
 class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
-  BookingModel? _booking;
-  bool _loading = true;
-  String? _error;
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final id = GoRouterState.of(context).pathParameters['id'];
-    if (id != null && _booking == null) _loadBooking(id);
-  }
-
-  Future<void> _loadBooking(String id) async {
-    final result = await sl<BookingRepository>().getBooking(id);
-    if (!mounted) return;
-    result.fold(
-      (failure) => setState(() {
-        _error = failure.message;
-        _loading = false;
-      }),
-      (booking) => setState(() {
-        _booking = booking;
-        _loading = false;
-      }),
-    );
+    if (id != null && id.isNotEmpty) {
+      final cubit = context.read<BookingDetailCubit>();
+      if (cubit.state is BookingDetailInitial) {
+        cubit.loadBooking(id);
+      }
+    }
   }
 
   @override
@@ -50,21 +37,36 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
     final l10n = S.of(context)!;
     return DarkScaffold(
       title: l10n.bookingDetails,
-      body: _loading
-          ? const LoadingIndicator()
-          : _error != null
-              ? Center(
-                  child: Text(
-                    _error!,
-                    style: const TextStyle(color: AppColors.error),
-                  ),
-                )
-              : _buildContent(l10n),
+      body: BlocBuilder<BookingDetailCubit, BookingDetailState>(
+        builder: (context, state) {
+          if (state is BookingDetailLoading || state is BookingDetailInitial) {
+            return const LoadingIndicator();
+          }
+          if (state is BookingDetailError) {
+            final id = GoRouterState.of(context).pathParameters['id'] ?? '';
+            return ErrorView(
+              message: state.message,
+              onRetry: () => context.read<BookingDetailCubit>().loadBooking(id),
+            );
+          }
+          if (state is BookingDetailLoaded) {
+            return _BookingContent(booking: state.booking, l10n: l10n);
+          }
+          return const SizedBox.shrink();
+        },
+      ),
     );
   }
+}
 
-  Widget _buildContent(S l10n) {
-    final b = _booking!;
+class _BookingContent extends StatelessWidget {
+  final BookingModel booking;
+  final S l10n;
+
+  const _BookingContent({required this.booking, required this.l10n});
+
+  @override
+  Widget build(BuildContext context) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
       child: Column(
@@ -97,7 +99,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                StatusBadge(status: b.status),
+                StatusBadge(status: booking.status),
               ],
             ),
           ),
@@ -106,30 +108,30 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'BOOKING DETAILS',
-                  style: TextStyle(
-                    color: Color(0xFF6B7280),
+                Text(
+                  l10n.bookingDetails.toUpperCase(),
+                  style: const TextStyle(
+                    color: AppColors.textTertiary,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.0,
                   ),
                 ),
                 const SizedBox(height: 14),
-                _DetailRow(label: 'Workshop', value: b.workshopName ?? '—'),
+                _DetailRow(label: l10n.workshop, value: booking.workshopName ?? '—'),
                 _divider(),
-                _DetailRow(label: 'Service', value: b.serviceName ?? '—'),
+                _DetailRow(label: l10n.service, value: booking.serviceName ?? '—'),
                 _divider(),
-                _DetailRow(label: 'Vehicle', value: b.vehicleInfo ?? '—'),
+                _DetailRow(label: l10n.vehicle, value: booking.vehicleInfo ?? '—'),
                 _divider(),
-                _DetailRow(label: 'Date', value: b.bookingDate),
-                if (b.bookingTime != null) ...[
+                _DetailRow(label: l10n.date, value: booking.bookingDate),
+                if (booking.bookingTime != null) ...[
                   _divider(),
-                  _DetailRow(label: 'Time', value: b.bookingTime!),
+                  _DetailRow(label: l10n.time, value: booking.bookingTime!),
                 ],
-                if (b.notes != null) ...[
+                if (booking.notes != null) ...[
                   _divider(),
-                  _DetailRow(label: l10n.notes, value: b.notes!),
+                  _DetailRow(label: l10n.notes, value: booking.notes!),
                 ],
               ],
             ),
@@ -187,7 +189,7 @@ class _DetailRow extends StatelessWidget {
               label,
               style: const TextStyle(
                 fontSize: 13,
-                color: Color(0xFF6B7280),
+                color: AppColors.textTertiary,
               ),
             ),
           ),

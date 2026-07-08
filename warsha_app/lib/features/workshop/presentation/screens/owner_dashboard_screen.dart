@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
+import 'package:warsha_app/core/widgets/dark_scaffold.dart';
+import 'package:warsha_app/core/widgets/error_view.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
+import 'package:warsha_app/core/widgets/section_header.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/my_workshop_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 
@@ -12,46 +16,26 @@ class OwnerDashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<MyWorkshopCubit, MyWorkshopState>(
-      builder: (context, state) {
-        return Scaffold(
-          backgroundColor: AppColors.darkBg,
-          body: Stack(
-            children: [
-              const Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        AppColors.gradientTop,
-                        AppColors.gradientMid,
-                        AppColors.gradientBottom,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              SafeArea(child: _buildBody(context, state)),
-            ],
-          ),
-        );
-      },
+    return DarkScaffold(
+      showBack: false,
+      body: BlocBuilder<MyWorkshopCubit, MyWorkshopState>(
+        builder: (context, state) => _buildBody(context, state),
+      ),
     );
   }
 
   Widget _buildBody(BuildContext context, MyWorkshopState state) {
     final l10n = S.of(context)!;
+
     if (state is MyWorkshopLoading) return const LoadingIndicator();
+
     if (state is MyWorkshopError) {
-      return Center(
-        child: Text(
-          state.message,
-          style: const TextStyle(color: AppColors.error),
-        ),
+      return ErrorView(
+        message: state.message,
+        onRetry: () => context.read<MyWorkshopCubit>().loadMyWorkshop(),
       );
     }
+
     if (state is MyWorkshopNotFound) {
       return Center(
         child: Column(
@@ -94,6 +78,7 @@ class OwnerDashboardScreen extends StatelessWidget {
         ),
       );
     }
+
     if (state is MyWorkshopLoaded) {
       final w = state.workshop;
       return SingleChildScrollView(
@@ -102,130 +87,152 @@ class OwnerDashboardScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // ── Greeting ────────────────────────────────────────────
-            Text(
-              '${l10n.welcomeOwner} ${w.ownerName ?? ''}',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.48,
+            EntranceFadeSlide(
+              delay: Duration.zero,
+              child: Text(
+                '${l10n.welcomeOwner} ${w.ownerName ?? ''}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.48,
+                ),
               ),
             ),
             const SizedBox(height: 6),
-            Row(
-              children: [
-                Text(
-                  w.name,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    color: Color(0xFF9CA3AF),
+            // ── Status row ──────────────────────────────────────────
+            EntranceFadeSlide(
+              delay: const Duration(milliseconds: 80),
+              child: Row(
+                children: [
+                  Text(
+                    w.name,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      color: AppColors.textMuted,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                _StatusPill(isOpen: w.isOpen),
-                const SizedBox(width: 6),
-                Switch(
-                  value: w.isOpen,
-                  activeTrackColor: AppColors.glowBlue.withValues(alpha: 0.5),
-                  activeThumbColor: AppColors.glowBlue,
-                  inactiveTrackColor: AppColors.darkBorder,
-                  onChanged: (_) =>
-                      context.read<MyWorkshopCubit>().toggleOpen(w.id),
-                ),
-              ],
+                  const SizedBox(width: 10),
+                  _StatusPill(isOpen: w.isOpen),
+                  const SizedBox(width: 6),
+                  Switch(
+                    value: w.isOpen,
+                    activeTrackColor: AppColors.glowBlue.withValues(alpha: 0.5),
+                    activeThumbColor: AppColors.glowBlue,
+                    inactiveTrackColor: AppColors.darkBorder,
+                    onChanged: (_) =>
+                        context.read<MyWorkshopCubit>().toggleOpen(w.id),
+                  ),
+                ],
+              ),
             ),
             // ── Pending approval banner ──────────────────────────────
             if (w.approvalStatus == 'PENDING') ...[
               const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFB45309).withValues(alpha: 0.1),
-                  border: Border.all(
-                    color: const Color(0xFFB45309).withValues(alpha: 0.4),
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(
-                      Icons.warning_amber_rounded,
-                      size: 18,
-                      color: Color(0xFFFBBF24),
+              EntranceFadeSlide(
+                delay: const Duration(milliseconds: 120),
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.pendingBg.withValues(alpha: 0.1),
+                    border: Border.all(
+                      color: AppColors.pendingBg.withValues(alpha: 0.4),
                     ),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'Your workshop is pending admin approval.',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Color(0xFFFBBF24),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.warning_amber_rounded,
+                        size: 18,
+                        color: AppColors.pendingAmber,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          l10n.workshopPendingApprovalMessage,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.pendingAmber,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
             const SizedBox(height: 24),
             // ── Stats row ────────────────────────────────────────────
-            Row(
-              children: [
-                Expanded(
-                  child: _StatCard(
-                    value: w.ratingAverage.toStringAsFixed(1),
-                    label: l10n.avgRating,
-                    icon: Icons.star_rounded,
-                    color: const Color(0xFFF59E0B),
+            EntranceFadeSlide(
+              delay: const Duration(milliseconds: 180),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _StatCard(
+                      value: w.ratingAverage.toStringAsFixed(1),
+                      label: l10n.avgRating,
+                      icon: Icons.star_rounded,
+                      color: AppColors.amber,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _StatCard(
-                    value: '${w.reviewCount}',
-                    label: l10n.reviews,
-                    icon: Icons.chat_bubble_outline_rounded,
-                    color: AppColors.glowBlue,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _StatCard(
+                      value: '${w.reviewCount}',
+                      label: l10n.reviews,
+                      icon: Icons.chat_bubble_outline_rounded,
+                      color: AppColors.glowBlue,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: 24),
             // ── Quick actions ────────────────────────────────────────
-            const Text(
-              'QUICK ACTIONS',
-              style: TextStyle(
-                color: Color(0xFF6B7280),
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.0,
-              ),
+            EntranceFadeSlide(
+              delay: const Duration(milliseconds: 240),
+              child: SectionHeader(label: l10n.quickActions),
             ),
             const SizedBox(height: 12),
-            _QuickAction(
-              icon: Icons.edit_outlined,
-              label: l10n.editWorkshop,
-              color: AppColors.glowBlue,
-              onTap: () => context.push('/workshop/setup'),
-            ),
-            const SizedBox(height: 10),
-            _QuickAction(
-              icon: Icons.access_time_rounded,
-              label: l10n.workingHours,
-              color: const Color(0xFF8B5CF6),
-              onTap: () => context.push('/workshop/working-hours'),
-            ),
-            const SizedBox(height: 10),
-            _QuickAction(
-              icon: Icons.star_outline_rounded,
-              label: l10n.reviews,
-              color: const Color(0xFFF59E0B),
-              onTap: () => context.push('/workshop/reviews'),
+            ...[
+              (
+                Icons.edit_outlined,
+                l10n.editWorkshop,
+                AppColors.glowBlue,
+                '/workshop/setup',
+              ),
+              (
+                Icons.access_time_rounded,
+                l10n.workingHours,
+                AppColors.purple,
+                '/workshop/working-hours',
+              ),
+              (
+                Icons.star_outline_rounded,
+                l10n.reviews,
+                AppColors.amber,
+                '/workshop/reviews',
+              ),
+            ].indexed.map(
+              (e) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: EntranceFadeSlide(
+                  delay: Duration(milliseconds: 280 + e.$1 * 60),
+                  child: _QuickAction(
+                    icon: e.$2.$1,
+                    label: e.$2.$2,
+                    color: e.$2.$3,
+                    onTap: () => context.push(e.$2.$4),
+                  ),
+                ),
+              ),
             ),
           ],
         ),
       );
     }
+
     return const SizedBox.shrink();
   }
 }
@@ -287,7 +294,7 @@ class _StatCard extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+            style: const TextStyle(fontSize: 12, color: AppColors.textTertiary),
           ),
         ],
       ),
@@ -337,7 +344,7 @@ class _QuickAction extends StatelessWidget {
           const Icon(
             Icons.chevron_right_rounded,
             size: 18,
-            color: Color(0xFF4B5563),
+            color: AppColors.textDisabled,
           ),
         ],
       ),

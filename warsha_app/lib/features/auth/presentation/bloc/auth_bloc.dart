@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -86,6 +87,9 @@ class CancelVerificationRequested extends AuthEvent {}
 
 class LogoutRequested extends AuthEvent {}
 
+// Internal event — fired when the auth interceptor clears tokens on 401/403.
+class _AuthExpired extends AuthEvent {}
+
 // ── States ──────────────────────────────────────────────────────────────
 
 abstract class AuthState extends Equatable {
@@ -162,6 +166,7 @@ class AuthUser extends Equatable {
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthRepository _authRepository;
   final SecureStorage _secureStorage;
+  late final StreamSubscription<void> _authExpiredSub;
 
   AuthBloc({
     required AuthRepository authRepository,
@@ -178,6 +183,21 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<ForgotPasswordRequested>(_onForgotPassword);
     on<ResetPasswordRequested>(_onResetPassword);
     on<LogoutRequested>(_onLogout);
+    on<_AuthExpired>((_, emit) => emit(Unauthenticated()));
+
+    // React to token expiry triggered by the auth interceptor so the router
+    // redirects to the login screen without requiring the interceptor to know
+    // about the AuthBloc. Using add() instead of emit() keeps the event in the
+    // bloc queue and avoids the @visibleForTesting emit restriction.
+    _authExpiredSub = SecureStorage.authExpiredStream.listen((_) {
+      if (state is Authenticated) add(_AuthExpired());
+    });
+  }
+
+  @override
+  Future<void> close() {
+    _authExpiredSub.cancel();
+    return super.close();
   }
 
   Future<void> _onAuthCheck(

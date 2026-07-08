@@ -223,6 +223,8 @@ class _CoverGalleryState extends State<_CoverGallery> {
                 itemBuilder: (_, i) => CachedNetworkImage(
                   imageUrl: photos[i],
                   fit: BoxFit.cover,
+                  memCacheWidth: 800,
+                  memCacheHeight: 400,
                   placeholder: (_, _) => const SkeletonBox(
                     width: double.infinity,
                     height: 200,

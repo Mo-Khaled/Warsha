@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
+import 'package:warsha_app/core/widgets/dot_grid_painter.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/monogram_avatar.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
@@ -47,7 +48,7 @@ class DashboardScreen extends StatelessWidget {
               ),
             ),
           ),
-          const Positioned.fill(child: CustomPaint(painter: _DotGridPainter())),
+          const Positioned.fill(child: CustomPaint(painter: DotGridPainter())),
           SafeArea(
             bottom: false,
             child: Builder(
@@ -63,27 +64,27 @@ class DashboardScreen extends StatelessWidget {
                         children: [
                           _DashboardHeader(user: user),
                           const SizedBox(height: 28),
-                          _SectionLabel(label: 'Your Fleet'),
+                          const _SectionLabel(label: 'Your Fleet'),
                           const SizedBox(height: 12),
                           const _VehicleHeroSection(),
                           const SizedBox(height: 24),
-                          _SectionLabel(label: 'Upcoming'),
+                          const _SectionLabel(label: 'Upcoming'),
                           const SizedBox(height: 12),
                           const _UpcomingBookingSection(),
                           const SizedBox(height: 24),
-                          _SectionLabel(label: 'Quick Access'),
+                          const _SectionLabel(label: 'Quick Access'),
                           const SizedBox(height: 12),
                           const _DashboardStatsGrid(),
                           const SizedBox(height: 24),
-                          _SectionLabel(label: 'Promotions & Offers'),
+                          const _SectionLabel(label: 'Promotions & Offers'),
                           const SizedBox(height: 12),
                           const PromotionsSection(),
                           const SizedBox(height: 24),
-                          _SectionLabel(label: 'Featured Workshop'),
+                          const _SectionLabel(label: 'Featured Workshop'),
                           const SizedBox(height: 12),
                           const FeaturedWorkshopSection(),
                           const SizedBox(height: 24),
-                          _SectionLabel(label: 'Warsha News'),
+                          const _SectionLabel(label: 'Warsha News'),
                           const SizedBox(height: 12),
                           const WarshaNewsSection(),
                         ],
@@ -344,6 +345,8 @@ class _HeroVehicleCard extends StatelessWidget {
                     CachedNetworkImage(
                       imageUrl: vehicle.imageUrl!,
                       fit: BoxFit.cover,
+                      memCacheWidth: 800,
+                      memCacheHeight: 340,
                       placeholder: (_, _) => const SkeletonBox(
                         height: 170,
                         width: double.infinity,
@@ -633,6 +636,8 @@ class _VehicleGallery extends StatelessWidget {
                                 imageUrl: vehicle.imageUrl!,
                                 fit: BoxFit.cover,
                                 width: double.infinity,
+                                memCacheWidth: 300,
+                                memCacheHeight: 200,
                                 errorWidget: (_, _, _) =>
                                     const VehicleImageFallback(iconSize: 26),
                               ),
@@ -1196,25 +1201,6 @@ class _DashboardGridCardState extends State<_DashboardGridCard> {
   }
 }
 
-// ── Background painter ───────────────────────────────────────────────────────
-
-class _DotGridPainter extends CustomPainter {
-  const _DotGridPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = Colors.white.withValues(alpha: 0.03);
-    const spacing = 24.0;
-    for (double y = 0; y < size.height; y += spacing) {
-      for (double x = 0; x < size.width; x += spacing) {
-        canvas.drawCircle(Offset(x, y), 0.8, paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
 
 String _vehicleName(VehicleModel vehicle) {
   return '${vehicle.brandName ?? ''} ${vehicle.modelName ?? ''}'.trim();

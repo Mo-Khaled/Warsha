@@ -34,15 +34,16 @@ class ErrorInterceptor extends Interceptor {
         message = data['error'].toString();
       } else if (data.containsKey('message')) {
         message = data['message'].toString();
+      } else if (data.containsKey('errors')) {
+        // .NET validation problem details: prefer field errors over generic title
+        final errors = data['errors'];
+        if (errors is Map && errors.isNotEmpty) {
+          message = errors.values.expand((v) => v is List ? v : [v]).join(', ');
+        } else if (data.containsKey('title')) {
+          message = data['title'].toString();
+        }
       } else if (data.containsKey('title')) {
         message = data['title'].toString();
-      } else if (data.containsKey('errors')) {
-        final errors = data['errors'];
-        if (errors is Map) {
-          message = errors.values.expand((v) => v is List ? v : [v]).join(', ');
-        } else {
-          message = errors.toString();
-        }
       }
     } else if (data is String && data.isNotEmpty) {
       message = data;

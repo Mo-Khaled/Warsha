@@ -287,6 +287,9 @@ class SEn extends S {
   String get services => 'Services';
 
   @override
+  String get selectAtLeastOneService => 'Please select at least one service';
+
+  @override
   String get photos => 'Photos';
 
   @override
@@ -428,6 +431,10 @@ class SEn extends S {
 
   @override
   String get closeTime => 'Close Time';
+
+  @override
+  String get locationUnavailable =>
+      'Your location could not be detected. The workshop will be created without precise coordinates — you can update this later.';
 
   @override
   String get dayClosed => 'Closed this day';
@@ -645,6 +652,15 @@ class SEn extends S {
 
   @override
   String get workingHoursSaved => 'Working hours saved';
+
+  @override
+  String get noteSaved => 'Note added successfully';
+
+  @override
+  String get replySent => 'Reply sent successfully';
+
+  @override
+  String get bookingCreated => 'Booking created successfully';
 
   @override
   String get saveHours => 'Save Hours';
@@ -889,4 +905,29 @@ class SEn extends S {
 
   @override
   String get otpResentSuccess => 'A new verification code has been sent';
+
+  @override
+  String get workshopPendingApprovalMessage =>
+      'Your workshop is pending admin approval.';
+
+  @override
+  String get jobInfo => 'Job Info';
+
+  @override
+  String get workshop => 'Workshop';
+
+  @override
+  String get service => 'Service';
+
+  @override
+  String get vehicle => 'Vehicle';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get time => 'Time';
+
+  @override
+  String get jobNotes => 'Job Notes';
 }

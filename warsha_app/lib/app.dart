@@ -71,6 +71,18 @@ class _WarshaAppState extends State<WarshaApp> {
           supportedLocales: S.supportedLocales,
           localizationsDelegates: S.localizationsDelegates,
           routerConfig: _appRouter.router,
+          builder: (context, child) {
+            final mq = MediaQuery.of(context);
+            return MediaQuery(
+              data: mq.copyWith(
+                textScaler: mq.textScaler.clamp(
+                  minScaleFactor: 1.0,
+                  maxScaleFactor: 1.3,
+                ),
+              ),
+              child: child!,
+            );
+          },
         ),
       ),
     );

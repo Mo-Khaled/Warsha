@@ -8,6 +8,7 @@ import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/loaders/wrench_gear_loading_indicator.dart';
+import 'package:warsha_app/core/widgets/success_overlay.dart';
 import 'package:warsha_app/core/widgets/rating_stars.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
 import 'package:warsha_app/features/booking/data/models/create_booking_request_model.dart';
@@ -105,12 +106,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
     return BlocListener<CreateBookingCubit, CreateBookingState>(
       listener: (context, state) {
         if (state is CreateBookingSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text('Booking created!'),
-              backgroundColor: AppColors.success,
-            ),
-          );
+          SuccessOverlay.show(context, l10n.bookingCreated);
           context.pop();
         } else if (state is CreateBookingError) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -249,25 +245,23 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                   ),
                   const SizedBox(height: 32),
 
-                  BlocBuilder<CreateBookingCubit, CreateBookingState>(
-                    builder: (context, state) {
-                      return AppButton(
-                        text: l10n.confirmBooking,
-                        // Loading feedback is the full-screen wrench/gear
-                        // overlay below, not a second spinner in the button.
-                        isLoading: false,
-                        onPressed: state is CreateBookingSubmitting
-                            ? null
-                            : () => _onSubmit(passedWorkshopId),
-                      );
-                    },
+                  BlocSelector<CreateBookingCubit, CreateBookingState, bool>(
+                    selector: (state) => state is CreateBookingSubmitting,
+                    builder: (context, isSubmitting) => AppButton(
+                      text: l10n.confirmBooking,
+                      isLoading: false,
+                      onPressed: isSubmitting
+                          ? null
+                          : () => _onSubmit(passedWorkshopId),
+                    ),
                   ),
                 ],
               ),
             ),
           ),
-          BlocBuilder<CreateBookingCubit, CreateBookingState>(
-            builder: (context, state) => state is CreateBookingSubmitting
+          BlocSelector<CreateBookingCubit, CreateBookingState, bool>(
+            selector: (state) => state is CreateBookingSubmitting,
+            builder: (context, isSubmitting) => isSubmitting
                 ? const _BookingProgressOverlay()
                 : const SizedBox.shrink(),
           ),

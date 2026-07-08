@@ -3,10 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/widgets/action_button.dart';
+import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/empty_state.dart';
+import 'package:warsha_app/core/widgets/error_view.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
-import 'package:warsha_app/core/widgets/loading_indicator.dart';
+import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
+import 'package:warsha_app/core/widgets/skeleton_loader.dart';
 import 'package:warsha_app/core/widgets/status_badge.dart';
 import 'package:warsha_app/features/booking/data/models/booking_model.dart';
 import 'package:warsha_app/features/booking/presentation/bloc/booking_list_cubit.dart';
@@ -18,46 +22,58 @@ class MyBookingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
-
     return DarkScaffold(
       title: l10n.myBookings,
-      body: BlocBuilder<BookingListCubit, BookingListState>(
-        builder: (context, state) {
-          if (state is BookingListLoading) return const LoadingIndicator();
-          if (state is BookingListError) {
-            return Center(
-              child: Text(
-                state.message,
-                style: const TextStyle(color: AppColors.error),
-              ),
-            );
-          }
-          if (state is BookingListLoaded) {
-            if (state.bookings.isEmpty) {
-              return EmptyState(
-                icon: Icons.calendar_today_outlined,
-                message: l10n.noBookings,
+      body: TirePullToRefresh(
+        onRefresh: () => context.read<BookingListCubit>().loadMyBookings(),
+        child: BlocBuilder<BookingListCubit, BookingListState>(
+          builder: (context, state) {
+            if (state is BookingListLoading || state is BookingListInitial) {
+              return ListView.separated(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                itemCount: 4,
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                itemBuilder: (_, _) => const SkeletonListItem(),
               );
             }
-            return ListView.separated(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
-              itemCount: state.bookings.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                final booking = state.bookings[index];
-                return _BookingCard(
-                  booking: booking,
-                  onTap: () =>
-                      context.push('/customer/bookings/${booking.id}'),
-                  onCancel: booking.status.toUpperCase() == 'PENDING'
-                      ? () => _confirmCancel(context, booking, l10n)
-                      : null,
+            if (state is BookingListError) {
+              return ErrorView(
+                message: state.message,
+                onRetry: () =>
+                    context.read<BookingListCubit>().loadMyBookings(),
+              );
+            }
+            if (state is BookingListLoaded) {
+              if (state.bookings.isEmpty) {
+                return EmptyState(
+                  icon: Icons.calendar_today_outlined,
+                  message: l10n.noBookings,
                 );
-              },
-            );
-          }
-          return const SizedBox.shrink();
-        },
+              }
+              return ListView.separated(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                itemCount: state.bookings.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                itemBuilder: (context, index) {
+                  final booking = state.bookings[index];
+                  return EntranceFadeSlide(
+                    delay: Duration(milliseconds: 60 * index),
+                    child: _BookingCard(
+                      key: ValueKey(booking.id),
+                      booking: booking,
+                      onTap: () =>
+                          context.push('/customer/bookings/${booking.id}'),
+                      onCancel: booking.status.toUpperCase() == 'PENDING'
+                          ? () => _confirmCancel(context, booking, l10n)
+                          : null,
+                    ),
+                  );
+                },
+              );
+            }
+            return const SizedBox.shrink();
+          },
+        ),
       ),
     );
   }
@@ -80,14 +96,17 @@ class MyBookingsScreen extends StatelessWidget {
         ),
         content: const Text(
           'Are you sure you want to cancel this booking?',
-          style: TextStyle(color: Color(0xFF9CA3AF), height: 1.5),
+          style: TextStyle(color: AppColors.textMuted, height: 1.5),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: const Text(
               'Keep',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           TextButton(
@@ -115,6 +134,7 @@ class _BookingCard extends StatelessWidget {
   final VoidCallback? onCancel;
 
   const _BookingCard({
+    super.key,
     required this.booking,
     required this.onTap,
     this.onCancel,
@@ -123,6 +143,7 @@ class _BookingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dateStr = _formatDate(booking.bookingDate);
+    final l10n = S.of(context)!;
 
     return GlassCard(
       onTap: onTap,
@@ -163,7 +184,7 @@ class _BookingCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             booking.serviceName ?? 'Service',
-            style: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 13),
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
           ),
           const SizedBox(height: 6),
           Row(
@@ -171,7 +192,7 @@ class _BookingCard extends StatelessWidget {
               const Icon(
                 Icons.calendar_today_rounded,
                 size: 13,
-                color: Color(0xFF6B7280),
+                color: AppColors.textTertiary,
               ),
               const SizedBox(width: 5),
               Text(
@@ -179,7 +200,7 @@ class _BookingCard extends StatelessWidget {
                     ? '$dateStr · ${booking.bookingTime}'
                     : dateStr,
                 style: const TextStyle(
-                  color: Color(0xFF9CA3AF),
+                  color: AppColors.textMuted,
                   fontSize: 13,
                 ),
               ),
@@ -194,28 +215,12 @@ class _BookingCard extends StatelessWidget {
             const SizedBox(height: 10),
             Align(
               alignment: Alignment.centerRight,
-              child: GestureDetector(
-                onTap: onCancel,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.error.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: AppColors.error.withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: Text(
-                    S.of(context)!.cancel,
-                    style: const TextStyle(
-                      color: AppColors.error,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+              child: SizedBox(
+                width: 100,
+                child: ActionButton(
+                  label: l10n.cancel,
+                  color: AppColors.error,
+                  onTap: onCancel!,
                 ),
               ),
             ),

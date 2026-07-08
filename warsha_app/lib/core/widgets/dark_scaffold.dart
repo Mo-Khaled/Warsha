@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/widgets/dot_grid_painter.dart';
 
 /// Standard dark scaffold used by all sub-screens in the app.
 /// Renders the dark gradient + dot-grid background, an optional custom top bar,
@@ -44,7 +45,7 @@ class DarkScaffold extends StatelessWidget {
               ),
             ),
           ),
-          const Positioned.fill(child: CustomPaint(painter: _DotGridPainter())),
+          const Positioned.fill(child: CustomPaint(painter: DotGridPainter())),
           SafeArea(bottom: false, child: _buildContent(context)),
         ],
       ),
@@ -110,20 +111,3 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-class _DotGridPainter extends CustomPainter {
-  const _DotGridPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = Colors.white.withValues(alpha: 0.03);
-    const spacing = 24.0;
-    for (double y = 0; y < size.height; y += spacing) {
-      for (double x = 0; x < size.width; x += spacing) {
-        canvas.drawCircle(Offset(x, y), 0.8, paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}

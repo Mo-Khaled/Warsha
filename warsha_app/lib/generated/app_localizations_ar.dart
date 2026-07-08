@@ -285,6 +285,9 @@ class SAr extends S {
   String get services => 'الخدمات';
 
   @override
+  String get selectAtLeastOneService => 'يرجى اختيار خدمة واحدة على الأقل';
+
+  @override
   String get photos => 'الصور';
 
   @override
@@ -426,6 +429,10 @@ class SAr extends S {
 
   @override
   String get closeTime => 'وقت الإغلاق';
+
+  @override
+  String get locationUnavailable =>
+      'تعذّر تحديد موقعك. سيتم إنشاء الورشة بدون إحداثيات دقيقة — يمكنك تحديثها لاحقاً.';
 
   @override
   String get dayClosed => 'مغلق في هذا اليوم';
@@ -641,6 +648,15 @@ class SAr extends S {
 
   @override
   String get workingHoursSaved => 'تم حفظ ساعات العمل';
+
+  @override
+  String get noteSaved => 'تم إضافة الملاحظة بنجاح';
+
+  @override
+  String get replySent => 'تم إرسال الرد بنجاح';
+
+  @override
+  String get bookingCreated => 'تم إنشاء الحجز بنجاح';
 
   @override
   String get saveHours => 'حفظ الساعات';
@@ -881,4 +897,28 @@ class SAr extends S {
 
   @override
   String get otpResentSuccess => 'تم إرسال رمز تحقق جديد';
+
+  @override
+  String get workshopPendingApprovalMessage => 'ورشتك قيد مراجعة الإدارة.';
+
+  @override
+  String get jobInfo => 'تفاصيل المهمة';
+
+  @override
+  String get workshop => 'الورشة';
+
+  @override
+  String get service => 'الخدمة';
+
+  @override
+  String get vehicle => 'السيارة';
+
+  @override
+  String get date => 'التاريخ';
+
+  @override
+  String get time => 'الوقت';
+
+  @override
+  String get jobNotes => 'ملاحظات المهمة';
 }

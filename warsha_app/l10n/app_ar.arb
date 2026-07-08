@@ -92,6 +92,7 @@
   "phone": "رقم الهاتف",
   "address": "العنوان",
   "services": "الخدمات",
+  "selectAtLeastOneService": "يرجى اختيار خدمة واحدة على الأقل",
   "photos": "الصور",
   "pendingApproval": "في انتظار الموافقة",
   "approved": "موافق عليه",
@@ -139,6 +140,7 @@
   "setWorkingHours": "تعيين ساعات العمل",
   "openTime": "وقت الفتح",
   "closeTime": "وقت الإغلاق",
+  "locationUnavailable": "تعذّر تحديد موقعك. سيتم إنشاء الورشة بدون إحداثيات دقيقة — يمكنك تحديثها لاحقاً.",
   "dayClosed": "مغلق في هذا اليوم",
   "sunday": "الأحد",
   "monday": "الاثنين",
@@ -218,6 +220,9 @@
   "send": "إرسال",
   "workshopSaved": "تم حفظ الورشة",
   "workingHoursSaved": "تم حفظ ساعات العمل",
+  "noteSaved": "تم إضافة الملاحظة بنجاح",
+  "replySent": "تم إرسال الرد بنجاح",
+  "bookingCreated": "تم إنشاء الحجز بنجاح",
   "saveHours": "حفظ الساعات",
 
   "adminPanel": "لوحة الإدارة",
@@ -300,5 +305,14 @@
   "passwordStrengthGood": "جيدة",
   "passwordStrengthStrong": "قوية",
   "loadingYourGarage": "جاري تحميل المرآب...",
-  "otpResentSuccess": "تم إرسال رمز تحقق جديد"
+  "otpResentSuccess": "تم إرسال رمز تحقق جديد",
+
+  "workshopPendingApprovalMessage": "ورشتك قيد مراجعة الإدارة.",
+  "jobInfo": "تفاصيل المهمة",
+  "workshop": "الورشة",
+  "service": "الخدمة",
+  "vehicle": "السيارة",
+  "date": "التاريخ",
+  "time": "الوقت",
+  "jobNotes": "ملاحظات المهمة"
 }

@@ -9,6 +9,7 @@ import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
 import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/warsha_logo_widget.dart';
+import 'package:warsha_app/features/auth/domain/use_cases/parse_auth_error_use_case.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 import 'package:warsha_app/injection_container.dart';
@@ -61,27 +62,20 @@ class _LoginScreenState extends State<LoginScreen> {
         if (state is Authenticated) {
           _persistRememberedEmail();
         } else if (state is AuthError) {
-          final msg = state.message;
-          final m = msg.toLowerCase();
-          final mentionsEmail = m.contains('email') ||
-              m.contains('account') ||
-              m.contains('not found') ||
-              m.contains('user');
-          final mentionsPasswordOnly = !mentionsEmail &&
-              (m.contains('password') ||
-                  m.contains('credentials') ||
-                  m.contains('incorrect'));
-          if (mentionsPasswordOnly) {
-            setState(() => _passwordError = msg);
-          } else if (mentionsEmail || m.contains('invalid')) {
-            final display = (m.contains('invalid') && m.contains('password'))
-                ? 'No account found with this email address.'
-                : msg;
-            setState(() => _emailError = display);
-          } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(msg), backgroundColor: AppColors.error),
-            );
+          const parseError = ParseAuthErrorUseCase();
+          final result = parseError(state.message);
+          switch (result.target) {
+            case AuthErrorTarget.password:
+              setState(() => _passwordError = result.message);
+            case AuthErrorTarget.email:
+              setState(() => _emailError = result.message);
+            case AuthErrorTarget.generic:
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(result.message),
+                  backgroundColor: AppColors.error,
+                ),
+              );
           }
         }
       },
@@ -149,12 +143,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        EntranceFadeSlide(
-                          delay: const Duration(milliseconds: 90),
+                        const EntranceFadeSlide(
+                          delay: Duration(milliseconds: 90),
                           child: Text(
                             'Sign in to continue',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Color(0xFF6B7280),
                               fontSize: 14,
                             ),
@@ -257,12 +251,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         // ── Submit ───────────────────────────────────────
                         EntranceFadeSlide(
                           delay: const Duration(milliseconds: 250),
-                          child: BlocBuilder<AuthBloc, AuthState>(
-                            builder: (context, state) => AppButton(
+                          child: BlocSelector<AuthBloc, AuthState, bool>(
+                            selector: (state) => state is AuthLoading,
+                            builder: (context, isLoading) => AppButton(
                               text: l10n.login,
-                              isLoading: state is AuthLoading,
-                              onPressed:
-                                  state is AuthLoading ? null : _onLogin,
+                              isLoading: isLoading,
+                              onPressed: isLoading ? null : _onLogin,
                             ),
                           ),
                         ),

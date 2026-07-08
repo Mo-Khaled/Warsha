@@ -167,9 +167,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 ),
                               ),
                               const SizedBox(height: 32),
-                              Text(
+                              const Text(
                                 'Warsha v1.0.0',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: Color(0xFF4B5563),
                                   fontSize: 12,
                                 ),

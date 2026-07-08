@@ -218,7 +218,7 @@ class AppTheme {
               const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         ),
         menuStyle: MenuStyle(
-          backgroundColor: WidgetStatePropertyAll(AppColors.darkCard),
+          backgroundColor: const WidgetStatePropertyAll(AppColors.darkCard),
           shape: WidgetStatePropertyAll(
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),

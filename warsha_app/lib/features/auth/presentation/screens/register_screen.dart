@@ -240,11 +240,12 @@ class _RegisterScreenState extends State<RegisterScreen>
                   ],
                 ),
                 const SizedBox(height: 24),
-                BlocBuilder<AuthBloc, AuthState>(
-                  builder: (context, state) => AppButton(
+                BlocSelector<AuthBloc, AuthState, bool>(
+                  selector: (state) => state is AuthLoading,
+                  builder: (context, isLoading) => AppButton(
                     text: l10n.register,
-                    isLoading: state is AuthLoading,
-                    onPressed: state is AuthLoading || _isRejectedPhoneUnchanged
+                    isLoading: isLoading,
+                    onPressed: isLoading || _isRejectedPhoneUnchanged
                         ? null
                         : _onRegister,
                   ),

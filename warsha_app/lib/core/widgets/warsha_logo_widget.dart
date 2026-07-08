@@ -116,8 +116,8 @@ class _WarshaLogoPainter extends CustomPainter {
     canvas.drawCircle(Offset(wrenchCx, wrenchCy), headR, headRing);
 
     // Wrench handle
-    final angleDeg = 45.0;
-    final angleRad = angleDeg * math.pi / 180;
+    const angleDeg = 45.0;
+    const angleRad = angleDeg * math.pi / 180;
     final handleEnd = Offset(
       wrenchCx + math.cos(angleRad + math.pi) * w * 0.28,
       wrenchCy + math.sin(angleRad + math.pi) * h * 0.28,

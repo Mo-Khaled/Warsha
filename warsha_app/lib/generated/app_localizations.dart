@@ -649,6 +649,12 @@ abstract class S {
   /// **'الخدمات'**
   String get services;
 
+  /// No description provided for @selectAtLeastOneService.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى اختيار خدمة واحدة على الأقل'**
+  String get selectAtLeastOneService;
+
   /// No description provided for @photos.
   ///
   /// In ar, this message translates to:
@@ -930,6 +936,12 @@ abstract class S {
   /// In ar, this message translates to:
   /// **'وقت الإغلاق'**
   String get closeTime;
+
+  /// No description provided for @locationUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحديد موقعك. سيتم إنشاء الورشة بدون إحداثيات دقيقة — يمكنك تحديثها لاحقاً.'**
+  String get locationUnavailable;
 
   /// No description provided for @dayClosed.
   ///
@@ -1356,6 +1368,24 @@ abstract class S {
   /// In ar, this message translates to:
   /// **'تم حفظ ساعات العمل'**
   String get workingHoursSaved;
+
+  /// No description provided for @noteSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إضافة الملاحظة بنجاح'**
+  String get noteSaved;
+
+  /// No description provided for @replySent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال الرد بنجاح'**
+  String get replySent;
+
+  /// No description provided for @bookingCreated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء الحجز بنجاح'**
+  String get bookingCreated;
 
   /// No description provided for @saveHours.
   ///
@@ -1830,6 +1860,54 @@ abstract class S {
   /// In ar, this message translates to:
   /// **'تم إرسال رمز تحقق جديد'**
   String get otpResentSuccess;
+
+  /// No description provided for @workshopPendingApprovalMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورشتك قيد مراجعة الإدارة.'**
+  String get workshopPendingApprovalMessage;
+
+  /// No description provided for @jobInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل المهمة'**
+  String get jobInfo;
+
+  /// No description provided for @workshop.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورشة'**
+  String get workshop;
+
+  /// No description provided for @service.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخدمة'**
+  String get service;
+
+  /// No description provided for @vehicle.
+  ///
+  /// In ar, this message translates to:
+  /// **'السيارة'**
+  String get vehicle;
+
+  /// No description provided for @date.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get date;
+
+  /// No description provided for @time.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت'**
+  String get time;
+
+  /// No description provided for @jobNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات المهمة'**
+  String get jobNotes;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

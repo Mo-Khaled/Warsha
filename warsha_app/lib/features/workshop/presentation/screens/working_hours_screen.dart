@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
+import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
+import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/features/workshop/data/models/working_hours_model.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/my_workshop_cubit.dart';
@@ -97,11 +100,14 @@ class _WorkingHoursScreenState extends State<WorkingHoursScreen> {
                   child: ListView.builder(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
                     itemCount: 7,
-                    itemBuilder: (context, index) => _DayTile(
-                      dayName: dayNamesList[index],
-                      schedule: _days[index],
-                      onChanged: (schedule) =>
-                          setState(() => _days[index] = schedule),
+                    itemBuilder: (context, index) => EntranceFadeSlide(
+                      delay: Duration(milliseconds: 60 * index),
+                      child: _DayTile(
+                        dayName: dayNamesList[index],
+                        schedule: _days[index],
+                        onChanged: (schedule) =>
+                            setState(() => _days[index] = schedule),
+                      ),
                     ),
                   ),
                 ),
@@ -125,12 +131,14 @@ class _WorkingHoursScreenState extends State<WorkingHoursScreen> {
 
   void _onSave(BuildContext context, String workshopId) {
     final hours = _days
-        .map((d) => WorkingHoursModel(
-              dayOfWeek: d.dayOfWeek,
-              isClosed: d.isClosed,
-              openTime: d.isClosed ? null : d.openTime,
-              closeTime: d.isClosed ? null : d.closeTime,
-            ))
+        .map(
+          (d) => WorkingHoursModel(
+            dayOfWeek: d.dayOfWeek,
+            isClosed: d.isClosed,
+            openTime: d.isClosed ? null : d.openTime,
+            closeTime: d.isClosed ? null : d.closeTime,
+          ),
+        )
         .toList();
     _initialized = true;
     context.read<MyWorkshopCubit>().saveWorkingHours(workshopId, hours);
@@ -164,79 +172,76 @@ class _DayTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.darkCard,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.darkBorder),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  dayName,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              Switch(
-                value: !schedule.isClosed,
-                activeTrackColor: AppColors.glowBlue.withValues(alpha: 0.5),
-                activeThumbColor: AppColors.glowBlue,
-                inactiveTrackColor: AppColors.darkBorder,
-                onChanged: (open) {
-                  schedule.isClosed = !open;
-                  onChanged(schedule);
-                },
-              ),
-            ],
-          ),
-          if (!schedule.isClosed)
+    final l10n = S.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: GlassCard(
+        child: Column(
+          children: [
             Row(
               children: [
                 Expanded(
-                  child: _TimePicker(
-                    label: 'Open',
-                    value: schedule.openTime,
-                    onChanged: (time) {
-                      schedule.openTime = time;
-                      onChanged(schedule);
-                    },
+                  child: Text(
+                    dayName,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _TimePicker(
-                    label: 'Close',
-                    value: schedule.closeTime,
-                    onChanged: (time) {
-                      schedule.closeTime = time;
-                      onChanged(schedule);
-                    },
-                  ),
+                Switch(
+                  value: !schedule.isClosed,
+                  activeTrackColor: AppColors.glowBlue.withValues(alpha: 0.5),
+                  activeThumbColor: AppColors.glowBlue,
+                  inactiveTrackColor: AppColors.darkBorder,
+                  onChanged: (open) {
+                    schedule.isClosed = !open;
+                    onChanged(schedule);
+                  },
                 ),
               ],
             ),
-          if (schedule.isClosed)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                S.of(context)!.closed,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.error,
-                  fontWeight: FontWeight.w500,
+            if (!schedule.isClosed)
+              Row(
+                children: [
+                  Expanded(
+                    child: _TimePicker(
+                      label: l10n.openTime,
+                      value: schedule.openTime,
+                      onChanged: (time) {
+                        schedule.openTime = time;
+                        onChanged(schedule);
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _TimePicker(
+                      label: l10n.closeTime,
+                      value: schedule.closeTime,
+                      onChanged: (time) {
+                        schedule.closeTime = time;
+                        onChanged(schedule);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            if (schedule.isClosed)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  l10n.closed,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.error,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -255,7 +260,8 @@ class _TimePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return PressScale(
+      scaleTo: 0.97,
       onTap: () async {
         final parts = value.split(':');
         final initial = TimeOfDay(
@@ -293,13 +299,13 @@ class _TimePicker extends StatelessWidget {
             const Icon(
               Icons.access_time_rounded,
               size: 14,
-              color: Color(0xFF6B7280),
+              color: AppColors.textTertiary,
             ),
             const SizedBox(width: 6),
             Text(
               '$label: $value',
               style: const TextStyle(
-                color: Color(0xFF9CA3AF),
+                color: AppColors.textMuted,
                 fontSize: 13,
               ),
             ),

@@ -92,6 +92,7 @@
   "phone": "Phone",
   "address": "Address",
   "services": "Services",
+  "selectAtLeastOneService": "Please select at least one service",
   "photos": "Photos",
   "pendingApproval": "Pending Approval",
   "approved": "Approved",
@@ -139,6 +140,7 @@
   "setWorkingHours": "Set Working Hours",
   "openTime": "Open Time",
   "closeTime": "Close Time",
+  "locationUnavailable": "Your location could not be detected. The workshop will be created without precise coordinates — you can update this later.",
   "dayClosed": "Closed this day",
   "sunday": "Sunday",
   "monday": "Monday",
@@ -218,6 +220,9 @@
   "send": "Send",
   "workshopSaved": "Workshop saved",
   "workingHoursSaved": "Working hours saved",
+  "noteSaved": "Note added successfully",
+  "replySent": "Reply sent successfully",
+  "bookingCreated": "Booking created successfully",
   "saveHours": "Save Hours",
 
   "adminPanel": "Admin Panel",
@@ -300,5 +305,14 @@
   "passwordStrengthGood": "Good",
   "passwordStrengthStrong": "Strong",
   "loadingYourGarage": "Loading your garage...",
-  "otpResentSuccess": "A new verification code has been sent"
+  "otpResentSuccess": "A new verification code has been sent",
+
+  "workshopPendingApprovalMessage": "Your workshop is pending admin approval.",
+  "jobInfo": "Job Info",
+  "workshop": "Workshop",
+  "service": "Service",
+  "vehicle": "Vehicle",
+  "date": "Date",
+  "time": "Time",
+  "jobNotes": "Job Notes"
 }

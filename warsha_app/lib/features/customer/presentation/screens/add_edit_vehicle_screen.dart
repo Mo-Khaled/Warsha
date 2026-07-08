@@ -590,6 +590,8 @@ class _VehiclePhotoPicker extends StatelessWidget {
       return CachedNetworkImage(
         imageUrl: currentImageUrl!,
         fit: BoxFit.cover,
+        memCacheWidth: 800,
+        memCacheHeight: 800,
         placeholder: (_, _) => const _PhotoPlaceholder(isLoading: true),
         errorWidget: (_, _, _) => const _PhotoPlaceholder(),
       );
@@ -1120,7 +1122,7 @@ class _PlateSection extends StatelessWidget {
                 inputFormatters: [
                   FilteringTextInputFormatter.allow(_digitInputRegex),
                   _ArabicIndicDigitsFormatter(),
-                  _MaxPlateCharsFormatter(maxChars: 4),
+                  const _MaxPlateCharsFormatter(maxChars: 4),
                 ],
                 hasError: hasError && numbers.isEmpty,
                 onChanged: onChanged,
@@ -1143,7 +1145,7 @@ class _PlateSection extends StatelessWidget {
                 textDirection: TextDirection.rtl,
                 inputFormatters: [
                   FilteringTextInputFormatter.allow(_letterInputRegex),
-                  _MaxPlateCharsFormatter(maxChars: 3),
+                  const _MaxPlateCharsFormatter(maxChars: 3),
                 ],
                 hasError: hasError && letters.isEmpty,
                 onChanged: onChanged,

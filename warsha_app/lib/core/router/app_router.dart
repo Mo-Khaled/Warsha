@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +10,7 @@ import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_form_cubit
 import 'package:warsha_app/features/workshop/presentation/bloc/workshop_search_cubit.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/workshop_detail_cubit.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/my_workshop_cubit.dart';
+import 'package:warsha_app/features/booking/presentation/bloc/booking_detail_cubit.dart';
 import 'package:warsha_app/features/booking/presentation/bloc/booking_list_cubit.dart';
 import 'package:warsha_app/features/booking/presentation/bloc/booking_requests_cubit.dart';
 import 'package:warsha_app/features/booking/presentation/bloc/create_booking_cubit.dart';
@@ -191,15 +193,17 @@ class AppRouter {
               ),
               GoRoute(
                 path: ':id',
-                pageBuilder: (_, state) => _slideFadePage(
-                  state,
-                  BlocProvider(
-                    create: (_) =>
-                        sl<VehicleDetailCubit>()
-                          ..loadVehicle(state.pathParameters['id']!),
-                    child: const VehicleDetailScreen(),
-                  ),
-                ),
+                pageBuilder: (_, state) {
+                  final id = state.pathParameters['id'] ?? '';
+                  return _slideFadePage(
+                    state,
+                    BlocProvider(
+                      create: (_) =>
+                          sl<VehicleDetailCubit>()..loadVehicle(id),
+                      child: const VehicleDetailScreen(),
+                    ),
+                  );
+                },
               ),
             ],
           ),
@@ -212,15 +216,17 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: ':id',
-                pageBuilder: (_, state) => _slideFadePage(
-                  state,
-                  BlocProvider(
-                    create: (_) =>
-                        sl<AiChatCubit>()
-                          ..loadConversation(state.pathParameters['id']!),
-                    child: const AiChatScreen(),
-                  ),
-                ),
+                pageBuilder: (_, state) {
+                  final id = state.pathParameters['id'] ?? '';
+                  return _slideFadePage(
+                    state,
+                    BlocProvider(
+                      create: (_) =>
+                          sl<AiChatCubit>()..loadConversation(id),
+                      child: const AiChatScreen(),
+                    ),
+                  );
+                },
               ),
             ],
           ),
@@ -264,7 +270,7 @@ class AppRouter {
       GoRoute(
         path: '/customer/workshops/:id',
         pageBuilder: (_, state) {
-          final id = state.pathParameters['id']!;
+          final id = state.pathParameters['id'] ?? '';
           return _slideFadePage(
             state,
             BlocProvider(
@@ -296,8 +302,13 @@ class AppRouter {
       ),
       GoRoute(
         path: '/customer/bookings/:id',
-        pageBuilder: (_, state) =>
-            _slideFadePage(state, const BookingConfirmationScreen()),
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<BookingDetailCubit>(),
+            child: const BookingConfirmationScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: '/customer/jobs',
@@ -311,14 +322,16 @@ class AppRouter {
       ),
       GoRoute(
         path: '/customer/jobs/:id',
-        pageBuilder: (_, state) => _slideFadePage(
-          state,
-          BlocProvider(
-            create: (_) =>
-                sl<JobDetailCubit>()..loadJob(state.pathParameters['id']!),
-            child: const JobDetailScreen(),
-          ),
-        ),
+        pageBuilder: (_, state) {
+          final id = state.pathParameters['id'] ?? '';
+          return _slideFadePage(
+            state,
+            BlocProvider(
+              create: (_) => sl<JobDetailCubit>()..loadJob(id),
+              child: const JobDetailScreen(),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/customer/notifications',
@@ -368,7 +381,10 @@ class AppRouter {
           ),
           GoRoute(
             path: '/workshop/profile',
-            builder: (_, _) => const ProfileScreen(),
+            builder: (_, _) => BlocProvider(
+              create: (_) => sl<UserCubit>()..loadUser(),
+              child: const ProfileScreen(),
+            ),
           ),
         ],
       ),
@@ -376,19 +392,26 @@ class AppRouter {
       // ── Workshop non-shell routes ─────────────────────────────────
       GoRoute(
         path: '/workshop/setup',
-        pageBuilder: (_, state) =>
-            _slideFadePage(state, const EditWorkshopScreen()),
-      ),
-      GoRoute(
-        path: '/workshop/jobs/:id',
         pageBuilder: (_, state) => _slideFadePage(
           state,
           BlocProvider(
-            create: (_) =>
-                sl<JobDetailCubit>()..loadJob(state.pathParameters['id']!),
-            child: const JobDetailOwnerScreen(),
+            create: (_) => sl<MyWorkshopCubit>()..loadMyWorkshop(),
+            child: const EditWorkshopScreen(),
           ),
         ),
+      ),
+      GoRoute(
+        path: '/workshop/jobs/:id',
+        pageBuilder: (_, state) {
+          final id = state.pathParameters['id'] ?? '';
+          return _slideFadePage(
+            state,
+            BlocProvider(
+              create: (_) => sl<JobDetailCubit>()..loadJob(id),
+              child: const JobDetailOwnerScreen(),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/workshop/notifications',
@@ -531,8 +554,16 @@ class AppRouter {
 }
 
 class GoRouterRefreshStream extends ChangeNotifier {
+  late final StreamSubscription<dynamic> _sub;
+
   GoRouterRefreshStream(Stream<dynamic> stream) {
-    stream.listen((_) => notifyListeners());
+    _sub = stream.listen((_) => notifyListeners());
+  }
+
+  @override
+  void dispose() {
+    _sub.cancel();
+    super.dispose();
   }
 }
 

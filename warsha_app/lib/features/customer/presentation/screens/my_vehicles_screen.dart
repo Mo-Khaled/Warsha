@@ -364,6 +364,8 @@ class _VehicleCard extends StatelessWidget {
                       CachedNetworkImage(
                         imageUrl: vehicle.imageUrl!,
                         fit: BoxFit.cover,
+                        memCacheWidth: 800,
+                        memCacheHeight: 360,
                         placeholder: (_, _) => const SkeletonBox(
                           width: double.infinity,
                           height: 180,

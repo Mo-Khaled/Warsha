@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:warsha_app/core/error/failures.dart';
 import 'package:warsha_app/features/booking/data/models/booking_model.dart';
 import 'package:warsha_app/features/booking/data/repositories/booking_repository.dart';
 
@@ -37,7 +38,16 @@ class BookingRequestsCubit extends Cubit<BookingRequestsState> {
     emit(BookingRequestsLoading());
     final result = await _bookingRepository.getWorkshopRequests();
     result.fold(
-      (failure) => emit(BookingRequestsError(failure.message)),
+      (failure) {
+        // 404 means the workshop has no active entity on the server yet
+        // (pending approval or newly registered). Treat it as empty, not an
+        // error, so the UI shows the empty-state instead of a red error view.
+        if (failure is NotFoundFailure) {
+          emit(const BookingRequestsLoaded([]));
+        } else {
+          emit(BookingRequestsError(failure.message));
+        }
+      },
       (requests) => emit(BookingRequestsLoaded(requests)),
     );
   }

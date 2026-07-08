@@ -1,8 +1,14 @@
+import 'dart:async';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:warsha_app/core/constants/app_constants.dart';
 
 class SecureStorage {
   final FlutterSecureStorage _storage;
+
+  // Broadcast stream that fires when all credentials are cleared due to auth
+  // expiry, so the AuthBloc can react without the interceptor knowing about it.
+  static final _authExpiredController = StreamController<void>.broadcast();
+  static Stream<void> get authExpiredStream => _authExpiredController.stream;
 
   SecureStorage({FlutterSecureStorage? storage})
     : _storage = storage ?? const FlutterSecureStorage();
@@ -42,4 +48,12 @@ class SecureStorage {
       _storage.read(key: AppConstants.userInfoKey);
 
   Future<void> clearAll() => _storage.deleteAll();
+
+  // Clears all credentials AND notifies listeners that the session has expired.
+  // Use this instead of clearAll() when expiry is caused by auth failure rather
+  // than a deliberate user logout.
+  Future<void> clearAllAndNotify() async {
+    await _storage.deleteAll();
+    _authExpiredController.add(null);
+  }
 }

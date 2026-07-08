@@ -109,11 +109,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       v == null || v.trim().isEmpty ? l10n.required : null,
                 ),
                 const SizedBox(height: 24),
-                BlocBuilder<AuthBloc, AuthState>(
-                  builder: (context, state) => AppButton(
+                BlocSelector<AuthBloc, AuthState, bool>(
+                  selector: (state) => state is AuthLoading,
+                  builder: (context, isLoading) => AppButton(
                     text: l10n.sendResetCode,
-                    isLoading: state is AuthLoading,
-                    onPressed: state is AuthLoading ? null : _onForgotPassword,
+                    isLoading: isLoading,
+                    onPressed: isLoading ? null : _onForgotPassword,
                   ),
                 ),
               ],

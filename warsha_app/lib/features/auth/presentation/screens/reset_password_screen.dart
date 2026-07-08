@@ -185,11 +185,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   },
                 ),
                 const SizedBox(height: 28),
-                BlocBuilder<AuthBloc, AuthState>(
-                  builder: (context, state) => AppButton(
+                BlocSelector<AuthBloc, AuthState, bool>(
+                  selector: (state) => state is AuthLoading,
+                  builder: (context, isLoading) => AppButton(
                     text: l10n.resetPassword,
-                    isLoading: state is AuthLoading,
-                    onPressed: state is AuthLoading ? null : _onReset,
+                    isLoading: isLoading,
+                    onPressed: isLoading ? null : _onReset,
                   ),
                 ),
               ],

@@ -24,6 +24,7 @@ import 'package:warsha_app/features/workshop/presentation/bloc/workshop_detail_c
 import 'package:warsha_app/features/workshop/presentation/bloc/workshop_search_cubit.dart';
 import 'package:warsha_app/features/booking/data/datasources/booking_remote_data_source.dart';
 import 'package:warsha_app/features/booking/data/repositories/booking_repository.dart';
+import 'package:warsha_app/features/booking/presentation/bloc/booking_detail_cubit.dart';
 import 'package:warsha_app/features/booking/presentation/bloc/booking_list_cubit.dart';
 import 'package:warsha_app/features/booking/presentation/bloc/booking_requests_cubit.dart';
 import 'package:warsha_app/features/booking/presentation/bloc/create_booking_cubit.dart';
@@ -111,6 +112,7 @@ Future<void> initDependencies() async {
   );
   sl.registerLazySingleton(() => BookingRepository(remoteDataSource: sl()));
   sl.registerFactory(() => BookingListCubit(bookingRepository: sl()));
+  sl.registerFactory(() => BookingDetailCubit(bookingRepository: sl()));
   sl.registerFactory(() => CreateBookingCubit(bookingRepository: sl()));
   sl.registerFactory(() => BookingRequestsCubit(bookingRepository: sl()));
 

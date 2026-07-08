@@ -9,7 +9,9 @@ class GlassCard extends StatefulWidget {
   final BorderRadius borderRadius;
   final Color borderColor;
   final double opacity;
+  final double blurRadius;
   final VoidCallback? onTap;
+  final String? semanticsLabel;
 
   const GlassCard({
     super.key,
@@ -18,7 +20,9 @@ class GlassCard extends StatefulWidget {
     this.borderRadius = const BorderRadius.all(Radius.circular(20)),
     this.borderColor = AppColors.darkBorder,
     this.opacity = 0.72,
+    this.blurRadius = 18.0,
     this.onTap,
+    this.semanticsLabel,
   });
 
   @override
@@ -54,7 +58,10 @@ class _GlassCardState extends State<GlassCard>
     final card = ClipRRect(
       borderRadius: widget.borderRadius,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        filter: ImageFilter.blur(
+          sigmaX: widget.blurRadius,
+          sigmaY: widget.blurRadius,
+        ),
         child: Container(
           padding: widget.padding,
           decoration: BoxDecoration(
@@ -77,16 +84,20 @@ class _GlassCardState extends State<GlassCard>
 
     if (widget.onTap == null) return card;
 
-    return GestureDetector(
-      onTapDown: (_) => _pressController.forward(),
-      onTapUp: (_) => _pressController.reverse(),
-      onTapCancel: () => _pressController.reverse(),
-      onTap: widget.onTap,
-      child: AnimatedBuilder(
-        animation: _scaleAnim,
-        builder: (context, child) =>
-            Transform.scale(scale: _scaleAnim.value, child: child),
-        child: card,
+    return Semantics(
+      button: true,
+      label: widget.semanticsLabel,
+      child: GestureDetector(
+        onTapDown: (_) => _pressController.forward(),
+        onTapUp: (_) => _pressController.reverse(),
+        onTapCancel: () => _pressController.reverse(),
+        onTap: widget.onTap,
+        child: AnimatedBuilder(
+          animation: _scaleAnim,
+          builder: (context, child) =>
+              Transform.scale(scale: _scaleAnim.value, child: child),
+          child: card,
+        ),
       ),
     );
   }

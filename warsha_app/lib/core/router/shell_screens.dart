@@ -207,11 +207,14 @@ class _PremiumNavBar extends StatelessWidget {
                 ),
               ),
             ),
-            _PremiumNavButton(
-              item: items.firstWhere((i) => i.isCenter),
-              isActive: currentIndex == items.indexWhere((i) => i.isCenter),
-              onTap: () => onTap(items.indexWhere((i) => i.isCenter)),
-            ),
+            // Floating center button — only present when a center item exists.
+            if (items.any((i) => i.isCenter))
+              _PremiumNavButton(
+                item: items.firstWhere((i) => i.isCenter),
+                isActive:
+                    currentIndex == items.indexWhere((i) => i.isCenter),
+                onTap: () => onTap(items.indexWhere((i) => i.isCenter)),
+              ),
           ],
         ),
       ),
@@ -277,42 +280,47 @@ class _PremiumNavButtonState extends State<_PremiumNavButton>
       // Rendered directly in the Stack (not inside the clipped Row) so it
       // can float above the navbar without being clipped — no `Expanded`
       // here since that requires a Flex ancestor, not a Stack.
-      return Tooltip(
-        message: widget.item.label,
-        child: Transform.translate(
-          offset: const Offset(0, -14),
-          child: AnimatedBuilder(
-            animation: _breatheController,
-            builder: (context, child) {
-              final breathe = 1.0 + _breatheController.value * 0.05;
-              return Transform.scale(scale: breathe, child: child);
-            },
-            child: PressScale(
-              onTap: _handleTap,
-              scaleTo: 0.9,
-              child: Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: AppColors.glowBlue,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.glowBlue.withValues(alpha: 0.55),
-                      blurRadius: 28,
-                      offset: const Offset(0, 10),
+      return Semantics(
+        label: widget.item.label,
+        button: true,
+        selected: widget.isActive,
+        child: Tooltip(
+          message: widget.item.label,
+          child: Transform.translate(
+            offset: const Offset(0, -14),
+            child: AnimatedBuilder(
+              animation: _breatheController,
+              builder: (context, child) {
+                final breathe = 1.0 + _breatheController.value * 0.05;
+                return Transform.scale(scale: breathe, child: child);
+              },
+              child: PressScale(
+                onTap: _handleTap,
+                scaleTo: 0.9,
+                child: Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: AppColors.glowBlue,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.glowBlue.withValues(alpha: 0.55),
+                        blurRadius: 28,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                    border: Border.all(
+                      color: widget.isActive
+                          ? Colors.white24
+                          : Colors.transparent,
                     ),
-                  ],
-                  border: Border.all(
-                    color: widget.isActive
-                        ? Colors.white24
-                        : Colors.transparent,
                   ),
-                ),
-                child: const Icon(
-                  Icons.smart_toy_rounded,
-                  color: Colors.white,
-                  size: 28,
+                  child: const Icon(
+                    Icons.smart_toy_rounded,
+                    color: Colors.white,
+                    size: 28,
+                  ),
                 ),
               ),
             ),
@@ -326,9 +334,13 @@ class _PremiumNavButtonState extends State<_PremiumNavButton>
         : const Color(0xFF6B7280);
 
     return Expanded(
-      child: Tooltip(
-        message: widget.item.label,
-        child: PressScale(
+      child: Semantics(
+        label: widget.item.label,
+        button: true,
+        selected: widget.isActive,
+        child: Tooltip(
+          message: widget.item.label,
+          child: PressScale(
           onTap: _handleTap,
           scaleTo: 0.94,
           child: TweenAnimationBuilder<double>(
@@ -409,46 +421,26 @@ class _PremiumNavButtonState extends State<_PremiumNavButton>
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 }
 
-class WorkshopShellScreen extends StatelessWidget {
+class WorkshopShellScreen extends StatefulWidget {
   final Widget child;
   const WorkshopShellScreen({super.key, required this.child});
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = S.of(context)!;
-    return Scaffold(
-      body: child,
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex(context),
-        onTap: (i) => _onTap(context, i),
-        items: [
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.home_outlined),
-            activeIcon: const Icon(Icons.home),
-            label: l10n.home,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.calendar_today_outlined),
-            activeIcon: const Icon(Icons.calendar_today),
-            label: l10n.bookingRequests,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.build_outlined),
-            activeIcon: const Icon(Icons.build),
-            label: l10n.jobs,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.person_outline),
-            activeIcon: const Icon(Icons.person),
-            label: l10n.profile,
-          ),
-        ],
-      ),
-    );
+  State<WorkshopShellScreen> createState() => _WorkshopShellScreenState();
+}
+
+class _WorkshopShellScreenState extends State<WorkshopShellScreen> {
+  double _scrollShrink = 0;
+
+  bool _onScrollNotification(ScrollNotification notification) {
+    final shrink = (notification.metrics.pixels / 80).clamp(0.0, 1.0);
+    if (shrink != _scrollShrink) setState(() => _scrollShrink = shrink);
+    return false;
   }
 
   int _currentIndex(BuildContext context) {
@@ -470,6 +462,34 @@ class WorkshopShellScreen extends StatelessWidget {
       case 3:
         context.go('/workshop/profile');
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
+    final currentIndex = _currentIndex(context);
+
+    return Scaffold(
+      extendBody: true,
+      body: NotificationListener<ScrollNotification>(
+        onNotification: _onScrollNotification,
+        child: widget.child,
+      ),
+      bottomNavigationBar: _PremiumNavBar(
+        currentIndex: currentIndex,
+        scrollShrink: _scrollShrink,
+        onTap: (i) => _onTap(context, i),
+        items: [
+          _PremiumNavItem(icon: Icons.home_rounded, label: l10n.home),
+          _PremiumNavItem(
+            icon: Icons.calendar_today_rounded,
+            label: l10n.bookingRequests,
+          ),
+          _PremiumNavItem(icon: Icons.build_rounded, label: l10n.jobs),
+          _PremiumNavItem(icon: Icons.person_rounded, label: l10n.profile),
+        ],
+      ),
+    );
   }
 }
 

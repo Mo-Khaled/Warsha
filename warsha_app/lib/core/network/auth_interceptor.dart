@@ -69,8 +69,8 @@ class AuthInterceptor extends Interceptor {
 
     try {
       final refreshToken = await secureStorage.getRefreshToken();
-      if (refreshToken == null) {
-        await secureStorage.clearAll();
+      if (refreshToken == null || refreshToken.isEmpty) {
+        await secureStorage.clearAllAndNotify();
         return handler.next(err);
       }
 
@@ -86,8 +86,17 @@ class AuthInterceptor extends Interceptor {
         data: {'refreshToken': refreshToken},
       );
 
-      final newAccessToken = response.data['accessToken'] as String;
-      final newRefreshToken = response.data['refreshToken'] as String;
+      final newAccessToken = response.data['accessToken'] as String? ?? '';
+      final newRefreshToken = response.data['refreshToken'] as String? ?? '';
+
+      // Guard against a successful HTTP response that returns empty tokens.
+      if (newAccessToken.isEmpty || newRefreshToken.isEmpty) {
+        await secureStorage.clearAllAndNotify();
+        for (final pending in _pendingRequests) {
+          pending.completer.completeError(err);
+        }
+        return handler.next(err);
+      }
 
       await secureStorage.saveAccessToken(newAccessToken);
       await secureStorage.saveRefreshToken(newRefreshToken);
@@ -110,7 +119,9 @@ class AuthInterceptor extends Interceptor {
     } on DioException catch (refreshError) {
       if (refreshError.response?.statusCode == 401 ||
           refreshError.response?.statusCode == 403) {
-        await secureStorage.clearAll();
+        // Session is definitively invalid — clear credentials and notify the
+        // app so the AuthBloc can redirect the user to the login screen.
+        await secureStorage.clearAllAndNotify();
       }
       for (final pending in _pendingRequests) {
         pending.completer.completeError(refreshError);

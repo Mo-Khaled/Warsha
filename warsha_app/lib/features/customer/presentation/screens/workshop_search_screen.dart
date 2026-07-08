@@ -343,17 +343,17 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
           SafeArea(
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(24, 18, 24, 0),
                   child: EntranceFadeSlide(
                     child: Row(
                       children: [
-                        const PageBackButton(),
+                        PageBackButton(),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              Text(
                                 'Find a Workshop',
                                 style: TextStyle(
                                   color: Colors.white,
@@ -362,7 +362,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                                   letterSpacing: -0.48,
                                 ),
                               ),
-                              const Text(
+                              Text(
                                 'Find trusted workshops near you',
                                 style: TextStyle(
                                   color: Color(0xFF9CA3AF),
@@ -1236,6 +1236,8 @@ class _WorkshopCover extends StatelessWidget {
       return CachedNetworkImage(
         imageUrl: photo,
         fit: BoxFit.cover,
+        memCacheWidth: 600,
+        memCacheHeight: 260,
         placeholder: (_, _) =>
             const SkeletonBox(width: double.infinity, height: 130, radius: 0),
         errorWidget: (_, _, _) => _FallbackCover(workshop: workshop),

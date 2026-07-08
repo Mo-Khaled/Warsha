@@ -5,6 +5,7 @@ import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/features/review/data/models/create_review_request_model.dart';
+import 'package:warsha_app/features/review/domain/use_cases/validate_review_use_case.dart';
 import 'package:warsha_app/features/review/presentation/bloc/review_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 
@@ -191,13 +192,25 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
       );
       return;
     }
+
+    const validate = ValidateReviewUseCase();
+    final comment = _commentController.text.trim();
+    final error = validate(
+      rating: _rating,
+      comment: comment.isEmpty ? null : comment,
+    );
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error), backgroundColor: AppColors.error),
+      );
+      return;
+    }
+
     context.read<ReviewCubit>().createReview(
           CreateReviewRequestModel(
             bookingId: bookingId,
             rating: _rating,
-            comment: _commentController.text.trim().isEmpty
-                ? null
-                : _commentController.text.trim(),
+            comment: comment.isEmpty ? null : comment,
           ),
         );
   }
