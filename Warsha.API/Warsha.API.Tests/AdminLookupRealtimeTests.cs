@@ -23,7 +23,7 @@ public class AdminLookupRealtimeTests
         await controller.CreateBrand(new LookupRequest { Name = "Tesla" });
 
         var brand = await context.VehicleBrands.SingleAsync();
-        Assert.Contains("lookup:", cache.RemovedPrefixes);
+        Assert.Contains("lookup:brands", cache.RemovedKeys);
         var change = Assert.Single(notifier.Changes);
         Assert.Equal("brands", change.Type);
         Assert.Equal("created", change.Action);
@@ -106,7 +106,7 @@ public class AdminLookupRealtimeTests
 
     private sealed class RecordingCacheService : ICacheService
     {
-        public List<string> RemovedPrefixes { get; } = [];
+        public List<string> RemovedKeys { get; } = [];
 
         public Task<T?> GetAsync<T>(string key, CancellationToken ct = default) =>
             Task.FromResult<T?>(default);
@@ -117,14 +117,14 @@ public class AdminLookupRealtimeTests
             TimeSpan? expiration = null,
             CancellationToken ct = default) => Task.CompletedTask;
 
-        public Task RemoveAsync(string key, CancellationToken ct = default) =>
-            Task.CompletedTask;
-
-        public Task RemoveByPrefixAsync(string prefix, CancellationToken ct = default)
+        public Task RemoveAsync(string key, CancellationToken ct = default)
         {
-            RemovedPrefixes.Add(prefix);
+            RemovedKeys.Add(key);
             return Task.CompletedTask;
         }
+
+        public Task RemoveByPrefixAsync(string prefix, CancellationToken ct = default) =>
+            Task.CompletedTask;
 
         public async Task<T?> GetOrSetAsync<T>(
             string key,
