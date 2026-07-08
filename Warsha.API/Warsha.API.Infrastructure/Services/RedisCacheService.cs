@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using StackExchange.Redis;
 using Warsha.API.Application.Interfaces;
 
@@ -11,16 +13,22 @@ public class RedisCacheService : ICacheService
     private readonly IDistributedCache _cache;
     private readonly IConnectionMultiplexer _redis;
     private readonly ILogger<RedisCacheService> _logger;
+    private readonly string _instanceName;
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase
     };
 
-    public RedisCacheService(IDistributedCache cache, IConnectionMultiplexer redis, ILogger<RedisCacheService> logger)
+    public RedisCacheService(
+        IDistributedCache cache,
+        IConnectionMultiplexer redis,
+        ILogger<RedisCacheService> logger,
+        IOptions<RedisCacheOptions> options)
     {
         _cache = cache;
         _redis = redis;
         _logger = logger;
+        _instanceName = options.Value.InstanceName ?? string.Empty;
     }
 
     public async Task<T?> GetAsync<T>(string key, CancellationToken ct = default)
@@ -79,16 +87,17 @@ public class RedisCacheService : ICacheService
         try
         {
             var db = _redis.GetDatabase();
+            var pattern = $"{_instanceName}{prefix}*";
             foreach (var server in _redis.GetServers())
             {
                 if (server.IsConnected)
                 {
-                    var keys = server.Keys(pattern: $"{prefix}*").ToArray();
+                    var keys = server.Keys(pattern: pattern).ToArray();
                     if (keys.Length > 0)
                         await db.KeyDeleteAsync(keys);
                 }
             }
-            _logger.LogDebug("Cache REMOVE by prefix: {Prefix}*", prefix);
+            _logger.LogDebug("Cache REMOVE by prefix: {Pattern}", pattern);
         }
         catch (Exception ex)
         {

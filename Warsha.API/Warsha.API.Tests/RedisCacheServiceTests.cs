@@ -26,7 +26,7 @@ public class RedisCacheServiceTests : IAsyncLifetime
         });
         var distributedCache = new RedisCache(options);
         var logger = LoggerFactory.Create(b => b.AddConsole()).CreateLogger<RedisCacheService>();
-        _cache = new RedisCacheService(distributedCache, _redis, logger);
+        _cache = new RedisCacheService(distributedCache, _redis, logger, options);
     }
 
     public async Task DisposeAsync()
@@ -79,7 +79,7 @@ public class RedisCacheServiceTests : IAsyncLifetime
         await _cache.SetAsync(prefix + "b", "two", TimeSpan.FromMinutes(1));
         await _cache.SetAsync(prefix + "c", "three", TimeSpan.FromMinutes(1));
 
-        await _cache.RemoveByPrefixAsync("Test:" + prefix);
+        await _cache.RemoveByPrefixAsync(prefix);
 
         Assert.Null(await _cache.GetAsync<string>(prefix + "a"));
         Assert.Null(await _cache.GetAsync<string>(prefix + "b"));
