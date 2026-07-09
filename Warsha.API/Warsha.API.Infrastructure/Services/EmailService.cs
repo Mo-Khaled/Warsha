@@ -9,7 +9,24 @@ public class EmailService : IEmailService
 {
     private static readonly HttpClient HttpClient = new();
 
-    public async Task SendOtpAsync(string toEmail, string otpCode)
+    public Task SendOtpAsync(string toEmail, string otpCode)
+    {
+        var body = $"""
+            <div style='font-family: Arial, sans-serif; max-width: 400px; margin: 0 auto; padding: 20px;'>
+                <h2 style='color: #333;'>Warsha</h2>
+                <p>Your verification code is:</p>
+                <div style='background: #f5f5f5; padding: 15px; text-align: center; font-size: 32px; font-weight: bold; letter-spacing: 8px; border-radius: 8px;'>
+                    {otpCode}
+                </div>
+                <p style='color: #666; font-size: 14px; margin-top: 15px;'>This code expires in 5 minutes.</p>
+                <p style='color: #999; font-size: 12px;'>If you did not request this code, please ignore this email.</p>
+            </div>
+            """;
+
+        return SendEmailAsync(toEmail, "Warsha - Email Verification Code", body);
+    }
+
+    public async Task SendEmailAsync(string toEmail, string subject, string htmlBody)
     {
         var clientId = Environment.GetEnvironmentVariable("GMAIL_CLIENT_ID")
             ?? throw new InvalidOperationException("GMAIL_CLIENT_ID is not configured.");
@@ -23,7 +40,7 @@ public class EmailService : IEmailService
 
         var accessToken = await GetAccessTokenAsync(clientId, clientSecret, refreshToken);
 
-        var rawEmail = BuildMimeMessage(senderName, senderEmail, toEmail, otpCode);
+        var rawEmail = BuildMimeMessage(senderName, senderEmail, toEmail, subject, htmlBody);
         var base64Url = Convert.ToBase64String(Encoding.UTF8.GetBytes(rawEmail))
             .Replace('+', '-')
             .Replace('/', '_')
@@ -68,24 +85,16 @@ public class EmailService : IEmailService
     }
 
     private static string BuildMimeMessage(
-        string senderName, string senderEmail, string toEmail, string otpCode)
+        string senderName, string senderEmail, string toEmail, string subject, string htmlBody)
     {
         return $"""
             From: {senderName} <{senderEmail}>
             To: {toEmail}
-            Subject: Warsha - Email Verification Code
+            Subject: {subject}
             MIME-Version: 1.0
             Content-Type: text/html; charset=UTF-8
 
-            <div style='font-family: Arial, sans-serif; max-width: 400px; margin: 0 auto; padding: 20px;'>
-                <h2 style='color: #333;'>Warsha</h2>
-                <p>Your verification code is:</p>
-                <div style='background: #f5f5f5; padding: 15px; text-align: center; font-size: 32px; font-weight: bold; letter-spacing: 8px; border-radius: 8px;'>
-                    {otpCode}
-                </div>
-                <p style='color: #666; font-size: 14px; margin-top: 15px;'>This code expires in 5 minutes.</p>
-                <p style='color: #999; font-size: 12px;'>If you did not request this code, please ignore this email.</p>
-            </div>
+            {htmlBody}
             """;
     }
 }

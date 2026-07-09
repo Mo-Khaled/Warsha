@@ -74,6 +74,10 @@ class ApiConstants {
   static String notificationRead(String id) => '/Notification/$id/read';
   static const String notificationReadAll = '/Notification/read-all';
 
+  // Support Ticket
+  static const String supportTickets = '/SupportTicket';
+  static String supportTicket(String id) => '/SupportTicket/$id';
+
   // Dashboard
   static const String customerDashboard = '/Dashboard/customer';
   static const String workshopDashboard = '/Dashboard/workshop';

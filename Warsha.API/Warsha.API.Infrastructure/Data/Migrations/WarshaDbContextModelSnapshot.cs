@@ -1416,6 +1416,60 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Warsha.API.Domain.Entities.SupportTicket", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AdminResponse")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ResolvedByAdminId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("support_tickets", (string)null);
+                });
+
             modelBuilder.Entity("Warsha.API.Domain.Entities.TransmissionType", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3421,6 +3475,17 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("Warsha.API.Domain.Entities.SupportTicket", b =>
+                {
+                    b.HasOne("Warsha.API.Domain.Entities.User", "User")
+                        .WithMany("SupportTickets")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Warsha.API.Domain.Entities.User", b =>
                 {
                     b.HasOne("Warsha.API.Domain.Entities.Role", "Role")
@@ -3692,6 +3757,8 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Navigation("Sessions");
 
                     b.Navigation("Subscriptions");
+
+                    b.Navigation("SupportTickets");
 
                     b.Navigation("Vehicles");
 

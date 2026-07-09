@@ -31,4 +31,5 @@ public class User : BaseEntity
     public ICollection<PaymentMethod> PaymentMethods { get; set; } = new List<PaymentMethod>();
     public ICollection<MediaAsset> MediaAssets { get; set; } = new List<MediaAsset>();
     public ICollection<FavoriteWorkshop> FavoriteWorkshops { get; set; } = new List<FavoriteWorkshop>();
+    public ICollection<SupportTicket> SupportTickets { get; set; } = new List<SupportTicket>();
 }

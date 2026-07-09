@@ -6,5 +6,6 @@ public enum NotificationType
     REMINDER,
     PROMOTION,
     REVIEW,
-    SYSTEM
+    SYSTEM,
+    ADMIN_ALERT
 }

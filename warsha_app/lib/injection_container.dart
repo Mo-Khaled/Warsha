@@ -38,6 +38,9 @@ import 'package:warsha_app/features/review/presentation/bloc/review_cubit.dart';
 import 'package:warsha_app/features/notification/data/datasources/notification_remote_data_source.dart';
 import 'package:warsha_app/features/notification/data/repositories/notification_repository.dart';
 import 'package:warsha_app/features/notification/presentation/bloc/notification_cubit.dart';
+import 'package:warsha_app/features/support/data/datasources/support_ticket_remote_data_source.dart';
+import 'package:warsha_app/features/support/data/repositories/support_ticket_repository.dart';
+import 'package:warsha_app/features/support/presentation/bloc/support_ticket_cubit.dart';
 import 'package:warsha_app/features/dashboard/data/datasources/dashboard_remote_data_source.dart';
 import 'package:warsha_app/features/dashboard/data/repositories/dashboard_repository.dart';
 import 'package:warsha_app/features/dashboard/presentation/bloc/customer_dashboard_cubit.dart';
@@ -139,6 +142,15 @@ Future<void> initDependencies() async {
     () => NotificationRepository(remoteDataSource: sl()),
   );
   sl.registerFactory(() => NotificationCubit(notificationRepository: sl()));
+
+  // ── Support Ticket ──
+  sl.registerLazySingleton<SupportTicketRemoteDataSource>(
+    () => SupportTicketRemoteDataSourceImpl(dioClient: sl()),
+  );
+  sl.registerLazySingleton(
+    () => SupportTicketRepository(remoteDataSource: sl()),
+  );
+  sl.registerFactory(() => SupportTicketCubit(supportTicketRepository: sl()));
 
   // ── Dashboard ──
   sl.registerLazySingleton<DashboardRemoteDataSource>(

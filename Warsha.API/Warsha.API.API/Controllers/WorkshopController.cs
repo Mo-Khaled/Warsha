@@ -61,6 +61,11 @@ public class WorkshopController : ControllerBase
                 ServiceId = serviceId
             });
         }
+
+        await NotifyAdminsAsync(
+            "New Workshop Submitted",
+            $"{workshop.Name} was submitted for approval by {_currentUser.Email}.");
+
         await _context.SaveChangesAsync();
 
         await _cache.RemoveTrackedAsync(SearchKeySet);
@@ -197,6 +202,25 @@ public class WorkshopController : ControllerBase
         await _cache.SetAsync(cacheKey, nearby, WorkshopListCacheDuration);
         await _cache.TrackKeyAsync(NearbyKeySet, cacheKey, WorkshopListCacheDuration);
         return Ok(nearby);
+    }
+
+    private async Task NotifyAdminsAsync(string title, string message)
+    {
+        var adminIds = await _context.Users
+            .Where(u => u.Role.Name == "ADMIN")
+            .Select(u => u.Id)
+            .ToListAsync();
+
+        foreach (var adminId in adminIds)
+        {
+            _context.Notifications.Add(new Notification
+            {
+                UserId = adminId,
+                Type = NotificationType.ADMIN_ALERT,
+                Title = title,
+                Message = message
+            });
+        }
     }
 
     private void AddPendingUpdate(Guid workshopId, string field, string? oldValue, string? newValue)

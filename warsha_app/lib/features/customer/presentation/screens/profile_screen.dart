@@ -137,6 +137,19 @@ class _ProfileScreenState extends State<ProfileScreen>
                               ),
                               const SizedBox(height: 20),
                               _ProfileSection(
+                                label: 'Support',
+                                accentColor: AppColors.glowBlue,
+                                items: [
+                                  _ProfileItem(
+                                    icon: Icons.support_agent_rounded,
+                                    label: 'Contact Us',
+                                    onTap: () =>
+                                        context.push('/support/contact'),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 20),
+                              _ProfileSection(
                                 label: 'Legal',
                                 accentColor: const Color(0xFF9CA3AF),
                                 items: [

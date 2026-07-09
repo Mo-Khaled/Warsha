@@ -67,5 +67,6 @@ public class AuthServiceTests
     private sealed class FakeEmailService : IEmailService
     {
         public Task SendOtpAsync(string toEmail, string otpCode) => Task.CompletedTask;
+        public Task SendEmailAsync(string toEmail, string subject, string htmlBody) => Task.CompletedTask;
     }
 }

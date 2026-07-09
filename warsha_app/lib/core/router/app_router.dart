@@ -64,6 +64,8 @@ import 'package:warsha_app/features/workshop/presentation/screens/job_detail_own
 import 'package:warsha_app/features/workshop/presentation/screens/reviews_reply_screen.dart';
 import 'package:warsha_app/features/legal/presentation/screens/terms_screen.dart';
 import 'package:warsha_app/features/legal/presentation/screens/privacy_screen.dart';
+import 'package:warsha_app/features/support/presentation/bloc/support_ticket_cubit.dart';
+import 'package:warsha_app/features/support/presentation/screens/contact_us_screen.dart';
 import 'package:warsha_app/features/admin/presentation/screens/admin_dashboard_screen.dart';
 import 'package:warsha_app/features/admin/presentation/screens/users_management_screen.dart';
 import 'package:warsha_app/features/admin/presentation/screens/workshops_management_screen.dart';
@@ -548,6 +550,18 @@ class AppRouter {
       GoRoute(
         path: '/legal/privacy',
         pageBuilder: (_, state) => _slideFadePage(state, const PrivacyScreen()),
+      ),
+
+      // ── Support ───────────────────────────────────────────────────
+      GoRoute(
+        path: '/support/contact',
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<SupportTicketCubit>(),
+            child: const ContactUsScreen(),
+          ),
+        ),
       ),
     ],
   );
