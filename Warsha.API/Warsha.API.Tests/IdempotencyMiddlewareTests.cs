@@ -78,12 +78,21 @@ public class IdempotencyMiddlewareTests : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
-        var server = _redis.GetServers().First();
-        var keys = server.Keys(pattern: "IdempTest:idempotency:*").ToArray();
-        var lockKeys = server.Keys(pattern: "IdempTest:lock:*").ToArray();
-        var allKeys = keys.Concat(lockKeys).ToArray();
-        if (allKeys.Length > 0)
-            await _redis.GetDatabase().KeyDeleteAsync(allKeys);
+        try
+        {
+            var server = _redis.GetServers().First();
+            var keys = server.Keys(pattern: "IdempTest:idempotency:*").ToArray();
+            var lockKeys = server.Keys(pattern: "IdempTest:lock:*").ToArray();
+            var allKeys = keys.Concat(lockKeys).ToArray();
+            if (allKeys.Length > 0)
+                await _redis.GetDatabase().KeyDeleteAsync(allKeys);
+        }
+        catch (RedisException)
+        {
+            // Best-effort cleanup of ephemeral test keys against a remote Redis instance;
+            // a transient network/timeout here must not fail a test that already passed.
+        }
+
         _client.Dispose();
         await _host.StopAsync();
         _host.Dispose();
@@ -285,6 +294,8 @@ public class IdempotencyMiddlewareTests : IAsyncLifetime
     {
         var uri = new Uri(url);
         var password = uri.UserInfo.Contains(':') ? uri.UserInfo.Split(':')[1] : uri.UserInfo;
-        return $"{uri.Host}:{uri.Port},password={password},abortConnect=false";
+        // Higher timeouts than the 5s default: this connects to a remote Railway-hosted
+        // Redis over the network, where round-trip latency alone can exceed 5s.
+        return $"{uri.Host}:{uri.Port},password={password},abortConnect=false,connectTimeout=15000,syncTimeout=15000";
     }
 }
