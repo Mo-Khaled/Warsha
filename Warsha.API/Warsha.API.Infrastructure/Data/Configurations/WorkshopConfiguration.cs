@@ -12,8 +12,10 @@ public class WorkshopConfiguration : IEntityTypeConfiguration<Workshop>
         builder.HasKey(w => w.Id);
         builder.Property(w => w.Name).IsRequired().HasMaxLength(200);
         builder.Property(w => w.Description).HasMaxLength(1000);
-        builder.Property(w => w.Phone).HasMaxLength(20);
-        builder.Property(w => w.Address).HasMaxLength(500);
+        builder.Property(w => w.City).HasMaxLength(100);
+        builder.Property(w => w.Street).HasMaxLength(200);
+        builder.Property(w => w.PostalCode).HasMaxLength(20);
+        builder.Property(w => w.Landmark).HasMaxLength(200);
         builder.Property(w => w.ApprovalStatus).IsRequired().HasConversion<string>().HasMaxLength(20);
 
         builder.HasIndex(w => w.OwnerId).IsUnique();

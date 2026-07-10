@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Npgsql;
+using Warsha.API.Application.Common;
 using Warsha.API.Application.DTOs.Auth;
 using Warsha.API.Application.DTOs.User;
 using Warsha.API.Application.Exceptions;
@@ -51,7 +52,7 @@ public class AuthService : IAuthService
 
             await EnsurePhoneIsAvailableAsync(normalizedPhone, existingUser.Id);
 
-            existingUser.FullName = request.FullName;
+            existingUser.FullName = NameFormatter.CapitalizeWords(request.FullName);
             existingUser.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
             existingUser.Phone = normalizedPhone;
             existingUser.RoleId = role.Id;
@@ -75,7 +76,7 @@ public class AuthService : IAuthService
             EmailVerified = false,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
             Provider = AuthProvider.EMAIL,
-            FullName = request.FullName,
+            FullName = NameFormatter.CapitalizeWords(request.FullName),
             Phone = normalizedPhone,
             RoleId = role.Id,
             IsActive = true

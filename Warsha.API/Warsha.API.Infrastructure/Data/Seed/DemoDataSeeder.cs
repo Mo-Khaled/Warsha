@@ -58,24 +58,30 @@ public static class DemoDataSeeder
             new Workshop
             {
                 Id = Workshop1Id, OwnerId = WorkshopOwner1Id, Name = "Al Manyal Auto Service",
-                Description = "Full service auto repair shop", Phone = "01012345678",
-                Address = "15 Al Manyal Street, Cairo", Latitude = 30.0131, Longitude = 31.2357,
+                Description = "Full service auto repair shop",
+                Street = "15 Al Manyal Street", City = "Cairo", Latitude = 30.0131, Longitude = 31.2357,
                 RatingAverage = 0, ReviewCount = 0, ApprovalStatus = ApprovalStatus.APPROVED, IsActive = true
             },
             new Workshop
             {
                 Id = Workshop2Id, OwnerId = WorkshopOwner2Id, Name = "Modern Garage",
-                Description = "Modern vehicle maintenance center", Phone = "01098765432",
-                Address = "8 Nasr City, Cairo", Latitude = 30.0511, Longitude = 31.3656,
+                Description = "Modern vehicle maintenance center",
+                Street = "8 Nasr City", City = "Cairo", Latitude = 30.0511, Longitude = 31.3656,
                 RatingAverage = 0, ReviewCount = 0, ApprovalStatus = ApprovalStatus.PENDING, IsActive = true
             },
             new Workshop
             {
                 Id = Workshop3Id, OwnerId = WorkshopOwner3Id, Name = "Quick Fix Center",
-                Description = "Quick and reliable repairs", Phone = "01055555555",
-                Address = "22 Heliopolis, Cairo", Latitude = 30.0866, Longitude = 31.3225,
+                Description = "Quick and reliable repairs",
+                Street = "22 Heliopolis", City = "Cairo", Latitude = 30.0866, Longitude = 31.3225,
                 RatingAverage = 0, ReviewCount = 0, ApprovalStatus = ApprovalStatus.REJECTED, IsActive = false
             }
+        );
+
+        context.WorkshopPhoneNumbers.AddRange(
+            new WorkshopPhoneNumber { WorkshopId = Workshop1Id, Number = "01012345678", Type = PhoneNumberType.MOBILE },
+            new WorkshopPhoneNumber { WorkshopId = Workshop2Id, Number = "01098765432", Type = PhoneNumberType.MOBILE },
+            new WorkshopPhoneNumber { WorkshopId = Workshop3Id, Number = "01055555555", Type = PhoneNumberType.MOBILE }
         );
 
         var wsCounter = 1;

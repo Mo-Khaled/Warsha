@@ -11,6 +11,7 @@ import 'package:warsha_app/core/widgets/monogram_avatar.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
 import 'package:warsha_app/core/widgets/status_badge.dart';
 import 'package:warsha_app/core/widgets/vehicle_image_fallback.dart';
+import 'package:warsha_app/features/announcement/presentation/bloc/announcement_cubit.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:warsha_app/features/booking/data/models/booking_model.dart';
 import 'package:warsha_app/features/booking/presentation/bloc/booking_list_cubit.dart';
@@ -20,6 +21,7 @@ import 'package:warsha_app/features/dashboard/presentation/bloc/customer_dashboa
 import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_list_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
+import 'package:warsha_app/injection_container.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -59,35 +61,36 @@ class DashboardScreen extends StatelessWidget {
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 840),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _DashboardHeader(user: user),
-                          const SizedBox(height: 28),
-                          const _SectionLabel(label: 'Your Fleet'),
-                          const SizedBox(height: 12),
-                          const _VehicleHeroSection(),
-                          const SizedBox(height: 24),
-                          const _SectionLabel(label: 'Upcoming'),
-                          const SizedBox(height: 12),
-                          const _UpcomingBookingSection(),
-                          const SizedBox(height: 24),
-                          const _SectionLabel(label: 'Quick Access'),
-                          const SizedBox(height: 12),
-                          const _DashboardStatsGrid(),
-                          const SizedBox(height: 24),
-                          const _SectionLabel(label: 'Promotions & Offers'),
-                          const SizedBox(height: 12),
-                          const PromotionsSection(),
-                          const SizedBox(height: 24),
-                          const _SectionLabel(label: 'Featured Workshop'),
-                          const SizedBox(height: 12),
-                          const FeaturedWorkshopSection(),
-                          const SizedBox(height: 24),
-                          const _SectionLabel(label: 'Warsha News'),
-                          const SizedBox(height: 12),
-                          const WarshaNewsSection(),
-                        ],
+                      child: BlocProvider(
+                        create: (_) => sl<AnnouncementCubit>()..loadAll(),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _DashboardHeader(user: user),
+                            const SizedBox(height: 20),
+                            const WarshaNewsSection(),
+                            const SizedBox(height: 24),
+                            const _SectionLabel(label: 'Your Fleet'),
+                            const SizedBox(height: 12),
+                            const _VehicleHeroSection(),
+                            const SizedBox(height: 24),
+                            const _SectionLabel(label: 'Upcoming'),
+                            const SizedBox(height: 12),
+                            const _UpcomingBookingSection(),
+                            const SizedBox(height: 24),
+                            const _SectionLabel(label: 'Quick Access'),
+                            const SizedBox(height: 12),
+                            const _DashboardStatsGrid(),
+                            const SizedBox(height: 24),
+                            const _SectionLabel(label: 'Promotions & Offers'),
+                            const SizedBox(height: 12),
+                            const PromotionsSection(),
+                            const SizedBox(height: 24),
+                            const _SectionLabel(label: 'Featured Workshop'),
+                            const SizedBox(height: 12),
+                            const FeaturedWorkshopSection(),
+                          ],
+                        ),
                       ),
                     ),
                   ),

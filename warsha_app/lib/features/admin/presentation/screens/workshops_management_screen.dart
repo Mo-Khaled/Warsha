@@ -151,10 +151,10 @@ class _WorkshopTile extends StatelessWidget {
               StatusBadge(status: workshop.approvalStatus),
             ],
           ),
-          if (workshop.address != null) ...[
+          if (workshop.displayAddress != null) ...[
             const SizedBox(height: 6),
             Text(
-              workshop.address!,
+              workshop.displayAddress!,
               style: const TextStyle(
                 fontSize: 13,
                 color: Color(0xFF6B7280),

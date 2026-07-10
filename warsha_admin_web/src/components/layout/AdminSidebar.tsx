@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, Users, Wrench, List, Sparkles, Star, Megaphone, Settings, LifeBuoy,
+  LayoutDashboard, Users, Wrench, List, Sparkles, Star, Megaphone, Settings, LifeBuoy, Speaker,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router';
@@ -23,6 +23,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: 'services',  label: 'Services',  icon: Sparkles,        path: '/admin/services'  },
   { key: 'reviews',   label: 'Reviews',   icon: Star,            path: '/admin/reviews'   },
   { key: 'support-tickets', label: 'Support Tickets', icon: LifeBuoy, path: '/admin/support-tickets' },
+  { key: 'announcements', label: 'Announcements', icon: Speaker, path: '/admin/announcements' },
   { key: 'broadcast', label: 'Broadcast', icon: Megaphone,       path: '/admin/broadcast' },
   { key: 'settings',  label: 'Settings',  icon: Settings,        path: '/admin/settings'  },
 ];
@@ -35,6 +36,7 @@ function getActiveKey(pathname: string): string {
   if (pathname.startsWith('/admin/services'))  return 'services';
   if (pathname.startsWith('/admin/reviews'))   return 'reviews';
   if (pathname.startsWith('/admin/support-tickets')) return 'support-tickets';
+  if (pathname.startsWith('/admin/announcements')) return 'announcements';
   if (pathname.startsWith('/admin/broadcast')) return 'broadcast';
   if (pathname.startsWith('/admin/settings'))  return 'settings';
   return 'dashboard';

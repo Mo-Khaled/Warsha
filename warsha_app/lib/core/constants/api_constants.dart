@@ -78,6 +78,12 @@ class ApiConstants {
   static const String supportTickets = '/SupportTicket';
   static String supportTicket(String id) => '/SupportTicket/$id';
 
+  // Announcement
+  static const String announcements = '/Announcement';
+
+  // Config
+  static const String config = '/Config';
+
   // Dashboard
   static const String customerDashboard = '/Dashboard/customer';
   static const String workshopDashboard = '/Dashboard/workshop';
@@ -95,6 +101,7 @@ class ApiConstants {
   static const String serviceCategories = '/Lookup/service-categories';
   static const String services = '/Lookup/services';
   static const String reminderTypes = '/Lookup/reminder-types';
+  static const String landlineAreaCodes = '/Lookup/landline-area-codes';
 
   // Admin - Workshop Management
   static const String adminWorkshops = '/Admin/workshops';

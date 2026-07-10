@@ -11,6 +11,7 @@ import { WorkshopStatusBadge } from '@/components/badges/WorkshopStatusBadge';
 import { useToast }       from '@/hooks/useToast';
 import { useWorkshop, useWorkshopWorkingHours, useApproveWorkshop, useRejectWorkshop, useSuspendWorkshop, useRestoreWorkshop } from '@/hooks/useWorkshops';
 import { formatDate }     from '@/lib/utils';
+import { mapWorkshopStatus } from '@/lib/workshopStatus';
 import { C }              from '@/components/ui/tokens';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -23,12 +24,6 @@ function fmt12(time: string | null): string {
   const suffix = h >= 12 ? 'PM' : 'AM';
   const h12    = h % 12 || 12;
   return `${h12}:${String(m).padStart(2, '0')} ${suffix}`;
-}
-
-function mapStatus(s: string): 'Approved' | 'Pending' | 'Suspended' {
-  if (s === 'APPROVED')  return 'Approved';
-  if (s === 'SUSPENDED') return 'Suspended';
-  return 'Pending';
 }
 
 function getInitials(name: string) {
@@ -52,7 +47,7 @@ export function WorkshopDetailPage() {
   const restore   = useRestoreWorkshop();
 
   const w      = workshopQ.data;
-  const status = w ? mapStatus(w.approvalStatus) : 'Pending';
+  const status = w ? mapWorkshopStatus(w.approvalStatus) : 'Pending';
 
   async function handleApprove() {
     if (!w) return;
@@ -138,10 +133,17 @@ export function WorkshopDetailPage() {
                 <p className="mt-3" style={{ color: C.textSecond, fontSize: 14, lineHeight: 1.65 }}>{w.description}</p>
               )}
 
+              {(status === 'Rejected' || status === 'Suspended') && w.latestApprovalNotes && (
+                <div className="mt-3 rounded-lg px-3 py-2.5" style={{ backgroundColor: C.errorBg }}>
+                  <p style={{ color: C.error, fontSize: 12, fontWeight: 600 }}>Reason for {status.toLowerCase()}</p>
+                  <p style={{ color: C.error, fontSize: 13, marginTop: 2 }}>{w.latestApprovalNotes}</p>
+                </div>
+              )}
+
               <div className="mt-5 grid grid-cols-2 gap-4">
                 {[
-                  { icon: MapPin,   label: 'Address',   value: w.address   ?? '—' },
-                  { icon: Phone,    label: 'Phone',     value: w.phone     ?? '—' },
+                  { icon: MapPin,   label: 'Address',   value: [w.street, w.city].filter(Boolean).join(', ') || '—' },
+                  { icon: Phone,    label: 'Phone',     value: w.phoneNumbers[0]?.number ?? '—' },
                   { icon: Calendar, label: 'Submitted', value: formatDate(w.createdAt) },
                 ].map(({ icon: Icon, label, value }) => (
                   <div key={label} className="flex items-start gap-3">

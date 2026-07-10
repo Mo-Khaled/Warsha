@@ -18,17 +18,12 @@ import {
 } from '@/hooks/useWorkshops';
 import type { AdminWorkshop } from '@/api/workshops';
 import { formatDate }     from '@/lib/utils';
+import { mapWorkshopStatus } from '@/lib/workshopStatus';
 import { C, TH }          from '@/components/ui/tokens';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const AVATAR_COLORS = ['#2563EB', '#22C55E', '#F59E0B', '#7C3AED', '#EF4444', '#0EA5E9', '#EC4899', '#14B8A6'];
-
-function mapStatus(s: string): 'Approved' | 'Pending' | 'Suspended' {
-  if (s === 'APPROVED')  return 'Approved';
-  if (s === 'SUSPENDED') return 'Suspended';
-  return 'Pending';
-}
 
 const PAGE_SIZE = 10;
 
@@ -71,7 +66,7 @@ export function WorkshopsPage() {
   let filtered = workshops.filter((w) => {
     const q  = search.toLowerCase();
     const mQ = !q      || w.name.toLowerCase().includes(q) || w.ownerName.toLowerCase().includes(q);
-    const mS = !statusF || mapStatus(w.approvalStatus) === statusF;
+    const mS = !statusF || mapWorkshopStatus(w.approvalStatus) === statusF;
     return mQ && mS;
   });
 
@@ -151,6 +146,7 @@ export function WorkshopsPage() {
             options={[
               { label: 'Approved',  value: 'Approved'  },
               { label: 'Pending',   value: 'Pending'   },
+              { label: 'Rejected',  value: 'Rejected'  },
               { label: 'Suspended', value: 'Suspended' },
             ]}
           />
@@ -202,7 +198,7 @@ export function WorkshopsPage() {
                 )}
 
                 {!isLoading && filtered.map((w, idx) => {
-                  const status = mapStatus(w.approvalStatus);
+                  const status = mapWorkshopStatus(w.approvalStatus);
                   return (
                     <tr
                       key={w.id}
@@ -217,7 +213,7 @@ export function WorkshopsPage() {
                           </div>
                           <div className="min-w-0">
                             <div style={{ color: C.text, fontSize: 14, fontWeight: 600 }}>{w.name}</div>
-                            <div className="truncate" style={{ color: C.textMuted, fontSize: 12 }}>{w.address ?? '—'}</div>
+                            <div className="truncate" style={{ color: C.textMuted, fontSize: 12 }}>{[w.street, w.city].filter(Boolean).join(', ') || '—'}</div>
                           </div>
                         </div>
                       </td>

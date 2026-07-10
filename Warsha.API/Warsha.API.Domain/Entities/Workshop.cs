@@ -8,8 +8,10 @@ public class Workshop : BaseEntity
     public Guid OwnerId { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
-    public string? Phone { get; set; }
-    public string? Address { get; set; }
+    public string? City { get; set; }
+    public string? Street { get; set; }
+    public string? PostalCode { get; set; }
+    public string? Landmark { get; set; }
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
     public double RatingAverage { get; set; }
@@ -28,4 +30,5 @@ public class Workshop : BaseEntity
     public ICollection<WorkshopApproval> Approvals { get; set; } = new List<WorkshopApproval>();
     public ICollection<WorkshopWorkingHours> WorkingHours { get; set; } = new List<WorkshopWorkingHours>();
     public ICollection<FavoriteWorkshop> FavoritedBy { get; set; } = new List<FavoriteWorkshop>();
+    public ICollection<WorkshopPhoneNumber> PhoneNumbers { get; set; } = new List<WorkshopPhoneNumber>();
 }

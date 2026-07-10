@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -48,6 +49,7 @@ public class AdminWorkshopController : ControllerBase
             .Include(w => w.Owner)
             .Include(w => w.WorkshopServices).ThenInclude(ws => ws.Service)
             .Include(w => w.Photos)
+            .Include(w => w.PhoneNumbers)
             .OrderByDescending(w => w.CreatedAt);
 
         var totalCount = await query.CountAsync();
@@ -58,8 +60,13 @@ public class AdminWorkshopController : ControllerBase
             .Select(w => new WorkshopDto
             {
                 Id = w.Id, OwnerId = w.OwnerId, OwnerName = w.Owner.FullName,
-                Name = w.Name, Description = w.Description, Phone = w.Phone,
-                Address = w.Address, Latitude = w.Latitude, Longitude = w.Longitude,
+                Name = w.Name, Description = w.Description,
+                City = w.City, Street = w.Street, PostalCode = w.PostalCode, Landmark = w.Landmark,
+                PhoneNumbers = w.PhoneNumbers.Select(p => new WorkshopPhoneNumberDto
+                {
+                    Number = p.Number, Type = p.Type.ToString()
+                }).ToList(),
+                Latitude = w.Latitude, Longitude = w.Longitude,
                 RatingAverage = w.RatingAverage, ReviewCount = w.ReviewCount,
                 ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive, IsOpen = w.IsOpen,
                 Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
@@ -76,13 +83,19 @@ public class AdminWorkshopController : ControllerBase
     {
         var workshops = await _context.Workshops
             .Include(w => w.Owner)
+            .Include(w => w.PhoneNumbers)
             .Where(w => w.ApprovalStatus == ApprovalStatus.PENDING)
             .OrderBy(w => w.CreatedAt)
             .Select(w => new WorkshopDto
             {
                 Id = w.Id, OwnerId = w.OwnerId, OwnerName = w.Owner.FullName,
-                Name = w.Name, Description = w.Description, Phone = w.Phone,
-                Address = w.Address, ApprovalStatus = w.ApprovalStatus.ToString(),
+                Name = w.Name, Description = w.Description,
+                City = w.City, Street = w.Street, PostalCode = w.PostalCode, Landmark = w.Landmark,
+                PhoneNumbers = w.PhoneNumbers.Select(p => new WorkshopPhoneNumberDto
+                {
+                    Number = p.Number, Type = p.Type.ToString()
+                }).ToList(),
+                ApprovalStatus = w.ApprovalStatus.ToString(),
                 IsActive = w.IsActive, CreatedAt = w.CreatedAt
             }).ToListAsync();
         return Ok(workshops);
@@ -142,7 +155,7 @@ public class AdminWorkshopController : ControllerBase
     }
 
     [HttpPost("workshops/{id}/suspend")]
-    public async Task<IActionResult> SuspendWorkshop(Guid id)
+    public async Task<IActionResult> SuspendWorkshop(Guid id, [FromBody] RejectWorkshopRequest? request)
     {
         var workshop = await _context.Workshops.FindAsync(id)
             ?? throw new KeyNotFoundException("Workshop not found.");
@@ -153,12 +166,12 @@ public class AdminWorkshopController : ControllerBase
         _context.WorkshopApprovals.Add(new WorkshopApproval
         {
             WorkshopId = id, AdminId = _currentUser.UserId,
-            Decision = ApprovalStatus.SUSPENDED
+            Decision = ApprovalStatus.SUSPENDED, Notes = request?.Notes
         });
 
         await _context.SaveChangesAsync();
         await InvalidateWorkshopCacheAsync(id);
-        await _audit.LogAsync("SuspendWorkshop", "Workshop", id);
+        await _audit.LogAsync("SuspendWorkshop", "Workshop", id, request?.Notes);
         return NoContent();
     }
 
@@ -210,8 +223,11 @@ public class AdminWorkshopController : ControllerBase
         {
             case "Name": workshop.Name = update.NewValue!; break;
             case "Description": workshop.Description = update.NewValue; break;
-            case "Phone": workshop.Phone = update.NewValue; break;
-            case "Address": workshop.Address = update.NewValue; break;
+            case "City": workshop.City = update.NewValue; break;
+            case "Street": workshop.Street = update.NewValue; break;
+            case "PostalCode": workshop.PostalCode = update.NewValue; break;
+            case "Landmark": workshop.Landmark = update.NewValue; break;
+            case "PhoneNumbers": await ApplyPhoneNumbersUpdateAsync(workshop.Id, update.NewValue); break;
         }
 
         update.Status = ApprovalStatus.APPROVED;
@@ -219,6 +235,28 @@ public class AdminWorkshopController : ControllerBase
         await _cache.RemoveAsync($"workshop:detail:{workshop.Id}");
         await _cache.RemoveTrackedAsync(WorkshopController.SearchKeySet);
         return NoContent();
+    }
+
+    private async Task ApplyPhoneNumbersUpdateAsync(Guid workshopId, string? newValueJson)
+    {
+        if (newValueJson == null) return;
+
+        var requested = JsonSerializer.Deserialize<List<WorkshopPhoneNumberDto>>(newValueJson)
+            ?? new List<WorkshopPhoneNumberDto>();
+
+        var existing = await _context.WorkshopPhoneNumbers
+            .Where(p => p.WorkshopId == workshopId).ToListAsync();
+        _context.WorkshopPhoneNumbers.RemoveRange(existing);
+
+        foreach (var phone in requested)
+        {
+            _context.WorkshopPhoneNumbers.Add(new WorkshopPhoneNumber
+            {
+                WorkshopId = workshopId,
+                Number = phone.Number,
+                Type = Enum.Parse<PhoneNumberType>(phone.Type)
+            });
+        }
     }
 
     [HttpPost("workshops/pending-updates/{id}/reject")]

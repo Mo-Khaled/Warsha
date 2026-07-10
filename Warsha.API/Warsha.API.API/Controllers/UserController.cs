@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Warsha.API.Application.Common;
 using Warsha.API.Application.DTOs.User;
 using Warsha.API.Application.Interfaces;
 using Warsha.API.Infrastructure.Data;
@@ -51,7 +52,7 @@ public class UserController : ControllerBase
             .FirstOrDefaultAsync(u => u.Id == _currentUser.UserId)
             ?? throw new KeyNotFoundException("User not found.");
 
-        if (request.FullName != null) user.FullName = request.FullName;
+        if (request.FullName != null) user.FullName = NameFormatter.CapitalizeWords(request.FullName);
         if (request.ProfileImage != null) user.ProfileImage = request.ProfileImage;
 
         await _context.SaveChangesAsync();

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:warsha_app/core/router/route_observer.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:warsha_app/features/user/presentation/bloc/user_cubit.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_list_cubit.dart';
@@ -86,6 +87,7 @@ class AppRouter {
 
   late final GoRouter router = GoRouter(
     initialLocation: '/splash',
+    observers: [appRouteObserver],
     refreshListenable: GoRouterRefreshStream(authBloc.stream),
     redirect: (context, state) {
       final authState = authBloc.state;
@@ -429,8 +431,11 @@ class AppRouter {
         path: '/workshop/reviews',
         pageBuilder: (_, state) => _slideFadePage(
           state,
-          BlocProvider(
-            create: (_) => sl<ReviewCubit>(),
+          MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (_) => sl<MyWorkshopCubit>()..loadMyWorkshop()),
+              BlocProvider(create: (_) => sl<ReviewCubit>()),
+            ],
             child: const ReviewsReplyScreen(),
           ),
         ),

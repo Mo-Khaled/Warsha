@@ -151,17 +151,17 @@ class _ApprovalCard extends StatelessWidget {
               'Owner: ${workshop.ownerName}',
               style: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
             ),
-          if (workshop.phone != null) ...[
+          if ((workshop.phoneNumbers ?? const []).isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
-              'Phone: ${workshop.phone}',
+              'Phone: ${workshop.phoneNumbers!.first.number}',
               style: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
             ),
           ],
-          if (workshop.address != null) ...[
+          if (workshop.displayAddress != null) ...[
             const SizedBox(height: 10),
             LocationLink(
-              address: workshop.address!,
+              address: workshop.displayAddress!,
               latitude: workshop.latitude,
               longitude: workshop.longitude,
             ),

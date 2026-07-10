@@ -13,6 +13,7 @@ import { LookupDetailPage } from '@/pages/LookupDetailPage';
 import { ServicesPage } from '@/pages/ServicesPage';
 import { ReviewsPage } from '@/pages/ReviewsPage';
 import { SupportTicketsPage } from '@/pages/SupportTicketsPage';
+import { AnnouncementsPage } from '@/pages/AnnouncementsPage';
 import { BroadcastPage } from '@/pages/BroadcastPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 
@@ -41,6 +42,7 @@ const router = createBrowserRouter([
           { path: '/admin/services',                     element: <ServicesPage />       },
           { path: '/admin/reviews',                      element: <ReviewsPage />        },
           { path: '/admin/support-tickets',              element: <SupportTicketsPage /> },
+          { path: '/admin/announcements',                element: <AnnouncementsPage /> },
           { path: '/admin/broadcast',                    element: <BroadcastPage />      },
           { path: '/admin/settings',                     element: <SettingsPage />       },
           { path: '/admin/settings/:section',            element: <SettingsPage />       },

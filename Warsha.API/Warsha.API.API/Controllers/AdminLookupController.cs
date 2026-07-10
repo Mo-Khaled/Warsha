@@ -52,7 +52,8 @@ public class AdminLookupController : ControllerBase
     [HttpGet("brands")]
     public async Task<IActionResult> ListBrands()
     {
-        var items = await _context.VehicleBrands.OrderBy(b => b.Name)
+        var items = await _context.VehicleBrands
+            .OrderBy(b => b.Name == "Other" ? 1 : 0).ThenBy(b => b.Name)
             .Select(b => new { b.Id, b.Name }).ToListAsync();
         return Ok(items);
     }
@@ -105,7 +106,8 @@ public class AdminLookupController : ControllerBase
     public async Task<IActionResult> ListModels(Guid brandId)
     {
         var items = await _context.VehicleModels.Where(m => m.BrandId == brandId)
-            .OrderBy(m => m.Name).Select(m => new { m.Id, m.BrandId, m.Name }).ToListAsync();
+            .OrderBy(m => m.Name == "Other" ? 1 : 0).ThenBy(m => m.Name)
+            .Select(m => new { m.Id, m.BrandId, m.Name }).ToListAsync();
         return Ok(items);
     }
 

@@ -1,5 +1,6 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:warsha_app/features/workshop/data/models/working_hours_model.dart';
+import 'package:warsha_app/features/workshop/data/models/workshop_phone_number_model.dart';
 
 part 'workshop_model.g.dart';
 
@@ -10,13 +11,17 @@ class WorkshopModel {
   final String? ownerName;
   final String name;
   final String? description;
-  final String? phone;
-  final String? address;
+  final String? city;
+  final String? street;
+  final String? postalCode;
+  final String? landmark;
+  final List<WorkshopPhoneNumberModel>? phoneNumbers;
   final double? latitude;
   final double? longitude;
   final double ratingAverage;
   final int reviewCount;
   final String approvalStatus;
+  final String? latestApprovalNotes;
   final bool isActive;
   final bool isOpen;
   final bool? isPremium;
@@ -32,13 +37,17 @@ class WorkshopModel {
     this.ownerName,
     required this.name,
     this.description,
-    this.phone,
-    this.address,
+    this.city,
+    this.street,
+    this.postalCode,
+    this.landmark,
+    this.phoneNumbers,
     this.latitude,
     this.longitude,
     required this.ratingAverage,
     required this.reviewCount,
     required this.approvalStatus,
+    this.latestApprovalNotes,
     required this.isActive,
     required this.isOpen,
     this.isPremium,
@@ -48,6 +57,12 @@ class WorkshopModel {
     this.workingHours,
     required this.createdAt,
   });
+
+  /// Composed single-line address for map pins / cards that only need one line.
+  String? get displayAddress {
+    if (street != null && city != null) return '$street, $city';
+    return street ?? city;
+  }
 
   factory WorkshopModel.fromJson(Map<String, dynamic> json) =>
       _$WorkshopModelFromJson(json);

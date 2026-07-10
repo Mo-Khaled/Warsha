@@ -1,6 +1,8 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Warsha.API.Application.Common;
 using Warsha.API.Application.DTOs.Workshop;
 using Warsha.API.Application.Interfaces;
 using Warsha.API.Domain.Entities;
@@ -37,13 +39,17 @@ public class WorkshopController : ControllerBase
         if (await _context.Workshops.AnyAsync(w => w.OwnerId == _currentUser.UserId))
             throw new InvalidOperationException("You already have a workshop.");
 
+        ValidatePhoneNumbers(request.PhoneNumbers);
+
         var workshop = new Workshop
         {
             OwnerId = _currentUser.UserId,
             Name = request.Name,
             Description = request.Description,
-            Phone = request.Phone,
-            Address = request.Address,
+            City = request.City,
+            Street = request.Street,
+            PostalCode = request.PostalCode,
+            Landmark = request.Landmark,
             Latitude = request.Latitude,
             Longitude = request.Longitude,
             ApprovalStatus = ApprovalStatus.PENDING,
@@ -59,6 +65,16 @@ public class WorkshopController : ControllerBase
             {
                 WorkshopId = workshop.Id,
                 ServiceId = serviceId
+            });
+        }
+
+        foreach (var phone in request.PhoneNumbers)
+        {
+            _context.WorkshopPhoneNumbers.Add(new WorkshopPhoneNumber
+            {
+                WorkshopId = workshop.Id,
+                Number = phone.Number,
+                Type = Enum.Parse<PhoneNumberType>(phone.Type)
             });
         }
 
@@ -105,10 +121,29 @@ public class WorkshopController : ControllerBase
             AddPendingUpdate(workshop.Id, "Name", workshop.Name, request.Name);
         if (request.Description != null)
             AddPendingUpdate(workshop.Id, "Description", workshop.Description, request.Description);
-        if (request.Phone != null)
-            AddPendingUpdate(workshop.Id, "Phone", workshop.Phone, request.Phone);
-        if (request.Address != null)
-            AddPendingUpdate(workshop.Id, "Address", workshop.Address, request.Address);
+        if (request.City != null)
+            AddPendingUpdate(workshop.Id, "City", workshop.City, request.City);
+        if (request.Street != null)
+            AddPendingUpdate(workshop.Id, "Street", workshop.Street, request.Street);
+        if (request.PostalCode != null)
+            AddPendingUpdate(workshop.Id, "PostalCode", workshop.PostalCode, request.PostalCode);
+        if (request.Landmark != null)
+            AddPendingUpdate(workshop.Id, "Landmark", workshop.Landmark, request.Landmark);
+
+        if (request.PhoneNumbers != null)
+        {
+            ValidatePhoneNumbers(request.PhoneNumbers);
+
+            var currentPhones = await _context.WorkshopPhoneNumbers
+                .Where(p => p.WorkshopId == workshop.Id)
+                .Select(p => new WorkshopPhoneNumberDto { Number = p.Number, Type = p.Type.ToString() })
+                .ToListAsync();
+
+            AddPendingUpdate(
+                workshop.Id, "PhoneNumbers",
+                JsonSerializer.Serialize(currentPhones),
+                JsonSerializer.Serialize(request.PhoneNumbers));
+        }
 
         await _context.SaveChangesAsync();
 
@@ -117,9 +152,10 @@ public class WorkshopController : ControllerBase
     }
 
     [HttpGet("search")]
-    public async Task<ActionResult<List<WorkshopDto>>> SearchWorkshops([FromQuery] string? query)
+    public async Task<ActionResult<List<WorkshopDto>>> SearchWorkshops(
+        [FromQuery] string? query, [FromQuery] string? category)
     {
-        var cacheKey = $"workshop:search:{query ?? "all"}";
+        var cacheKey = $"workshop:search:{query ?? "all"}:{category ?? "all"}";
         var cached = await _cache.GetAsync<List<WorkshopDto>>(cacheKey);
         if (cached is not null) return Ok(cached);
 
@@ -127,15 +163,14 @@ public class WorkshopController : ControllerBase
             .Include(w => w.Owner)
             .Include(w => w.WorkshopServices).ThenInclude(ws => ws.Service)
             .Include(w => w.Photos)
+            .Include(w => w.PhoneNumbers)
             .Where(w => w.ApprovalStatus == ApprovalStatus.APPROVED && w.IsActive);
 
         if (!string.IsNullOrWhiteSpace(query))
-        {
-            workshops = workshops.Where(w =>
-                w.Name.Contains(query) ||
-                (w.Address != null && w.Address.Contains(query)) ||
-                w.WorkshopServices.Any(ws => ws.Service.Name.Contains(query)));
-        }
+            workshops = workshops.Where(w => w.Name.Contains(query));
+
+        if (!string.IsNullOrWhiteSpace(category))
+            workshops = workshops.Where(w => w.WorkshopServices.Any(ws => ws.Service.Name == category));
 
         var result = await workshops
             .OrderByDescending(w => w.Owner.Subscriptions
@@ -144,8 +179,13 @@ public class WorkshopController : ControllerBase
             .Select(w => new WorkshopDto
             {
                 Id = w.Id, OwnerId = w.OwnerId, OwnerName = w.Owner.FullName,
-                Name = w.Name, Description = w.Description, Phone = w.Phone,
-                Address = w.Address, Latitude = w.Latitude, Longitude = w.Longitude,
+                Name = w.Name, Description = w.Description,
+                City = w.City, Street = w.Street, PostalCode = w.PostalCode, Landmark = w.Landmark,
+                PhoneNumbers = w.PhoneNumbers.Select(p => new WorkshopPhoneNumberDto
+                {
+                    Number = p.Number, Type = p.Type.ToString()
+                }).ToList(),
+                Latitude = w.Latitude, Longitude = w.Longitude,
                 RatingAverage = w.RatingAverage, ReviewCount = w.ReviewCount,
                 ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive, IsOpen = w.IsOpen,
                 Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
@@ -173,6 +213,7 @@ public class WorkshopController : ControllerBase
             .Include(w => w.WorkshopServices).ThenInclude(ws => ws.Service)
             .Include(w => w.Photos)
             .Include(w => w.WorkingHours)
+            .Include(w => w.PhoneNumbers)
             .Where(w => w.ApprovalStatus == ApprovalStatus.APPROVED && w.IsActive
                 && w.Latitude.HasValue && w.Longitude.HasValue)
             .ToListAsync();
@@ -182,8 +223,13 @@ public class WorkshopController : ControllerBase
             .Select(w => new WorkshopDto
             {
                 Id = w.Id, OwnerId = w.OwnerId, OwnerName = w.Owner.FullName,
-                Name = w.Name, Description = w.Description, Phone = w.Phone,
-                Address = w.Address, Latitude = w.Latitude, Longitude = w.Longitude,
+                Name = w.Name, Description = w.Description,
+                City = w.City, Street = w.Street, PostalCode = w.PostalCode, Landmark = w.Landmark,
+                PhoneNumbers = w.PhoneNumbers.Select(p => new WorkshopPhoneNumberDto
+                {
+                    Number = p.Number, Type = p.Type.ToString()
+                }).ToList(),
+                Latitude = w.Latitude, Longitude = w.Longitude,
                 RatingAverage = w.RatingAverage, ReviewCount = w.ReviewCount,
                 ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive, IsOpen = w.IsOpen,
                 Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
@@ -220,6 +266,18 @@ public class WorkshopController : ControllerBase
                 Title = title,
                 Message = message
             });
+        }
+    }
+
+    private static void ValidatePhoneNumbers(List<WorkshopPhoneNumberRequest> phoneNumbers)
+    {
+        foreach (var phone in phoneNumbers)
+        {
+            if (!Enum.TryParse<PhoneNumberType>(phone.Type, out var type))
+                throw new ArgumentException($"Invalid phone number type: {phone.Type}");
+
+            if (!EgyptPhoneValidator.IsValid(phone.Number, type))
+                throw new ArgumentException($"'{phone.Number}' is not a valid {phone.Type} number for Egypt.");
         }
     }
 
@@ -321,16 +379,33 @@ public class WorkshopController : ControllerBase
             .Include(w => w.WorkshopServices).ThenInclude(ws => ws.Service)
             .Include(w => w.Photos)
             .Include(w => w.WorkingHours)
+            .Include(w => w.PhoneNumbers)
             .FirstOrDefaultAsync(w => w.Id == id)
             ?? throw new KeyNotFoundException("Workshop not found.");
+
+        string? latestApprovalNotes = null;
+        if (w.ApprovalStatus is ApprovalStatus.REJECTED or ApprovalStatus.SUSPENDED)
+        {
+            latestApprovalNotes = await _context.WorkshopApprovals
+                .Where(a => a.WorkshopId == id)
+                .OrderByDescending(a => a.CreatedAt)
+                .Select(a => a.Notes)
+                .FirstOrDefaultAsync();
+        }
 
         return new WorkshopDto
         {
             Id = w.Id, OwnerId = w.OwnerId, OwnerName = w.Owner.FullName,
-            Name = w.Name, Description = w.Description, Phone = w.Phone,
-            Address = w.Address, Latitude = w.Latitude, Longitude = w.Longitude,
+            Name = w.Name, Description = w.Description,
+            City = w.City, Street = w.Street, PostalCode = w.PostalCode, Landmark = w.Landmark,
+            PhoneNumbers = w.PhoneNumbers.Select(p => new WorkshopPhoneNumberDto
+            {
+                Number = p.Number, Type = p.Type.ToString()
+            }).ToList(),
+            Latitude = w.Latitude, Longitude = w.Longitude,
             RatingAverage = w.RatingAverage, ReviewCount = w.ReviewCount,
-            ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive,
+            ApprovalStatus = w.ApprovalStatus.ToString(), LatestApprovalNotes = latestApprovalNotes,
+            IsActive = w.IsActive,
             IsOpen = w.IsOpen,
             Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
             Photos = w.Photos.Select(p => p.Url).ToList(),

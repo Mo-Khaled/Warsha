@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/rating_stars.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
+import 'package:warsha_app/features/announcement/presentation/bloc/announcement_cubit.dart';
 import 'package:warsha_app/features/workshop/data/models/workshop_model.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/workshop_search_cubit.dart';
 import 'package:warsha_app/injection_container.dart';
@@ -152,164 +154,188 @@ class _FeaturedWorkshopCard extends StatelessWidget {
   }
 }
 
-/// Sample promotional content — there is no promotions/discounts backend
-/// concept yet. Kept as static local data per product decision (frontend
-/// polish now, wire to a real endpoint once one exists).
-class _PromotionData {
-  final String title;
-  final String workshopName;
-  final String validUntil;
-
-  const _PromotionData({
-    required this.title,
-    required this.workshopName,
-    required this.validUntil,
-  });
-}
-
-const _samplePromotions = [
-  _PromotionData(
-    title: '20% off Oil Change',
-    workshopName: 'Royal Motors',
-    validUntil: 'Valid until Aug 31',
-  ),
-  _PromotionData(
-    title: 'Free Inspection',
-    workshopName: 'Cairo Auto Care',
-    validUntil: 'Valid until Aug 15',
-  ),
-  _PromotionData(
-    title: 'Buy 3 services, get 1 free',
-    workshopName: 'Nile Garage',
-    validUntil: 'Valid until Sep 5',
-  ),
-];
-
+/// Promotions & Offers carousel — driven by the admin-managed Announcement
+/// API (type=PROMOTION). Renders nothing while there's no active promotion,
+/// rather than fabricating placeholder content.
 class PromotionsSection extends StatelessWidget {
   const PromotionsSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 128,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: _samplePromotions.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 10),
-        itemBuilder: (context, index) {
-          final promo = _samplePromotions[index];
-          return SizedBox(
-            width: 220,
-            child: GlassCard(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.secondary.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: const Text(
-                      'OFFER',
-                      style: TextStyle(
-                        color: AppColors.secondary,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.4,
+    return BlocBuilder<AnnouncementCubit, AnnouncementState>(
+      builder: (context, state) {
+        if (state is AnnouncementLoading || state is AnnouncementInitial) {
+          return const SkeletonCard(height: 128);
+        }
+        if (state is! AnnouncementLoaded || state.promotions.isEmpty) {
+          return const SizedBox.shrink();
+        }
+
+        final promotions = state.promotions;
+        return SizedBox(
+          height: 128,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: promotions.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            itemBuilder: (context, index) {
+              final promo = promotions[index];
+              return SizedBox(
+                width: 220,
+                child: GlassCard(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.secondary.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Text(
+                          'OFFER',
+                          style: TextStyle(
+                            color: AppColors.secondary,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.4,
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 8),
+                      Text(
+                        promo.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          height: 1.2,
+                        ),
+                      ),
+                      const Spacer(),
+                      if (promo.workshopName != null)
+                        Text(
+                          promo.workshopName!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFF9CA3AF),
+                            fontSize: 12,
+                          ),
+                        ),
+                      if (promo.validUntil != null)
+                        Text(
+                          'Valid until ${DateFormat.yMMMd().format(promo.validUntil!)}',
+                          style: const TextStyle(
+                            color: Color(0xFF6B7280),
+                            fontSize: 11,
+                          ),
+                        ),
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    promo.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      height: 1.2,
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    promo.workshopName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFF9CA3AF),
-                      fontSize: 12,
-                    ),
-                  ),
-                  Text(
-                    promo.validUntil,
-                    style: const TextStyle(
-                      color: Color(0xFF6B7280),
-                      fontSize: 11,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }
 
-/// Sample news feed — same rationale as [PromotionsSection]: no backend
-/// news/announcements model exists yet.
-const _sampleNews = [
-  'A new verified workshop just joined Warsha.',
-  'Summer maintenance campaign is live — check nearby offers.',
-  'AI Assistant can now answer questions about your vehicle.',
-];
-
+/// Warsha News carousel — driven by the admin-managed Announcement API
+/// (type=NEWS). Redesigned as horizontally-scrolling accent cards (matching
+/// the visual weight of [PromotionsSection]) instead of a plain bulleted
+/// list, and rendered near the top of the dashboard. Renders nothing when
+/// there's no active news item.
 class WarshaNewsSection extends StatelessWidget {
   const WarshaNewsSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return GlassCard(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: List.generate(_sampleNews.length, (index) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return BlocBuilder<AnnouncementCubit, AnnouncementState>(
+      builder: (context, state) {
+        if (state is AnnouncementLoading || state is AnnouncementInitial) {
+          return const SkeletonCard(height: 96);
+        }
+        if (state is! AnnouncementLoaded || state.news.isEmpty) {
+          return const SizedBox.shrink();
+        }
+
+        final news = state.news;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
               children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 3),
-                  child: Icon(
-                    Icons.campaign_rounded,
-                    color: AppColors.glowBlue,
-                    size: 16,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    _sampleNews[index],
-                    style: const TextStyle(
-                      color: Color(0xFFD1D5DB),
-                      fontSize: 13,
-                      height: 1.4,
-                    ),
+                Icon(Icons.campaign_rounded, color: AppColors.glowBlue, size: 18),
+                SizedBox(width: 8),
+                Text(
+                  'Warsha News',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ],
             ),
-          );
-        }),
-      ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 96,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: news.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (context, index) {
+                  final item = news[index];
+                  return SizedBox(
+                    width: 260,
+                    child: GlassCard(
+                      padding: const EdgeInsets.all(14),
+                      borderColor: AppColors.glowBlue.withValues(alpha: 0.3),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            item.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              height: 1.3,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            item.body,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFFD1D5DB),
+                              fontSize: 12,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

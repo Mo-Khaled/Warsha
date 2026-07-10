@@ -38,6 +38,7 @@ public class WarshaDbContext : DbContext
     public DbSet<WorkshopPendingUpdate> WorkshopPendingUpdates => Set<WorkshopPendingUpdate>();
     public DbSet<WorkshopApproval> WorkshopApprovals => Set<WorkshopApproval>();
     public DbSet<WorkshopWorkingHours> WorkshopWorkingHours => Set<WorkshopWorkingHours>();
+    public DbSet<WorkshopPhoneNumber> WorkshopPhoneNumbers => Set<WorkshopPhoneNumber>();
 
     public DbSet<Booking> Bookings => Set<Booking>();
 
@@ -62,6 +63,8 @@ public class WarshaDbContext : DbContext
     public DbSet<PaymentMethod> PaymentMethods => Set<PaymentMethod>();
 
     public DbSet<SupportTicket> SupportTickets => Set<SupportTicket>();
+    public DbSet<Announcement> Announcements => Set<Announcement>();
+    public DbSet<PlatformSetting> PlatformSettings => Set<PlatformSetting>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -7,13 +7,17 @@ public class WorkshopDto
     public string OwnerName { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
-    public string? Phone { get; set; }
-    public string? Address { get; set; }
+    public string? City { get; set; }
+    public string? Street { get; set; }
+    public string? PostalCode { get; set; }
+    public string? Landmark { get; set; }
+    public List<WorkshopPhoneNumberDto> PhoneNumbers { get; set; } = new();
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
     public double RatingAverage { get; set; }
     public int ReviewCount { get; set; }
     public string ApprovalStatus { get; set; } = string.Empty;
+    public string? LatestApprovalNotes { get; set; }
     public bool IsActive { get; set; }
     public bool IsOpen { get; set; }
     public List<string> Services { get; set; } = new();

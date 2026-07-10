@@ -7,12 +7,40 @@ import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/error_view.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
+import 'package:warsha_app/core/router/route_observer.dart';
 import 'package:warsha_app/core/widgets/section_header.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/my_workshop_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 
-class OwnerDashboardScreen extends StatelessWidget {
+class OwnerDashboardScreen extends StatefulWidget {
   const OwnerDashboardScreen({super.key});
+
+  @override
+  State<OwnerDashboardScreen> createState() => _OwnerDashboardScreenState();
+}
+
+class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
+    with RouteAware {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute) appRouteObserver.subscribe(this, route);
+  }
+
+  @override
+  void dispose() {
+    appRouteObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  @override
+  void didPopNext() {
+    // A pushed screen (e.g. edit workshop) was popped back to this dashboard —
+    // reload in case an admin action (suspend/reject/approve) changed the
+    // workshop's status while the owner was away from this screen.
+    context.read<MyWorkshopCubit>().loadMyWorkshop();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -126,39 +154,15 @@ class OwnerDashboardScreen extends StatelessWidget {
                 ],
               ),
             ),
-            // ── Pending approval banner ──────────────────────────────
-            if (w.approvalStatus == 'PENDING') ...[
+            // ── Approval-status banner ───────────────────────────────
+            if (w.approvalStatus != 'APPROVED') ...[
               const SizedBox(height: 16),
               EntranceFadeSlide(
                 delay: const Duration(milliseconds: 120),
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.pendingBg.withValues(alpha: 0.1),
-                    border: Border.all(
-                      color: AppColors.pendingBg.withValues(alpha: 0.4),
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.warning_amber_rounded,
-                        size: 18,
-                        color: AppColors.pendingAmber,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          l10n.workshopPendingApprovalMessage,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppColors.pendingAmber,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                child: _StatusBanner(
+                  status: w.approvalStatus,
+                  notes: w.latestApprovalNotes,
+                  pendingMessage: l10n.workshopPendingApprovalMessage,
                 ),
               ),
             ],
@@ -234,6 +238,61 @@ class OwnerDashboardScreen extends StatelessWidget {
     }
 
     return const SizedBox.shrink();
+  }
+}
+
+class _StatusBanner extends StatelessWidget {
+  final String status;
+  final String? notes;
+  final String pendingMessage;
+
+  const _StatusBanner({
+    required this.status,
+    required this.notes,
+    required this.pendingMessage,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, color, message) = switch (status) {
+      'REJECTED' => (
+          Icons.cancel_outlined,
+          AppColors.error,
+          notes ?? 'Your workshop registration was rejected by an admin.',
+        ),
+      'SUSPENDED' => (
+          Icons.block_rounded,
+          AppColors.error,
+          notes ?? 'Your workshop has been suspended by an admin.',
+        ),
+      _ => (
+          Icons.warning_amber_rounded,
+          AppColors.pendingAmber,
+          pendingMessage,
+        ),
+    };
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              message,
+              style: TextStyle(fontSize: 13, color: color),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

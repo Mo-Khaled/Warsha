@@ -193,6 +193,11 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
     context.read<WorkshopSearchCubit>().search();
   }
 
+  void _runSearch() {
+    _searchFocusNode.unfocus();
+    context.read<WorkshopSearchCubit>().search(query: _query);
+  }
+
   Future<bool> _setNearbyFilter(bool enabled) async {
     if (!enabled) {
       setState(() => _filters = (
@@ -384,10 +389,8 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                     child: _SearchBar(
                       controller: _searchController,
                       focusNode: _searchFocusNode,
-                      activeFilterCount: _activeFilterCount,
                       onChanged: (v) => setState(() => _query = v),
-                      onSubmitted: (_) => setState(() {}),
-                      onFilterTap: _openFiltersSheet,
+                      onSubmitted: (_) => _runSearch(),
                       suggestions: _query.isEmpty
                           ? const []
                           : _searchSuggestions
@@ -410,23 +413,37 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                   delay: const Duration(milliseconds: 140),
                   child: SizedBox(
                     height: 48,
-                    child: ListView.separated(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      scrollDirection: Axis.horizontal,
-                      itemCount: _serviceCategories.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 14),
-                      itemBuilder: (context, index) {
-                        final category = _serviceCategories[index];
-                        final isActive = _selectedCategory == category;
-                        return _FilterChip(
-                          label: category,
-                          isActive: isActive,
-                          onTap: () => setState(
-                            () =>
-                                _selectedCategory = isActive ? null : category,
+                    child: Row(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(left: 24),
+                          child: _FilterButton(
+                            activeCount: _activeFilterCount,
+                            onTap: _openFiltersSheet,
                           ),
-                        );
-                      },
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: ListView.separated(
+                            padding: const EdgeInsets.only(right: 24),
+                            scrollDirection: Axis.horizontal,
+                            itemCount: _serviceCategories.length,
+                            separatorBuilder: (_, _) => const SizedBox(width: 14),
+                            itemBuilder: (context, index) {
+                              final category = _serviceCategories[index];
+                              final isActive = _selectedCategory == category;
+                              return _FilterChip(
+                                label: category,
+                                isActive: isActive,
+                                onTap: () => setState(
+                                  () => _selectedCategory =
+                                      isActive ? null : category,
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -530,20 +547,16 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
 class _SearchBar extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
-  final int activeFilterCount;
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onSubmitted;
-  final VoidCallback onFilterTap;
   final List<String> suggestions;
   final ValueChanged<String> onSuggestionTap;
 
   const _SearchBar({
     required this.controller,
     required this.focusNode,
-    required this.activeFilterCount,
     required this.onChanged,
     required this.onSubmitted,
-    required this.onFilterTap,
     required this.suggestions,
     required this.onSuggestionTap,
   });
@@ -598,7 +611,7 @@ class _SearchBar extends StatelessWidget {
                       ),
                       cursorColor: AppColors.glowBlue,
                       decoration: InputDecoration(
-                        hintText: 'Search workshops, brands, services...',
+                        hintText: 'Search workshops by name...',
                         hintStyle: const TextStyle(
                           color: Color(0xFF6B7280),
                           fontSize: 14,
@@ -637,7 +650,7 @@ class _SearchBar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            _FilterButton(activeCount: activeFilterCount, onTap: onFilterTap),
+            _SearchButton(onTap: () => onSubmitted(controller.text)),
           ],
         ),
         if (suggestions.isNotEmpty)
@@ -742,6 +755,38 @@ class _FilterChip extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ── Explicit search trigger ──────────────────────────────────────────────────
+
+class _SearchButton extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _SearchButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return PressScale(
+      onTap: onTap,
+      scaleTo: 0.96,
+      child: Container(
+        width: 56,
+        height: 56,
+        decoration: BoxDecoration(
+          color: AppColors.glowBlue,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.glowBlue.withValues(alpha: 0.28),
+              blurRadius: 16,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: const Icon(Icons.search_rounded, size: 24, color: Colors.white),
       ),
     );
   }
@@ -1136,11 +1181,11 @@ class _WorkshopCard extends StatelessWidget {
                       ],
                     ],
                   ),
-                  if (workshop.address != null)
+                  if (workshop.displayAddress != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
-                        workshop.address!,
+                        workshop.displayAddress!,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(

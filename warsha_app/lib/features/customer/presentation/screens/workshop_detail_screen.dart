@@ -409,8 +409,8 @@ class _QuickActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasPhone = workshop.phone != null;
-    final hasAddress = workshop.address != null;
+    final hasPhone = (workshop.phoneNumbers ?? const []).isNotEmpty;
+    final hasAddress = workshop.displayAddress != null;
     if (!hasPhone && !hasAddress) return const SizedBox.shrink();
 
     return Row(
@@ -420,7 +420,7 @@ class _QuickActions extends StatelessWidget {
             child: _QuickActionButton(
               icon: Icons.call_rounded,
               label: 'Call',
-              onTap: () => _callPhone(workshop.phone!),
+              onTap: () => _callPhone(workshop.phoneNumbers!.first.number),
             ),
           ),
         if (hasPhone && hasAddress) const SizedBox(width: 12),
@@ -447,7 +447,7 @@ class _QuickActions extends StatelessWidget {
             'https://www.google.com/maps/search/?api=1&query=${w.latitude},${w.longitude}',
           )
         : Uri.parse(
-            'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(w.address!)}',
+            'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(w.displayAddress!)}',
           );
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);

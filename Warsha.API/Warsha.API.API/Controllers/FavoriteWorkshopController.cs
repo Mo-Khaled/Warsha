@@ -19,7 +19,9 @@ public class FavoriteWorkshopController : ControllerBase
         Id = f.Id,
         WorkshopId = f.WorkshopId,
         WorkshopName = f.Workshop.Name,
-        Address = f.Workshop.Address,
+        Address = f.Workshop.Street != null && f.Workshop.City != null
+            ? $"{f.Workshop.Street}, {f.Workshop.City}"
+            : f.Workshop.Street ?? f.Workshop.City,
         RatingAverage = f.Workshop.RatingAverage,
         ReviewCount = f.Workshop.ReviewCount,
         IsOpen = f.Workshop.IsOpen,

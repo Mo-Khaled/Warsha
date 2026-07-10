@@ -1,3 +1,6 @@
+import 'dart:io' show Platform;
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -37,10 +40,7 @@ class _WorkingHoursScreenState extends State<WorkingHoursScreen> {
   @override
   void initState() {
     super.initState();
-    _days = List.generate(
-      7,
-      (i) => _DaySchedule(dayOfWeek: i, isClosed: i == 4),
-    );
+    _days = List.generate(7, (i) => _DaySchedule(dayOfWeek: i));
   }
 
   @override
@@ -96,9 +96,31 @@ class _WorkingHoursScreenState extends State<WorkingHoursScreen> {
             title: l10n.workingHours,
             body: Column(
               children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: () => _copyToAllDays(dayNamesList),
+                      icon: const Icon(
+                        Icons.copy_all_rounded,
+                        size: 16,
+                        color: AppColors.glowBlue,
+                      ),
+                      label: Text(
+                        'Copy ${dayNamesList[0]} to all days',
+                        style: const TextStyle(
+                          color: AppColors.glowBlue,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 Expanded(
                   child: ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
                     itemCount: 7,
                     itemBuilder: (context, index) => EntranceFadeSlide(
                       delay: Duration(milliseconds: 60 * index),
@@ -127,6 +149,21 @@ class _WorkingHoursScreenState extends State<WorkingHoursScreen> {
         },
       ),
     );
+  }
+
+  void _copyToAllDays(List<String> dayNamesList) {
+    final reference = _days[0];
+    setState(() {
+      for (var i = 1; i < _days.length; i++) {
+        if (_days[i].isClosed) continue;
+        _days[i] = _DaySchedule(
+          dayOfWeek: _days[i].dayOfWeek,
+          isClosed: false,
+          openTime: reference.openTime,
+          closeTime: reference.closeTime,
+        );
+      }
+    });
   }
 
   void _onSave(BuildContext context, String workshopId) {
@@ -190,6 +227,17 @@ class _DayTile extends StatelessWidget {
                     ),
                   ),
                 ),
+                Text(
+                  schedule.isClosed ? l10n.closed : l10n.openTime,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: schedule.isClosed
+                        ? AppColors.error
+                        : AppColors.success,
+                  ),
+                ),
+                const SizedBox(width: 8),
                 Switch(
                   value: !schedule.isClosed,
                   activeTrackColor: AppColors.glowBlue.withValues(alpha: 0.5),
@@ -202,7 +250,8 @@ class _DayTile extends StatelessWidget {
                 ),
               ],
             ),
-            if (!schedule.isClosed)
+            if (!schedule.isClosed) ...[
+              const SizedBox(height: 4),
               Row(
                 children: [
                   Expanded(
@@ -228,23 +277,21 @@ class _DayTile extends StatelessWidget {
                   ),
                 ],
               ),
-            if (schedule.isClosed)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  l10n.closed,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.error,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
+            ],
           ],
         ),
       ),
     );
   }
+}
+
+String _format12h(String value) {
+  final parts = value.split(':');
+  final hour = int.parse(parts[0]);
+  final minute = int.parse(parts[1]);
+  final suffix = hour >= 12 ? 'PM' : 'AM';
+  final hour12 = hour % 12 == 0 ? 12 : hour % 12;
+  return '$hour12:${minute.toString().padLeft(2, '0')} $suffix';
 }
 
 class _TimePicker extends StatelessWidget {
@@ -258,55 +305,117 @@ class _TimePicker extends StatelessWidget {
     required this.onChanged,
   });
 
+  TimeOfDay get _currentTime {
+    final parts = value.split(':');
+    return TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
+  }
+
+  Future<void> _pickTime(BuildContext context) async {
+    if (Platform.isIOS) {
+      await _pickCupertinoTime(context);
+    } else {
+      await _pickMaterialTime(context);
+    }
+  }
+
+  Future<void> _pickMaterialTime(BuildContext context) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _currentTime,
+      builder: (context, child) => Theme(
+        data: ThemeData.dark().copyWith(
+          colorScheme: const ColorScheme.dark(
+            primary: AppColors.glowBlue,
+            surface: AppColors.darkCard,
+          ),
+        ),
+        child: child!,
+      ),
+    );
+    if (picked != null) _emit(picked.hour, picked.minute);
+  }
+
+  Future<void> _pickCupertinoTime(BuildContext context) async {
+    final initial = _currentTime;
+    var selected = DateTime(2024, 1, 1, initial.hour, initial.minute);
+
+    await showCupertinoModalPopup<void>(
+      context: context,
+      builder: (context) => Container(
+        height: 260,
+        color: AppColors.darkCard,
+        child: Column(
+          children: [
+            SizedBox(
+              height: 216,
+              child: CupertinoTheme(
+                data: const CupertinoThemeData(brightness: Brightness.dark),
+                child: CupertinoDatePicker(
+                  mode: CupertinoDatePickerMode.time,
+                  initialDateTime: selected,
+                  use24hFormat: false,
+                  onDateTimeChanged: (dt) => selected = dt,
+                ),
+              ),
+            ),
+            CupertinoButton(
+              child: const Text('Done'),
+              onPressed: () {
+                _emit(selected.hour, selected.minute);
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _emit(int hour, int minute) {
+    onChanged(
+      '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return PressScale(
       scaleTo: 0.97,
-      onTap: () async {
-        final parts = value.split(':');
-        final initial = TimeOfDay(
-          hour: int.parse(parts[0]),
-          minute: int.parse(parts[1]),
-        );
-        final picked = await showTimePicker(
-          context: context,
-          initialTime: initial,
-          builder: (context, child) => Theme(
-            data: ThemeData.dark().copyWith(
-              colorScheme: const ColorScheme.dark(
-                primary: AppColors.glowBlue,
-                surface: AppColors.darkCard,
-              ),
-            ),
-            child: child!,
-          ),
-        );
-        if (picked != null) {
-          onChanged(
-            '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}',
-          );
-        }
-      },
+      onTap: () => _pickTime(context),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         decoration: BoxDecoration(
           color: AppColors.darkBg,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppColors.darkBorder),
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(
-              Icons.access_time_rounded,
-              size: 14,
-              color: AppColors.textTertiary,
+            Row(
+              children: [
+                const Icon(
+                  Icons.access_time_rounded,
+                  size: 14,
+                  color: AppColors.textTertiary,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: AppColors.textTertiary,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 6),
+            const SizedBox(height: 4),
             Text(
-              '$label: $value',
+              _format12h(value),
               style: const TextStyle(
-                color: AppColors.textMuted,
-                fontSize: 13,
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],

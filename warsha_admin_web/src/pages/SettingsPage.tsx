@@ -9,6 +9,7 @@ import { AdminTopbar }  from '@/components/layout/AdminTopbar';
 import { WarshaLogo }   from '@/components/layout/WarshaLogo';
 import { ToastStack }   from '@/components/ui/ToastStack';
 import { useToast }     from '@/hooks/useToast';
+import { getPlatformConfig, updatePlatformConfig } from '@/api/config';
 import { C }            from '@/components/ui/tokens';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -25,6 +26,7 @@ const DEFAULTS = {
     website:            'https://warsha.app',
     logoUploaded:       true,
     platformActive:     true,
+    maintenanceMessage: '',
     allowRegistrations: true,
     workshopOnboarding: true,
   },
@@ -449,6 +451,19 @@ function GeneralSection({ data, onChange }: { data: SettingsData['general']; onC
         )}
       </FormRow>
 
+      {!data.platformActive && (
+        <FormRow label="Maintenance Message" hint="Shown to users on the maintenance screen.">
+          <textarea
+            value={data.maintenanceMessage}
+            onChange={(e) => s('maintenanceMessage', e.target.value)}
+            rows={3}
+            placeholder="We're performing scheduled maintenance. Please check back soon."
+            className="w-full max-w-md rounded-lg border px-3 py-2 outline-none"
+            style={{ borderColor: C.border, color: C.text, fontSize: 13 }}
+          />
+        </FormRow>
+      )}
+
       <FormRow label="Allow New Registrations" hint="Disable to stop new customer sign-ups.">
         <Toggle value={data.allowRegistrations} onChange={(v) => s('allowRegistrations', v)} />
       </FormRow>
@@ -855,8 +870,21 @@ export function SettingsPage() {
   const [toasts, toast, dismiss]        = useToast();
 
   useEffect(() => {
-    const t = setTimeout(() => setLoading(false), 900);
-    return () => clearTimeout(t);
+    let cancelled = false;
+    (async () => {
+      try {
+        const config = await getPlatformConfig();
+        if (cancelled) return;
+        const patch = { platformActive: config.isPlatformActive, maintenanceMessage: config.maintenanceMessage ?? '' };
+        setSettings((prev) => ({ ...prev, general: { ...prev.general, ...patch } }));
+        setSaved((prev) => ({ ...prev, general: { ...prev.general, ...patch } }));
+      } catch {
+        // Platform config is optional at load time — keep DEFAULTS on failure.
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   const dirtyMap: Record<SectionKey, boolean> = {
@@ -877,15 +905,24 @@ export function SettingsPage() {
     setSettings((prev) => ({ ...prev, [active]: cloneSection(saved[active]) }));
   }, [active, saved]);
 
-  function handleConfirmSave() {
+  async function handleConfirmSave() {
     setConfirmSave(false);
     setSaving(true);
-    window.setTimeout(() => {
+    try {
+      if (active === 'general') {
+        await updatePlatformConfig({
+          isPlatformActive: settings.general.platformActive,
+          maintenanceMessage: settings.general.maintenanceMessage || null,
+        });
+      }
       setSaved((prev) => ({ ...prev, [active]: cloneSection(settings[active]) }));
-      setSaving(false);
       const label = SECTIONS.find((s) => s.key === active)?.label;
       toast('success', `${label} settings saved successfully.`);
-    }, 900);
+    } catch {
+      toast('error', 'Failed to save settings. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   }
 
   function handleDiscard() {
@@ -1017,7 +1054,7 @@ export function SettingsPage() {
       {confirmSave && (
         <ConfirmSaveDialog
           section={activeSec.label}
-          onConfirm={handleConfirmSave}
+          onConfirm={() => void handleConfirmSave()}
           onClose={() => setConfirmSave(false)}
         />
       )}

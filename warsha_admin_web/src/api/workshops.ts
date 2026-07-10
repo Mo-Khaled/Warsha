@@ -1,18 +1,27 @@
 import { apiClient } from './client';
 
+export interface WorkshopPhoneNumber {
+  number: string;
+  type:   string;
+}
+
 export interface AdminWorkshop {
   id:             string;
   ownerId:        string;
   ownerName:      string;
   name:           string;
   description:    string | null;
-  phone:          string | null;
-  address:        string | null;
+  city:           string | null;
+  street:         string | null;
+  postalCode:     string | null;
+  landmark:       string | null;
+  phoneNumbers:   WorkshopPhoneNumber[];
   latitude:       number | null;
   longitude:      number | null;
   ratingAverage:  number;
   reviewCount:    number;
   approvalStatus: string;
+  latestApprovalNotes: string | null;
   isActive:       boolean;
   isOpen:         boolean;
   services:       string[];
@@ -34,7 +43,7 @@ export interface WorkingHour {
 
 // Alias kept for dashboard hook
 export type PendingWorkshop = Pick<AdminWorkshop,
-  'id' | 'name' | 'ownerName' | 'address' | 'description' | 'phone' | 'approvalStatus' | 'createdAt'
+  'id' | 'name' | 'ownerName' | 'city' | 'street' | 'description' | 'phoneNumbers' | 'approvalStatus' | 'createdAt'
 >;
 
 export async function getAdminWorkshops(page = 1, pageSize = 20): Promise<AdminWorkshopsPage> {

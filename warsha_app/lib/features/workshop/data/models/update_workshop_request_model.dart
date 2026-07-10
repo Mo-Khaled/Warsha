@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:warsha_app/features/workshop/data/models/workshop_phone_number_model.dart';
 
 part 'update_workshop_request_model.g.dart';
 
@@ -6,18 +7,24 @@ part 'update_workshop_request_model.g.dart';
 class UpdateWorkshopRequestModel {
   final String? name;
   final String? description;
-  final String? phone;
-  final String? address;
+  final String? city;
+  final String? street;
+  final String? postalCode;
+  final String? landmark;
   final double? latitude;
   final double? longitude;
+  final List<WorkshopPhoneNumberModel>? phoneNumbers;
 
   const UpdateWorkshopRequestModel({
     this.name,
     this.description,
-    this.phone,
-    this.address,
+    this.city,
+    this.street,
+    this.postalCode,
+    this.landmark,
     this.latitude,
     this.longitude,
+    this.phoneNumbers,
   });
 
   factory UpdateWorkshopRequestModel.fromJson(Map<String, dynamic> json) =>

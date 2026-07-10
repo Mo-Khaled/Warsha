@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
+import 'package:warsha_app/core/constants/api_constants.dart';
 import 'package:warsha_app/core/models/lookup_model.dart';
+import 'package:warsha_app/core/network/dio_client.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
@@ -10,8 +12,139 @@ import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
 import 'package:warsha_app/features/workshop/data/models/create_workshop_request_model.dart';
 import 'package:warsha_app/features/workshop/data/models/update_workshop_request_model.dart';
+import 'package:warsha_app/features/workshop/data/models/workshop_phone_number_model.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/my_workshop_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
+import 'package:warsha_app/injection_container.dart';
+
+const _phoneTypes = [
+  ('MOBILE', 'Mobile'),
+  ('LANDLINE', 'Landline'),
+  ('HOTLINE', 'Hotline'),
+];
+
+class _PhoneEntry {
+  final numberController = TextEditingController();
+  String type;
+  String? areaCode;
+
+  _PhoneEntry({this.type = 'MOBILE'});
+
+  void dispose() => numberController.dispose();
+}
+
+class _PhoneEntryRow extends StatelessWidget {
+  final _PhoneEntry entry;
+  final List<String> areaCodes;
+  final VoidCallback? onRemove;
+  final VoidCallback onChanged;
+
+  const _PhoneEntryRow({
+    required this.entry,
+    required this.areaCodes,
+    required this.onRemove,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isLandline = entry.type == 'LANDLINE';
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.darkCard,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: AppColors.textSecondary.withValues(alpha: 0.2),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Wrap(
+                  spacing: 6,
+                  children: _phoneTypes.map((t) {
+                    final selected = entry.type == t.$1;
+                    return ChoiceChip(
+                      label: Text(t.$2, style: const TextStyle(fontSize: 12)),
+                      selected: selected,
+                      onSelected: (_) {
+                        entry.type = t.$1;
+                        onChanged();
+                      },
+                      selectedColor: AppColors.primary.withValues(alpha: 0.22),
+                      labelStyle: TextStyle(
+                        color: selected
+                            ? AppColors.primaryLight
+                            : AppColors.textSecondary,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
+                      backgroundColor: AppColors.darkBg,
+                      visualDensity: VisualDensity.compact,
+                    );
+                  }).toList(),
+                ),
+              ),
+              if (onRemove != null)
+                IconButton(
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    size: 18,
+                    color: AppColors.textMuted,
+                  ),
+                  onPressed: onRemove,
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              if (isLandline) ...[
+                SizedBox(
+                  width: 96,
+                  child: DropdownButtonFormField<String>(
+                    initialValue: entry.areaCode,
+                    isDense: true,
+                    hint: const Text('Code', style: TextStyle(fontSize: 12)),
+                    items: areaCodes
+                        .map(
+                          (code) => DropdownMenuItem(
+                            value: code,
+                            child: Text(code, style: const TextStyle(fontSize: 13)),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (v) {
+                      entry.areaCode = v;
+                      onChanged();
+                    },
+                    decoration: const InputDecoration(isDense: true),
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
+              Expanded(
+                child: AppTextField(
+                  controller: entry.numberController,
+                  label: isLandline ? 'Local number' : 'Number',
+                  keyboardType: TextInputType.phone,
+                  validator: (v) =>
+                      v == null || v.isEmpty ? 'Required' : null,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class EditWorkshopScreen extends StatefulWidget {
   const EditWorkshopScreen({super.key});
@@ -24,35 +157,60 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
-  final _phoneController = TextEditingController();
-  final _addressController = TextEditingController();
+  final _cityController = TextEditingController();
+  final _streetController = TextEditingController();
+  final _postalCodeController = TextEditingController();
+  final _landmarkController = TextEditingController();
 
   final _nameFocus = FocusNode();
   final _descriptionFocus = FocusNode();
-  final _phoneFocus = FocusNode();
-  final _addressFocus = FocusNode();
+  final _cityFocus = FocusNode();
+  final _streetFocus = FocusNode();
 
   bool _initialized = false;
   String? _existingId;
   bool _locationWarning = false;
   final Set<String> _selectedServiceIds = {};
+  final List<_PhoneEntry> _phoneEntries = [_PhoneEntry()];
+  List<String> _landlineAreaCodes = [];
 
   @override
   void initState() {
     super.initState();
     context.read<LookupCubit>().loadAll();
+    _loadLandlineAreaCodes();
+  }
+
+  Future<void> _loadLandlineAreaCodes() async {
+    try {
+      final response = await sl<DioClient>().dio.get(
+            ApiConstants.landlineAreaCodes,
+          );
+      if (!mounted) return;
+      setState(
+        () => _landlineAreaCodes = (response.data as List).cast<String>(),
+      );
+    } catch (_) {
+      // Non-critical: the landline area-code dropdown just stays empty and
+      // the user can still type a full landline number manually.
+    }
   }
 
   @override
   void dispose() {
     _nameController.dispose();
     _descriptionController.dispose();
-    _phoneController.dispose();
-    _addressController.dispose();
+    _cityController.dispose();
+    _streetController.dispose();
+    _postalCodeController.dispose();
+    _landmarkController.dispose();
     _nameFocus.dispose();
     _descriptionFocus.dispose();
-    _phoneFocus.dispose();
-    _addressFocus.dispose();
+    _cityFocus.dispose();
+    _streetFocus.dispose();
+    for (final entry in _phoneEntries) {
+      entry.dispose();
+    }
     super.dispose();
   }
 
@@ -82,8 +240,22 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
             final w = state.workshop;
             _nameController.text = w.name;
             _descriptionController.text = w.description ?? '';
-            _phoneController.text = w.phone ?? '';
-            _addressController.text = w.address ?? '';
+            _cityController.text = w.city ?? '';
+            _streetController.text = w.street ?? '';
+            _postalCodeController.text = w.postalCode ?? '';
+            _landmarkController.text = w.landmark ?? '';
+            final existingPhones = w.phoneNumbers ?? const [];
+            if (existingPhones.isNotEmpty) {
+              _phoneEntries
+                ..clear()
+                ..addAll(
+                  existingPhones.map((p) {
+                    final entry = _PhoneEntry(type: p.type);
+                    entry.numberController.text = p.number;
+                    return entry;
+                  }),
+                );
+            }
             _existingId = w.id;
             _initialized = true;
           }
@@ -149,31 +321,84 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
                       focusNode: _descriptionFocus,
                       textInputAction: TextInputAction.next,
                       onFieldSubmitted: (_) =>
-                          FocusScope.of(context).requestFocus(_phoneFocus),
+                          FocusScope.of(context).requestFocus(_cityFocus),
+                    ),
+                    const SizedBox(height: 24),
+                    const Text(
+                      'Phone Numbers',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    ..._phoneEntries.asMap().entries.map(
+                      (e) => Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _PhoneEntryRow(
+                          entry: e.value,
+                          areaCodes: _landlineAreaCodes,
+                          onRemove: _phoneEntries.length > 1
+                              ? () => setState(() {
+                                  _phoneEntries[e.key].dispose();
+                                  _phoneEntries.removeAt(e.key);
+                                })
+                              : null,
+                          onChanged: () => setState(() {}),
+                        ),
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () =>
+                          setState(() => _phoneEntries.add(_PhoneEntry())),
+                      icon: const Icon(
+                        Icons.add_rounded,
+                        size: 18,
+                        color: AppColors.glowBlue,
+                      ),
+                      label: const Text(
+                        'Add another number',
+                        style: TextStyle(
+                          color: AppColors.glowBlue,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     AppTextField(
-                      controller: _phoneController,
-                      label: l10n.phone,
-                      prefixIcon: const Icon(Icons.phone_outlined),
-                      keyboardType: TextInputType.phone,
-                      focusNode: _phoneFocus,
+                      controller: _cityController,
+                      label: 'City',
+                      prefixIcon: const Icon(Icons.location_city_outlined),
+                      focusNode: _cityFocus,
                       textInputAction: TextInputAction.next,
                       onFieldSubmitted: (_) =>
-                          FocusScope.of(context).requestFocus(_addressFocus),
+                          FocusScope.of(context).requestFocus(_streetFocus),
                       validator: (v) =>
                           v == null || v.isEmpty ? l10n.required : null,
                     ),
                     const SizedBox(height: 16),
                     AppTextField(
-                      controller: _addressController,
-                      label: l10n.address,
+                      controller: _streetController,
+                      label: 'Street',
                       prefixIcon: const Icon(Icons.location_on_outlined),
-                      focusNode: _addressFocus,
-                      textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) => _onSave(),
+                      focusNode: _streetFocus,
+                      textInputAction: TextInputAction.next,
                       validator: (v) =>
                           v == null || v.isEmpty ? l10n.required : null,
+                    ),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      controller: _postalCodeController,
+                      label: 'Postal Code (optional)',
+                      keyboardType: TextInputType.number,
+                    ),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      controller: _landmarkController,
+                      label: 'Near / Landmark (optional)',
+                      prefixIcon: const Icon(Icons.flag_outlined),
+                      onFieldSubmitted: (_) => _onSave(),
                     ),
                     const SizedBox(height: 24),
                     // ── Services selector ────────────────────────────────
@@ -226,13 +451,29 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
           description: _descriptionController.text.trim().isEmpty
               ? null
               : _descriptionController.text.trim(),
-          phone: _phoneController.text.trim(),
-          address: _addressController.text.trim(),
+          city: _cityController.text.trim(),
+          street: _streetController.text.trim(),
+          postalCode: _postalCodeController.text.trim().isEmpty
+              ? null
+              : _postalCodeController.text.trim(),
+          landmark: _landmarkController.text.trim().isEmpty
+              ? null
+              : _landmarkController.text.trim(),
+          phoneNumbers: _buildPhoneNumbers(),
         ),
       );
     } else {
       _createWithLocation(cubit);
     }
+  }
+
+  List<WorkshopPhoneNumberModel> _buildPhoneNumbers() {
+    return _phoneEntries.map((entry) {
+      final number = entry.type == 'LANDLINE' && entry.areaCode != null
+          ? '${entry.areaCode}${entry.numberController.text.trim()}'
+          : entry.numberController.text.trim();
+      return WorkshopPhoneNumberModel(number: number, type: entry.type);
+    }).toList();
   }
 
   Future<void> _createWithLocation(MyWorkshopCubit cubit) async {
@@ -264,11 +505,18 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
         description: _descriptionController.text.trim().isEmpty
             ? null
             : _descriptionController.text.trim(),
-        phone: _phoneController.text.trim(),
-        address: _addressController.text.trim(),
+        city: _cityController.text.trim(),
+        street: _streetController.text.trim(),
+        postalCode: _postalCodeController.text.trim().isEmpty
+            ? null
+            : _postalCodeController.text.trim(),
+        landmark: _landmarkController.text.trim().isEmpty
+            ? null
+            : _landmarkController.text.trim(),
         latitude: lat,
         longitude: lng,
         serviceIds: _selectedServiceIds.toList(),
+        phoneNumbers: _buildPhoneNumbers(),
       ),
     );
   }

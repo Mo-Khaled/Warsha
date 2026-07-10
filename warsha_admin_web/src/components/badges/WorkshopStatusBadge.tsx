@@ -1,10 +1,10 @@
 import { C } from '@/components/ui/tokens';
-
-type WorkshopStatus = 'Approved' | 'Pending' | 'Suspended';
+import type { WorkshopStatus } from '@/lib/workshopStatus';
 
 const STATUS_COLORS: Record<WorkshopStatus, { color: string; bg: string }> = {
   Approved:  { color: C.success,  bg: C.successBg  },
   Pending:   { color: C.warning,  bg: C.warningBg  },
+  Rejected:  { color: C.error,    bg: C.errorBg    },
   Suspended: { color: C.error,    bg: C.errorBg    },
 };
 

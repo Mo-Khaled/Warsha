@@ -27,29 +27,25 @@ class ReviewsReplyScreen extends StatefulWidget {
 }
 
 class _ReviewsReplyScreenState extends State<ReviewsReplyScreen> {
-  @override
-  void initState() {
-    super.initState();
-    // Load reviews once on mount — not in build() to avoid side-effect on rebuild.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final workshopState = context.read<MyWorkshopCubit>().state;
-      final workshopId =
-          workshopState is MyWorkshopLoaded ? workshopState.workshop.id : null;
-      if (workshopId != null) {
-        context.read<ReviewCubit>().loadWorkshopReviews(workshopId);
-      }
-    });
-  }
+  bool _reviewsRequested = false;
 
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
 
     final workshopId = () {
-      final s = context.read<MyWorkshopCubit>().state;
+      final s = context.watch<MyWorkshopCubit>().state;
       return s is MyWorkshopLoaded ? s.workshop.id : '';
     }();
+
+    // MyWorkshopCubit loads asynchronously; request reviews the first time
+    // its workshop becomes available rather than once at mount.
+    if (workshopId.isNotEmpty && !_reviewsRequested) {
+      _reviewsRequested = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.read<ReviewCubit>().loadWorkshopReviews(workshopId);
+      });
+    }
 
     return DarkScaffold(
       title: l10n.reviews,
@@ -61,7 +57,9 @@ class _ReviewsReplyScreenState extends State<ReviewsReplyScreen> {
         },
         child: BlocBuilder<ReviewCubit, ReviewState>(
           builder: (context, state) {
-          if (state is ReviewLoading || state is ReviewInitial) {
+          if (workshopId.isEmpty ||
+              state is ReviewLoading ||
+              state is ReviewInitial) {
             return ListView.separated(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
               itemCount: 4,

@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
+import 'package:warsha_app/core/constants/api_constants.dart';
 import 'package:warsha_app/core/constants/app_constants.dart';
+import 'package:warsha_app/core/network/dio_client.dart';
 import 'package:warsha_app/core/realtime/lookup_realtime_sync_service.dart';
 import 'package:warsha_app/core/router/app_router.dart';
 import 'package:warsha_app/core/theme/app_theme.dart';
+import 'package:warsha_app/core/widgets/maintenance_screen.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,6 +29,9 @@ class _WarshaAppState extends State<WarshaApp> {
   late final AppRouter _appRouter;
   Locale _locale = const Locale('ar');
 
+  bool _isPlatformActive = true;
+  String? _maintenanceMessage;
+
   @override
   void initState() {
     super.initState();
@@ -36,6 +42,22 @@ class _WarshaAppState extends State<WarshaApp> {
     _loadLocale();
     _authBloc.add(AuthCheckRequested());
     unawaited(_lookupRealtimeSyncService.start());
+    unawaited(_checkPlatformStatus());
+  }
+
+  Future<void> _checkPlatformStatus() async {
+    try {
+      final response = await sl<DioClient>().dio.get(ApiConstants.config);
+      final data = response.data as Map<String, dynamic>;
+      if (!mounted) return;
+      setState(() {
+        _isPlatformActive = data['isPlatformActive'] as bool? ?? true;
+        _maintenanceMessage = data['maintenanceMessage'] as String?;
+      });
+    } catch (_) {
+      // Fail open: if the config check itself can't be reached, don't lock
+      // users out of the app over a transient network issue.
+    }
   }
 
   @override
@@ -80,7 +102,12 @@ class _WarshaAppState extends State<WarshaApp> {
                   maxScaleFactor: 1.3,
                 ),
               ),
-              child: child!,
+              child: _isPlatformActive
+                  ? child!
+                  : MaintenanceScreen(
+                      message: _maintenanceMessage,
+                      onRetry: () => unawaited(_checkPlatformStatus()),
+                    ),
             );
           },
         ),
