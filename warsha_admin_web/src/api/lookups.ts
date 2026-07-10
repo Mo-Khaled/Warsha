@@ -44,6 +44,11 @@ export async function deleteModel(id: string): Promise<void> {
   await apiClient.delete(`/Admin/models/${id}`);
 }
 
+export async function getModelsCount(): Promise<number> {
+  const res = await apiClient.get<{ count: number }>('/Admin/models/count');
+  return res.data.count;
+}
+
 // ── Colors ────────────────────────────────────────────────────────────────────
 
 export async function getAdminColors(): Promise<LookupItem[]> {

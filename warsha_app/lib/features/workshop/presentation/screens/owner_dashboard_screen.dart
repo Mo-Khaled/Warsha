@@ -260,43 +260,102 @@ class _StatusBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, color, message) = switch (status) {
+    final (icon, color, message, showContactUs) = switch (status) {
       'REJECTED' => (
           Icons.cancel_outlined,
           AppColors.error,
           notes ?? 'Your workshop registration was rejected by an admin.',
+          true,
         ),
       'SUSPENDED' => (
           Icons.block_rounded,
           AppColors.error,
           notes ?? 'Your workshop has been suspended by an admin.',
+          true,
         ),
       _ => (
           Icons.warning_amber_rounded,
           AppColors.pendingAmber,
           pendingMessage,
+          false,
         ),
     };
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 18, color: color),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              message,
-              style: TextStyle(fontSize: 13, color: color),
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.1),
+            border: Border.all(color: color.withValues(alpha: 0.4)),
+            borderRadius: BorderRadius.circular(16),
           ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, size: 18, color: color),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  message,
+                  style: TextStyle(fontSize: 13, color: color),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (showContactUs) ...[
+          const SizedBox(height: 10),
+          _ContactUsGlowButton(onTap: () => context.push('/support/contact')),
         ],
+      ],
+    );
+  }
+}
+
+class _ContactUsGlowButton extends StatelessWidget {
+  final VoidCallback onTap;
+  const _ContactUsGlowButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: AppColors.glowBlue.withValues(alpha: 0.12),
+            border: Border.all(color: AppColors.glowBlue.withValues(alpha: 0.5)),
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.glowBlue.withValues(alpha: 0.35),
+                blurRadius: 16,
+                spreadRadius: 1,
+              ),
+            ],
+          ),
+          child: const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.support_agent_rounded, size: 18, color: AppColors.glowBlue),
+              SizedBox(width: 8),
+              Text(
+                'Contact Us',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.glowBlue,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

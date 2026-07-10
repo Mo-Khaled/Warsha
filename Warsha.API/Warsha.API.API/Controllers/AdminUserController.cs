@@ -132,11 +132,27 @@ public class AdminUserController : ControllerBase
         return NoContent();
     }
 
+    [HttpGet("notifications/audience-counts")]
+    public async Task<ActionResult<AudienceCountsDto>> GetAudienceCounts()
+    {
+        var counts = await _context.Users
+            .Where(u => u.IsActive)
+            .GroupBy(u => 1)
+            .Select(g => new AudienceCountsDto
+            {
+                All = g.Count(),
+                Customers = g.Count(u => u.Role.Name == "CUSTOMER"),
+                Owners = g.Count(u => u.Role.Name == "WORKSHOP_OWNER")
+            })
+            .FirstOrDefaultAsync();
+
+        return Ok(counts ?? new AudienceCountsDto());
+    }
+
     [HttpPost("notifications/broadcast")]
     public async Task<IActionResult> BroadcastNotification([FromBody] BroadcastRequest request)
     {
-        var userIds = await _context.Users
-            .Where(u => u.IsActive)
+        var userIds = await AudienceQuery(request.Audience)
             .Select(u => u.Id)
             .ToListAsync();
 
@@ -152,6 +168,18 @@ public class AdminUserController : ControllerBase
         }
 
         await _context.SaveChangesAsync();
-        return NoContent();
+        return Ok(new { recipientCount = userIds.Count });
+    }
+
+    private IQueryable<User> AudienceQuery(string audience)
+    {
+        var activeUsers = _context.Users.Where(u => u.IsActive);
+        return audience.ToUpperInvariant() switch
+        {
+            "ALL" => activeUsers,
+            "CUSTOMERS" => activeUsers.Where(u => u.Role.Name == "CUSTOMER"),
+            "OWNERS" => activeUsers.Where(u => u.Role.Name == "WORKSHOP_OWNER"),
+            _ => throw new InvalidOperationException($"Unknown audience '{audience}'.")
+        };
     }
 }

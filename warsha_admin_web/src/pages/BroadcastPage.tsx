@@ -1,5 +1,7 @@
 import { useState, useRef } from 'react';
 import { sendBroadcast } from '@/api/broadcast';
+import type { Audience } from '@/api/broadcast';
+import { useAudienceCounts } from '@/hooks/useBroadcast';
 import {
   Bell, Users, User, Store, Info, AlertTriangle, Sparkles,
   Link2, CalendarClock, Zap, Send, Save, CheckCircle2, XCircle,
@@ -12,7 +14,6 @@ import { C }           from '@/components/ui/tokens';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type Audience      = 'all' | 'customers' | 'owners';
 type NotifType     = 'informational' | 'warning' | 'promotional';
 type SendMode      = 'immediate' | 'scheduled';
 type HistoryStatus = 'sent' | 'draft' | 'scheduled' | 'failed';
@@ -43,8 +44,6 @@ interface BroadcastForm {
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
-
-const AUDIENCE_COUNTS: Record<Audience, number> = { all: 1284, customers: 1036, owners: 248 };
 
 const AUDIENCE_OPTS: { key: Audience; label: string; icon: LucideIcon }[] = [
   { key: 'all',       label: 'All Users',       icon: Users },
@@ -205,9 +204,10 @@ function HistoryRow({ item, onView, onDelete, onRetry }: {
 
 // ─── Send modal (4 states) ────────────────────────────────────────────────────
 
-function SendModal({ state, form, onConfirm, onClose, onRetry }: {
+function SendModal({ state, form, count, onConfirm, onClose, onRetry }: {
   state:     ModalState;
   form:      BroadcastForm;
+  count:     number;
   onConfirm: () => void;
   onClose:   () => void;
   onRetry:   () => void;
@@ -215,7 +215,6 @@ function SendModal({ state, form, onConfirm, onClose, onRetry }: {
   if (!state) return null;
 
   const tc           = TYPE_OPTS.find((t) => t.key === form.type)!;
-  const count        = AUDIENCE_COUNTS[form.audience];
   const audienceLabel = AUDIENCE_OPTS.find((a) => a.key === form.audience)!.label;
 
   return (
@@ -442,6 +441,7 @@ function ViewHistoryModal({ item, onClose }: { item: HistoryItem; onClose: () =>
 // ─── Main page ────────────────────────────────────────────────────────────────
 
 export function BroadcastPage() {
+  const { data: audienceCounts, isLoading: countsLoading } = useAudienceCounts();
   const [form, setFormState]      = useState<BroadcastForm>(EMPTY_FORM);
   const [history, setHistory]     = useState<HistoryItem[]>(SEED_HISTORY);
   const [modal, setModal]         = useState<ModalState>(null);
@@ -475,6 +475,7 @@ export function BroadcastPage() {
     (form.mode === 'immediate' || (form.scheduledDate !== '' && form.scheduledTime !== ''));
 
   const visibleHistory = showHistory ? history : history.slice(0, 5);
+  const audienceCount  = audienceCounts?.[form.audience] ?? 0;
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
@@ -491,7 +492,9 @@ export function BroadcastPage() {
   async function handleConfirm() {
     setModal('sending');
     try {
-      await sendBroadcast({ type: form.type, title: form.title, message: form.message });
+      const result = await sendBroadcast({
+        type: form.type, title: form.title, message: form.message, audience: form.audience,
+      });
       const newItem: HistoryItem = {
         id:           `h${Date.now()}`,
         type:         form.type,
@@ -499,7 +502,7 @@ export function BroadcastPage() {
         title:        form.title,
         message:      form.message,
         status:       'sent',
-        recipients:   AUDIENCE_COUNTS[form.audience],
+        recipients:   result.recipientCount,
         sentAt:       new Date().toISOString(),
       };
       setHistory((p) => [newItem, ...p]);
@@ -583,7 +586,13 @@ export function BroadcastPage() {
                 >
                   <Users size={15} color={C.accent} strokeWidth={2} />
                   <span style={{ color: '#1E40AF', fontSize: 13 }}>
-                    <strong>{AUDIENCE_COUNTS[form.audience].toLocaleString()}</strong> users will receive this notification
+                    {countsLoading ? (
+                      'Loading recipient count…'
+                    ) : (
+                      <>
+                        <strong>{audienceCount.toLocaleString()}</strong> users will receive this notification
+                      </>
+                    )}
                   </span>
                 </div>
               </div>
@@ -833,6 +842,7 @@ export function BroadcastPage() {
         <SendModal
           state={modal}
           form={form}
+          count={audienceCount}
           onConfirm={handleConfirm}
           onClose={handleClose}
           onRetry={() => setModal('confirm')}

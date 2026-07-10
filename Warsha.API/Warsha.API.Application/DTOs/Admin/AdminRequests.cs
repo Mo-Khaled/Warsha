@@ -36,4 +36,8 @@ public class BroadcastRequest
 
     [Required, StringLength(2000, MinimumLength = 1)]
     public string Message { get; set; } = string.Empty;
+
+    /// One of "all", "customers", "owners". Defaults to "all".
+    [StringLength(20)]
+    public string Audience { get; set; } = "all";
 }

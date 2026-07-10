@@ -1,12 +1,18 @@
 import { useState } from 'react';
-import { Car, Palette, Fuel, Settings2, Wrench, LayoutGrid, ArrowRight, Bell } from 'lucide-react';
+import { Car, Palette, Settings2, Wrench, LayoutGrid, ArrowRight, Bell } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { AdminTopbar } from '@/components/layout/AdminTopbar';
 import { AdminCard } from '@/components/ui/AdminCard';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { C } from '@/components/ui/tokens';
+import {
+  useAdminBrands, useModelsCount, useAdminColors,
+  useAdminTransmissionTypes, useAdminReminderTypes,
+} from '@/hooks/useLookups';
+import { useServices } from '@/hooks/useServices';
 
 // ─── Lookup card config ───────────────────────────────────────────────────────
 
@@ -14,7 +20,8 @@ interface LookupCard {
   id:          string;
   name:        string;
   description: string;
-  count:       number;
+  count:       number | undefined;
+  isError:     boolean;
   unit:        string;
   icon:        LucideIcon;
   tint:        string;
@@ -22,49 +29,51 @@ interface LookupCard {
   path:        string;
 }
 
-const LOOKUPS: LookupCard[] = [
-  {
-    id: 'brands', name: 'Brands', unit: 'brands', count: 24, path: '/admin/lookups/brands',
-    description: 'Vehicle manufacturers available for selection when registering a car.',
-    icon: Car,      tint: C.accent,   bg: C.accentBg,
-  },
-  {
-    id: 'models', name: 'Models', unit: 'models', count: 186, path: '/admin/lookups/brands',
-    description: 'Models grouped under each brand, filtered dynamically on selection.',
-    icon: Car,      tint: '#7C3AED',  bg: '#F5F3FF',
-  },
-  {
-    id: 'colors', name: 'Vehicle Colors', unit: 'colors', count: 12, path: '/admin/lookups/colors',
-    description: 'Color options shown with a swatch when customers register a vehicle.',
-    icon: Palette,  tint: '#EC4899',  bg: '#FDF2F8',
-  },
-  {
-    id: 'fuel', name: 'Fuel Types', unit: 'types', count: 6, path: '/admin/lookups/fuel',
-    description: 'Fuel categories: Petrol, Diesel, Electric, and Hybrid.',
-    icon: Fuel,     tint: C.warning,  bg: C.warningBg,
-  },
-  {
-    id: 'transmission', name: 'Transmission Types', unit: 'types', count: 3, path: '/admin/lookups/transmission',
-    description: 'Drivetrain options including Automatic and Manual transmissions.',
-    icon: Settings2, tint: C.success, bg: C.successBg,
-  },
-  {
-    id: 'reminders', name: 'Reminder Types', unit: 'types', count: 0, path: '/admin/lookups/reminders',
-    description: 'Service reminder categories shown to customers, e.g. Oil Change Due.',
-    icon: Bell,     tint: '#F59E0B',  bg: '#FFFBEB',
-  },
-  {
-    id: 'services', name: 'Services', unit: 'services', count: 32, path: '/admin/services',
-    description: 'Individual workshop services grouped by service category.',
-    icon: Wrench,   tint: '#0EA5E9',  bg: '#F0F9FF',
-  },
-];
-
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function LookupsPage() {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
+
+  const brands       = useAdminBrands();
+  const modelsCount  = useModelsCount();
+  const colors       = useAdminColors();
+  const transmission = useAdminTransmissionTypes();
+  const reminders    = useAdminReminderTypes();
+  const services     = useServices();
+
+  const LOOKUPS: LookupCard[] = [
+    {
+      id: 'brands', name: 'Brands', unit: 'brands', count: brands.data?.length, isError: brands.isError, path: '/admin/lookups/brands',
+      description: 'Vehicle manufacturers available for selection when registering a car.',
+      icon: Car,      tint: C.accent,   bg: C.accentBg,
+    },
+    {
+      id: 'models', name: 'Models', unit: 'models', count: modelsCount.data, isError: modelsCount.isError, path: '/admin/lookups/brands',
+      description: 'Models grouped under each brand, filtered dynamically on selection.',
+      icon: Car,      tint: '#7C3AED',  bg: '#F5F3FF',
+    },
+    {
+      id: 'colors', name: 'Vehicle Colors', unit: 'colors', count: colors.data?.length, isError: colors.isError, path: '/admin/lookups/colors',
+      description: 'Color options shown with a swatch when customers register a vehicle.',
+      icon: Palette,  tint: '#EC4899',  bg: '#FDF2F8',
+    },
+    {
+      id: 'transmission', name: 'Transmission Types', unit: 'types', count: transmission.data?.length, isError: transmission.isError, path: '/admin/lookups/transmission',
+      description: 'Drivetrain options including Automatic and Manual transmissions.',
+      icon: Settings2, tint: C.success, bg: C.successBg,
+    },
+    {
+      id: 'reminders', name: 'Reminder Types', unit: 'types', count: reminders.data?.length, isError: reminders.isError, path: '/admin/lookups/reminders',
+      description: 'Service reminder categories shown to customers, e.g. Oil Change Due.',
+      icon: Bell,     tint: '#F59E0B',  bg: '#FFFBEB',
+    },
+    {
+      id: 'services', name: 'Services', unit: 'services', count: services.data?.length, isError: services.isError, path: '/admin/services',
+      description: 'Individual workshop services grouped by service category.',
+      icon: Wrench,   tint: '#0EA5E9',  bg: '#F0F9FF',
+    },
+  ];
 
   const filtered = LOOKUPS.filter(
     (l) =>
@@ -79,7 +88,7 @@ export function LookupsPage() {
 
       <div className="flex-1 overflow-y-auto p-8">
         <p style={{ color: C.textSecond, fontSize: 14 }}>
-          Manage system reference data used throughout Warsha — brands, colors, fuel types, and more.
+          Manage system reference data used throughout Warsha — brands, colors, transmission types, and more.
         </p>
 
         {/* Search */}
@@ -131,10 +140,21 @@ export function LookupsPage() {
                         <Icon size={21} color={l.tint} strokeWidth={2} />
                       </span>
                       <span
-                        className="rounded-full px-2.5 py-1"
-                        style={{ backgroundColor: C.borderLight, color: C.textSecond, fontSize: 12, fontWeight: 600 }}
+                        className="flex items-center rounded-full px-2.5 py-1"
+                        style={{
+                          backgroundColor: l.isError ? C.errorBg : C.borderLight,
+                          color: l.isError ? C.error : C.textSecond,
+                          fontSize: 12,
+                          fontWeight: 600,
+                        }}
                       >
-                        {l.count.toLocaleString()} {l.unit}
+                        {l.isError ? (
+                          '— unavailable'
+                        ) : l.count === undefined ? (
+                          <Skeleton w={40} h={12} />
+                        ) : (
+                          `${l.count.toLocaleString()} ${l.unit}`
+                        )}
                       </span>
                     </div>
 

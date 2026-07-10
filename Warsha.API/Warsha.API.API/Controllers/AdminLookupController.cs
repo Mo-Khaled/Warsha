@@ -102,6 +102,12 @@ public class AdminLookupController : ControllerBase
 
     // Models
 
+    [HttpGet("models/count")]
+    public async Task<IActionResult> CountModels()
+    {
+        return Ok(new { count = await _context.VehicleModels.CountAsync() });
+    }
+
     [HttpGet("brands/{brandId}/models")]
     public async Task<IActionResult> ListModels(Guid brandId)
     {

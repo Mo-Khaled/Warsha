@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   getAdminBrands, createBrand, updateBrand, deleteBrand,
-  getAdminModels, createModel, updateModel, deleteModel,
+  getAdminModels, createModel, updateModel, deleteModel, getModelsCount,
   getAdminColors, createColor, updateColor, deleteColor,
   getAdminTransmissionTypes, createTransmissionType, updateTransmissionType, deleteTransmissionType,
   getAdminReminderTypes, createReminderType, updateReminderType, deleteReminderType,
@@ -20,6 +20,9 @@ export function useAdminBrands() {
 }
 export function useAdminModels(brandId: string) {
   return useQuery({ queryKey: ['admin-models', brandId], queryFn: () => getAdminModels(brandId), enabled: !!brandId });
+}
+export function useModelsCount() {
+  return useQuery({ queryKey: ['admin-models-count'], queryFn: getModelsCount });
 }
 export function useCreateBrand() {
   const qc = useQueryClient();
@@ -40,7 +43,10 @@ export function useCreateModel() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ brandId, name }: { brandId: string; name: string }) => createModel(brandId, name),
-    onSuccess: (_data, { brandId }) => void qc.invalidateQueries({ queryKey: ['admin-models', brandId] }),
+    onSuccess: (_data, { brandId }) => {
+      void qc.invalidateQueries({ queryKey: ['admin-models', brandId] });
+      void qc.invalidateQueries({ queryKey: ['admin-models-count'] });
+    },
   });
 }
 export function useUpdateModel() {
@@ -54,7 +60,10 @@ export function useDeleteModel() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id }: { id: string; brandId: string }) => deleteModel(id),
-    onSuccess: (_data, { brandId }) => void qc.invalidateQueries({ queryKey: ['admin-models', brandId] }),
+    onSuccess: (_data, { brandId }) => {
+      void qc.invalidateQueries({ queryKey: ['admin-models', brandId] });
+      void qc.invalidateQueries({ queryKey: ['admin-models-count'] });
+    },
   });
 }
 
