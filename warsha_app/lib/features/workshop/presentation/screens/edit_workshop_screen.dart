@@ -436,12 +436,10 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
                     // ── Services selector ────────────────────────────────
                     _ServicesSelector(
                       selectedIds: _selectedServiceIds,
-                      onToggle: (id) => setState(() {
-                        if (_selectedServiceIds.contains(id)) {
-                          _selectedServiceIds.remove(id);
-                        } else {
-                          _selectedServiceIds.add(id);
-                        }
+                      onChanged: (updated) => setState(() {
+                        _selectedServiceIds
+                          ..clear()
+                          ..addAll(updated);
                       }),
                     ),
                     const SizedBox(height: 32),
@@ -746,54 +744,38 @@ class _PhotoActionButton extends StatelessWidget {
   }
 }
 
-// ── Services picker: search + grouped-by-category chips ────────────────────
+// ── Services picker: broad category chips (each expands to every service ──
+// under it) rather than making the owner pick from ~27 granular services one
+// by one — that level of detail was causing owners to abandon registration.
 
-class _ServicesSelector extends StatefulWidget {
+class _ServicesSelector extends StatelessWidget {
   const _ServicesSelector({
     required this.selectedIds,
-    required this.onToggle,
+    required this.onChanged,
   });
 
   final Set<String> selectedIds;
-  final void Function(String id) onToggle;
-
-  @override
-  State<_ServicesSelector> createState() => _ServicesSelectorState();
-}
-
-class _ServicesSelectorState extends State<_ServicesSelector> {
-  final _searchController = TextEditingController();
-  String _query = '';
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  Map<String, List<ServiceModel>> _groupByCategory(List<ServiceModel> services) {
-    final l10n = S.of(context)!;
-    final grouped = <String, List<ServiceModel>>{};
-    for (final svc in services) {
-      final category = svc.categoryName ?? l10n.otherServiceCategory;
-      grouped.putIfAbsent(category, () => []).add(svc);
-    }
-    return grouped;
-  }
+  final void Function(Set<String> updatedIds) onChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
     return BlocBuilder<LookupCubit, LookupState>(
-      buildWhen: (prev, curr) => prev.services != curr.services || prev.isLoading != curr.isLoading,
+      buildWhen: (prev, curr) =>
+          prev.services != curr.services ||
+          prev.serviceCategories != curr.serviceCategories ||
+          prev.isLoading != curr.isLoading,
       builder: (context, state) {
-        final query = _query.trim().toLowerCase();
-        final filtered = query.isEmpty
-            ? state.services
-            : state.services
-                .where((svc) => svc.name.toLowerCase().contains(query))
-                .toList();
-        final grouped = _groupByCategory(filtered);
+        final servicesByCategory = <String, List<ServiceModel>>{};
+        for (final svc in state.services) {
+          if (svc.categoryId == null) continue;
+          servicesByCategory.putIfAbsent(svc.categoryId!, () => []).add(svc);
+        }
+
+        final selectedCategoryCount = state.serviceCategories.where((cat) {
+          final ids = servicesByCategory[cat.id] ?? const [];
+          return ids.isNotEmpty && ids.every((s) => selectedIds.contains(s.id));
+        }).length;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -809,7 +791,7 @@ class _ServicesSelectorState extends State<_ServicesSelector> {
                   ),
                 ),
                 const Spacer(),
-                if (widget.selectedIds.isNotEmpty) ...[
+                if (selectedCategoryCount > 0) ...[
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
@@ -817,7 +799,7 @@ class _ServicesSelectorState extends State<_ServicesSelector> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      l10n.servicesSelectedCount(widget.selectedIds.length),
+                      l10n.servicesSelectedCount(selectedCategoryCount),
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -827,11 +809,7 @@ class _ServicesSelectorState extends State<_ServicesSelector> {
                   ),
                   const SizedBox(width: 8),
                   GestureDetector(
-                    onTap: () {
-                      for (final id in widget.selectedIds.toList()) {
-                        widget.onToggle(id);
-                      }
-                    },
+                    onTap: () => onChanged(const {}),
                     child: Text(
                       l10n.clearSelection,
                       style: const TextStyle(
@@ -844,55 +822,12 @@ class _ServicesSelectorState extends State<_ServicesSelector> {
                 ],
               ],
             ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _searchController,
-              onChanged: (v) => setState(() => _query = v),
-              style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
-              decoration: InputDecoration(
-                isDense: true,
-                hintText: l10n.searchServices,
-                hintStyle: const TextStyle(fontSize: 14, color: AppColors.textMuted),
-                prefixIcon: const Icon(
-                  Icons.search,
-                  size: 20,
-                  color: AppColors.textMuted,
-                ),
-                suffixIcon: _query.isEmpty
-                    ? null
-                    : IconButton(
-                        icon: const Icon(
-                          Icons.close,
-                          size: 18,
-                          color: AppColors.textMuted,
-                        ),
-                        onPressed: () => setState(() {
-                          _searchController.clear();
-                          _query = '';
-                        }),
-                      ),
-                filled: true,
-                fillColor: AppColors.darkCard,
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                    color: AppColors.textSecondary.withValues(alpha: 0.2),
-                  ),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                    color: AppColors.textSecondary.withValues(alpha: 0.2),
-                  ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-                ),
-              ),
+            const SizedBox(height: 4),
+            const Text(
+              'Pick the broad categories you work with — no need to list every service.',
+              style: TextStyle(fontSize: 12, color: AppColors.textMuted),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             if (state.isLoading)
               const Center(
                 child: Padding(
@@ -904,100 +839,56 @@ class _ServicesSelectorState extends State<_ServicesSelector> {
                   ),
                 ),
               )
-            else if (grouped.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Center(
-                  child: Column(
-                    children: [
-                      const Icon(
-                        Icons.search_off,
-                        size: 32,
-                        color: AppColors.textMuted,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        l10n.noServicesFound,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        l10n.tryDifferentSearchTerm,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              )
             else
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: grouped.entries.map((entry) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          entry.key.toUpperCase(),
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.6,
-                            color: AppColors.textMuted,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: entry.value.map((svc) {
-                            final selected = widget.selectedIds.contains(svc.id);
-                            return FilterChip(
-                              label: Text(svc.name),
-                              selected: selected,
-                              onSelected: (_) => widget.onToggle(svc.id),
-                              showCheckmark: false,
-                              avatar: selected
-                                  ? const Icon(
-                                      Icons.check_circle,
-                                      size: 16,
-                                      color: AppColors.primaryLight,
-                                    )
-                                  : null,
-                              selectedColor: AppColors.primary.withValues(alpha: 0.18),
-                              labelStyle: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                                color: selected ? AppColors.primaryLight : AppColors.textSecondary,
-                              ),
-                              side: BorderSide(
-                                color: selected
-                                    ? AppColors.primary
-                                    : AppColors.textSecondary.withValues(alpha: 0.25),
-                                width: selected ? 1.2 : 1,
-                              ),
-                              backgroundColor: AppColors.darkCard,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              materialTapTargetSize: MaterialTapTargetSize.padded,
-                              visualDensity: VisualDensity.standard,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ],
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: state.serviceCategories.map((cat) {
+                  final categoryServiceIds = (servicesByCategory[cat.id] ?? const [])
+                      .map((s) => s.id)
+                      .toSet();
+                  final selected = categoryServiceIds.isNotEmpty &&
+                      categoryServiceIds.every(selectedIds.contains);
+
+                  return FilterChip(
+                    label: Text(cat.name),
+                    selected: selected,
+                    onSelected: (_) {
+                      final updated = Set<String>.from(selectedIds);
+                      selected
+                          ? updated.removeAll(categoryServiceIds)
+                          : updated.addAll(categoryServiceIds);
+                      onChanged(updated);
+                    },
+                    showCheckmark: false,
+                    avatar: selected
+                        ? const Icon(
+                            Icons.check_circle,
+                            size: 16,
+                            color: AppColors.primaryLight,
+                          )
+                        : null,
+                    selectedColor: AppColors.primary.withValues(alpha: 0.18),
+                    labelStyle: TextStyle(
+                      fontSize: 13,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                      color: selected ? AppColors.primaryLight : AppColors.textSecondary,
+                    ),
+                    side: BorderSide(
+                      color: selected
+                          ? AppColors.primary
+                          : AppColors.textSecondary.withValues(alpha: 0.25),
+                      width: selected ? 1.2 : 1,
+                    ),
+                    backgroundColor: AppColors.darkCard,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                    visualDensity: VisualDensity.standard,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
                     ),
                   );
                 }).toList(),
