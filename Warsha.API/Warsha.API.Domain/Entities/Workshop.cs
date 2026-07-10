@@ -12,6 +12,7 @@ public class Workshop : BaseEntity
     public string? Street { get; set; }
     public string? PostalCode { get; set; }
     public string? Landmark { get; set; }
+    public string? MapsUrl { get; set; }
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
     public double RatingAverage { get; set; }
@@ -19,6 +20,7 @@ public class Workshop : BaseEntity
     public ApprovalStatus ApprovalStatus { get; set; } = ApprovalStatus.PENDING;
     public bool IsActive { get; set; } = true;
     public bool IsOpen { get; set; } = true;
+    public bool IsAdminFeatured { get; set; }
 
     public User Owner { get; set; } = null!;
     public ICollection<WorkshopPhoto> Photos { get; set; } = new List<WorkshopPhoto>();

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dartz/dartz.dart';
 import 'package:warsha_app/core/error/failures.dart';
 import 'package:warsha_app/core/repositories/base_repository.dart';
@@ -54,4 +56,12 @@ class WorkshopRepository with BaseRepository {
 
   Future<Either<Failure, void>> removeFavorite(String workshopId) =>
       call(() => _remoteDataSource.removeFavorite(workshopId));
+
+  Future<Either<Failure, WorkshopModel>> uploadPhoto(
+          String id, File imageFile) =>
+      call(() => _remoteDataSource.uploadPhoto(id, imageFile));
+
+  Future<Either<Failure, WorkshopModel>> deletePhoto(
+          String id, String photoId) =>
+      call(() => _remoteDataSource.deletePhoto(id, photoId));
 }

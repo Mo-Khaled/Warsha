@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:warsha_app/core/error/failures.dart';
@@ -62,20 +64,43 @@ class MyWorkshopCubit extends Cubit<MyWorkshopState> {
     );
   }
 
-  Future<void> createWorkshop(CreateWorkshopRequestModel request) async {
+  Future<void> createWorkshop(
+      CreateWorkshopRequestModel request, {File? imageFile}) async {
     emit(MyWorkshopLoading());
     final result = await _workshopRepository.createWorkshop(request);
     await result.fold(
       (failure) async => emit(MyWorkshopError(failure.message)),
-      (workshop) async => await loadMyWorkshop(),
+      (workshop) async => await _uploadPhotoThenReload(workshop.id, imageFile),
     );
   }
 
   Future<void> updateWorkshop(
-      String id, UpdateWorkshopRequestModel request) async {
+      String id, UpdateWorkshopRequestModel request, {File? imageFile}) async {
     emit(MyWorkshopLoading());
     final result = await _workshopRepository.updateWorkshop(id, request);
     await result.fold(
+      (failure) async => emit(MyWorkshopError(failure.message)),
+      (_) async => await _uploadPhotoThenReload(id, imageFile),
+    );
+  }
+
+  Future<void> deletePhoto(String workshopId, String photoId) async {
+    final result =
+        await _workshopRepository.deletePhoto(workshopId, photoId);
+    await result.fold(
+      (failure) async => emit(MyWorkshopError(failure.message)),
+      (_) async => await loadMyWorkshop(),
+    );
+  }
+
+  Future<void> _uploadPhotoThenReload(String workshopId, File? imageFile) async {
+    if (imageFile == null) {
+      await loadMyWorkshop();
+      return;
+    }
+    final uploadResult =
+        await _workshopRepository.uploadPhoto(workshopId, imageFile);
+    await uploadResult.fold(
       (failure) async => emit(MyWorkshopError(failure.message)),
       (_) async => await loadMyWorkshop(),
     );

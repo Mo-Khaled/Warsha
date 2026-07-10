@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
 import 'package:warsha_app/core/constants/api_constants.dart';
 import 'package:warsha_app/core/network/dio_client.dart';
 import 'package:warsha_app/features/workshop/data/models/create_workshop_request_model.dart';
@@ -19,6 +22,8 @@ abstract class WorkshopRemoteDataSource {
   Future<List<String>> getFavoriteWorkshopIds();
   Future<void> addFavorite(String workshopId);
   Future<void> removeFavorite(String workshopId);
+  Future<WorkshopModel> uploadPhoto(String id, File imageFile);
+  Future<WorkshopModel> deletePhoto(String id, String photoId);
 }
 
 class WorkshopRemoteDataSourceImpl implements WorkshopRemoteDataSource {
@@ -128,5 +133,31 @@ class WorkshopRemoteDataSourceImpl implements WorkshopRemoteDataSource {
   @override
   Future<void> removeFavorite(String workshopId) async {
     await _dioClient.dio.delete(ApiConstants.favoriteWorkshop(workshopId));
+  }
+
+  @override
+  Future<WorkshopModel> uploadPhoto(String id, File imageFile) async {
+    final fileName = imageFile.path.split(Platform.pathSeparator).last;
+    final formData = FormData.fromMap({
+      'file': await MultipartFile.fromFile(
+        imageFile.path,
+        filename: fileName,
+        contentType: MultipartFile.lookupMediaType(fileName),
+      ),
+    });
+
+    final response = await _dioClient.dio.post(
+      ApiConstants.workshopPhotos(id),
+      data: formData,
+    );
+    return WorkshopModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<WorkshopModel> deletePhoto(String id, String photoId) async {
+    final response = await _dioClient.dio.delete(
+      ApiConstants.workshopPhoto(id, photoId),
+    );
+    return WorkshopModel.fromJson(response.data as Map<String, dynamic>);
   }
 }

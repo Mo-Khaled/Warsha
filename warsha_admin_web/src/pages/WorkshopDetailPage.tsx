@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router';
-import { MapPin, Phone, Calendar, CheckCircle2, Wrench, ArrowLeft } from 'lucide-react';
+import { MapPin, Phone, Calendar, CheckCircle2, Wrench, ArrowLeft, Star, ExternalLink } from 'lucide-react';
 import { AdminTopbar }    from '@/components/layout/AdminTopbar';
 import { AdminCard }      from '@/components/ui/AdminCard';
 import { BtnPrimary }     from '@/components/ui/BtnPrimary';
@@ -9,7 +9,7 @@ import { Skeleton }       from '@/components/ui/Skeleton';
 import { ToastStack }     from '@/components/ui/ToastStack';
 import { WorkshopStatusBadge } from '@/components/badges/WorkshopStatusBadge';
 import { useToast }       from '@/hooks/useToast';
-import { useWorkshop, useWorkshopWorkingHours, useApproveWorkshop, useRejectWorkshop, useSuspendWorkshop, useRestoreWorkshop } from '@/hooks/useWorkshops';
+import { useWorkshop, useWorkshopWorkingHours, useApproveWorkshop, useRejectWorkshop, useSuspendWorkshop, useRestoreWorkshop, useToggleFeaturedWorkshop } from '@/hooks/useWorkshops';
 import { formatDate }     from '@/lib/utils';
 import { mapWorkshopStatus } from '@/lib/workshopStatus';
 import { C }              from '@/components/ui/tokens';
@@ -45,6 +45,7 @@ export function WorkshopDetailPage() {
   const reject    = useRejectWorkshop();
   const suspend   = useSuspendWorkshop();
   const restore   = useRestoreWorkshop();
+  const toggleFeatured = useToggleFeaturedWorkshop();
 
   const w      = workshopQ.data;
   const status = w ? mapWorkshopStatus(w.approvalStatus) : 'Pending';
@@ -75,6 +76,14 @@ export function WorkshopDetailPage() {
     if (!w) return;
     try { await restore.mutateAsync(w.id); toast('success', `${w.name} has been restored.`); }
     catch { toast('error', 'Action failed. Please try again.'); }
+  }
+
+  async function handleToggleFeatured() {
+    if (!w) return;
+    try {
+      const result = await toggleFeatured.mutateAsync(w.id);
+      toast('success', `${w.name} is ${result.isAdminFeatured ? 'now' : 'no longer'} featured.`);
+    } catch { toast('error', 'Action failed. Please try again.'); }
   }
 
   // ─── Loading ────────────────────────────────────────────────────────────────
@@ -119,9 +128,22 @@ export function WorkshopDetailPage() {
 
           {/* ── Left ── */}
           <AdminCard>
-            <div className="flex h-[200px] w-full items-center justify-center rounded-t-xl" style={{ backgroundColor: '#E5E7EB' }}>
-              <Wrench size={48} color={C.textMuted} strokeWidth={1.5} />
-            </div>
+            {w.photos.length > 0 ? (
+              <div className="flex h-[200px] w-full gap-1 overflow-x-auto rounded-t-xl">
+                {w.photos.map((url) => (
+                  <img
+                    key={url}
+                    src={url}
+                    alt={w.name}
+                    className="h-full w-auto shrink-0 object-cover first:rounded-tl-xl last:rounded-tr-xl"
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="flex h-[200px] w-full items-center justify-center rounded-t-xl" style={{ backgroundColor: '#E5E7EB' }}>
+                <Wrench size={48} color={C.textMuted} strokeWidth={1.5} />
+              </div>
+            )}
 
             <div className="p-6">
               <div className="flex items-center gap-3">
@@ -157,6 +179,20 @@ export function WorkshopDetailPage() {
                   </div>
                 ))}
               </div>
+
+              {w.mapsUrl && (
+                <a
+                  href={w.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 flex items-center gap-1.5"
+                  style={{ color: C.accent, fontSize: 13, fontWeight: 600 }}
+                >
+                  <MapPin size={14} strokeWidth={2} />
+                  Open in Google Maps
+                  <ExternalLink size={12} strokeWidth={2} />
+                </a>
+              )}
 
               {/* Services */}
               <h3 className="mt-6" style={{ color: C.text, fontSize: 16, fontWeight: 600 }}>Services Offered</h3>
@@ -265,9 +301,19 @@ export function WorkshopDetailPage() {
                 )}
 
                 {status === 'Approved' && (
-                  <button onClick={() => void handleSuspend()} className="mt-4 flex h-10 w-full items-center justify-center rounded-lg border" style={{ borderColor: C.error, color: C.error, fontSize: 14, fontWeight: 600 }}>
-                    Suspend Workshop
-                  </button>
+                  <>
+                    <button
+                      onClick={() => void handleToggleFeatured()}
+                      className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-lg border"
+                      style={{ borderColor: C.warning, color: C.warning, fontSize: 14, fontWeight: 600 }}
+                    >
+                      <Star size={15} fill={w.isAdminFeatured ? C.warning : 'none'} strokeWidth={2} />
+                      {w.isAdminFeatured ? 'Remove from Featured' : 'Feature Workshop'}
+                    </button>
+                    <button onClick={() => void handleSuspend()} className="mt-3 flex h-10 w-full items-center justify-center rounded-lg border" style={{ borderColor: C.error, color: C.error, fontSize: 14, fontWeight: 600 }}>
+                      Suspend Workshop
+                    </button>
+                  </>
                 )}
 
                 {status === 'Suspended' && (

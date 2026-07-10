@@ -101,8 +101,10 @@ class _ProfileScreenState extends State<ProfileScreen>
                               const SizedBox(height: 32),
                               _AvatarHero(user: user),
                               const SizedBox(height: 24),
-                              const _GarageSummaryCard(),
-                              const SizedBox(height: 20),
+                              if (user?.role == 'CUSTOMER') ...[
+                                const _GarageSummaryCard(),
+                                const SizedBox(height: 20),
+                              ],
                               _ProfileSection(
                                 label: 'Account',
                                 accentColor: AppColors.glowBlue,

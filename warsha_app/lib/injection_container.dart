@@ -44,6 +44,7 @@ import 'package:warsha_app/features/support/presentation/bloc/support_ticket_cub
 import 'package:warsha_app/features/announcement/data/datasources/announcement_remote_data_source.dart';
 import 'package:warsha_app/features/announcement/data/repositories/announcement_repository.dart';
 import 'package:warsha_app/features/announcement/presentation/bloc/announcement_cubit.dart';
+import 'package:warsha_app/features/announcement/presentation/bloc/owner_promotions_cubit.dart';
 import 'package:warsha_app/features/dashboard/data/datasources/dashboard_remote_data_source.dart';
 import 'package:warsha_app/features/dashboard/data/repositories/dashboard_repository.dart';
 import 'package:warsha_app/features/dashboard/presentation/bloc/customer_dashboard_cubit.dart';
@@ -163,6 +164,7 @@ Future<void> initDependencies() async {
     () => AnnouncementRepository(remoteDataSource: sl()),
   );
   sl.registerFactory(() => AnnouncementCubit(announcementRepository: sl()));
+  sl.registerFactory(() => OwnerPromotionsCubit(announcementRepository: sl()));
 
   // ── Dashboard ──
   sl.registerLazySingleton<DashboardRemoteDataSource>(

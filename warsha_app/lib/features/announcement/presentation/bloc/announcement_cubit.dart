@@ -57,4 +57,16 @@ class AnnouncementCubit extends Cubit<AnnouncementState> {
 
     emit(AnnouncementLoaded(promotions: promotions ?? [], news: news ?? []));
   }
+
+  Future<void> loadWorkshopPromotions(String workshopId) async {
+    emit(AnnouncementLoading());
+    final result = await _announcementRepository.getAnnouncements(
+      type: 'PROMOTION',
+      workshopId: workshopId,
+    );
+    result.fold(
+      (failure) => emit(AnnouncementError(failure.message)),
+      (promotions) => emit(AnnouncementLoaded(promotions: promotions, news: const [])),
+    );
+  }
 }

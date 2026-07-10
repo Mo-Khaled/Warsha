@@ -25,7 +25,11 @@ class NotFoundFailure extends Failure {
 }
 
 class ForbiddenFailure extends Failure {
-  const ForbiddenFailure([super.message = 'Access denied']);
+  final String? code;
+  const ForbiddenFailure([super.message = 'Access denied', this.code]);
+
+  @override
+  List<Object> get props => code == null ? [message] : [message, code!];
 }
 
 class ConflictFailure extends Failure {

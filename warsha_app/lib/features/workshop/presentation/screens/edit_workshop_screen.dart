@@ -1,7 +1,11 @@
+import 'dart:io';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:warsha_app/core/constants/api_constants.dart';
 import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/core/network/dio_client.dart';
@@ -161,6 +165,8 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
   final _streetController = TextEditingController();
   final _postalCodeController = TextEditingController();
   final _landmarkController = TextEditingController();
+  final _mapsUrlController = TextEditingController();
+  final _imagePicker = ImagePicker();
 
   final _nameFocus = FocusNode();
   final _descriptionFocus = FocusNode();
@@ -173,6 +179,8 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
   final Set<String> _selectedServiceIds = {};
   final List<_PhoneEntry> _phoneEntries = [_PhoneEntry()];
   List<String> _landlineAreaCodes = [];
+  String? _existingPhotoUrl;
+  File? _selectedPhotoFile;
 
   @override
   void initState() {
@@ -204,6 +212,7 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
     _streetController.dispose();
     _postalCodeController.dispose();
     _landmarkController.dispose();
+    _mapsUrlController.dispose();
     _nameFocus.dispose();
     _descriptionFocus.dispose();
     _cityFocus.dispose();
@@ -244,6 +253,10 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
             _streetController.text = w.street ?? '';
             _postalCodeController.text = w.postalCode ?? '';
             _landmarkController.text = w.landmark ?? '';
+            _mapsUrlController.text = w.mapsUrl ?? '';
+            _existingPhotoUrl = (w.photos ?? const []).isNotEmpty
+                ? w.photos!.first
+                : null;
             final existingPhones = w.phoneNumbers ?? const [];
             if (existingPhones.isNotEmpty) {
               _phoneEntries
@@ -256,6 +269,9 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
                   }),
                 );
             }
+            _selectedServiceIds
+              ..clear()
+              ..addAll(w.serviceIds ?? const []);
             _existingId = w.id;
             _initialized = true;
           }
@@ -398,7 +414,23 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
                       controller: _landmarkController,
                       label: 'Near / Landmark (optional)',
                       prefixIcon: const Icon(Icons.flag_outlined),
+                    ),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      controller: _mapsUrlController,
+                      label: 'Google Maps Link (optional)',
+                      prefixIcon: const Icon(Icons.map_outlined),
+                      keyboardType: TextInputType.url,
                       onFieldSubmitted: (_) => _onSave(),
+                    ),
+                    const SizedBox(height: 16),
+                    _WorkshopPhotoPicker(
+                      selectedImageFile: _selectedPhotoFile,
+                      currentImageUrl: _existingPhotoUrl,
+                      onPick: _pickWorkshopPhoto,
+                      onClear: _selectedPhotoFile == null
+                          ? null
+                          : () => setState(() => _selectedPhotoFile = null),
                     ),
                     const SizedBox(height: 24),
                     // ── Services selector ────────────────────────────────
@@ -459,12 +491,27 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
           landmark: _landmarkController.text.trim().isEmpty
               ? null
               : _landmarkController.text.trim(),
+          mapsUrl: _mapsUrlController.text.trim().isEmpty
+              ? null
+              : _mapsUrlController.text.trim(),
           phoneNumbers: _buildPhoneNumbers(),
         ),
+        imageFile: _selectedPhotoFile,
       );
     } else {
       _createWithLocation(cubit);
     }
+  }
+
+  Future<void> _pickWorkshopPhoto() async {
+    final picked = await _imagePicker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 82,
+      maxWidth: 1600,
+    );
+    if (picked == null || !mounted) return;
+
+    setState(() => _selectedPhotoFile = File(picked.path));
   }
 
   List<WorkshopPhoneNumberModel> _buildPhoneNumbers() {
@@ -513,10 +560,187 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
         landmark: _landmarkController.text.trim().isEmpty
             ? null
             : _landmarkController.text.trim(),
+        mapsUrl: _mapsUrlController.text.trim().isEmpty
+            ? null
+            : _mapsUrlController.text.trim(),
         latitude: lat,
         longitude: lng,
         serviceIds: _selectedServiceIds.toList(),
         phoneNumbers: _buildPhoneNumbers(),
+      ),
+      imageFile: _selectedPhotoFile,
+    );
+  }
+}
+
+// ── Workshop photo picker ────────────────────────────────────────────────────
+
+class _WorkshopPhotoPicker extends StatelessWidget {
+  final File? selectedImageFile;
+  final String? currentImageUrl;
+  final VoidCallback onPick;
+  final VoidCallback? onClear;
+
+  const _WorkshopPhotoPicker({
+    required this.selectedImageFile,
+    required this.currentImageUrl,
+    required this.onPick,
+    required this.onClear,
+  });
+
+  bool get _hasPhoto =>
+      selectedImageFile != null ||
+      (currentImageUrl != null && currentImageUrl!.isNotEmpty);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.darkCard,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: AppColors.textSecondary.withValues(alpha: 0.2),
+        ),
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(width: 84, height: 84, child: _buildPreview()),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Workshop photo',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'JPEG, PNG or WebP up to 5 MB',
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _PhotoActionButton(
+                      icon: Icons.photo_library_outlined,
+                      label: _hasPhoto ? 'Change' : 'Add photo',
+                      onTap: onPick,
+                    ),
+                    if (selectedImageFile != null)
+                      _PhotoActionButton(
+                        icon: Icons.close_rounded,
+                        label: 'Remove',
+                        onTap: onClear,
+                        isDestructive: true,
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPreview() {
+    if (selectedImageFile != null) {
+      return Image.file(selectedImageFile!, fit: BoxFit.cover);
+    }
+
+    if (currentImageUrl != null && currentImageUrl!.isNotEmpty) {
+      return CachedNetworkImage(
+        imageUrl: currentImageUrl!,
+        fit: BoxFit.cover,
+        memCacheWidth: 800,
+        memCacheHeight: 800,
+        placeholder: (_, _) => const _WorkshopPhotoPlaceholder(isLoading: true),
+        errorWidget: (_, _, _) => const _WorkshopPhotoPlaceholder(),
+      );
+    }
+
+    return const _WorkshopPhotoPlaceholder();
+  }
+}
+
+class _WorkshopPhotoPlaceholder extends StatelessWidget {
+  final bool isLoading;
+
+  const _WorkshopPhotoPlaceholder({this.isLoading = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppColors.darkBg,
+      alignment: Alignment.center,
+      child: isLoading
+          ? const SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(
+              Icons.store_outlined,
+              color: AppColors.textMuted,
+              size: 30,
+            ),
+    );
+  }
+}
+
+class _PhotoActionButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final bool isDestructive;
+
+  const _PhotoActionButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.isDestructive = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isDestructive ? AppColors.error : AppColors.glowBlue;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withValues(alpha: 0.28)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 17, color: color),
+            const SizedBox(width: 7),
+            Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,4 +1,6 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Warsha.API.Application.Exceptions;
 using Warsha.API.Infrastructure.Data;
 
 namespace Warsha.API.API.Middleware;
@@ -22,7 +24,12 @@ public class TenantMiddleware
             {
                 context.Response.StatusCode = 401;
                 context.Response.ContentType = "application/json";
-                await context.Response.WriteAsync("{\"error\":\"Account is disabled.\"}");
+                var body = JsonSerializer.Serialize(new
+                {
+                    code = ApiErrorCodes.AccountDisabled,
+                    message = "Account is disabled."
+                });
+                await context.Response.WriteAsync(body);
                 return;
             }
 

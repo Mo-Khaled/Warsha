@@ -63,9 +63,13 @@ import 'package:warsha_app/features/workshop/presentation/screens/booking_reques
 import 'package:warsha_app/features/workshop/presentation/screens/workshop_jobs_screen.dart';
 import 'package:warsha_app/features/workshop/presentation/screens/job_detail_owner_screen.dart';
 import 'package:warsha_app/features/workshop/presentation/screens/reviews_reply_screen.dart';
+import 'package:warsha_app/features/workshop/presentation/screens/owner_promotions_screen.dart';
+import 'package:warsha_app/features/announcement/presentation/bloc/owner_promotions_cubit.dart';
+import 'package:warsha_app/features/announcement/presentation/bloc/announcement_cubit.dart';
 import 'package:warsha_app/features/legal/presentation/screens/terms_screen.dart';
 import 'package:warsha_app/features/legal/presentation/screens/privacy_screen.dart';
 import 'package:warsha_app/features/support/presentation/bloc/support_ticket_cubit.dart';
+import 'package:warsha_app/features/support/presentation/screens/account_disabled_screen.dart';
 import 'package:warsha_app/features/support/presentation/screens/contact_us_screen.dart';
 import 'package:warsha_app/features/admin/presentation/screens/admin_dashboard_screen.dart';
 import 'package:warsha_app/features/admin/presentation/screens/users_management_screen.dart';
@@ -102,7 +106,8 @@ class AppRouter {
           currentPath == '/reset-password' ||
           currentPath == '/onboarding' ||
           currentPath == '/verify-otp' ||
-          currentPath == '/splash';
+          currentPath == '/splash' ||
+          currentPath == '/account-disabled';
 
       if (authState is OtpRequired && currentPath != '/verify-otp') {
         return '/verify-otp';
@@ -277,8 +282,13 @@ class AppRouter {
           final id = state.pathParameters['id'] ?? '';
           return _slideFadePage(
             state,
-            BlocProvider(
-              create: (_) => sl<WorkshopDetailCubit>()..loadWorkshop(id),
+            MultiBlocProvider(
+              providers: [
+                BlocProvider(create: (_) => sl<WorkshopDetailCubit>()..loadWorkshop(id)),
+                BlocProvider(
+                  create: (_) => sl<AnnouncementCubit>()..loadWorkshopPromotions(id),
+                ),
+              ],
               child: WorkshopDetailScreen(workshopId: id),
             ),
           );
@@ -445,6 +455,16 @@ class AppRouter {
         pageBuilder: (_, state) =>
             _slideFadePage(state, const WorkingHoursScreen()),
       ),
+      GoRoute(
+        path: '/workshop/promotions',
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<OwnerPromotionsCubit>(),
+            child: const OwnerPromotionsScreen(),
+          ),
+        ),
+      ),
 
       // ── Admin shell ───────────────────────────────────────────────
       ShellRoute(
@@ -567,6 +587,10 @@ class AppRouter {
             child: const ContactUsScreen(),
           ),
         ),
+      ),
+      GoRoute(
+        path: '/account-disabled',
+        pageBuilder: (_, state) => _slideFadePage(state, const AccountDisabledScreen()),
       ),
     ],
   );

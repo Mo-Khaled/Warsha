@@ -36,7 +36,7 @@ public class AdminAnnouncementController : ControllerBase
     public async Task<ActionResult<AnnouncementDto>> Create([FromBody] AnnouncementRequest request)
     {
         if (!Enum.TryParse<AnnouncementType>(request.Type, out var type))
-            throw new ArgumentException("Invalid announcement type.");
+            throw new InvalidOperationException("Invalid announcement type.");
 
         var announcement = new Announcement
         {
@@ -55,7 +55,7 @@ public class AdminAnnouncementController : ControllerBase
     public async Task<ActionResult<AnnouncementDto>> Update(Guid id, [FromBody] AnnouncementRequest request)
     {
         if (!Enum.TryParse<AnnouncementType>(request.Type, out var type))
-            throw new ArgumentException("Invalid announcement type.");
+            throw new InvalidOperationException("Invalid announcement type.");
 
         var announcement = await _context.Announcements.FindAsync(id)
             ?? throw new KeyNotFoundException("Announcement not found.");

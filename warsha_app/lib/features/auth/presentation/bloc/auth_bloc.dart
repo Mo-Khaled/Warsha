@@ -260,6 +260,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           emit(OtpRequired(event.email));
           return;
         }
+        if (failure is ForbiddenFailure &&
+            failure.code == AuthErrorCodes.accountDisabled) {
+          emit(AuthError(failure.message, code: AuthErrorCodes.accountDisabled));
+          return;
+        }
         emit(AuthError(failure.message));
       },
       (authResponse) async {

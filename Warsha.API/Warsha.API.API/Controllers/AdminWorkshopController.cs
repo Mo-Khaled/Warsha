@@ -61,7 +61,7 @@ public class AdminWorkshopController : ControllerBase
             {
                 Id = w.Id, OwnerId = w.OwnerId, OwnerName = w.Owner.FullName,
                 Name = w.Name, Description = w.Description,
-                City = w.City, Street = w.Street, PostalCode = w.PostalCode, Landmark = w.Landmark,
+                City = w.City, Street = w.Street, PostalCode = w.PostalCode, Landmark = w.Landmark, MapsUrl = w.MapsUrl,
                 PhoneNumbers = w.PhoneNumbers.Select(p => new WorkshopPhoneNumberDto
                 {
                     Number = p.Number, Type = p.Type.ToString()
@@ -70,8 +70,9 @@ public class AdminWorkshopController : ControllerBase
                 RatingAverage = w.RatingAverage, ReviewCount = w.ReviewCount,
                 ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive, IsOpen = w.IsOpen,
                 Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
+                ServiceIds = w.WorkshopServices.Select(ws => ws.ServiceId).ToList(),
                 Photos = w.Photos.Select(p => p.Url).ToList(),
-                CreatedAt = w.CreatedAt
+                CreatedAt = w.CreatedAt, IsAdminFeatured = w.IsAdminFeatured
             }).ToListAsync();
 
         Response.Headers["X-Total-Count"] = totalCount.ToString();
@@ -90,7 +91,7 @@ public class AdminWorkshopController : ControllerBase
             {
                 Id = w.Id, OwnerId = w.OwnerId, OwnerName = w.Owner.FullName,
                 Name = w.Name, Description = w.Description,
-                City = w.City, Street = w.Street, PostalCode = w.PostalCode, Landmark = w.Landmark,
+                City = w.City, Street = w.Street, PostalCode = w.PostalCode, Landmark = w.Landmark, MapsUrl = w.MapsUrl,
                 PhoneNumbers = w.PhoneNumbers.Select(p => new WorkshopPhoneNumberDto
                 {
                     Number = p.Number, Type = p.Type.ToString()
@@ -195,6 +196,20 @@ public class AdminWorkshopController : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("workshops/{id}/toggle-featured")]
+    public async Task<IActionResult> ToggleFeatured(Guid id)
+    {
+        var workshop = await _context.Workshops.FindAsync(id)
+            ?? throw new KeyNotFoundException("Workshop not found.");
+
+        workshop.IsAdminFeatured = !workshop.IsAdminFeatured;
+
+        await _context.SaveChangesAsync();
+        await InvalidateWorkshopCacheAsync(id);
+        await _audit.LogAsync("ToggleFeaturedWorkshop", "Workshop", id, workshop.IsAdminFeatured.ToString());
+        return Ok(new { workshop.IsAdminFeatured });
+    }
+
     [HttpGet("workshops/pending-updates")]
     public async Task<IActionResult> ListPendingUpdates()
     {
@@ -227,6 +242,7 @@ public class AdminWorkshopController : ControllerBase
             case "Street": workshop.Street = update.NewValue; break;
             case "PostalCode": workshop.PostalCode = update.NewValue; break;
             case "Landmark": workshop.Landmark = update.NewValue; break;
+            case "MapsUrl": workshop.MapsUrl = update.NewValue; break;
             case "PhoneNumbers": await ApplyPhoneNumbersUpdateAsync(workshop.Id, update.NewValue); break;
         }
 

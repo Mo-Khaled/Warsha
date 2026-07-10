@@ -7,6 +7,7 @@ public class AnnouncementDto
     public string Title { get; set; } = string.Empty;
     public string Body { get; set; } = string.Empty;
     public string? WorkshopName { get; set; }
+    public Guid? WorkshopId { get; set; }
     public DateTime? ValidUntil { get; set; }
     public bool IsActive { get; set; }
     public int DisplayOrder { get; set; }

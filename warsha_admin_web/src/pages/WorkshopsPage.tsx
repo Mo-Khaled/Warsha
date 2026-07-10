@@ -15,6 +15,7 @@ import { useToast }       from '@/hooks/useToast';
 import {
   useAdminWorkshops,
   useApproveWorkshop, useRejectWorkshop, useSuspendWorkshop, useRestoreWorkshop,
+  useToggleFeaturedWorkshop,
 } from '@/hooks/useWorkshops';
 import type { AdminWorkshop } from '@/api/workshops';
 import { formatDate }     from '@/lib/utils';
@@ -58,6 +59,7 @@ export function WorkshopsPage() {
   const reject  = useRejectWorkshop();
   const suspend = useSuspendWorkshop();
   const restore = useRestoreWorkshop();
+  const toggleFeatured = useToggleFeaturedWorkshop();
 
   const workshops  = data?.workshops  ?? [];
   const totalCount = data?.totalCount ?? 0;
@@ -109,6 +111,14 @@ export function WorkshopsPage() {
     try {
       await restore.mutateAsync(w.id);
       toast('success', `${w.name} has been restored.`);
+    } catch { toast('error', 'Action failed. Please try again.'); }
+  }
+
+  async function handleToggleFeatured(w: AdminWorkshop) {
+    setMenuId(null);
+    try {
+      const result = await toggleFeatured.mutateAsync(w.id);
+      toast('success', `${w.name} is ${result.isAdminFeatured ? 'now' : 'no longer'} featured.`);
     } catch { toast('error', 'Action failed. Please try again.'); }
   }
 
@@ -212,7 +222,12 @@ export function WorkshopsPage() {
                             <Wrench size={16} color="#FFFFFF" strokeWidth={2} />
                           </div>
                           <div className="min-w-0">
-                            <div style={{ color: C.text, fontSize: 14, fontWeight: 600 }}>{w.name}</div>
+                            <div className="flex items-center gap-1.5">
+                              <span style={{ color: C.text, fontSize: 14, fontWeight: 600 }}>{w.name}</span>
+                              {w.isAdminFeatured && (
+                                <Star size={13} color={C.warning} fill={C.warning} strokeWidth={0} />
+                              )}
+                            </div>
                             <div className="truncate" style={{ color: C.textMuted, fontSize: 12 }}>{[w.street, w.city].filter(Boolean).join(', ') || '—'}</div>
                           </div>
                         </div>
@@ -261,6 +276,11 @@ export function WorkshopsPage() {
                               )}
                               {status === 'Suspended' && (
                                 <button onClick={() => void handleRestore(w)} className="block w-full px-4 py-2 text-left hover:bg-[#F9FAFB]" style={{ color: C.success, fontSize: 13, fontWeight: 500 }}>Restore</button>
+                              )}
+                              {status === 'Approved' && (
+                                <button onClick={() => void handleToggleFeatured(w)} className="block w-full px-4 py-2 text-left hover:bg-[#F9FAFB]" style={{ color: C.warning, fontSize: 13, fontWeight: 500 }}>
+                                  {w.isAdminFeatured ? 'Remove from Featured' : 'Feature Workshop'}
+                                </button>
                               )}
                               <div className="mx-3 my-1 h-px" style={{ backgroundColor: C.borderLight }} />
                               <button onClick={() => { setMenuId(null); navigate(`/admin/workshops/${w.id}`); }} className="block w-full px-4 py-2 text-left hover:bg-[#F9FAFB]" style={{ color: C.textSecond, fontSize: 13 }}>View</button>

@@ -16,6 +16,7 @@ public class WorkshopConfiguration : IEntityTypeConfiguration<Workshop>
         builder.Property(w => w.Street).HasMaxLength(200);
         builder.Property(w => w.PostalCode).HasMaxLength(20);
         builder.Property(w => w.Landmark).HasMaxLength(200);
+        builder.Property(w => w.MapsUrl).HasMaxLength(500);
         builder.Property(w => w.ApprovalStatus).IsRequired().HasConversion<string>().HasMaxLength(20);
 
         builder.HasIndex(w => w.OwnerId).IsUnique();

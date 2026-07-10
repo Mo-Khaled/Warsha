@@ -218,6 +218,12 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                 AppColors.amber,
                 '/workshop/reviews',
               ),
+              (
+                Icons.campaign_outlined,
+                'Promotions',
+                AppColors.secondary,
+                '/workshop/promotions',
+              ),
             ].indexed.map(
               (e) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),

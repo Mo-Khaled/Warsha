@@ -135,7 +135,7 @@ public class AuthService : IAuthService
             ?? throw new InvalidOperationException("Invalid email or password.");
 
         if (!user.IsActive)
-            throw new InvalidOperationException("Account is disabled.");
+            throw new ApiException(403, ApiErrorCodes.AccountDisabled, "Account is disabled.");
 
         if (!BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
             throw new InvalidOperationException("Invalid email or password.");
@@ -164,7 +164,7 @@ public class AuthService : IAuthService
             ?? throw new InvalidOperationException("Invalid or expired verification code.");
 
         if (!user.IsActive)
-            throw new InvalidOperationException("Account is disabled.");
+            throw new ApiException(403, ApiErrorCodes.AccountDisabled, "Account is disabled.");
 
         // This step only completes an already-verified account's login (e.g. admin 2FA).
         // Without this check, the OTP that LoginAsync sends to an unverified account
@@ -250,6 +250,9 @@ public class AuthService : IAuthService
 
         if (!BCrypt.Net.BCrypt.Verify(request.CurrentPassword, user.PasswordHash))
             throw new InvalidOperationException("Current password is incorrect.");
+
+        if (BCrypt.Net.BCrypt.Verify(request.NewPassword, user.PasswordHash))
+            throw new InvalidOperationException("New password must be different from your current password.");
 
         user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
 

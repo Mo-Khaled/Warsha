@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,6 +12,11 @@ using Warsha.API.Infrastructure.Data;
 
 namespace Warsha.API.API.Controllers;
 
+public class UploadWorkshopPhotoRequest
+{
+    public IFormFile File { get; set; } = null!;
+}
+
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
@@ -19,16 +25,49 @@ public class WorkshopController : ControllerBase
     private readonly WarshaDbContext _context;
     private readonly ICurrentUserService _currentUser;
     private readonly ICacheService _cache;
+    private readonly IStorageService _storage;
     private static readonly TimeSpan WorkshopCacheDuration = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan WorkshopListCacheDuration = TimeSpan.FromMinutes(3);
     internal const string SearchKeySet = "workshop:search:keys";
     internal const string NearbyKeySet = "workshop:nearby:keys";
 
-    public WorkshopController(WarshaDbContext context, ICurrentUserService currentUser, ICacheService cache)
+    private static readonly HashSet<string> AllowedImageContentTypes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    };
+
+    private static readonly HashSet<string> AllowedImageExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".webp"
+    };
+
+    private const long MaxWorkshopPhotoBytes = 5 * 1024 * 1024;
+    private const string WorkshopEntityType = "Workshop";
+    private const string WorkshopPhotoPurpose = "WorkshopPhoto";
+
+    // The client's day-of-week index is Monday-first (0=Monday..6=Sunday) while
+    // the stored WorkshopWorkingHours.DayOfWeek is a raw cast of that same index
+    // into System.DayOfWeek (which is Sunday-first) — the two conventions cancel
+    // out for round-tripping the index itself, so this name list (not
+    // DayOfWeek.ToString()) is the source of truth for a human-readable label.
+    private static readonly string[] ClientDayNames =
+        { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" };
+
+    public WorkshopController(
+        WarshaDbContext context,
+        ICurrentUserService currentUser,
+        ICacheService cache,
+        IStorageService storage)
     {
         _context = context;
         _currentUser = currentUser;
         _cache = cache;
+        _storage = storage;
     }
 
     [HttpPost]
@@ -50,6 +89,7 @@ public class WorkshopController : ControllerBase
             Street = request.Street,
             PostalCode = request.PostalCode,
             Landmark = request.Landmark,
+            MapsUrl = request.MapsUrl,
             Latitude = request.Latitude,
             Longitude = request.Longitude,
             ApprovalStatus = ApprovalStatus.PENDING,
@@ -129,6 +169,8 @@ public class WorkshopController : ControllerBase
             AddPendingUpdate(workshop.Id, "PostalCode", workshop.PostalCode, request.PostalCode);
         if (request.Landmark != null)
             AddPendingUpdate(workshop.Id, "Landmark", workshop.Landmark, request.Landmark);
+        if (request.MapsUrl != null)
+            AddPendingUpdate(workshop.Id, "MapsUrl", workshop.MapsUrl, request.MapsUrl);
 
         if (request.PhoneNumbers != null)
         {
@@ -149,6 +191,46 @@ public class WorkshopController : ControllerBase
 
         await _cache.RemoveAsync($"workshop:detail:{id}");
         return Ok(new { message = "Update submitted for admin approval." });
+    }
+
+    [HttpPost("{id}/photos")]
+    [RequestSizeLimit(MaxWorkshopPhotoBytes)]
+    [Consumes("multipart/form-data")]
+    public async Task<ActionResult<WorkshopDto>> UploadPhoto(Guid id, [FromForm] UploadWorkshopPhotoRequest request, CancellationToken cancellationToken)
+    {
+        var file = request.File;
+        var workshop = await GetOwnedWorkshopAsync(id, cancellationToken);
+        ValidateWorkshopPhoto(file);
+
+        await using var stream = file.OpenReadStream();
+        var storageKey = await UploadWorkshopPhotoAsync(workshop, file, stream, cancellationToken);
+
+        var mediaAsset = CreateWorkshopPhotoAsset(workshop, file, storageKey);
+        _context.MediaAssets.Add(mediaAsset);
+        _context.WorkshopPhotos.Add(new WorkshopPhoto
+        {
+            WorkshopId = workshop.Id,
+            Url = BuildMediaUrl(mediaAsset)
+        });
+
+        await _context.SaveChangesAsync(cancellationToken);
+        await _cache.RemoveAsync($"workshop:detail:{id}");
+        return Ok(await GetWorkshopDto(id));
+    }
+
+    [HttpDelete("{id}/photos/{photoId}")]
+    public async Task<ActionResult<WorkshopDto>> DeletePhoto(Guid id, Guid photoId, CancellationToken cancellationToken)
+    {
+        await GetOwnedWorkshopAsync(id, cancellationToken);
+
+        var photo = await _context.WorkshopPhotos
+            .FirstOrDefaultAsync(p => p.Id == photoId && p.WorkshopId == id, cancellationToken)
+            ?? throw new KeyNotFoundException("Photo not found.");
+
+        _context.WorkshopPhotos.Remove(photo);
+        await _context.SaveChangesAsync(cancellationToken);
+        await _cache.RemoveAsync($"workshop:detail:{id}");
+        return Ok(await GetWorkshopDto(id));
     }
 
     [HttpGet("search")]
@@ -180,7 +262,7 @@ public class WorkshopController : ControllerBase
             {
                 Id = w.Id, OwnerId = w.OwnerId, OwnerName = w.Owner.FullName,
                 Name = w.Name, Description = w.Description,
-                City = w.City, Street = w.Street, PostalCode = w.PostalCode, Landmark = w.Landmark,
+                City = w.City, Street = w.Street, PostalCode = w.PostalCode, Landmark = w.Landmark, MapsUrl = w.MapsUrl,
                 PhoneNumbers = w.PhoneNumbers.Select(p => new WorkshopPhoneNumberDto
                 {
                     Number = p.Number, Type = p.Type.ToString()
@@ -189,10 +271,11 @@ public class WorkshopController : ControllerBase
                 RatingAverage = w.RatingAverage, ReviewCount = w.ReviewCount,
                 ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive, IsOpen = w.IsOpen,
                 Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
+                ServiceIds = w.WorkshopServices.Select(ws => ws.ServiceId).ToList(),
                 Photos = w.Photos.Select(p => p.Url).ToList(),
                 CreatedAt = w.CreatedAt,
                 IsPremium = w.Owner.Subscriptions.Any(s => s.Status == SubscriptionStatus.ACTIVE && s.EndDate > DateTime.UtcNow && s.Plan.Tier == SubscriptionTier.PREMIUM),
-                IsFeatured = w.Owner.Subscriptions.Any(s => s.Status == SubscriptionStatus.ACTIVE && s.EndDate > DateTime.UtcNow && s.Plan.AllowFeaturedBadge)
+                IsFeatured = w.IsAdminFeatured || w.Owner.Subscriptions.Any(s => s.Status == SubscriptionStatus.ACTIVE && s.EndDate > DateTime.UtcNow && s.Plan.AllowFeaturedBadge)
             }).ToListAsync();
 
         await _cache.SetAsync(cacheKey, result, WorkshopListCacheDuration);
@@ -224,7 +307,7 @@ public class WorkshopController : ControllerBase
             {
                 Id = w.Id, OwnerId = w.OwnerId, OwnerName = w.Owner.FullName,
                 Name = w.Name, Description = w.Description,
-                City = w.City, Street = w.Street, PostalCode = w.PostalCode, Landmark = w.Landmark,
+                City = w.City, Street = w.Street, PostalCode = w.PostalCode, Landmark = w.Landmark, MapsUrl = w.MapsUrl,
                 PhoneNumbers = w.PhoneNumbers.Select(p => new WorkshopPhoneNumberDto
                 {
                     Number = p.Number, Type = p.Type.ToString()
@@ -233,11 +316,12 @@ public class WorkshopController : ControllerBase
                 RatingAverage = w.RatingAverage, ReviewCount = w.ReviewCount,
                 ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive, IsOpen = w.IsOpen,
                 Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
+                ServiceIds = w.WorkshopServices.Select(ws => ws.ServiceId).ToList(),
                 Photos = w.Photos.Select(p => p.Url).ToList(),
                 WorkingHours = w.WorkingHours.OrderBy(wh => wh.DayOfWeek).Select(wh => new WorkingHoursDto
                 {
                     DayOfWeek = (int)wh.DayOfWeek,
-                    DayName = wh.DayOfWeek.ToString(),
+                    DayName = ClientDayNames[(int)wh.DayOfWeek],
                     IsClosed = wh.IsClosed,
                     OpenTime = wh.OpenTime.HasValue ? wh.OpenTime.Value.ToString("HH:mm") : null,
                     CloseTime = wh.CloseTime.HasValue ? wh.CloseTime.Value.ToString("HH:mm") : null
@@ -274,10 +358,10 @@ public class WorkshopController : ControllerBase
         foreach (var phone in phoneNumbers)
         {
             if (!Enum.TryParse<PhoneNumberType>(phone.Type, out var type))
-                throw new ArgumentException($"Invalid phone number type: {phone.Type}");
+                throw new InvalidOperationException($"Invalid phone number type: {phone.Type}");
 
             if (!EgyptPhoneValidator.IsValid(phone.Number, type))
-                throw new ArgumentException($"'{phone.Number}' is not a valid {phone.Type} number for Egypt.");
+                throw new InvalidOperationException($"'{phone.Number}' is not a valid {phone.Type} number for Egypt.");
         }
     }
 
@@ -356,17 +440,19 @@ public class WorkshopController : ControllerBase
         if (!await _context.Workshops.AnyAsync(w => w.Id == id))
             throw new KeyNotFoundException("Workshop not found.");
 
-        var hours = await _context.WorkshopWorkingHours
+        var workingHours = await _context.WorkshopWorkingHours
             .Where(wh => wh.WorkshopId == id)
             .OrderBy(wh => wh.DayOfWeek)
-            .Select(wh => new WorkingHoursDto
-            {
-                DayOfWeek = (int)wh.DayOfWeek,
-                DayName = wh.DayOfWeek.ToString(),
-                IsClosed = wh.IsClosed,
-                OpenTime = wh.OpenTime.HasValue ? wh.OpenTime.Value.ToString("HH:mm") : null,
-                CloseTime = wh.CloseTime.HasValue ? wh.CloseTime.Value.ToString("HH:mm") : null
-            }).ToListAsync();
+            .ToListAsync();
+
+        var hours = workingHours.Select(wh => new WorkingHoursDto
+        {
+            DayOfWeek = (int)wh.DayOfWeek,
+            DayName = ClientDayNames[(int)wh.DayOfWeek],
+            IsClosed = wh.IsClosed,
+            OpenTime = wh.OpenTime.HasValue ? wh.OpenTime.Value.ToString("HH:mm") : null,
+            CloseTime = wh.CloseTime.HasValue ? wh.CloseTime.Value.ToString("HH:mm") : null
+        }).ToList();
 
         await _cache.SetAsync(cacheKey, hours, WorkshopCacheDuration);
         return Ok(hours);
@@ -397,7 +483,7 @@ public class WorkshopController : ControllerBase
         {
             Id = w.Id, OwnerId = w.OwnerId, OwnerName = w.Owner.FullName,
             Name = w.Name, Description = w.Description,
-            City = w.City, Street = w.Street, PostalCode = w.PostalCode, Landmark = w.Landmark,
+            City = w.City, Street = w.Street, PostalCode = w.PostalCode, Landmark = w.Landmark, MapsUrl = w.MapsUrl,
             PhoneNumbers = w.PhoneNumbers.Select(p => new WorkshopPhoneNumberDto
             {
                 Number = p.Number, Type = p.Type.ToString()
@@ -408,16 +494,17 @@ public class WorkshopController : ControllerBase
             IsActive = w.IsActive,
             IsOpen = w.IsOpen,
             Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
+            ServiceIds = w.WorkshopServices.Select(ws => ws.ServiceId).ToList(),
             Photos = w.Photos.Select(p => p.Url).ToList(),
             WorkingHours = w.WorkingHours.OrderBy(wh => wh.DayOfWeek).Select(wh => new WorkingHoursDto
             {
                 DayOfWeek = (int)wh.DayOfWeek,
-                DayName = wh.DayOfWeek.ToString(),
+                DayName = ClientDayNames[(int)wh.DayOfWeek],
                 IsClosed = wh.IsClosed,
                 OpenTime = wh.OpenTime.HasValue ? wh.OpenTime.Value.ToString("HH:mm") : null,
                 CloseTime = wh.CloseTime.HasValue ? wh.CloseTime.Value.ToString("HH:mm") : null
             }).ToList(),
-            CreatedAt = w.CreatedAt
+            CreatedAt = w.CreatedAt, IsAdminFeatured = w.IsAdminFeatured
         };
     }
 
@@ -431,4 +518,74 @@ public class WorkshopController : ControllerBase
                 Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
         return R * 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
     }
+
+    private async Task<Workshop> GetOwnedWorkshopAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var workshop = await _context.Workshops.FirstOrDefaultAsync(w => w.Id == id, cancellationToken)
+            ?? throw new KeyNotFoundException("Workshop not found.");
+
+        if (workshop.OwnerId != _currentUser.UserId)
+            throw new UnauthorizedAccessException("Access denied.");
+
+        return workshop;
+    }
+
+    private void ValidateWorkshopPhoto(IFormFile file)
+    {
+        if (file == null || file.Length == 0)
+            throw new InvalidOperationException("A photo file is required.");
+
+        if (file.Length > MaxWorkshopPhotoBytes)
+            throw new InvalidOperationException("Workshop photo must be 5 MB or smaller.");
+
+        if (!AllowedImageContentTypes.Contains(file.ContentType))
+            throw new InvalidOperationException("Workshop photo must be a JPEG, PNG, or WebP image.");
+
+        var extension = Path.GetExtension(file.FileName);
+        if (string.IsNullOrWhiteSpace(extension) || !AllowedImageExtensions.Contains(extension))
+            throw new InvalidOperationException("Workshop photo extension must be .jpg, .jpeg, .png, or .webp.");
+    }
+
+    private async Task<string> UploadWorkshopPhotoAsync(
+        Workshop workshop,
+        IFormFile file,
+        Stream stream,
+        CancellationToken cancellationToken)
+    {
+        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+        var storedFileName = $"{Guid.NewGuid():N}{extension}";
+        var uploadRequest = new FileUploadRequest(
+            Folder: $"workshops/{workshop.OwnerId:N}/{workshop.Id:N}",
+            FileName: storedFileName,
+            Content: stream,
+            ContentType: file.ContentType);
+
+        return await _storage.UploadFileAsync(uploadRequest, cancellationToken);
+    }
+
+    private static MediaAsset CreateWorkshopPhotoAsset(Workshop workshop, IFormFile file, string storageKey) => new()
+    {
+        Id = Guid.NewGuid(),
+        OwnerId = workshop.OwnerId,
+        RelatedEntityType = WorkshopEntityType,
+        RelatedEntityId = workshop.Id,
+        Purpose = WorkshopPhotoPurpose,
+        OriginalFileName = Path.GetFileName(file.FileName),
+        StorageKey = storageKey,
+        ContentType = file.ContentType,
+        ByteSize = file.Length,
+        AccessToken = CreateAccessToken(),
+        IsPrimary = false
+    };
+
+    private string BuildMediaUrl(MediaAsset mediaAsset) =>
+        Url.Action(
+            action: "Download",
+            controller: "Media",
+            values: new { id = mediaAsset.Id, token = mediaAsset.AccessToken },
+            protocol: Request.Scheme,
+            host: Request.Host.ToString())!;
+
+    private static string CreateAccessToken() =>
+        Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
 }

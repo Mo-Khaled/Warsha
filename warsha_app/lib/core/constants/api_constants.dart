@@ -38,6 +38,9 @@ class ApiConstants {
   static String workshopToggleOpen(String id) => '/Workshop/$id/toggle-open';
   static String workshopWorkingHours(String id) =>
       '/Workshop/$id/working-hours';
+  static String workshopPhotos(String id) => '/Workshop/$id/photos';
+  static String workshopPhoto(String id, String photoId) =>
+      '/Workshop/$id/photos/$photoId';
 
   // Booking
   static const String bookings = '/Booking';
@@ -80,6 +83,8 @@ class ApiConstants {
 
   // Announcement
   static const String announcements = '/Announcement';
+  static const String myAnnouncements = '/Announcement/mine';
+  static String myAnnouncement(String id) => '/Announcement/mine/$id';
 
   // Config
   static const String config = '/Config';

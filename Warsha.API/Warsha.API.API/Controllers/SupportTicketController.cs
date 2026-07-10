@@ -29,7 +29,7 @@ public class SupportTicketController : ControllerBase
     public async Task<ActionResult<SupportTicketDto>> Create([FromBody] CreateSupportTicketRequest request)
     {
         if (!Enum.TryParse<SupportTicketCategory>(request.Category, out var category))
-            throw new ArgumentException("Invalid category.");
+            throw new InvalidOperationException("Invalid category.");
 
         var ticket = new SupportTicket
         {

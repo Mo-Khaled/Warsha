@@ -9,6 +9,7 @@ class AnnouncementModel {
   final String title;
   final String body;
   final String? workshopName;
+  final String? workshopId;
   final DateTime? validUntil;
   final bool isActive;
   final int displayOrder;
@@ -20,6 +21,7 @@ class AnnouncementModel {
     required this.title,
     required this.body,
     this.workshopName,
+    this.workshopId,
     this.validUntil,
     required this.isActive,
     required this.displayOrder,

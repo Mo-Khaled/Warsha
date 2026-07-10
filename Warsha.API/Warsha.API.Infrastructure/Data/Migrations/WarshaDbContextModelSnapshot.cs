@@ -116,11 +116,16 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Property<DateTime?>("ValidUntil")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("WorkshopId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("WorkshopName")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("WorkshopId");
 
                     b.HasIndex("Type", "IsActive", "DisplayOrder");
 
@@ -1824,10 +1829,12 @@ namespace Warsha.API.Infrastructure.Data.Migrations
 
                     b.HasIndex("ModelId");
 
-                    b.HasIndex("TransmissionTypeId");
+                    b.HasIndex("OwnerId");
 
-                    b.HasIndex("OwnerId", "PlateNumber")
+                    b.HasIndex("PlateNumber")
                         .IsUnique();
+
+                    b.HasIndex("TransmissionTypeId");
 
                     b.ToTable("vehicles", (string)null);
                 });
@@ -3054,6 +3061,9 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsAdminFeatured")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsOpen")
                         .HasColumnType("boolean");
 
@@ -3066,6 +3076,10 @@ namespace Warsha.API.Infrastructure.Data.Migrations
 
                     b.Property<double?>("Longitude")
                         .HasColumnType("double precision");
+
+                    b.Property<string>("MapsUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -3325,6 +3339,16 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Conversation");
+                });
+
+            modelBuilder.Entity("Warsha.API.Domain.Entities.Announcement", b =>
+                {
+                    b.HasOne("Warsha.API.Domain.Entities.Workshop", "Workshop")
+                        .WithMany()
+                        .HasForeignKey("WorkshopId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Workshop");
                 });
 
             modelBuilder.Entity("Warsha.API.Domain.Entities.AuditLog", b =>

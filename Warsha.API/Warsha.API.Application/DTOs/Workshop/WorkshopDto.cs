@@ -11,6 +11,7 @@ public class WorkshopDto
     public string? Street { get; set; }
     public string? PostalCode { get; set; }
     public string? Landmark { get; set; }
+    public string? MapsUrl { get; set; }
     public List<WorkshopPhoneNumberDto> PhoneNumbers { get; set; } = new();
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
@@ -21,11 +22,13 @@ public class WorkshopDto
     public bool IsActive { get; set; }
     public bool IsOpen { get; set; }
     public List<string> Services { get; set; } = new();
+    public List<Guid> ServiceIds { get; set; } = new();
     public List<string> Photos { get; set; } = new();
     public List<WorkingHoursDto> WorkingHours { get; set; } = new();
     public DateTime CreatedAt { get; set; }
     public bool IsPremium { get; set; }
     public bool IsFeatured { get; set; }
+    public bool IsAdminFeatured { get; set; }
 }
 
 public class WorkingHoursDto

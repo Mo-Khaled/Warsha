@@ -15,7 +15,8 @@ class UnauthorizedException implements Exception {
 
 class ForbiddenException implements Exception {
   final String message;
-  const ForbiddenException([this.message = 'Access denied']);
+  final String? code;
+  const ForbiddenException([this.message = 'Access denied', this.code]);
 }
 
 class NotFoundException implements Exception {

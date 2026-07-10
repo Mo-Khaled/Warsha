@@ -15,6 +15,7 @@ export interface AdminWorkshop {
   street:         string | null;
   postalCode:     string | null;
   landmark:       string | null;
+  mapsUrl:        string | null;
   phoneNumbers:   WorkshopPhoneNumber[];
   latitude:       number | null;
   longitude:      number | null;
@@ -27,6 +28,7 @@ export interface AdminWorkshop {
   services:       string[];
   photos:         string[];
   createdAt:      string;
+  isAdminFeatured: boolean;
 }
 
 export interface AdminWorkshopsPage {
@@ -81,4 +83,9 @@ export async function suspendWorkshop(id: string): Promise<void> {
 
 export async function restoreWorkshop(id: string): Promise<void> {
   await apiClient.post(`/Admin/workshops/${id}/restore`);
+}
+
+export async function toggleFeaturedWorkshop(id: string): Promise<{ isAdminFeatured: boolean }> {
+  const res = await apiClient.post<{ isAdminFeatured: boolean }>(`/Admin/workshops/${id}/toggle-featured`);
+  return res.data;
 }

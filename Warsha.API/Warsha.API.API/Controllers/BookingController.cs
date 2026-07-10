@@ -167,7 +167,15 @@ public class BookingController : ControllerBase
         return booking;
     }
 
+    // Vehicle carries a global query filter scoping it to its owner
+    // (_currentUserId == v.OwnerId), but bookings must be visible to both
+    // the customer who booked and the workshop owner reviewing requests —
+    // neither of whom is guaranteed to be the vehicle's owner in the latter
+    // case. Access to a booking itself is already checked explicitly by each
+    // action, so bypass the filter here rather than have the workshop
+    // owner's requests silently come back empty.
     private IQueryable<BookingDto> BookingQuery() => _context.Bookings
+        .IgnoreQueryFilters()
         .Include(b => b.Customer).Include(b => b.Vehicle).ThenInclude(v => v.Brand)
         .Include(b => b.Vehicle).ThenInclude(v => v.Model)
         .Include(b => b.Workshop).Include(b => b.Service)

@@ -120,7 +120,12 @@ public class JobController : ControllerBase
         return job;
     }
 
+    // Vehicle's global query filter scopes it to its owner, but a workshop
+    // owner viewing their jobs is never the vehicle's owner — bypass it here
+    // the same way BookingController does, or WorkshopJobs() silently comes
+    // back empty.
     private IQueryable<Job> JobEntityQuery() => _context.Jobs
+        .IgnoreQueryFilters()
         .Include(j => j.Vehicle).ThenInclude(v => v.Brand)
         .Include(j => j.Vehicle).ThenInclude(v => v.Model)
         .Include(j => j.Customer)

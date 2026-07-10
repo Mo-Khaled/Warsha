@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warsha_app/core/constants/app_constants.dart';
+import 'package:warsha_app/core/error/auth_error_codes.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
@@ -61,6 +62,9 @@ class _LoginScreenState extends State<LoginScreen> {
       listener: (context, state) {
         if (state is Authenticated) {
           _persistRememberedEmail();
+        } else if (state is AuthError &&
+            state.code == AuthErrorCodes.accountDisabled) {
+          context.push('/account-disabled');
         } else if (state is AuthError) {
           const parseError = ParseAuthErrorUseCase();
           final result = parseError(state.message);

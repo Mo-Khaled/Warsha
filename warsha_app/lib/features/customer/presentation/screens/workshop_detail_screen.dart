@@ -12,6 +12,8 @@ import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/core/widgets/rating_stars.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
+import 'package:warsha_app/features/announcement/data/models/announcement_model.dart';
+import 'package:warsha_app/features/announcement/presentation/bloc/announcement_cubit.dart';
 import 'package:warsha_app/features/review/data/models/review_model.dart';
 import 'package:warsha_app/features/review/data/repositories/review_repository.dart';
 import 'package:warsha_app/features/workshop/data/models/working_hours_model.dart';
@@ -128,6 +130,11 @@ class _WorkshopDetailScreenState extends State<WorkshopDetailScreen> {
               ),
             ),
           ],
+          const SizedBox(height: 16),
+          const EntranceFadeSlide(
+            delay: Duration(milliseconds: 140),
+            child: _WorkshopPromotionsSection(),
+          ),
           if (w.workingHours != null && w.workingHours!.isNotEmpty) ...[
             const SizedBox(height: 16),
             EntranceFadeSlide(
@@ -166,6 +173,83 @@ class _WorkshopDetailScreenState extends State<WorkshopDetailScreen> {
             delay: const Duration(milliseconds: 260),
             child: _BookServiceButton(workshopId: w.id),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Promotions section ──────────────────────────────────────────────────────
+
+/// Owner-managed promotions for this workshop, fetched via [AnnouncementCubit]
+/// (provided scoped to this workshop's id by the route). Renders nothing while
+/// there are no active promotions, matching the dashboard's PromotionsSection
+/// convention of not fabricating placeholder content.
+class _WorkshopPromotionsSection extends StatelessWidget {
+  const _WorkshopPromotionsSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<AnnouncementCubit, AnnouncementState>(
+      builder: (context, state) {
+        if (state is AnnouncementLoading || state is AnnouncementInitial) {
+          return const SkeletonBox(width: double.infinity, height: 120);
+        }
+        if (state is! AnnouncementLoaded || state.promotions.isEmpty) {
+          return const SizedBox.shrink();
+        }
+
+        return _SectionCard(
+          icon: Icons.campaign_rounded,
+          label: 'PROMOTIONS & OFFERS',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: state.promotions
+                .map((promo) => _PromotionTile(promotion: promo))
+                .toList(),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _PromotionTile extends StatelessWidget {
+  final AnnouncementModel promotion;
+
+  const _PromotionTile({required this.promotion});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            promotion.title,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            promotion.body,
+            style: const TextStyle(
+              color: Color(0xFF9CA3AF),
+              fontSize: 13,
+              height: 1.4,
+            ),
+          ),
+          if (promotion.validUntil != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Valid until ${DateFormat.yMMMd().format(promotion.validUntil!)}',
+              style: const TextStyle(color: Color(0xFF6B7280), fontSize: 11),
+            ),
+          ],
         ],
       ),
     );
@@ -411,7 +495,9 @@ class _QuickActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasPhone = (workshop.phoneNumbers ?? const []).isNotEmpty;
     final hasAddress = workshop.displayAddress != null;
-    if (!hasPhone && !hasAddress) return const SizedBox.shrink();
+    final hasMapsUrl = (workshop.mapsUrl?.trim().isNotEmpty ?? false);
+    final hasDirections = hasAddress || hasMapsUrl;
+    if (!hasPhone && !hasDirections) return const SizedBox.shrink();
 
     return Row(
       children: [
@@ -423,8 +509,8 @@ class _QuickActions extends StatelessWidget {
               onTap: () => _callPhone(workshop.phoneNumbers!.first.number),
             ),
           ),
-        if (hasPhone && hasAddress) const SizedBox(width: 12),
-        if (hasAddress)
+        if (hasPhone && hasDirections) const SizedBox(width: 12),
+        if (hasDirections)
           Expanded(
             child: _QuickActionButton(
               icon: Icons.directions_rounded,
@@ -442,7 +528,10 @@ class _QuickActions extends StatelessWidget {
   }
 
   Future<void> _openDirections(WorkshopModel w) async {
-    final uri = w.latitude != null && w.longitude != null
+    final mapsUrl = w.mapsUrl?.trim();
+    final uri = mapsUrl != null && mapsUrl.isNotEmpty
+        ? Uri.parse(mapsUrl)
+        : w.latitude != null && w.longitude != null
         ? Uri.parse(
             'https://www.google.com/maps/search/?api=1&query=${w.latitude},${w.longitude}',
           )

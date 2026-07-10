@@ -15,6 +15,12 @@ public class AnnouncementConfiguration : IEntityTypeConfiguration<Announcement>
         builder.Property(a => a.Body).IsRequired().HasMaxLength(1000);
         builder.Property(a => a.WorkshopName).HasMaxLength(200);
 
+        builder.HasOne(a => a.Workshop)
+            .WithMany()
+            .HasForeignKey(a => a.WorkshopId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         builder.HasIndex(a => new { a.Type, a.IsActive, a.DisplayOrder });
+        builder.HasIndex(a => a.WorkshopId);
     }
 }

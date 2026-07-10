@@ -17,12 +17,18 @@ public class AiController : ControllerBase
     private readonly WarshaDbContext _context;
     private readonly ICurrentUserService _currentUser;
     private readonly IFeatureGateService _featureGate;
+    private readonly IAiService _aiService;
 
-    public AiController(WarshaDbContext context, ICurrentUserService currentUser, IFeatureGateService featureGate)
+    public AiController(
+        WarshaDbContext context,
+        ICurrentUserService currentUser,
+        IFeatureGateService featureGate,
+        IAiService aiService)
     {
         _context = context;
         _currentUser = currentUser;
         _featureGate = featureGate;
+        _aiService = aiService;
     }
 
     [HttpPost("ask")]
@@ -50,8 +56,14 @@ public class AiController : ControllerBase
             Message = request.Question
         });
 
-        // TODO: Replace with real AI integration (OpenAI/Claude)
-        var aiResponse = "AI integration is not yet available. Please consult a professional mechanic for vehicle advice.";
+        var vehicleContext = request.VehicleId.HasValue
+            ? await _context.Vehicles
+                .Where(v => v.Id == request.VehicleId.Value)
+                .Select(v => v.Brand.Name + " " + v.Model.Name)
+                .FirstOrDefaultAsync()
+            : null;
+
+        var aiResponse = await _aiService.AskAsync(request.Question, vehicleContext);
 
         _context.AiMessages.Add(new AiMessage
         {

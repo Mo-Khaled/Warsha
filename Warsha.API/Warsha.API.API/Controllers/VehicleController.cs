@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using System.Security.Cryptography;
 using Warsha.API.Application.DTOs.Vehicle;
 using Warsha.API.Application.Interfaces;
@@ -79,10 +80,10 @@ public class VehicleController : ControllerBase
         if (request.Mileage < 0)
             throw new InvalidOperationException("Mileage must be >= 0.");
 
-        var duplicate = await _context.Vehicles
-            .AnyAsync(v => v.OwnerId == _currentUser.UserId && v.PlateNumber == request.PlateNumber);
+        var duplicate = await _context.Vehicles.IgnoreQueryFilters()
+            .AnyAsync(v => v.PlateNumber == request.PlateNumber);
         if (duplicate)
-            throw new InvalidOperationException("Vehicle with this plate number already exists.");
+            throw new InvalidOperationException("This plate number is already registered.");
 
         var vehicle = new Vehicle
         {
@@ -97,9 +98,28 @@ public class VehicleController : ControllerBase
         };
 
         _context.Vehicles.Add(vehicle);
-        await _context.SaveChangesAsync();
+        await SaveChangesHandlingPlateConflictAsync();
 
         return Ok(await GetVehicleDto(vehicle.Id));
+    }
+
+    private async Task SaveChangesHandlingPlateConflictAsync()
+    {
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException exception) when (IsPlateNumberUniqueViolation(exception))
+        {
+            throw new InvalidOperationException("This plate number is already registered.");
+        }
+    }
+
+    private static bool IsPlateNumberUniqueViolation(DbUpdateException exception)
+    {
+        return exception.InnerException is PostgresException postgresException
+            && postgresException.SqlState == PostgresErrorCodes.UniqueViolation
+            && postgresException.ConstraintName?.Contains("PlateNumber", StringComparison.OrdinalIgnoreCase) == true;
     }
 
     [HttpGet]

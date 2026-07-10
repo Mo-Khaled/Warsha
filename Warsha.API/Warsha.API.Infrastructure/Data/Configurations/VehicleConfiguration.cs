@@ -13,7 +13,7 @@ public class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
         builder.Property(v => v.PlateNumber).IsRequired().HasMaxLength(20);
         builder.Property(v => v.ImageUrl).HasMaxLength(500);
 
-        builder.HasIndex(v => new { v.OwnerId, v.PlateNumber }).IsUnique();
+        builder.HasIndex(v => v.PlateNumber).IsUnique();
 
         builder.HasOne(v => v.Owner)
             .WithMany(u => u.Vehicles)

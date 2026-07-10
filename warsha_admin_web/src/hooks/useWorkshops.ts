@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   getAdminWorkshops, getWorkshop, getWorkshopWorkingHours,
-  approveWorkshop, rejectWorkshop, suspendWorkshop, restoreWorkshop,
+  approveWorkshop, rejectWorkshop, suspendWorkshop, restoreWorkshop, toggleFeaturedWorkshop,
 } from '@/api/workshops';
 
 export function useAdminWorkshops(page: number, pageSize = 10) {
@@ -61,4 +61,15 @@ export function useSuspendWorkshop() {
 
 export function useRestoreWorkshop() {
   return useWorkshopMutation(restoreWorkshop);
+}
+
+export function useToggleFeaturedWorkshop() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: toggleFeaturedWorkshop,
+    onSuccess: (_data, id) => {
+      void qc.invalidateQueries({ queryKey: ['admin-workshops'] });
+      void qc.invalidateQueries({ queryKey: ['admin-workshop', id] });
+    },
+  });
 }

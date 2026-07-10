@@ -11,6 +11,7 @@ class UpdateWorkshopRequestModel {
   final String? street;
   final String? postalCode;
   final String? landmark;
+  final String? mapsUrl;
   final double? latitude;
   final double? longitude;
   final List<WorkshopPhoneNumberModel>? phoneNumbers;
@@ -22,6 +23,7 @@ class UpdateWorkshopRequestModel {
     this.street,
     this.postalCode,
     this.landmark,
+    this.mapsUrl,
     this.latitude,
     this.longitude,
     this.phoneNumbers,

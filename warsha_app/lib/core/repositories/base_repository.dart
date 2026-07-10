@@ -10,7 +10,7 @@ mixin BaseRepository {
     } on UnauthorizedException {
       return const Left(UnauthorizedFailure());
     } on ForbiddenException catch (e) {
-      return Left(ForbiddenFailure(e.message));
+      return Left(ForbiddenFailure(e.message, e.code));
     } on NotFoundException catch (e) {
       return Left(NotFoundFailure(e.message));
     } on ConflictException catch (e) {
@@ -32,7 +32,7 @@ mixin BaseRepository {
         return const Left(UnauthorizedFailure());
       }
       if (inner is ForbiddenException) {
-        return Left(ForbiddenFailure(inner.message));
+        return Left(ForbiddenFailure(inner.message, inner.code));
       }
       if (inner is NotFoundException) {
         return Left(NotFoundFailure(inner.message));

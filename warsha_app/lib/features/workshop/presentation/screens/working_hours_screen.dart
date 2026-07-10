@@ -1,6 +1,7 @@
 import 'dart:io' show Platform;
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -311,7 +312,7 @@ class _TimePicker extends StatelessWidget {
   }
 
   Future<void> _pickTime(BuildContext context) async {
-    if (Platform.isIOS) {
+    if (!kIsWeb && Platform.isIOS) {
       await _pickCupertinoTime(context);
     } else {
       await _pickMaterialTime(context);

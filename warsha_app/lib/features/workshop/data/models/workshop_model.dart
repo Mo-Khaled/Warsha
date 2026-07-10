@@ -15,6 +15,7 @@ class WorkshopModel {
   final String? street;
   final String? postalCode;
   final String? landmark;
+  final String? mapsUrl;
   final List<WorkshopPhoneNumberModel>? phoneNumbers;
   final double? latitude;
   final double? longitude;
@@ -27,6 +28,7 @@ class WorkshopModel {
   final bool? isPremium;
   final bool? isFeatured;
   final List<String>? services;
+  final List<String>? serviceIds;
   final List<String>? photos;
   final List<WorkingHoursModel>? workingHours;
   final DateTime createdAt;
@@ -41,6 +43,7 @@ class WorkshopModel {
     this.street,
     this.postalCode,
     this.landmark,
+    this.mapsUrl,
     this.phoneNumbers,
     this.latitude,
     this.longitude,
@@ -53,6 +56,7 @@ class WorkshopModel {
     this.isPremium,
     this.isFeatured,
     this.services,
+    this.serviceIds,
     this.photos,
     this.workingHours,
     required this.createdAt,

@@ -11,6 +11,7 @@ class CreateWorkshopRequestModel {
   final String? street;
   final String? postalCode;
   final String? landmark;
+  final String? mapsUrl;
   final double latitude;
   final double longitude;
   final List<String> serviceIds;
@@ -23,6 +24,7 @@ class CreateWorkshopRequestModel {
     this.street,
     this.postalCode,
     this.landmark,
+    this.mapsUrl,
     required this.latitude,
     required this.longitude,
     required this.serviceIds,

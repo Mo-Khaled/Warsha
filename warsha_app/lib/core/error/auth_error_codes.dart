@@ -6,4 +6,5 @@
 abstract final class AuthErrorCodes {
   static const String phoneAlreadyExists = 'PHONE_ALREADY_EXISTS';
   static const String emailAlreadyExists = 'EMAIL_ALREADY_EXISTS';
+  static const String accountDisabled = 'ACCOUNT_DISABLED';
 }

@@ -55,7 +55,7 @@ class ErrorInterceptor extends Interceptor {
       case 401:
         throw UnauthorizedException(message);
       case 403:
-        throw ForbiddenException(message);
+        throw ForbiddenException(message, code);
       case 404:
         throw NotFoundException(message);
       case 409:

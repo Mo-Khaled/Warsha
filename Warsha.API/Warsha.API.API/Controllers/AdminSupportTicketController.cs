@@ -69,7 +69,7 @@ public class AdminSupportTicketController : ControllerBase
     public async Task<ActionResult<SupportTicketDto>> Resolve(Guid id, [FromBody] ResolveSupportTicketRequest request)
     {
         if (!Enum.TryParse<SupportTicketStatus>(request.Status, out var status))
-            throw new ArgumentException("Invalid status.");
+            throw new InvalidOperationException("Invalid status.");
 
         var ticket = await _context.SupportTickets
             .Include(t => t.User)

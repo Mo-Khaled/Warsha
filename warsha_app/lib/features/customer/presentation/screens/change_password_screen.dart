@@ -208,7 +208,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                               onPressed: () =>
                                   setState(() => _obscureNew = !_obscureNew),
                             ),
-                            validator: (v) => PasswordRules.validate(v, l10n),
+                            validator: (v) {
+                              final ruleError = PasswordRules.validate(v, l10n);
+                              if (ruleError != null) return ruleError;
+                              if (v == _currentController.text) {
+                                return 'New password must be different from your current password.';
+                              }
+                              return null;
+                            },
                           ),
                           PasswordStrengthPopover(
                             controller: _newController,
