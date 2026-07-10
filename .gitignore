@@ -23,6 +23,7 @@
 .env.*
 **/appsettings.Development.json
 **/appsettings.Local.json
+**/launchSettings.json
 
 # ── IDE ──
 .idea/
