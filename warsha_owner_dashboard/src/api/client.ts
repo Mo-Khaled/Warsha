@@ -5,6 +5,15 @@ const refreshTokenKey = 'warsha_owner_refresh_token';
 
 const baseURL = import.meta.env.VITE_API_URL;
 if (!baseURL) {
+  // This module is imported before React ever mounts, so a plain throw here
+  // leaves the page blank with no feedback. Render a visible message instead
+  // of silently falling back to a hardcoded URL that could go stale.
+  document.body.innerHTML =
+    '<div style="font-family:sans-serif;padding:2rem;max-width:640px;margin:0 auto">' +
+    '<h1>Configuration error</h1>' +
+    '<p>VITE_API_URL is not set. Create a <code>.env</code> file from <code>.env.example</code> ' +
+    'for local development, or set VITE_API_URL as a build environment variable on your hosting platform.</p>' +
+    '</div>';
   throw new Error('VITE_API_URL is not configured. Set it in your .env file (see .env.example).');
 }
 
