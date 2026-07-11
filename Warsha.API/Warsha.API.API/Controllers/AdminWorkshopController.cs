@@ -155,6 +155,32 @@ public class AdminWorkshopController : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("workshops/{id}/request-changes")]
+    public async Task<IActionResult> RequestWorkshopChanges(Guid id, [FromBody] RequestWorkshopChangesRequest request)
+    {
+        var workshop = await _context.Workshops.FindAsync(id)
+            ?? throw new KeyNotFoundException("Workshop not found.");
+
+        workshop.ApprovalStatus = ApprovalStatus.NEEDS_CHANGES;
+
+        _context.WorkshopApprovals.Add(new WorkshopApproval
+        {
+            WorkshopId = id, AdminId = _currentUser.UserId,
+            Decision = ApprovalStatus.NEEDS_CHANGES, Notes = request.Notes
+        });
+
+        _context.Notifications.Add(new Notification
+        {
+            UserId = workshop.OwnerId, Type = NotificationType.SYSTEM,
+            Title = "Changes Requested", Message = request.Notes
+        });
+
+        await _context.SaveChangesAsync();
+        await InvalidateWorkshopCacheAsync(id);
+        await _audit.LogAsync("RequestWorkshopChanges", "Workshop", id, request.Notes);
+        return NoContent();
+    }
+
     [HttpPost("workshops/{id}/suspend")]
     public async Task<IActionResult> SuspendWorkshop(Guid id, [FromBody] RejectWorkshopRequest? request)
     {

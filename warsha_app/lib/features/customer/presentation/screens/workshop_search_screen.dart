@@ -13,23 +13,11 @@ import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
 import 'package:warsha_app/core/widgets/page_back_button.dart';
 import 'package:warsha_app/core/widgets/rating_stars.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
+import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
 import 'package:warsha_app/features/workshop/data/models/workshop_model.dart';
 import 'package:warsha_app/features/workshop/data/repositories/workshop_repository.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/workshop_search_cubit.dart';
 import 'package:warsha_app/injection_container.dart';
-
-const _serviceCategories = [
-  'Engine',
-  'Transmission',
-  'Electrical',
-  'Brakes',
-  'AC',
-  'Oil Change',
-  'Tires',
-  'Suspension',
-  'Body Repair',
-  'Diagnostics',
-];
 
 const _searchSuggestions = [
   'BMW',
@@ -80,7 +68,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
   final _searchFocusNode = FocusNode();
 
   String _query = '';
-  String? _selectedCategory;
+  String? _selectedCategoryId;
   _WorkshopFilters _filters = _clearedFilters;
   final _SortOption _sort = _SortOption.highestRated;
 
@@ -91,6 +79,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
   void initState() {
     super.initState();
     _searchFocusNode.addListener(() => setState(() {}));
+    context.read<LookupCubit>().loadAll();
     _loadFavorites();
     _loadInitialWorkshops();
   }
@@ -279,21 +268,24 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
         1000;
   }
 
-  List<WorkshopModel> _applyFiltersAndSort(List<WorkshopModel> workshops) {
-    final filtered = workshops.where(_matchesFilters).toList();
+  List<WorkshopModel> _applyFiltersAndSort(
+    List<WorkshopModel> workshops,
+    Set<String> selectedCategoryServiceIds,
+  ) {
+    final filtered = workshops
+        .where((w) => _matchesFilters(w, selectedCategoryServiceIds))
+        .toList();
     filtered.sort(_compareBySort);
     return filtered;
   }
 
-  bool _matchesFilters(WorkshopModel w) {
+  bool _matchesFilters(WorkshopModel w, Set<String> selectedCategoryServiceIds) {
     if (_query.isNotEmpty &&
         !w.name.toLowerCase().contains(_query.toLowerCase())) {
       return false;
     }
-    if (_selectedCategory != null &&
-        !(w.services ?? const []).any(
-          (s) => s.toLowerCase().contains(_selectedCategory!.toLowerCase()),
-        )) {
+    if (_selectedCategoryId != null &&
+        !(w.serviceIds ?? const []).any(selectedCategoryServiceIds.contains)) {
       return false;
     }
     if (_filters.minRating && w.ratingAverage < 4.5) return false;
@@ -326,6 +318,16 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final lookupState = context.watch<LookupCubit>().state;
+    final categories = lookupState.serviceCategories;
+    final servicesByCategory = <String, Set<String>>{};
+    for (final svc in lookupState.services) {
+      if (svc.categoryId == null) continue;
+      servicesByCategory.putIfAbsent(svc.categoryId!, () => {}).add(svc.id);
+    }
+    final categoryServiceIds =
+        servicesByCategory[_selectedCategoryId] ?? const <String>{};
+
     return Scaffold(
       backgroundColor: AppColors.darkBg,
       body: Stack(
@@ -427,17 +429,17 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                           child: ListView.separated(
                             padding: const EdgeInsets.only(right: 24),
                             scrollDirection: Axis.horizontal,
-                            itemCount: _serviceCategories.length,
+                            itemCount: categories.length,
                             separatorBuilder: (_, _) => const SizedBox(width: 14),
                             itemBuilder: (context, index) {
-                              final category = _serviceCategories[index];
-                              final isActive = _selectedCategory == category;
+                              final category = categories[index];
+                              final isActive = _selectedCategoryId == category.id;
                               return _FilterChip(
-                                label: category,
+                                label: category.name,
                                 isActive: isActive,
                                 onTap: () => setState(
-                                  () => _selectedCategory =
-                                      isActive ? null : category,
+                                  () => _selectedCategoryId =
+                                      isActive ? null : category.id,
                                 ),
                               );
                             },
@@ -482,6 +484,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                             if (state is WorkshopSearchLoaded) {
                               final results = _applyFiltersAndSort(
                                 state.workshops,
+                                categoryServiceIds,
                               );
                               if (results.isEmpty) {
                                 return const EmptyState(

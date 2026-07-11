@@ -36,6 +36,7 @@ class ApiConstants {
   static const String workshopSearch = '/Workshop/search';
   static const String workshopNearby = '/Workshop/nearby';
   static String workshopToggleOpen(String id) => '/Workshop/$id/toggle-open';
+  static String workshopResubmit(String id) => '/Workshop/$id/resubmit';
   static String workshopWorkingHours(String id) =>
       '/Workshop/$id/working-hours';
   static String workshopPhotos(String id) => '/Workshop/$id/photos';

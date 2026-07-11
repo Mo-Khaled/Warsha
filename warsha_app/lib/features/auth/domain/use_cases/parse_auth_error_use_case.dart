@@ -32,13 +32,9 @@ class ParseAuthErrorUseCase {
     }
 
     if (mentionsEmail || lower.contains('invalid')) {
-      final display =
-          (lower.contains('invalid') && lower.contains('password'))
-              ? 'No account found with this email address.'
-              : rawMessage;
       return ParseAuthErrorResult(
         target: AuthErrorTarget.email,
-        message: display,
+        message: rawMessage,
       );
     }
 

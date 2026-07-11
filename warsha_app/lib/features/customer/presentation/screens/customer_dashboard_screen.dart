@@ -8,6 +8,7 @@ import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/dot_grid_painter.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/monogram_avatar.dart';
+import 'package:warsha_app/core/widgets/notification_bell.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
 import 'package:warsha_app/core/widgets/status_badge.dart';
 import 'package:warsha_app/core/widgets/vehicle_image_fallback.dart';
@@ -209,55 +210,9 @@ class _DashboardHeader extends StatelessWidget {
             final count = state is CustomerDashboardLoaded
                 ? state.stats.unreadNotifications
                 : 0;
-            return PressScale(
+            return NotificationBell(
+              unreadCount: count,
               onTap: () => context.push('/customer/notifications'),
-              scaleTo: 0.88,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: AppColors.darkCard.withValues(alpha: 0.78),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.darkBorder),
-                    ),
-                    child: const Icon(
-                      Icons.notifications_outlined,
-                      color: Colors.white,
-                      size: 21,
-                    ),
-                  ),
-                  if (count > 0)
-                    Positioned(
-                      right: -2,
-                      top: -2,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 5,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.error,
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: AppColors.darkBg,
-                            width: 1.5,
-                          ),
-                        ),
-                        child: Text(
-                          count > 9 ? '9+' : '$count',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
             );
           },
         ),

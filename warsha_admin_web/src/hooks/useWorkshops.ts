@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   getAdminWorkshops, getWorkshop, getWorkshopWorkingHours,
-  approveWorkshop, rejectWorkshop, suspendWorkshop, restoreWorkshop, toggleFeaturedWorkshop,
+  approveWorkshop, rejectWorkshop, requestWorkshopChanges, suspendWorkshop, restoreWorkshop, toggleFeaturedWorkshop,
 } from '@/api/workshops';
 
 export function useAdminWorkshops(page: number, pageSize = 10) {
@@ -47,6 +47,18 @@ export function useRejectWorkshop() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, notes }: { id: string; notes?: string }) => rejectWorkshop(id, notes),
+    onSuccess: (_data, { id }) => {
+      void qc.invalidateQueries({ queryKey: ['admin-workshops'] });
+      void qc.invalidateQueries({ queryKey: ['admin-workshop', id] });
+      void qc.invalidateQueries({ queryKey: ['admin-pending-workshops'] });
+    },
+  });
+}
+
+export function useRequestWorkshopChanges() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, notes }: { id: string; notes: string }) => requestWorkshopChanges(id, notes),
     onSuccess: (_data, { id }) => {
       void qc.invalidateQueries({ queryKey: ['admin-workshops'] });
       void qc.invalidateQueries({ queryKey: ['admin-workshop', id] });

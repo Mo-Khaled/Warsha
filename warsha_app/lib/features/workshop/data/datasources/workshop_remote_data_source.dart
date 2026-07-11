@@ -17,6 +17,7 @@ abstract class WorkshopRemoteDataSource {
   Future<List<WorkshopModel>> searchWorkshops({String? query});
   Future<List<WorkshopModel>> getNearbyWorkshops(double lat, double lng, {double? radius});
   Future<void> toggleOpen(String id);
+  Future<WorkshopModel> resubmit(String id);
   Future<void> setWorkingHours(String id, SetWorkingHoursRequestModel request);
   Future<List<WorkingHoursModel>> getWorkingHours(String id);
   Future<List<String>> getFavoriteWorkshopIds();
@@ -99,6 +100,12 @@ class WorkshopRemoteDataSourceImpl implements WorkshopRemoteDataSource {
   @override
   Future<void> toggleOpen(String id) async {
     await _dioClient.dio.post(ApiConstants.workshopToggleOpen(id));
+  }
+
+  @override
+  Future<WorkshopModel> resubmit(String id) async {
+    final response = await _dioClient.dio.post(ApiConstants.workshopResubmit(id));
+    return WorkshopModel.fromJson(response.data as Map<String, dynamic>);
   }
 
   @override

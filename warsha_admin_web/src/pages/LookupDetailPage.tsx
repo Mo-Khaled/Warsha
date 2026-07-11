@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams } from 'react-router';
-import { Palette, Settings2, Bell, Plus, Pencil, Trash2, List, AlertTriangle } from 'lucide-react';
+import { Palette, Settings2, Bell, LayoutGrid, Plus, Pencil, Trash2, List, AlertTriangle } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { AdminTopbar } from '@/components/layout/AdminTopbar';
@@ -20,6 +20,9 @@ import {
   getAdminReminderTypes, createReminderType, updateReminderType, deleteReminderType,
 } from '@/api/lookups';
 import type { LookupItem } from '@/api/lookups';
+import {
+  getServiceCategories, createServiceCategory, updateServiceCategory, deleteServiceCategory,
+} from '@/api/services';
 import { C, TH } from '@/components/ui/tokens';
 
 // ─── Per-type configuration ───────────────────────────────────────────────────
@@ -81,6 +84,20 @@ const TYPE_CONFIG: Record<string, TypeConfig> = {
     updateFn:   updateReminderType,
     deleteFn:   deleteReminderType,
     seedPlaceholder: 'e.g. Oil Change Due',
+  },
+  categories: {
+    title:      'Service Categories',
+    breadcrumb: 'Lookups  ›  Service Categories',
+    addLabel:   'Add Category',
+    icon:       LayoutGrid,
+    tint:       '#7C3AED',
+    bg:         '#F5F3FF',
+    queryKey:   'service-categories',
+    queryFn:    getServiceCategories,
+    createFn:   createServiceCategory,
+    updateFn:   updateServiceCategory,
+    deleteFn:   deleteServiceCategory,
+    seedPlaceholder: 'e.g. Engine Repair',
   },
 };
 

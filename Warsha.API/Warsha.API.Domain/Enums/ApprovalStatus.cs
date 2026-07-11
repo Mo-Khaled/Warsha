@@ -5,5 +5,6 @@ public enum ApprovalStatus
     PENDING,
     APPROVED,
     REJECTED,
-    SUSPENDED
+    SUSPENDED,
+    NEEDS_CHANGES
 }

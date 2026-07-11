@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Car, Palette, Settings2, Wrench, LayoutGrid, ArrowRight, Bell } from 'lucide-react';
+import { Car, Palette, Settings2, Wrench, LayoutGrid, ArrowRight, Bell, Tag } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { AdminTopbar } from '@/components/layout/AdminTopbar';
@@ -12,7 +12,7 @@ import {
   useAdminBrands, useModelsCount, useAdminColors,
   useAdminTransmissionTypes, useAdminReminderTypes,
 } from '@/hooks/useLookups';
-import { useServices } from '@/hooks/useServices';
+import { useServices, useServiceCategories } from '@/hooks/useServices';
 
 // ─── Lookup card config ───────────────────────────────────────────────────────
 
@@ -41,6 +41,7 @@ export function LookupsPage() {
   const transmission = useAdminTransmissionTypes();
   const reminders    = useAdminReminderTypes();
   const services     = useServices();
+  const categories   = useServiceCategories();
 
   const LOOKUPS: LookupCard[] = [
     {
@@ -67,6 +68,11 @@ export function LookupsPage() {
       id: 'reminders', name: 'Reminder Types', unit: 'types', count: reminders.data?.length, isError: reminders.isError, path: '/admin/lookups/reminders',
       description: 'Service reminder categories shown to customers, e.g. Oil Change Due.',
       icon: Bell,     tint: '#F59E0B',  bg: '#FFFBEB',
+    },
+    {
+      id: 'categories', name: 'Service Categories', unit: 'categories', count: categories.data?.length, isError: categories.isError, path: '/admin/lookups/categories',
+      description: 'Top-level groupings that services are organized under, e.g. Engine, Brakes.',
+      icon: Tag,      tint: '#7C3AED',  bg: '#F5F3FF',
     },
     {
       id: 'services', name: 'Services', unit: 'services', count: services.data?.length, isError: services.isError, path: '/admin/services',

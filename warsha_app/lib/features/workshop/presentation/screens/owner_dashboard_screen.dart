@@ -7,8 +7,10 @@ import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/error_view.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
+import 'package:warsha_app/core/widgets/notification_bell.dart';
 import 'package:warsha_app/core/router/route_observer.dart';
 import 'package:warsha_app/core/widgets/section_header.dart';
+import 'package:warsha_app/features/notification/presentation/bloc/notification_cubit.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/my_workshop_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 
@@ -46,6 +48,17 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
   Widget build(BuildContext context) {
     return DarkScaffold(
       showBack: false,
+      actions: [
+        BlocBuilder<NotificationCubit, NotificationState>(
+          builder: (context, state) {
+            final count = state is NotificationLoaded ? state.unreadCount : 0;
+            return NotificationBell(
+              unreadCount: count,
+              onTap: () => context.push('/workshop/notifications'),
+            );
+          },
+        ),
+      ],
       body: BlocBuilder<MyWorkshopCubit, MyWorkshopState>(
         builder: (context, state) => _buildBody(context, state),
       ),
@@ -160,6 +173,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
               EntranceFadeSlide(
                 delay: const Duration(milliseconds: 120),
                 child: _StatusBanner(
+                  workshopId: w.id,
                   status: w.approvalStatus,
                   notes: w.latestApprovalNotes,
                   pendingMessage: l10n.workshopPendingApprovalMessage,
@@ -247,12 +261,16 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
   }
 }
 
+enum _BannerAction { none, contactUs, editAndResubmit }
+
 class _StatusBanner extends StatelessWidget {
+  final String workshopId;
   final String status;
   final String? notes;
   final String pendingMessage;
 
   const _StatusBanner({
+    required this.workshopId,
     required this.status,
     required this.notes,
     required this.pendingMessage,
@@ -260,24 +278,30 @@ class _StatusBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, color, message, showContactUs) = switch (status) {
+    final (icon, color, message, action) = switch (status) {
       'REJECTED' => (
           Icons.cancel_outlined,
           AppColors.error,
           notes ?? 'Your workshop registration was rejected by an admin.',
-          true,
+          _BannerAction.contactUs,
         ),
       'SUSPENDED' => (
           Icons.block_rounded,
           AppColors.error,
           notes ?? 'Your workshop has been suspended by an admin.',
-          true,
+          _BannerAction.contactUs,
+        ),
+      'NEEDS_CHANGES' => (
+          Icons.edit_note_rounded,
+          AppColors.pendingAmber,
+          notes ?? 'An admin requested changes to your workshop before it can be approved.',
+          _BannerAction.editAndResubmit,
         ),
       _ => (
           Icons.warning_amber_rounded,
           AppColors.pendingAmber,
           pendingMessage,
-          false,
+          _BannerAction.none,
         ),
     };
 
@@ -305,10 +329,59 @@ class _StatusBanner extends StatelessWidget {
             ],
           ),
         ),
-        if (showContactUs) ...[
+        if (action == _BannerAction.contactUs) ...[
           const SizedBox(height: 10),
           _ContactUsGlowButton(onTap: () => context.push('/support/contact')),
         ],
+        if (action == _BannerAction.editAndResubmit) ...[
+          const SizedBox(height: 10),
+          _EditAndResubmitButtons(
+            onEdit: () => context.push('/workshop/setup'),
+            onResubmit: () =>
+                context.read<MyWorkshopCubit>().resubmit(workshopId),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _EditAndResubmitButtons extends StatelessWidget {
+  final VoidCallback onEdit;
+  final VoidCallback onResubmit;
+
+  const _EditAndResubmitButtons({required this.onEdit, required this.onResubmit});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: onEdit,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.glowBlue,
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            icon: const Icon(Icons.edit_rounded, size: 18),
+            label: const Text(
+              'Edit Workshop',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextButton(
+          onPressed: onResubmit,
+          child: const Text(
+            'Resubmit for Review',
+            style: TextStyle(color: AppColors.pendingAmber, fontWeight: FontWeight.w600),
+          ),
+        ),
       ],
     );
   }

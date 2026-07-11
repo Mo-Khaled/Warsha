@@ -377,6 +377,22 @@ public class WorkshopController : ControllerBase
         });
     }
 
+    [HttpPost("{id}/resubmit")]
+    [Authorize(Roles = "WORKSHOP_OWNER")]
+    public async Task<IActionResult> Resubmit(Guid id, CancellationToken cancellationToken)
+    {
+        var workshop = await GetOwnedWorkshopAsync(id, cancellationToken);
+
+        if (workshop.ApprovalStatus != ApprovalStatus.NEEDS_CHANGES)
+            throw new InvalidOperationException("Only a workshop marked as needing changes can be resubmitted.");
+
+        workshop.ApprovalStatus = ApprovalStatus.PENDING;
+        await _context.SaveChangesAsync(cancellationToken);
+
+        await _cache.RemoveAsync($"workshop:detail:{id}");
+        return Ok(await GetWorkshopDto(id));
+    }
+
     [HttpPost("{id}/toggle-open")]
     [Authorize(Roles = "WORKSHOP_OWNER")]
     public async Task<IActionResult> ToggleOpen(Guid id)
@@ -470,7 +486,7 @@ public class WorkshopController : ControllerBase
             ?? throw new KeyNotFoundException("Workshop not found.");
 
         string? latestApprovalNotes = null;
-        if (w.ApprovalStatus is ApprovalStatus.REJECTED or ApprovalStatus.SUSPENDED)
+        if (w.ApprovalStatus is ApprovalStatus.REJECTED or ApprovalStatus.SUSPENDED or ApprovalStatus.NEEDS_CHANGES)
         {
             latestApprovalNotes = await _context.WorkshopApprovals
                 .Where(a => a.WorkshopId == id)

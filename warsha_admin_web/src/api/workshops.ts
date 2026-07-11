@@ -77,6 +77,10 @@ export async function rejectWorkshop(id: string, notes?: string): Promise<void> 
   await apiClient.post(`/Admin/workshops/${id}/reject`, { notes });
 }
 
+export async function requestWorkshopChanges(id: string, notes: string): Promise<void> {
+  await apiClient.post(`/Admin/workshops/${id}/request-changes`, { notes });
+}
+
 export async function suspendWorkshop(id: string): Promise<void> {
   await apiClient.post(`/Admin/workshops/${id}/suspend`);
 }

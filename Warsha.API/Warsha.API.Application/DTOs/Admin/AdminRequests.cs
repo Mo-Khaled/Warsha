@@ -26,6 +26,12 @@ public class RejectWorkshopRequest
     public string? Notes { get; set; }
 }
 
+public class RequestWorkshopChangesRequest
+{
+    [Required, StringLength(1000, MinimumLength = 1)]
+    public string Notes { get; set; } = string.Empty;
+}
+
 public class BroadcastRequest
 {
     [StringLength(50)]

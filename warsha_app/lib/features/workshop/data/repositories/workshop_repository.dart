@@ -41,6 +41,9 @@ class WorkshopRepository with BaseRepository {
   Future<Either<Failure, void>> toggleOpen(String id) =>
       call(() => _remoteDataSource.toggleOpen(id));
 
+  Future<Either<Failure, WorkshopModel>> resubmit(String id) =>
+      call(() => _remoteDataSource.resubmit(id));
+
   Future<Either<Failure, void>> setWorkingHours(
           String id, SetWorkingHoursRequestModel request) =>
       call(() => _remoteDataSource.setWorkingHours(id, request));

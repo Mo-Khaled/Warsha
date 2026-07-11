@@ -114,6 +114,15 @@ class MyWorkshopCubit extends Cubit<MyWorkshopState> {
     );
   }
 
+  Future<void> resubmit(String id) async {
+    emit(MyWorkshopLoading());
+    final result = await _workshopRepository.resubmit(id);
+    await result.fold(
+      (failure) async => emit(MyWorkshopError(failure.message)),
+      (_) async => await loadMyWorkshop(),
+    );
+  }
+
   Future<void> saveWorkingHours(
       String id, List<WorkingHoursModel> hours) async {
     emit(MyWorkshopLoading());

@@ -148,6 +148,12 @@ class _ProfileScreenState extends State<ProfileScreen>
                                     onTap: () =>
                                         context.push('/support/contact'),
                                   ),
+                                  _ProfileItem(
+                                    icon: Icons.confirmation_number_rounded,
+                                    label: 'My Tickets',
+                                    onTap: () =>
+                                        context.push('/support/tickets'),
+                                  ),
                                 ],
                               ),
                               const SizedBox(height: 20),

@@ -17,6 +17,19 @@ export async function getServiceCategories(): Promise<ServiceCategory[]> {
   return res.data;
 }
 
+export async function createServiceCategory(name: string): Promise<ServiceCategory> {
+  const res = await apiClient.post<ServiceCategory>('/Admin/service-categories', { name });
+  return res.data;
+}
+
+export async function updateServiceCategory(id: string, name: string): Promise<void> {
+  await apiClient.put(`/Admin/service-categories/${id}`, { name });
+}
+
+export async function deleteServiceCategory(id: string): Promise<void> {
+  await apiClient.delete(`/Admin/service-categories/${id}`);
+}
+
 export async function getServices(): Promise<AdminService[]> {
   // GET /Lookup/services returns services grouped; we flatten to a list
   const res = await apiClient.get<AdminService[]>('/Lookup/services');

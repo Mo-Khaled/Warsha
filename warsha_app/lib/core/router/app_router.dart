@@ -71,6 +71,7 @@ import 'package:warsha_app/features/legal/presentation/screens/privacy_screen.da
 import 'package:warsha_app/features/support/presentation/bloc/support_ticket_cubit.dart';
 import 'package:warsha_app/features/support/presentation/screens/account_disabled_screen.dart';
 import 'package:warsha_app/features/support/presentation/screens/contact_us_screen.dart';
+import 'package:warsha_app/features/support/presentation/screens/my_tickets_screen.dart';
 import 'package:warsha_app/features/admin/presentation/screens/admin_dashboard_screen.dart';
 import 'package:warsha_app/features/admin/presentation/screens/users_management_screen.dart';
 import 'package:warsha_app/features/admin/presentation/screens/workshops_management_screen.dart';
@@ -374,8 +375,11 @@ class AppRouter {
         routes: [
           GoRoute(
             path: '/workshop/home',
-            builder: (_, _) => BlocProvider(
-              create: (_) => sl<MyWorkshopCubit>()..loadMyWorkshop(),
+            builder: (_, _) => MultiBlocProvider(
+              providers: [
+                BlocProvider(create: (_) => sl<MyWorkshopCubit>()..loadMyWorkshop()),
+                BlocProvider(create: (_) => sl<NotificationCubit>()..loadNotifications()),
+              ],
               child: const OwnerDashboardScreen(),
             ),
           ),
@@ -585,6 +589,16 @@ class AppRouter {
           BlocProvider(
             create: (_) => sl<SupportTicketCubit>(),
             child: const ContactUsScreen(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/support/tickets',
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<SupportTicketCubit>(),
+            child: const MyTicketsScreen(),
           ),
         ),
       ),

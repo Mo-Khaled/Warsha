@@ -9,7 +9,7 @@ import { Skeleton }       from '@/components/ui/Skeleton';
 import { ToastStack }     from '@/components/ui/ToastStack';
 import { WorkshopStatusBadge } from '@/components/badges/WorkshopStatusBadge';
 import { useToast }       from '@/hooks/useToast';
-import { useWorkshop, useWorkshopWorkingHours, useApproveWorkshop, useRejectWorkshop, useSuspendWorkshop, useRestoreWorkshop, useToggleFeaturedWorkshop } from '@/hooks/useWorkshops';
+import { useWorkshop, useWorkshopWorkingHours, useApproveWorkshop, useRejectWorkshop, useRequestWorkshopChanges, useSuspendWorkshop, useRestoreWorkshop, useToggleFeaturedWorkshop } from '@/hooks/useWorkshops';
 import { formatDate }     from '@/lib/utils';
 import { mapWorkshopStatus } from '@/lib/workshopStatus';
 import { C }              from '@/components/ui/tokens';
@@ -37,12 +37,15 @@ export function WorkshopDetailPage() {
   const navigate = useNavigate();
   const [rejecting,  setRejecting]  = useState(false);
   const [rejectNote, setRejectNote] = useState('');
+  const [requestingChanges, setRequestingChanges] = useState(false);
+  const [changesNote, setChangesNote] = useState('');
   const [toasts, toast, dismiss]    = useToast();
 
   const workshopQ = useWorkshop(id ?? '');
   const hoursQ    = useWorkshopWorkingHours(id ?? '');
   const approve   = useApproveWorkshop();
   const reject    = useRejectWorkshop();
+  const requestChanges = useRequestWorkshopChanges();
   const suspend   = useSuspendWorkshop();
   const restore   = useRestoreWorkshop();
   const toggleFeatured = useToggleFeaturedWorkshop();
@@ -64,6 +67,16 @@ export function WorkshopDetailPage() {
     } catch { toast('error', 'Failed to reject. Please try again.'); }
     setRejecting(false);
     setRejectNote('');
+  }
+
+  async function handleConfirmRequestChanges() {
+    if (!w || !changesNote.trim()) return;
+    try {
+      await requestChanges.mutateAsync({ id: w.id, notes: changesNote.trim() });
+      toast('warning', `Changes requested for ${w.name}.`);
+    } catch { toast('error', 'Failed to request changes. Please try again.'); }
+    setRequestingChanges(false);
+    setChangesNote('');
   }
 
   async function handleSuspend() {
@@ -159,6 +172,13 @@ export function WorkshopDetailPage() {
                 <div className="mt-3 rounded-lg px-3 py-2.5" style={{ backgroundColor: C.errorBg }}>
                   <p style={{ color: C.error, fontSize: 12, fontWeight: 600 }}>Reason for {status.toLowerCase()}</p>
                   <p style={{ color: C.error, fontSize: 13, marginTop: 2 }}>{w.latestApprovalNotes}</p>
+                </div>
+              )}
+
+              {status === 'NeedsChanges' && w.latestApprovalNotes && (
+                <div className="mt-3 rounded-lg px-3 py-2.5" style={{ backgroundColor: C.warningBg }}>
+                  <p style={{ color: C.warning, fontSize: 12, fontWeight: 600 }}>Changes requested by admin</p>
+                  <p style={{ color: C.warning, fontSize: 13, marginTop: 2 }}>{w.latestApprovalNotes}</p>
                 </div>
               )}
 
@@ -273,6 +293,35 @@ export function WorkshopDetailPage() {
                       <CheckCircle2 size={16} strokeWidth={2} />
                       Approve Workshop
                     </BtnPrimary>
+
+                    {requestingChanges ? (
+                      <div className="mt-3">
+                        <textarea
+                          value={changesNote}
+                          onChange={(e) => setChangesNote(e.target.value)}
+                          rows={3}
+                          autoFocus
+                          placeholder="Which fields need to change, and why…"
+                          className="w-full resize-none rounded-lg border px-3 py-2.5 outline-none"
+                          style={{ borderColor: C.border, color: C.text, fontSize: 14, lineHeight: 1.5 }}
+                        />
+                        <div className="mt-2 flex gap-2">
+                          <BtnSecondary onClick={() => setRequestingChanges(false)} style={{ flex: 1, justifyContent: 'center' }}>Cancel</BtnSecondary>
+                          <button
+                            onClick={() => void handleConfirmRequestChanges()}
+                            disabled={!changesNote.trim()}
+                            className="flex flex-1 items-center justify-center rounded-lg py-2 disabled:opacity-50"
+                            style={{ backgroundColor: C.warning, color: '#FFFFFF', fontSize: 14, fontWeight: 600, height: 40 }}
+                          >
+                            Send Request
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button onClick={() => setRequestingChanges(true)} className="mt-3 flex h-10 w-full items-center justify-center rounded-lg border" style={{ borderColor: C.warning, color: C.warning, fontSize: 14, fontWeight: 600 }}>
+                        Request Changes
+                      </button>
+                    )}
 
                     {rejecting ? (
                       <div className="mt-3">

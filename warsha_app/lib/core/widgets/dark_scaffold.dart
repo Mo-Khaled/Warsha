@@ -53,11 +53,12 @@ class DarkScaffold extends StatelessWidget {
   }
 
   Widget _buildContent(BuildContext context) {
-    if (title == null && !showBack) return body;
+    final hasActions = actions != null && actions!.isNotEmpty;
+    if (title == null && !showBack && !hasActions) return body;
 
     return Column(
       children: [
-        if (title != null || showBack) _TopBar(title: title, showBack: showBack, actions: actions),
+        _TopBar(title: title, showBack: showBack, actions: actions),
         Expanded(child: body),
       ],
     );

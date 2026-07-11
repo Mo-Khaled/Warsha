@@ -21,6 +21,7 @@
 # ── Secrets & Environment ──
 .env
 .env.*
+!**/.env.example
 **/appsettings.Development.json
 **/appsettings.Local.json
 **/launchSettings.json
@@ -60,6 +61,9 @@ pubspec.overrides.yaml
 
 # ── Admin Web ──
 warsha_admin_web/node_modules/
+
+# ── Owner Dashboard ──
+warsha_owner_dashboard/node_modules/
 
 # ── Miscellaneous ──
 *.log
