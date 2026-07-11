@@ -93,6 +93,7 @@
   "address": "العنوان",
   "services": "الخدمات",
   "selectAtLeastOneService": "يرجى اختيار خدمة واحدة على الأقل",
+  "selectAtLeastOneBrand": "يرجى اختيار ماركة واحدة على الأقل، أو تحديد أن هذه الورشة تعمل مع جميع الماركات",
   "searchServices": "ابحث عن الخدمات",
   "servicesSelectedCount": "تم اختيار {count}",
   "@servicesSelectedCount": { "placeholders": { "count": { "type": "int" } } },

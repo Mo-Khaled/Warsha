@@ -23,6 +23,9 @@ public class WorkshopDto
     public bool IsOpen { get; set; }
     public List<string> Services { get; set; } = new();
     public List<Guid> ServiceIds { get; set; } = new();
+    public List<string> Brands { get; set; } = new();
+    public List<Guid> BrandIds { get; set; } = new();
+    public bool ServesAllBrands { get; set; }
     public List<string> Photos { get; set; } = new();
     public List<WorkingHoursDto> WorkingHours { get; set; } = new();
     public DateTime CreatedAt { get; set; }

@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   getAdminBrands, createBrand, updateBrand, deleteBrand,
-  getAdminModels, createModel, updateModel, deleteModel, getModelsCount,
+  getAdminModels, createModel, updateModel, deleteModel, getModelsCount, uploadModelPhoto,
   getAdminColors, createColor, updateColor, deleteColor,
   getAdminTransmissionTypes, createTransmissionType, updateTransmissionType, deleteTransmissionType,
   getAdminReminderTypes, createReminderType, updateReminderType, deleteReminderType,
@@ -64,6 +64,13 @@ export function useDeleteModel() {
       void qc.invalidateQueries({ queryKey: ['admin-models', brandId] });
       void qc.invalidateQueries({ queryKey: ['admin-models-count'] });
     },
+  });
+}
+export function useUploadModelPhoto() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, file }: { id: string; file: File; brandId: string }) => uploadModelPhoto(id, file),
+    onSuccess: (_data, { brandId }) => void qc.invalidateQueries({ queryKey: ['admin-models', brandId] }),
   });
 }
 

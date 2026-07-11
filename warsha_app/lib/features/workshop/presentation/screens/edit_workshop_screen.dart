@@ -177,6 +177,8 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
   String? _existingId;
   bool _locationWarning = false;
   final Set<String> _selectedServiceIds = {};
+  final Set<String> _selectedBrandIds = {};
+  bool _servesAllBrands = false;
   final List<_PhoneEntry> _phoneEntries = [_PhoneEntry()];
   List<String> _landlineAreaCodes = [];
   String? _existingPhotoUrl;
@@ -272,6 +274,10 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
             _selectedServiceIds
               ..clear()
               ..addAll(w.serviceIds ?? const []);
+            _selectedBrandIds
+              ..clear()
+              ..addAll(w.brandIds ?? const []);
+            _servesAllBrands = w.servesAllBrands ?? false;
             _existingId = w.id;
             _initialized = true;
           }
@@ -442,6 +448,19 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
                           ..addAll(updated);
                       }),
                     ),
+                    const SizedBox(height: 24),
+                    // ── Brands selector ───────────────────────────────────
+                    _BrandsSelector(
+                      selectedBrandIds: _selectedBrandIds,
+                      servesAllBrands: _servesAllBrands,
+                      onBrandsChanged: (updated) => setState(() {
+                        _selectedBrandIds
+                          ..clear()
+                          ..addAll(updated);
+                      }),
+                      onServesAllBrandsChanged: (value) =>
+                          setState(() => _servesAllBrands = value),
+                    ),
                     const SizedBox(height: 32),
                     AppButton(
                       text: _existingId != null
@@ -470,6 +489,15 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
       );
       return;
     }
+    if (!_servesAllBrands && _selectedBrandIds.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(S.of(context)!.selectAtLeastOneBrand),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
     _initialized = true;
     final cubit = context.read<MyWorkshopCubit>();
 
@@ -493,6 +521,8 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
               ? null
               : _mapsUrlController.text.trim(),
           phoneNumbers: _buildPhoneNumbers(),
+          brandIds: _selectedBrandIds.toList(),
+          servesAllBrands: _servesAllBrands,
         ),
         imageFile: _selectedPhotoFile,
       );
@@ -565,6 +595,8 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
         longitude: lng,
         serviceIds: _selectedServiceIds.toList(),
         phoneNumbers: _buildPhoneNumbers(),
+        brandIds: _selectedBrandIds.toList(),
+        servesAllBrands: _servesAllBrands,
       ),
       imageFile: _selectedPhotoFile,
     );
@@ -747,6 +779,121 @@ class _PhotoActionButton extends StatelessWidget {
 // ── Services picker: broad category chips (each expands to every service ──
 // under it) rather than making the owner pick from ~27 granular services one
 // by one — that level of detail was causing owners to abandon registration.
+
+class _BrandsSelector extends StatelessWidget {
+  const _BrandsSelector({
+    required this.selectedBrandIds,
+    required this.servesAllBrands,
+    required this.onBrandsChanged,
+    required this.onServesAllBrandsChanged,
+  });
+
+  final Set<String> selectedBrandIds;
+  final bool servesAllBrands;
+  final void Function(Set<String> updatedIds) onBrandsChanged;
+  final void Function(bool value) onServesAllBrandsChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<LookupCubit, LookupState>(
+      buildWhen: (prev, curr) =>
+          prev.brands != curr.brands || prev.isLoading != curr.isLoading,
+      builder: (context, state) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Car Brands',
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+                letterSpacing: 0.4,
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Pick the car brands this workshop works with, or mark it as a general workshop.',
+              style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+            ),
+            const SizedBox(height: 12),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text(
+                'General workshop — works with all car brands',
+                style: TextStyle(fontSize: 13, color: Colors.white),
+              ),
+              value: servesAllBrands,
+              activeTrackColor: AppColors.primary.withValues(alpha: 0.5),
+              activeThumbColor: AppColors.primary,
+              onChanged: onServesAllBrandsChanged,
+            ),
+            if (!servesAllBrands) ...[
+              const SizedBox(height: 8),
+              if (state.isLoading)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  ),
+                )
+              else
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: state.brands.map((brand) {
+                    final selected = selectedBrandIds.contains(brand.id);
+                    return FilterChip(
+                      label: Text(brand.name),
+                      selected: selected,
+                      onSelected: (_) {
+                        final updated = Set<String>.from(selectedBrandIds);
+                        selected ? updated.remove(brand.id) : updated.add(brand.id);
+                        onBrandsChanged(updated);
+                      },
+                      showCheckmark: false,
+                      avatar: selected
+                          ? const Icon(
+                              Icons.check_circle,
+                              size: 16,
+                              color: AppColors.primaryLight,
+                            )
+                          : null,
+                      selectedColor: AppColors.primary.withValues(alpha: 0.18),
+                      labelStyle: TextStyle(
+                        fontSize: 13,
+                        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                        color: selected ? AppColors.primaryLight : AppColors.textSecondary,
+                      ),
+                      side: BorderSide(
+                        color: selected
+                            ? AppColors.primary
+                            : AppColors.textSecondary.withValues(alpha: 0.25),
+                        width: selected ? 1.2 : 1,
+                      ),
+                      backgroundColor: AppColors.darkCard,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      materialTapTargetSize: MaterialTapTargetSize.padded,
+                      visualDensity: VisualDensity.standard,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                    );
+                  }).toList(),
+                ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
 
 class _ServicesSelector extends StatelessWidget {
   const _ServicesSelector({

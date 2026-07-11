@@ -8,14 +8,18 @@ import { queryKeys } from './queryKeys';
 export function WorkshopPage() {
   const queryClient = useQueryClient();
   const workshopQuery = useQuery({ queryKey: queryKeys.workshop, queryFn: ownerApi.workshop });
+  const brandsQuery = useQuery({ queryKey: queryKeys.brands, queryFn: ownerApi.getBrands });
   const [isEditing, setIsEditing] = useState(false);
+  const [brandIds, setBrandIds] = useState<string[]>([]);
+  const [servesAllBrands, setServesAllBrands] = useState(false);
 
   const update = useMutation({
     mutationFn: ({ workshop, form }: { workshop: Workshop; form: HTMLFormElement }) =>
-      ownerApi.updateWorkshop(
-        workshop.id,
-        Object.fromEntries(new FormData(form)) as Pick<Workshop, 'name' | 'description' | 'city' | 'street' | 'mapsUrl'>,
-      ),
+      ownerApi.updateWorkshop(workshop.id, {
+        ...(Object.fromEntries(new FormData(form)) as Pick<Workshop, 'name' | 'description' | 'city' | 'street' | 'mapsUrl'>),
+        brandIds,
+        servesAllBrands,
+      }),
     onSuccess: () => {
       setIsEditing(false);
       void queryClient.invalidateQueries({ queryKey: queryKeys.workshop });
@@ -43,10 +47,19 @@ export function WorkshopPage() {
 
   const workshop = workshopQuery.data;
 
+  function startEditing() {
+    setBrandIds(workshop.brandIds);
+    setServesAllBrands(workshop.servesAllBrands);
+    setIsEditing(true);
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!servesAllBrands && brandIds.length === 0) return;
     update.mutate({ workshop, form: event.currentTarget });
   }
+
+  const brandSelectionInvalid = isEditing && !servesAllBrands && brandIds.length === 0;
 
   return (
     <div className="page">
@@ -54,7 +67,7 @@ export function WorkshopPage() {
         title="Workshop profile"
         description="Keep your listing accurate for customers."
         action={
-          <button className="secondary-button" onClick={() => setIsEditing((value) => !value)}>
+          <button className="secondary-button" onClick={() => (isEditing ? setIsEditing(false) : startEditing())}>
             {isEditing ? 'Cancel editing' : 'Edit profile'}
           </button>
         }
@@ -81,8 +94,19 @@ export function WorkshopPage() {
               <FormField label="Street address" name="street" initial={workshop.street ?? ''} disabled={!isEditing} />
             </div>
             <FormField label="Google Maps link" name="mapsUrl" initial={workshop.mapsUrl ?? ''} disabled={!isEditing} />
+            <BrandsField
+              brands={brandsQuery.data ?? []}
+              selectedIds={brandIds}
+              servesAllBrands={servesAllBrands}
+              disabled={!isEditing}
+              onBrandsChange={setBrandIds}
+              onServesAllBrandsChange={setServesAllBrands}
+            />
+            {brandSelectionInvalid && (
+              <p className="form-error">Select at least one brand, or mark this workshop as serving all brands.</p>
+            )}
             {isEditing && (
-              <button className="primary-button" disabled={update.isPending}>
+              <button className="primary-button" disabled={update.isPending || brandSelectionInvalid}>
                 {update.isPending ? 'Submitting…' : 'Submit changes'}
               </button>
             )}
@@ -139,6 +163,58 @@ function FormField({
         <input name={name} defaultValue={initial} disabled={disabled} />
       )}
     </label>
+  );
+}
+
+function BrandsField({
+  brands,
+  selectedIds,
+  servesAllBrands,
+  disabled,
+  onBrandsChange,
+  onServesAllBrandsChange,
+}: {
+  brands: { id: string; name: string }[];
+  selectedIds: string[];
+  servesAllBrands: boolean;
+  disabled: boolean;
+  onBrandsChange(ids: string[]): void;
+  onServesAllBrandsChange(value: boolean): void;
+}) {
+  function toggleBrand(id: string) {
+    onBrandsChange(
+      selectedIds.includes(id) ? selectedIds.filter((existing) => existing !== id) : [...selectedIds, id],
+    );
+  }
+
+  return (
+    <div className="form-field">
+      <span>Car brands this workshop works with</span>
+      <label className="checkbox-row">
+        <input
+          type="checkbox"
+          checked={servesAllBrands}
+          disabled={disabled}
+          onChange={(event) => onServesAllBrandsChange(event.target.checked)}
+        />
+        General workshop — works with all car brands
+      </label>
+      {!servesAllBrands && (
+        <div className="brand-checkbox-grid">
+          {brands.map((brand) => (
+            <label className="checkbox-row" key={brand.id}>
+              <input
+                type="checkbox"
+                checked={selectedIds.includes(brand.id)}
+                disabled={disabled}
+                onChange={() => toggleBrand(brand.id)}
+              />
+              {brand.name}
+            </label>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

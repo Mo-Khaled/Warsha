@@ -26,6 +26,7 @@ public class WorkshopController : ControllerBase
     private readonly ICurrentUserService _currentUser;
     private readonly ICacheService _cache;
     private readonly IStorageService _storage;
+    private readonly ICustomerVehicleBrandService _brandVisibility;
     private static readonly TimeSpan WorkshopCacheDuration = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan WorkshopListCacheDuration = TimeSpan.FromMinutes(3);
     internal const string SearchKeySet = "workshop:search:keys";
@@ -62,12 +63,14 @@ public class WorkshopController : ControllerBase
         WarshaDbContext context,
         ICurrentUserService currentUser,
         ICacheService cache,
-        IStorageService storage)
+        IStorageService storage,
+        ICustomerVehicleBrandService brandVisibility)
     {
         _context = context;
         _currentUser = currentUser;
         _cache = cache;
         _storage = storage;
+        _brandVisibility = brandVisibility;
     }
 
     [HttpPost]
@@ -79,6 +82,7 @@ public class WorkshopController : ControllerBase
             throw new InvalidOperationException("You already have a workshop.");
 
         ValidatePhoneNumbers(request.PhoneNumbers);
+        await ValidateBrandsAsync(request.ServesAllBrands, request.BrandIds);
 
         var workshop = new Workshop
         {
@@ -93,7 +97,8 @@ public class WorkshopController : ControllerBase
             Latitude = request.Latitude,
             Longitude = request.Longitude,
             ApprovalStatus = ApprovalStatus.PENDING,
-            IsActive = true
+            IsActive = true,
+            ServesAllBrands = request.ServesAllBrands
         };
 
         _context.Workshops.Add(workshop);
@@ -106,6 +111,18 @@ public class WorkshopController : ControllerBase
                 WorkshopId = workshop.Id,
                 ServiceId = serviceId
             });
+        }
+
+        if (!request.ServesAllBrands)
+        {
+            foreach (var brandId in request.BrandIds)
+            {
+                _context.WorkshopBrands.Add(new WorkshopBrand
+                {
+                    WorkshopId = workshop.Id,
+                    BrandId = brandId
+                });
+            }
         }
 
         foreach (var phone in request.PhoneNumbers)
@@ -187,6 +204,36 @@ public class WorkshopController : ControllerBase
                 JsonSerializer.Serialize(request.PhoneNumbers));
         }
 
+        if (request.BrandIds != null || request.ServesAllBrands.HasValue)
+        {
+            var newServesAllBrands = request.ServesAllBrands ?? workshop.ServesAllBrands;
+            var newBrandIds = request.BrandIds ?? await _context.WorkshopBrands
+                .Where(wb => wb.WorkshopId == workshop.Id)
+                .Select(wb => wb.BrandId)
+                .ToListAsync();
+
+            await ValidateBrandsAsync(newServesAllBrands, newBrandIds);
+
+            var currentBrands = new WorkshopBrandsUpdateDto
+            {
+                ServesAllBrands = workshop.ServesAllBrands,
+                BrandIds = await _context.WorkshopBrands
+                    .Where(wb => wb.WorkshopId == workshop.Id)
+                    .Select(wb => wb.BrandId)
+                    .ToListAsync()
+            };
+            var newBrands = new WorkshopBrandsUpdateDto
+            {
+                ServesAllBrands = newServesAllBrands,
+                BrandIds = newBrandIds
+            };
+
+            AddPendingUpdate(
+                workshop.Id, "Brands",
+                JsonSerializer.Serialize(currentBrands),
+                JsonSerializer.Serialize(newBrands));
+        }
+
         await _context.SaveChangesAsync();
 
         await _cache.RemoveAsync($"workshop:detail:{id}");
@@ -237,13 +284,15 @@ public class WorkshopController : ControllerBase
     public async Task<ActionResult<List<WorkshopDto>>> SearchWorkshops(
         [FromQuery] string? query, [FromQuery] string? category)
     {
-        var cacheKey = $"workshop:search:{query ?? "all"}:{category ?? "all"}";
+        var brandIds = await _brandVisibility.GetVisibleBrandIdsAsync();
+        var cacheKey = $"workshop:search:{query ?? "all"}:{category ?? "all"}:{BrandCacheSuffix(brandIds)}";
         var cached = await _cache.GetAsync<List<WorkshopDto>>(cacheKey);
         if (cached is not null) return Ok(cached);
 
         var workshops = _context.Workshops
             .Include(w => w.Owner)
             .Include(w => w.WorkshopServices).ThenInclude(ws => ws.Service)
+            .Include(w => w.WorkshopBrands).ThenInclude(wb => wb.Brand)
             .Include(w => w.Photos)
             .Include(w => w.PhoneNumbers)
             .Where(w => w.ApprovalStatus == ApprovalStatus.APPROVED && w.IsActive);
@@ -253,6 +302,9 @@ public class WorkshopController : ControllerBase
 
         if (!string.IsNullOrWhiteSpace(category))
             workshops = workshops.Where(w => w.WorkshopServices.Any(ws => ws.Service.Name == category));
+
+        if (brandIds != null)
+            workshops = workshops.Where(w => w.ServesAllBrands || w.WorkshopBrands.Any(wb => brandIds.Contains(wb.BrandId)));
 
         var result = await workshops
             .OrderByDescending(w => w.Owner.Subscriptions
@@ -272,6 +324,9 @@ public class WorkshopController : ControllerBase
                 ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive, IsOpen = w.IsOpen,
                 Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
                 ServiceIds = w.WorkshopServices.Select(ws => ws.ServiceId).ToList(),
+                Brands = w.WorkshopBrands.Select(wb => wb.Brand.Name).ToList(),
+                BrandIds = w.WorkshopBrands.Select(wb => wb.BrandId).ToList(),
+                ServesAllBrands = w.ServesAllBrands,
                 Photos = w.Photos.Select(p => p.Url).ToList(),
                 CreatedAt = w.CreatedAt,
                 IsPremium = w.Owner.Subscriptions.Any(s => s.Status == SubscriptionStatus.ACTIVE && s.EndDate > DateTime.UtcNow && s.Plan.Tier == SubscriptionTier.PREMIUM),
@@ -287,13 +342,15 @@ public class WorkshopController : ControllerBase
     public async Task<ActionResult<List<WorkshopDto>>> NearbyWorkshops(
         [FromQuery] double latitude, [FromQuery] double longitude, [FromQuery] double radiusKm = 10)
     {
-        var cacheKey = $"workshop:nearby:{latitude:F4}:{longitude:F4}:{radiusKm}";
+        var brandIds = await _brandVisibility.GetVisibleBrandIdsAsync();
+        var cacheKey = $"workshop:nearby:{latitude:F4}:{longitude:F4}:{radiusKm}:{BrandCacheSuffix(brandIds)}";
         var cached = await _cache.GetAsync<List<WorkshopDto>>(cacheKey);
         if (cached is not null) return Ok(cached);
 
         var workshops = await _context.Workshops
             .Include(w => w.Owner)
             .Include(w => w.WorkshopServices).ThenInclude(ws => ws.Service)
+            .Include(w => w.WorkshopBrands).ThenInclude(wb => wb.Brand)
             .Include(w => w.Photos)
             .Include(w => w.WorkingHours)
             .Include(w => w.PhoneNumbers)
@@ -303,6 +360,7 @@ public class WorkshopController : ControllerBase
 
         var nearby = workshops
             .Where(w => GetDistanceKm(latitude, longitude, w.Latitude!.Value, w.Longitude!.Value) <= radiusKm)
+            .Where(w => brandIds == null || w.ServesAllBrands || w.WorkshopBrands.Any(wb => brandIds.Contains(wb.BrandId)))
             .Select(w => new WorkshopDto
             {
                 Id = w.Id, OwnerId = w.OwnerId, OwnerName = w.Owner.FullName,
@@ -317,6 +375,9 @@ public class WorkshopController : ControllerBase
                 ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive, IsOpen = w.IsOpen,
                 Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
                 ServiceIds = w.WorkshopServices.Select(ws => ws.ServiceId).ToList(),
+                Brands = w.WorkshopBrands.Select(wb => wb.Brand.Name).ToList(),
+                BrandIds = w.WorkshopBrands.Select(wb => wb.BrandId).ToList(),
+                ServesAllBrands = w.ServesAllBrands,
                 Photos = w.Photos.Select(p => p.Url).ToList(),
                 WorkingHours = w.WorkingHours.OrderBy(wh => wh.DayOfWeek).Select(wh => new WorkingHoursDto
                 {
@@ -326,13 +387,18 @@ public class WorkshopController : ControllerBase
                     OpenTime = wh.OpenTime.HasValue ? wh.OpenTime.Value.ToString("HH:mm") : null,
                     CloseTime = wh.CloseTime.HasValue ? wh.CloseTime.Value.ToString("HH:mm") : null
                 }).ToList(),
-                CreatedAt = w.CreatedAt
+                CreatedAt = w.CreatedAt,
+                IsPremium = w.Owner.Subscriptions.Any(s => s.Status == SubscriptionStatus.ACTIVE && s.EndDate > DateTime.UtcNow && s.Plan.Tier == SubscriptionTier.PREMIUM),
+                IsFeatured = w.IsAdminFeatured || w.Owner.Subscriptions.Any(s => s.Status == SubscriptionStatus.ACTIVE && s.EndDate > DateTime.UtcNow && s.Plan.AllowFeaturedBadge)
             }).ToList();
 
         await _cache.SetAsync(cacheKey, nearby, WorkshopListCacheDuration);
         await _cache.TrackKeyAsync(NearbyKeySet, cacheKey, WorkshopListCacheDuration);
         return Ok(nearby);
     }
+
+    private static string BrandCacheSuffix(List<Guid>? brandIds) =>
+        brandIds == null ? "all" : string.Join(",", brandIds.OrderBy(id => id));
 
     private async Task NotifyAdminsAsync(string title, string message)
     {
@@ -363,6 +429,19 @@ public class WorkshopController : ControllerBase
             if (!EgyptPhoneValidator.IsValid(phone.Number, type))
                 throw new InvalidOperationException($"'{phone.Number}' is not a valid {phone.Type} number for Egypt.");
         }
+    }
+
+    private async Task ValidateBrandsAsync(bool servesAllBrands, List<Guid> brandIds)
+    {
+        if (servesAllBrands) return;
+
+        if (brandIds.Count == 0)
+            throw new InvalidOperationException("Select at least one brand or mark this workshop as serving all brands.");
+
+        var distinctIds = brandIds.Distinct().ToList();
+        var validCount = await _context.VehicleBrands.CountAsync(b => distinctIds.Contains(b.Id));
+        if (validCount != distinctIds.Count)
+            throw new InvalidOperationException("One or more selected brands do not exist.");
     }
 
     private void AddPendingUpdate(Guid workshopId, string field, string? oldValue, string? newValue)
@@ -479,6 +558,7 @@ public class WorkshopController : ControllerBase
         var w = await _context.Workshops
             .Include(w => w.Owner)
             .Include(w => w.WorkshopServices).ThenInclude(ws => ws.Service)
+            .Include(w => w.WorkshopBrands).ThenInclude(wb => wb.Brand)
             .Include(w => w.Photos)
             .Include(w => w.WorkingHours)
             .Include(w => w.PhoneNumbers)
@@ -511,6 +591,9 @@ public class WorkshopController : ControllerBase
             IsOpen = w.IsOpen,
             Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
             ServiceIds = w.WorkshopServices.Select(ws => ws.ServiceId).ToList(),
+            Brands = w.WorkshopBrands.Select(wb => wb.Brand.Name).ToList(),
+            BrandIds = w.WorkshopBrands.Select(wb => wb.BrandId).ToList(),
+            ServesAllBrands = w.ServesAllBrands,
             Photos = w.Photos.Select(p => p.Url).ToList(),
             WorkingHours = w.WorkingHours.OrderBy(wh => wh.DayOfWeek).Select(wh => new WorkingHoursDto
             {

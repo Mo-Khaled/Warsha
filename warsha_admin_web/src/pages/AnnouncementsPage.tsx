@@ -24,6 +24,14 @@ const TYPE_OPTIONS = [
   { label: 'News',      value: 'NEWS'      },
 ];
 
+type SourceFilter = 'ALL' | 'ADMIN' | 'WORKSHOP';
+
+const SOURCE_OPTIONS: { label: string; value: SourceFilter }[] = [
+  { label: 'All',                value: 'ALL' },
+  { label: 'Admin',              value: 'ADMIN' },
+  { label: 'Workshop-submitted', value: 'WORKSHOP' },
+];
+
 const emptyForm: AnnouncementRequest = {
   type: 'PROMOTION', title: '', body: '', workshopName: '', validUntil: '', isActive: true, displayOrder: 0,
 };
@@ -156,6 +164,7 @@ function AnnouncementFormModal({ initial, onClose, onSaved }: {
 
 export function AnnouncementsPage() {
   const [typeFilter, setTypeFilter] = useState('');
+  const [sourceFilter, setSourceFilter] = useState<SourceFilter>('ALL');
   const [editing, setEditing] = useState<Announcement | 'new' | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<Announcement | null>(null);
   const [toasts, toast, dismiss] = useToast();
@@ -163,7 +172,13 @@ export function AnnouncementsPage() {
   const { data, isLoading, isError, refetch } = useAnnouncements();
   const remove = useDeleteAnnouncement();
 
-  const announcements = (data ?? []).filter((a) => !typeFilter || a.type === typeFilter);
+  const announcements = (data ?? [])
+    .filter((a) => !typeFilter || a.type === typeFilter)
+    .filter((a) => {
+      if (sourceFilter === 'ADMIN') return a.workshopName == null;
+      if (sourceFilter === 'WORKSHOP') return a.workshopName != null;
+      return true;
+    });
 
   async function handleDelete() {
     if (!confirmDelete) return;
@@ -190,6 +205,13 @@ export function AnnouncementsPage() {
 
         <FilterRow>
           <FilterSelect value={typeFilter} onChange={setTypeFilter} placeholder="All Types" width={170} options={TYPE_OPTIONS} />
+          <FilterSelect
+            value={sourceFilter === 'ALL' ? '' : sourceFilter}
+            onChange={(v) => setSourceFilter((v || 'ALL') as SourceFilter)}
+            placeholder="All Sources"
+            width={190}
+            options={SOURCE_OPTIONS.filter((o) => o.value !== 'ALL')}
+          />
         </FilterRow>
 
         <AdminCard className="mt-5">

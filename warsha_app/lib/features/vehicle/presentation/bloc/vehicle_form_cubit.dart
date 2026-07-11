@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:warsha_app/features/vehicle/data/models/create_vehicle_request_model.dart';
@@ -38,47 +36,24 @@ class VehicleFormCubit extends Cubit<VehicleFormState> {
     : _vehicleRepository = vehicleRepository,
       super(VehicleFormInitial());
 
-  Future<void> createVehicle(
-    CreateVehicleRequestModel request, {
-    File? imageFile,
-  }) async {
+  Future<void> createVehicle(CreateVehicleRequestModel request) async {
     emit(VehicleFormSubmitting());
     final result = await _vehicleRepository.createVehicle(request);
-    await result.fold(
-      (failure) async => emit(VehicleFormError(failure.message)),
-      (vehicle) async => _uploadPhotoOrComplete(vehicle, imageFile),
+    result.fold(
+      (failure) => emit(VehicleFormError(failure.message)),
+      (vehicle) => emit(VehicleFormSuccess(vehicle)),
     );
   }
 
   Future<void> updateVehicle(
     String id,
-    UpdateVehicleRequestModel request, {
-    File? imageFile,
-  }) async {
+    UpdateVehicleRequestModel request,
+  ) async {
     emit(VehicleFormSubmitting());
     final result = await _vehicleRepository.updateVehicle(id, request);
-    await result.fold(
-      (failure) async => emit(VehicleFormError(failure.message)),
-      (vehicle) async => _uploadPhotoOrComplete(vehicle, imageFile),
-    );
-  }
-
-  Future<void> _uploadPhotoOrComplete(
-    VehicleModel vehicle,
-    File? imageFile,
-  ) async {
-    if (imageFile == null) {
-      emit(VehicleFormSuccess(vehicle));
-      return;
-    }
-
-    final uploadResult = await _vehicleRepository.uploadPhoto(
-      vehicle.id,
-      imageFile,
-    );
-    uploadResult.fold(
+    result.fold(
       (failure) => emit(VehicleFormError(failure.message)),
-      (updatedVehicle) => emit(VehicleFormSuccess(updatedVehicle)),
+      (vehicle) => emit(VehicleFormSuccess(vehicle)),
     );
   }
 }

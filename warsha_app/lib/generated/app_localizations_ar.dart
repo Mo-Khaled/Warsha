@@ -288,6 +288,10 @@ class SAr extends S {
   String get selectAtLeastOneService => 'يرجى اختيار خدمة واحدة على الأقل';
 
   @override
+  String get selectAtLeastOneBrand =>
+      'يرجى اختيار ماركة واحدة على الأقل، أو تحديد أن هذه الورشة تعمل مع جميع الماركات';
+
+  @override
   String get searchServices => 'ابحث عن الخدمات';
 
   @override

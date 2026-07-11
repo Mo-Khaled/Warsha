@@ -290,6 +290,10 @@ class SEn extends S {
   String get selectAtLeastOneService => 'Please select at least one service';
 
   @override
+  String get selectAtLeastOneBrand =>
+      'Please select at least one brand, or mark this workshop as serving all brands';
+
+  @override
   String get searchServices => 'Search services';
 
   @override

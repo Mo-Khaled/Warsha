@@ -164,15 +164,30 @@ builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
     {
-        var allowedOrigins = Environment.GetEnvironmentVariable("ALLOWED_ORIGINS")?.Split(',')
-            ?? new[] { "http://localhost:3000", "http://localhost:8080", "http://localhost:5173" };
-        policy.WithOrigins(allowedOrigins)
-            .AllowAnyHeader()
+        var configuredOrigins = Environment.GetEnvironmentVariable("ALLOWED_ORIGINS")?.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        if (builder.Environment.IsDevelopment())
+        {
+            policy.SetIsOriginAllowed(IsLoopbackDevelopmentOrigin);
+        }
+        else
+        {
+            policy.WithOrigins(configuredOrigins ?? new[] { "http://localhost:3000", "http://localhost:8080", "http://localhost:5173" });
+        }
+
+        policy.AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials()
             .WithExposedHeaders("X-Total-Count");
     });
 });
+
+static bool IsLoopbackDevelopmentOrigin(string origin)
+{
+    return Uri.TryCreate(origin, UriKind.Absolute, out var uri)
+        && uri.Scheme == Uri.UriSchemeHttp
+        && (uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+            || uri.Host.Equals("127.0.0.1", StringComparison.Ordinal));
+}
 
 var rawRedisUrl = Environment.GetEnvironmentVariable("REDIS_URL")
     ?? builder.Configuration["Redis:ConnectionString"]
@@ -218,6 +233,7 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IAiService, OpenAiService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddScoped<ICustomerVehicleBrandService, CustomerVehicleBrandService>();
 builder.Services.AddScoped<ILookupChangeNotifier, SignalRLookupChangeNotifier>();
 builder.Services.AddScoped<IStorageService, RailwayS3StorageService>();
 builder.Services.AddScoped<Warsha.API.Infrastructure.Services.IAuditService, Warsha.API.Infrastructure.Services.AuditService>();

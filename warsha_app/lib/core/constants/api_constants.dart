@@ -26,7 +26,6 @@ class ApiConstants {
   // Vehicle
   static const String vehicles = '/Vehicle';
   static String vehicle(String id) => '/Vehicle/$id';
-  static String vehiclePhoto(String id) => '/Vehicle/$id/photo';
   static String vehicleMileage(String id) => '/Vehicle/$id/mileage';
 
   // Workshop

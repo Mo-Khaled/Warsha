@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using System.Security.Cryptography;
 using Warsha.API.Application.DTOs.Vehicle;
 using Warsha.API.Application.Interfaces;
 using Warsha.API.Domain.Entities;
@@ -10,11 +9,6 @@ using Warsha.API.Domain.Enums;
 using Warsha.API.Infrastructure.Data;
 
 namespace Warsha.API.API.Controllers;
-
-public class UploadVehiclePhotoRequest
-{
-    public IFormFile File { get; set; } = null!;
-}
 
 [ApiController]
 [Route("api/[controller]")]
@@ -24,37 +18,15 @@ public class VehicleController : ControllerBase
     private readonly WarshaDbContext _context;
     private readonly ICurrentUserService _currentUser;
     private readonly IFeatureGateService _featureGate;
-    private readonly IStorageService _storage;
-
-    private static readonly HashSet<string> AllowedImageContentTypes = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    };
-
-    private static readonly HashSet<string> AllowedImageExtensions = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ".jpg",
-        ".jpeg",
-        ".png",
-        ".webp"
-    };
-
-    private const long MaxVehiclePhotoBytes = 5 * 1024 * 1024;
-    private const string VehicleEntityType = "Vehicle";
-    private const string VehiclePhotoPurpose = "VehiclePhoto";
 
     public VehicleController(
         WarshaDbContext context,
         ICurrentUserService currentUser,
-        IFeatureGateService featureGate,
-        IStorageService storage)
+        IFeatureGateService featureGate)
     {
         _context = context;
         _currentUser = currentUser;
         _featureGate = featureGate;
-        _storage = storage;
     }
 
     [HttpPost]
@@ -167,31 +139,6 @@ public class VehicleController : ControllerBase
         return Ok(await GetVehicleDto(id));
     }
 
-    [HttpPost("{id}/photo")]
-    [RequestSizeLimit(MaxVehiclePhotoBytes)]
-    [Consumes("multipart/form-data")]
-    public async Task<ActionResult<VehicleDto>> UploadPhoto(Guid id, [FromForm] UploadVehiclePhotoRequest request, CancellationToken cancellationToken)
-    {
-        var file = request.File;
-        var vehicle = await GetOwnedVehicleAsync(id, cancellationToken);
-        ValidateVehiclePhoto(file);
-
-        await using var stream = file.OpenReadStream();
-        var storageKey = await UploadVehiclePhotoAsync(
-            vehicle,
-            file,
-            stream,
-            cancellationToken);
-
-        var mediaAsset = CreateVehiclePhotoAsset(vehicle, file, storageKey);
-        await MarkExistingVehiclePhotosNonPrimaryAsync(vehicle.Id, cancellationToken);
-        vehicle.ImageUrl = BuildMediaUrl(mediaAsset);
-        _context.MediaAssets.Add(mediaAsset);
-
-        await _context.SaveChangesAsync(cancellationToken);
-        return Ok(await GetVehicleDto(id));
-    }
-
     [HttpPatch("{id}/mileage")]
     public async Task<IActionResult> UpdateMileage(Guid id, [FromBody] int mileage)
     {
@@ -237,93 +184,12 @@ public class VehicleController : ControllerBase
             Year = v.Year, PlateNumber = v.PlateNumber,
             ColorId = v.ColorId, ColorName = v.Color != null ? v.Color.Name : null,
             TransmissionTypeId = v.TransmissionTypeId, TransmissionTypeName = v.TransmissionType.Name,
-            Mileage = v.Mileage, ImageUrl = v.ImageUrl, CreatedAt = v.CreatedAt
+            // Photos are standardized by admins per car model rather than
+            // uploaded per vehicle — see AdminLookupController.UploadModelPhoto.
+            Mileage = v.Mileage, ImageUrl = v.Model.ImageUrl, CreatedAt = v.CreatedAt
         });
 
     private async Task<VehicleDto> GetVehicleDto(Guid id) =>
         await VehicleQuery().FirstOrDefaultAsync(v => v.Id == id)
         ?? throw new KeyNotFoundException("Vehicle not found.");
-
-    private void ValidateVehiclePhoto(IFormFile file)
-    {
-        if (file == null || file.Length == 0)
-            throw new InvalidOperationException("A photo file is required.");
-
-        if (file.Length > MaxVehiclePhotoBytes)
-            throw new InvalidOperationException("Vehicle photo must be 5 MB or smaller.");
-
-        if (!AllowedImageContentTypes.Contains(file.ContentType))
-            throw new InvalidOperationException("Vehicle photo must be a JPEG, PNG, or WebP image.");
-
-        var extension = Path.GetExtension(file.FileName);
-        if (string.IsNullOrWhiteSpace(extension) || !AllowedImageExtensions.Contains(extension))
-            throw new InvalidOperationException("Vehicle photo extension must be .jpg, .jpeg, .png, or .webp.");
-    }
-
-    private async Task<Vehicle> GetOwnedVehicleAsync(Guid id, CancellationToken cancellationToken)
-    {
-        var vehicle = await _context.Vehicles.FirstOrDefaultAsync(v => v.Id == id, cancellationToken)
-            ?? throw new KeyNotFoundException("Vehicle not found.");
-
-        if (vehicle.OwnerId != _currentUser.UserId)
-            throw new UnauthorizedAccessException("Access denied.");
-
-        return vehicle;
-    }
-
-    private async Task<string> UploadVehiclePhotoAsync(
-        Vehicle vehicle,
-        IFormFile file,
-        Stream stream,
-        CancellationToken cancellationToken)
-    {
-        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-        var storedFileName = $"{Guid.NewGuid():N}{extension}";
-        var uploadRequest = new FileUploadRequest(
-            Folder: $"vehicles/{vehicle.OwnerId:N}/{vehicle.Id:N}",
-            FileName: storedFileName,
-            Content: stream,
-            ContentType: file.ContentType);
-
-        return await _storage.UploadFileAsync(uploadRequest, cancellationToken);
-    }
-
-    private static MediaAsset CreateVehiclePhotoAsset(Vehicle vehicle, IFormFile file, string storageKey) => new()
-    {
-        Id = Guid.NewGuid(),
-        OwnerId = vehicle.OwnerId,
-        VehicleId = vehicle.Id,
-        RelatedEntityType = VehicleEntityType,
-        RelatedEntityId = vehicle.Id,
-        Purpose = VehiclePhotoPurpose,
-        OriginalFileName = Path.GetFileName(file.FileName),
-        StorageKey = storageKey,
-        ContentType = file.ContentType,
-        ByteSize = file.Length,
-        AccessToken = CreateAccessToken(),
-        IsPrimary = true
-    };
-
-    private async Task MarkExistingVehiclePhotosNonPrimaryAsync(Guid vehicleId, CancellationToken cancellationToken)
-    {
-        var primaryAssets = await _context.MediaAssets
-            .Where(a => a.VehicleId == vehicleId && a.Purpose == VehiclePhotoPurpose && a.IsPrimary)
-            .ToListAsync(cancellationToken);
-
-        foreach (var asset in primaryAssets)
-        {
-            asset.IsPrimary = false;
-        }
-    }
-
-    private string BuildMediaUrl(MediaAsset mediaAsset) =>
-        Url.Action(
-            action: "Download",
-            controller: "Media",
-            values: new { id = mediaAsset.Id, token = mediaAsset.AccessToken },
-            protocol: Request.Scheme,
-            host: Request.Host.ToString())!;
-
-    private static string CreateAccessToken() =>
-        Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
 }

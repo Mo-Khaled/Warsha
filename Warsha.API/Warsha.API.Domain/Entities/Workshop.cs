@@ -21,10 +21,12 @@ public class Workshop : BaseEntity
     public bool IsActive { get; set; } = true;
     public bool IsOpen { get; set; } = true;
     public bool IsAdminFeatured { get; set; }
+    public bool ServesAllBrands { get; set; }
 
     public User Owner { get; set; } = null!;
     public ICollection<WorkshopPhoto> Photos { get; set; } = new List<WorkshopPhoto>();
     public ICollection<WorkshopService> WorkshopServices { get; set; } = new List<WorkshopService>();
+    public ICollection<WorkshopBrand> WorkshopBrands { get; set; } = new List<WorkshopBrand>();
     public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
     public ICollection<Job> Jobs { get; set; } = new List<Job>();
     public ICollection<Review> Reviews { get; set; } = new List<Review>();

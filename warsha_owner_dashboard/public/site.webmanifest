@@ -1,0 +1,15 @@
+{
+  "name": "Warsha Owner",
+  "short_name": "Warsha Owner",
+  "icons": [
+    {
+      "src": "/warsha-owner-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "theme_color": "#111111",
+  "background_color": "#111111",
+  "display": "standalone"
+}

@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,11 @@ using Warsha.API.Infrastructure.Data;
 
 namespace Warsha.API.API.Controllers;
 
+public class UploadModelPhotoRequest
+{
+    public IFormFile File { get; set; } = null!;
+}
+
 [ApiController]
 [Route("api/Admin")]
 [Authorize(Roles = "ADMIN")]
@@ -17,6 +23,8 @@ public class AdminLookupController : ControllerBase
     private readonly WarshaDbContext _context;
     private readonly ICacheService _cache;
     private readonly ILookupChangeNotifier _lookupChangeNotifier;
+    private readonly ICurrentUserService _currentUser;
+    private readonly IStorageService _storage;
 
     private static readonly string[] LookupCacheKeys =
     {
@@ -28,14 +36,37 @@ public class AdminLookupController : ControllerBase
         "lookup:reminder-types"
     };
 
+    private static readonly HashSet<string> AllowedImageContentTypes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    };
+
+    private static readonly HashSet<string> AllowedImageExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".webp"
+    };
+
+    private const long MaxModelPhotoBytes = 5 * 1024 * 1024;
+    private const string VehicleModelEntityType = "VehicleModel";
+    private const string VehicleModelPhotoPurpose = "VehicleModelPhoto";
+
     public AdminLookupController(
         WarshaDbContext context,
         ICacheService cache,
-        ILookupChangeNotifier lookupChangeNotifier)
+        ILookupChangeNotifier lookupChangeNotifier,
+        ICurrentUserService currentUser,
+        IStorageService storage)
     {
         _context = context;
         _cache = cache;
         _lookupChangeNotifier = lookupChangeNotifier;
+        _currentUser = currentUser;
+        _storage = storage;
     }
 
     private async Task InvalidateLookupCacheAsync(Guid? brandIdForModels = null)
@@ -113,7 +144,7 @@ public class AdminLookupController : ControllerBase
     {
         var items = await _context.VehicleModels.Where(m => m.BrandId == brandId)
             .OrderBy(m => m.Name == "Other" ? 1 : 0).ThenBy(m => m.Name)
-            .Select(m => new { m.Id, m.BrandId, m.Name }).ToListAsync();
+            .Select(m => new { m.Id, m.BrandId, m.Name, m.ImageUrl }).ToListAsync();
         return Ok(items);
     }
 
@@ -163,6 +194,89 @@ public class AdminLookupController : ControllerBase
         await NotifyLookupChangedAsync(LookupChangeTypes.Models, LookupChangeActions.Deleted, id, brandId);
         return NoContent();
     }
+
+    [HttpPost("models/{id}/photo")]
+    [RequestSizeLimit(MaxModelPhotoBytes)]
+    [Consumes("multipart/form-data")]
+    public async Task<IActionResult> UploadModelPhoto(Guid id, [FromForm] UploadModelPhotoRequest request, CancellationToken cancellationToken)
+    {
+        var model = await _context.VehicleModels.FindAsync(new object[] { id }, cancellationToken)
+            ?? throw new KeyNotFoundException("Model not found.");
+
+        var file = request.File;
+        ValidateModelPhoto(file);
+
+        await using var stream = file.OpenReadStream();
+        var storageKey = await UploadModelPhotoAsync(model, file, stream, cancellationToken);
+
+        var mediaAsset = CreateModelPhotoAsset(model, file, storageKey);
+        _context.MediaAssets.Add(mediaAsset);
+        model.ImageUrl = BuildMediaUrl(mediaAsset);
+
+        await _context.SaveChangesAsync(cancellationToken);
+        await InvalidateLookupCacheAsync(model.BrandId);
+        await NotifyLookupChangedAsync(LookupChangeTypes.Models, LookupChangeActions.Updated, model.Id, model.BrandId);
+        return Ok(new { model.Id, model.BrandId, model.Name, model.ImageUrl });
+    }
+
+    private void ValidateModelPhoto(IFormFile file)
+    {
+        if (file == null || file.Length == 0)
+            throw new InvalidOperationException("A photo file is required.");
+
+        if (file.Length > MaxModelPhotoBytes)
+            throw new InvalidOperationException("Model photo must be 5 MB or smaller.");
+
+        if (!AllowedImageContentTypes.Contains(file.ContentType))
+            throw new InvalidOperationException("Model photo must be a JPEG, PNG, or WebP image.");
+
+        var extension = Path.GetExtension(file.FileName);
+        if (string.IsNullOrWhiteSpace(extension) || !AllowedImageExtensions.Contains(extension))
+            throw new InvalidOperationException("Model photo extension must be .jpg, .jpeg, .png, or .webp.");
+    }
+
+    private async Task<string> UploadModelPhotoAsync(
+        VehicleModel model,
+        IFormFile file,
+        Stream stream,
+        CancellationToken cancellationToken)
+    {
+        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+        var storedFileName = $"{Guid.NewGuid():N}{extension}";
+        var uploadRequest = new FileUploadRequest(
+            Folder: $"models/{model.BrandId:N}/{model.Id:N}",
+            FileName: storedFileName,
+            Content: stream,
+            ContentType: file.ContentType);
+
+        return await _storage.UploadFileAsync(uploadRequest, cancellationToken);
+    }
+
+    private MediaAsset CreateModelPhotoAsset(VehicleModel model, IFormFile file, string storageKey) => new()
+    {
+        Id = Guid.NewGuid(),
+        OwnerId = _currentUser.UserId,
+        RelatedEntityType = VehicleModelEntityType,
+        RelatedEntityId = model.Id,
+        Purpose = VehicleModelPhotoPurpose,
+        OriginalFileName = Path.GetFileName(file.FileName),
+        StorageKey = storageKey,
+        ContentType = file.ContentType,
+        ByteSize = file.Length,
+        AccessToken = CreateAccessToken(),
+        IsPrimary = true
+    };
+
+    private string BuildMediaUrl(MediaAsset mediaAsset) =>
+        Url.Action(
+            action: "Download",
+            controller: "Media",
+            values: new { id = mediaAsset.Id, token = mediaAsset.AccessToken },
+            protocol: Request.Scheme,
+            host: Request.Host.ToString())!;
+
+    private static string CreateAccessToken() =>
+        Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
 
     // Transmission Types
 

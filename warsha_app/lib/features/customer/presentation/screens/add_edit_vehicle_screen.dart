@@ -1,12 +1,9 @@
-import 'dart:io';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
@@ -14,6 +11,7 @@ import 'package:warsha_app/core/widgets/app_text_field.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/egyptian_plate_widget.dart';
 import 'package:warsha_app/core/widgets/loaders/tire_loading_indicator.dart';
+import 'package:warsha_app/core/widgets/vehicle_image_fallback.dart';
 import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
 import 'package:warsha_app/features/vehicle/data/models/create_vehicle_request_model.dart';
 import 'package:warsha_app/features/vehicle/data/models/update_vehicle_request_model.dart';
@@ -62,7 +60,6 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   final _mileageController = TextEditingController();
   final _plateLettersController = TextEditingController();
   final _plateNumbersController = TextEditingController();
-  final _imagePicker = ImagePicker();
 
   String? _brandId;
   String? _brandName;
@@ -73,7 +70,6 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   String? _transmissionTypeId;
   String? _transmissionTypeName;
   EgyptianPlateType _plateType = EgyptianPlateType.private;
-  File? _selectedImageFile;
 
   // Show plate errors only after user has touched a plate field
   bool _plateTouched = false;
@@ -165,14 +161,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
                 _ImmutableVehicleSummary(vehicle: _editingVehicle!),
                 const SizedBox(height: 20),
               ],
-              _VehiclePhotoPicker(
-                selectedImageFile: _selectedImageFile,
-                currentImageUrl: _editingVehicle?.imageUrl,
-                onPick: _pickVehiclePhoto,
-                onClear: _selectedImageFile == null
-                    ? null
-                    : () => setState(() => _selectedImageFile = null),
-              ),
+              _VehiclePhotoPreview(imageUrl: _editingVehicle?.imageUrl),
               const SizedBox(height: 20),
               if (!_isEditMode) ...[
                 _PickerField(
@@ -407,17 +396,6 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
     if (picked != null) setState(() => _yearController.text = '$picked');
   }
 
-  Future<void> _pickVehiclePhoto() async {
-    final picked = await _imagePicker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 82,
-      maxWidth: 1600,
-    );
-    if (picked == null || !mounted) return;
-
-    setState(() => _selectedImageFile = File(picked.path));
-  }
-
   void _onSave() {
     if (_isEditMode) {
       _onSaveEdit();
@@ -444,7 +422,6 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
         transmissionTypeId: _transmissionTypeId,
         mileage: int.tryParse(_mileageController.text.trim()),
       ),
-      imageFile: _selectedImageFile,
     );
   }
 
@@ -495,7 +472,6 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
         transmissionTypeId: _transmissionTypeId!,
         mileage: int.tryParse(_mileageController.text.trim()) ?? 0,
       ),
-      imageFile: _selectedImageFile,
     );
   }
 }
@@ -504,22 +480,10 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
 
 // ── Gradient/glow save button with a brief success checkmark ───────────────
 
-class _VehiclePhotoPicker extends StatelessWidget {
-  final File? selectedImageFile;
-  final String? currentImageUrl;
-  final VoidCallback onPick;
-  final VoidCallback? onClear;
+class _VehiclePhotoPreview extends StatelessWidget {
+  final String? imageUrl;
 
-  const _VehiclePhotoPicker({
-    required this.selectedImageFile,
-    required this.currentImageUrl,
-    required this.onPick,
-    required this.onClear,
-  });
-
-  bool get _hasPhoto =>
-      selectedImageFile != null ||
-      (currentImageUrl != null && currentImageUrl!.isNotEmpty);
+  const _VehiclePhotoPreview({required this.imageUrl});
 
   @override
   Widget build(BuildContext context) {
@@ -537,11 +501,11 @@ class _VehiclePhotoPicker extends StatelessWidget {
             child: SizedBox(width: 84, height: 84, child: _buildPreview()),
           ),
           const SizedBox(width: 14),
-          Expanded(
+          const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Vehicle photo',
                   style: TextStyle(
                     color: Colors.white,
@@ -549,29 +513,10 @@ class _VehiclePhotoPicker extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 4),
-                const Text(
-                  'JPEG, PNG or WebP up to 5 MB',
+                SizedBox(height: 4),
+                Text(
+                  'Set automatically based on the car model — standardized by Warsha.',
                   style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 12),
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _PhotoActionButton(
-                      icon: Icons.photo_library_outlined,
-                      label: _hasPhoto ? 'Change' : 'Add photo',
-                      onTap: onPick,
-                    ),
-                    if (selectedImageFile != null)
-                      _PhotoActionButton(
-                        icon: Icons.close_rounded,
-                        label: 'Remove',
-                        onTap: onClear,
-                        isDestructive: true,
-                      ),
-                  ],
                 ),
               ],
             ),
@@ -582,90 +527,19 @@ class _VehiclePhotoPicker extends StatelessWidget {
   }
 
   Widget _buildPreview() {
-    if (selectedImageFile != null) {
-      return Image.file(selectedImageFile!, fit: BoxFit.cover);
-    }
-
-    if (currentImageUrl != null && currentImageUrl!.isNotEmpty) {
+    if (imageUrl != null && imageUrl!.isNotEmpty) {
       return CachedNetworkImage(
-        imageUrl: currentImageUrl!,
+        imageUrl: imageUrl!,
         fit: BoxFit.cover,
         memCacheWidth: 800,
         memCacheHeight: 800,
-        placeholder: (_, _) => const _PhotoPlaceholder(isLoading: true),
-        errorWidget: (_, _, _) => const _PhotoPlaceholder(),
+        placeholder: (_, _) =>
+            const TireLoadingIndicator(size: 24),
+        errorWidget: (_, _, _) => const VehicleImageFallback(iconSize: 30),
       );
     }
 
-    return const _PhotoPlaceholder();
-  }
-}
-
-class _PhotoPlaceholder extends StatelessWidget {
-  final bool isLoading;
-
-  const _PhotoPlaceholder({this.isLoading = false});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: const Color(0xFF111827),
-      alignment: Alignment.center,
-      child: isLoading
-          ? const TireLoadingIndicator(size: 24)
-          : const Icon(
-              Icons.directions_car_filled_outlined,
-              color: Color(0xFF6B7280),
-              size: 30,
-            ),
-    );
-  }
-}
-
-class _PhotoActionButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-  final bool isDestructive;
-
-  const _PhotoActionButton({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.isDestructive = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isDestructive ? AppColors.error : AppColors.glowBlue;
-    return PressScale(
-      onTap: onTap,
-      scaleTo: 0.97,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.28)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 17, color: color),
-            const SizedBox(width: 7),
-            Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    return const VehicleImageFallback(iconSize: 30);
   }
 }
 

@@ -655,6 +655,12 @@ abstract class S {
   /// **'يرجى اختيار خدمة واحدة على الأقل'**
   String get selectAtLeastOneService;
 
+  /// No description provided for @selectAtLeastOneBrand.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى اختيار ماركة واحدة على الأقل، أو تحديد أن هذه الورشة تعمل مع جميع الماركات'**
+  String get selectAtLeastOneBrand;
+
   /// No description provided for @searchServices.
   ///
   /// In ar, this message translates to:

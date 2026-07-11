@@ -4,7 +4,7 @@ import type { AuthResponse, User } from '@/features/shared/types';
 export interface AuthContextValue {
   user: User | null;
   isLoading: boolean;
-  login(email: string, password: string): Promise<AuthResponse>;
+  login(email: string, password: string, rememberMe: boolean): Promise<AuthResponse>;
   logout(): Promise<void>;
 }
 

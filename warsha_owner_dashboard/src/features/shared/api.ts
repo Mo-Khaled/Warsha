@@ -1,5 +1,10 @@
 import { apiClient } from '@/api/client';
-import type { Booking, Dashboard, Notification, Review, WorkingHours, Workshop } from './types';
+import type { Booking, Brand, Dashboard, Notification, Review, WorkingHours, Workshop } from './types';
+
+export interface UpdateWorkshopPayload extends Pick<Workshop, 'name' | 'description' | 'city' | 'street' | 'mapsUrl'> {
+  brandIds: string[];
+  servesAllBrands: boolean;
+}
 
 export const ownerApi = {
   dashboard: () => apiClient.get<Dashboard>('/Dashboard/workshop').then(({ data }) => data),
@@ -13,7 +18,8 @@ export const ownerApi = {
   markRead: (id: string) => apiClient.post(`/Notification/${id}/read`),
   markAllRead: () => apiClient.post('/Notification/read-all'),
   toggleOpen: (id: string) => apiClient.post(`/Workshop/${id}/toggle-open`),
-  updateWorkshop: (id: string, payload: Pick<Workshop, 'name' | 'description' | 'city' | 'street' | 'mapsUrl'>) => apiClient.put(`/Workshop/${id}`, payload),
+  updateWorkshop: (id: string, payload: UpdateWorkshopPayload) => apiClient.put(`/Workshop/${id}`, payload),
   setWorkingHours: (id: string, hours: WorkingHours[]) => apiClient.put(`/Workshop/${id}/working-hours`, hours),
   exportBookings: () => apiClient.get('/Export/bookings', { responseType: 'blob' }),
+  getBrands: () => apiClient.get<Brand[]>('/Lookup/brands').then(({ data }) => data),
 };

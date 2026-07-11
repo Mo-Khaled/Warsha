@@ -29,6 +29,9 @@ class WorkshopModel {
   final bool? isFeatured;
   final List<String>? services;
   final List<String>? serviceIds;
+  final List<String>? brands;
+  final List<String>? brandIds;
+  final bool? servesAllBrands;
   final List<String>? photos;
   final List<WorkingHoursModel>? workingHours;
   final DateTime createdAt;
@@ -57,6 +60,9 @@ class WorkshopModel {
     this.isFeatured,
     this.services,
     this.serviceIds,
+    this.brands,
+    this.brandIds,
+    this.servesAllBrands,
     this.photos,
     this.workingHours,
     required this.createdAt,

@@ -16,11 +16,16 @@ public class AnnouncementController : ControllerBase
 {
     private readonly WarshaDbContext _context;
     private readonly ICurrentUserService _currentUser;
+    private readonly ICustomerVehicleBrandService _brandVisibility;
 
-    public AnnouncementController(WarshaDbContext context, ICurrentUserService currentUser)
+    public AnnouncementController(
+        WarshaDbContext context,
+        ICurrentUserService currentUser,
+        ICustomerVehicleBrandService brandVisibility)
     {
         _context = context;
         _currentUser = currentUser;
+        _brandVisibility = brandVisibility;
     }
 
     [HttpGet]
@@ -29,9 +34,22 @@ public class AnnouncementController : ControllerBase
     {
         var query = _context.Announcements.Where(a => a.IsActive);
 
-        query = workshopId.HasValue
-            ? query.Where(a => a.WorkshopId == workshopId)
-            : query.Where(a => a.WorkshopId == null);
+        if (workshopId.HasValue)
+        {
+            query = query.Where(a => a.WorkshopId == workshopId);
+        }
+        else
+        {
+            // Admin-created announcements (WorkshopId == null) always show.
+            // Workshop-owner promotions only show if the workshop is
+            // approved/active and visible to this customer's car brand(s).
+            var brandIds = await _brandVisibility.GetVisibleBrandIdsAsync();
+            query = query.Include(a => a.Workshop).ThenInclude(w => w!.WorkshopBrands)
+                .Where(a => a.WorkshopId == null ||
+                    (a.Workshop!.ApprovalStatus == ApprovalStatus.APPROVED && a.Workshop.IsActive &&
+                     (a.Workshop.ServesAllBrands || brandIds == null ||
+                      a.Workshop.WorkshopBrands.Any(wb => brandIds.Contains(wb.BrandId)))));
+        }
 
         if (!string.IsNullOrWhiteSpace(type) && Enum.TryParse<AnnouncementType>(type, out var parsedType))
             query = query.Where(a => a.Type == parsedType);

@@ -5,10 +5,10 @@ import { AuthContext } from './authContext';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(Boolean(localStorage.getItem(tokenStorage.accessTokenKey)));
+  const [isLoading, setIsLoading] = useState(tokenStorage.hasAccessToken);
 
   useEffect(() => {
-    if (!localStorage.getItem(tokenStorage.accessTokenKey)) return;
+    if (!tokenStorage.hasAccessToken()) return;
 
     async function restoreSession() {
       try {
@@ -21,7 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void restoreSession();
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
+  const login = useCallback(async (email: string, password: string, rememberMe: boolean) => {
     const { data } = await apiClient.post('/Auth/login', { email, password });
 
     // Only persist a session for workshop owners — this dashboard has no use
@@ -29,8 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // session sitting in this origin's localStorage for an account that can
     // never actually use it.
     if (!data.requiresOtp && data.user?.role === WORKSHOP_OWNER_ROLE) {
-      localStorage.setItem(tokenStorage.accessTokenKey, data.accessToken);
-      localStorage.setItem(tokenStorage.refreshTokenKey, data.refreshToken);
+      tokenStorage.store(data.accessToken, data.refreshToken, rememberMe);
       setUser(data.user);
     }
 
@@ -41,7 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await apiClient.post('/Auth/logout');
     } finally {
-      localStorage.clear();
+      tokenStorage.clear();
       setUser(null);
     }
   }, []);

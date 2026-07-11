@@ -15,6 +15,8 @@ class UpdateWorkshopRequestModel {
   final double? latitude;
   final double? longitude;
   final List<WorkshopPhoneNumberModel>? phoneNumbers;
+  final List<String>? brandIds;
+  final bool? servesAllBrands;
 
   const UpdateWorkshopRequestModel({
     this.name,
@@ -27,6 +29,8 @@ class UpdateWorkshopRequestModel {
     this.latitude,
     this.longitude,
     this.phoneNumbers,
+    this.brandIds,
+    this.servesAllBrands,
   });
 
   factory UpdateWorkshopRequestModel.fromJson(Map<String, dynamic> json) =>

@@ -36,4 +36,10 @@ public class CreateWorkshopRequest
 
     [Required, MinLength(1)]
     public List<WorkshopPhoneNumberRequest> PhoneNumbers { get; set; } = new();
+
+    // BrandIds is not [Required, MinLength(1)] because the real invariant is
+    // "at least one brand OR ServesAllBrands" — a cross-field rule enforced
+    // in the controller, not expressible with a single attribute.
+    public List<Guid> BrandIds { get; set; } = new();
+    public bool ServesAllBrands { get; set; }
 }

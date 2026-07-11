@@ -2143,6 +2143,10 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -3099,6 +3103,9 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Property<int>("ReviewCount")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("ServesAllBrands")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Street")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
@@ -3148,6 +3155,34 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.HasIndex("WorkshopId");
 
                     b.ToTable("workshop_approvals", (string)null);
+                });
+
+            modelBuilder.Entity("Warsha.API.Domain.Entities.WorkshopBrand", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BrandId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("WorkshopId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BrandId");
+
+                    b.HasIndex("WorkshopId", "BrandId")
+                        .IsUnique();
+
+                    b.ToTable("workshop_brands", (string)null);
                 });
 
             modelBuilder.Entity("Warsha.API.Domain.Entities.WorkshopPendingUpdate", b =>
@@ -3775,6 +3810,25 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Navigation("Workshop");
                 });
 
+            modelBuilder.Entity("Warsha.API.Domain.Entities.WorkshopBrand", b =>
+                {
+                    b.HasOne("Warsha.API.Domain.Entities.VehicleBrand", "Brand")
+                        .WithMany("WorkshopBrands")
+                        .HasForeignKey("BrandId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Warsha.API.Domain.Entities.Workshop", "Workshop")
+                        .WithMany("WorkshopBrands")
+                        .HasForeignKey("WorkshopId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Brand");
+
+                    b.Navigation("Workshop");
+                });
+
             modelBuilder.Entity("Warsha.API.Domain.Entities.WorkshopPendingUpdate", b =>
                 {
                     b.HasOne("Warsha.API.Domain.Entities.Workshop", "Workshop")
@@ -3932,6 +3986,8 @@ namespace Warsha.API.Infrastructure.Data.Migrations
             modelBuilder.Entity("Warsha.API.Domain.Entities.VehicleBrand", b =>
                 {
                     b.Navigation("Models");
+
+                    b.Navigation("WorkshopBrands");
                 });
 
             modelBuilder.Entity("Warsha.API.Domain.Entities.Workshop", b =>
@@ -3953,6 +4009,8 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Navigation("Reviews");
 
                     b.Navigation("WorkingHours");
+
+                    b.Navigation("WorkshopBrands");
 
                     b.Navigation("WorkshopServices");
                 });

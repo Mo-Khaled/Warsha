@@ -93,6 +93,7 @@
   "address": "Address",
   "services": "Services",
   "selectAtLeastOneService": "Please select at least one service",
+  "selectAtLeastOneBrand": "Please select at least one brand, or mark this workshop as serving all brands",
   "searchServices": "Search services",
   "servicesSelectedCount": "{count} selected",
   "@servicesSelectedCount": { "placeholders": { "count": { "type": "int" } } },

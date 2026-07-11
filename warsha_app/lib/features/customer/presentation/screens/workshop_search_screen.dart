@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -19,15 +20,11 @@ import 'package:warsha_app/features/workshop/data/repositories/workshop_reposito
 import 'package:warsha_app/features/workshop/presentation/bloc/workshop_search_cubit.dart';
 import 'package:warsha_app/injection_container.dart';
 
-const _searchSuggestions = [
-  'BMW',
-  'Mercedes',
-  'Brake',
-  'Oil Change',
-  'Battery',
-  'AC Repair',
-  'Suspension',
-];
+/// Below this many typed characters we don't bother hitting the backend or
+/// showing suggestions — too noisy and too many requests for 1-2 chars.
+const _minLiveSearchLength = 3;
+const _liveSearchDebounce = Duration(milliseconds: 300);
+const _maxSuggestions = 5;
 
 enum _SortOption {
   nearest('Nearest'),
@@ -74,6 +71,8 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
 
   Position? _userPosition;
   Set<String> _favoriteIds = {};
+  Timer? _liveSearchTimer;
+  bool _locationPromptShown = false;
 
   @override
   void initState() {
@@ -88,6 +87,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
   void dispose() {
     _searchController.dispose();
     _searchFocusNode.dispose();
+    _liveSearchTimer?.cancel();
     super.dispose();
   }
 
@@ -151,15 +151,26 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
     }, (_) {});
   }
 
-  // Loads workshops immediately on open — using the user's location silently
-  // if permission was already granted, otherwise the default list. Never
-  // prompts for permission on cold open; that only happens if the user
-  // explicitly filters/sorts by distance.
+  // Loads workshops immediately on open — using the user's location if
+  // permission was already granted. If permission hasn't been decided yet,
+  // shows a one-time rationale dialog before the OS prompt so nearby
+  // workshops can be shown; if the user declines or permission is
+  // permanently denied, falls back to the unfiltered default list.
   Future<void> _loadInitialWorkshops() async {
     final permission = await Geolocator.checkPermission();
     final hasPermission =
         permission == LocationPermission.always ||
         permission == LocationPermission.whileInUse;
+
+    if (!hasPermission &&
+        permission == LocationPermission.denied &&
+        !_locationPromptShown) {
+      _locationPromptShown = true;
+      if (await _requestLocationViaPrompt()) {
+        return _loadInitialWorkshops();
+      }
+    }
+
     if (hasPermission && await Geolocator.isLocationServiceEnabled()) {
       try {
         final position = await Geolocator.getCurrentPosition(
@@ -182,9 +193,62 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
     context.read<WorkshopSearchCubit>().search();
   }
 
+  /// Shows an in-app rationale before the OS permission dialog, rather than
+  /// surprising the user with a bare system prompt. Returns true only if the
+  /// user agreed AND the OS granted the permission.
+  Future<bool> _requestLocationViaPrompt() async {
+    if (!mounted) return false;
+    final shouldRequest = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.darkCard,
+        title: const Text(
+          'Allow location access?',
+          style: TextStyle(color: Colors.white),
+        ),
+        content: const Text(
+          'Allow location access to see workshops near you, sorted by distance.',
+          style: TextStyle(color: Color(0xFF9CA3AF)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text(
+              'Not now',
+              style: TextStyle(color: Color(0xFF9CA3AF)),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text(
+              'Enable Location',
+              style: TextStyle(color: AppColors.glowBlue),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (shouldRequest != true || !mounted) return false;
+
+    final requested = await Geolocator.requestPermission();
+    return requested == LocationPermission.always ||
+        requested == LocationPermission.whileInUse;
+  }
+
   void _runSearch() {
     _searchFocusNode.unfocus();
+    _liveSearchTimer?.cancel();
     context.read<WorkshopSearchCubit>().search(query: _query);
+  }
+
+  void _onQueryChanged(String value) {
+    setState(() => _query = value);
+    _liveSearchTimer?.cancel();
+    if (value.trim().length < _minLiveSearchLength) return;
+    _liveSearchTimer = Timer(_liveSearchDebounce, () {
+      if (!mounted) return;
+      context.read<WorkshopSearchCubit>().search(query: _query);
+    });
   }
 
   Future<bool> _setNearbyFilter(bool enabled) async {
@@ -328,6 +392,19 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
     final categoryServiceIds =
         servicesByCategory[_selectedCategoryId] ?? const <String>{};
 
+    final searchState = context.watch<WorkshopSearchCubit>().state;
+    final loadedWorkshops = searchState is WorkshopSearchLoaded
+        ? searchState.workshops
+        : const <WorkshopModel>[];
+    final suggestionMatches = _query.trim().length < _minLiveSearchLength
+        ? const <WorkshopModel>[]
+        : loadedWorkshops
+              .where(
+                (w) => w.name.toLowerCase().contains(_query.toLowerCase()),
+              )
+              .take(_maxSuggestions)
+              .toList();
+
     return Scaffold(
       backgroundColor: AppColors.darkBg,
       body: Stack(
@@ -391,21 +468,13 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                     child: _SearchBar(
                       controller: _searchController,
                       focusNode: _searchFocusNode,
-                      onChanged: (v) => setState(() => _query = v),
+                      onChanged: _onQueryChanged,
                       onSubmitted: (_) => _runSearch(),
-                      suggestions: _query.isEmpty
-                          ? const []
-                          : _searchSuggestions
-                                .where(
-                                  (s) => s.toLowerCase().contains(
-                                    _query.toLowerCase(),
-                                  ),
-                                )
-                                .toList(),
-                      onSuggestionTap: (s) {
-                        _searchController.text = s;
-                        setState(() => _query = s);
+                      suggestions: suggestionMatches,
+                      onSuggestionTap: (workshop) {
+                        _liveSearchTimer?.cancel();
                         _searchFocusNode.unfocus();
+                        context.push('/customer/workshops/${workshop.id}');
                       },
                     ),
                   ),
@@ -552,8 +621,8 @@ class _SearchBar extends StatelessWidget {
   final FocusNode focusNode;
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onSubmitted;
-  final List<String> suggestions;
-  final ValueChanged<String> onSuggestionTap;
+  final List<WorkshopModel> suggestions;
+  final ValueChanged<WorkshopModel> onSuggestionTap;
 
   const _SearchBar({
     required this.controller,
@@ -664,8 +733,8 @@ class _SearchBar extends StatelessWidget {
               runSpacing: 8,
               children: suggestions
                   .map(
-                    (s) => PressScale(
-                      onTap: () => onSuggestionTap(s),
+                    (workshop) => PressScale(
+                      onTap: () => onSuggestionTap(workshop),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -677,7 +746,7 @@ class _SearchBar extends StatelessWidget {
                           border: Border.all(color: AppColors.darkBorder),
                         ),
                         child: Text(
-                          s,
+                          workshop.name,
                           style: const TextStyle(
                             color: Color(0xFFD1D5DB),
                             fontSize: 12,

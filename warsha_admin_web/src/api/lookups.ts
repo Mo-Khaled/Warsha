@@ -2,7 +2,7 @@ import { apiClient } from './client';
 
 export interface LookupItem { id: string; name: string; }
 export interface BrandItem  { id: string; name: string; }
-export interface ModelItem  { id: string; brandId: string; name: string; }
+export interface ModelItem  { id: string; brandId: string; name: string; imageUrl: string | null; }
 
 // ── Brands ────────────────────────────────────────────────────────────────────
 
@@ -47,6 +47,17 @@ export async function deleteModel(id: string): Promise<void> {
 export async function getModelsCount(): Promise<number> {
   const res = await apiClient.get<{ count: number }>('/Admin/models/count');
   return res.data.count;
+}
+
+export async function uploadModelPhoto(id: string, file: File): Promise<ModelItem> {
+  const formData = new FormData();
+  formData.append('file', file);
+  // Deliberately no explicit Content-Type: axios strips the instance default
+  // and lets the browser set "multipart/form-data; boundary=..." itself when
+  // the body is a FormData — setting it manually here would omit the
+  // boundary and the server would fail to parse the request.
+  const res = await apiClient.post<ModelItem>(`/Admin/models/${id}/photo`, formData);
+  return res.data;
 }
 
 // ── Colors ────────────────────────────────────────────────────────────────────

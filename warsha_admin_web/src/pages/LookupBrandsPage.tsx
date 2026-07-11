@@ -1,5 +1,5 @@
-import { Fragment, useState } from 'react';
-import { ChevronDown, ChevronRight, Plus, Pencil, Trash2, Car } from 'lucide-react';
+import { Fragment, useRef, useState } from 'react';
+import { ChevronDown, ChevronRight, Plus, Pencil, Trash2, Car, Camera } from 'lucide-react';
 import { AdminTopbar } from '@/components/layout/AdminTopbar';
 import { AdminCard } from '@/components/ui/AdminCard';
 import { BtnPrimary } from '@/components/ui/BtnPrimary';
@@ -10,10 +10,10 @@ import { FormModal } from '@/components/ui/FormModal';
 import { NameField } from '@/components/ui/NameField';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ToastStack } from '@/components/ui/ToastStack';
-import { useToast } from '@/hooks/useToast';
+import { useToast, type ToastKind } from '@/hooks/useToast';
 import {
   useAdminBrands, useCreateBrand, useUpdateBrand, useDeleteBrand,
-  useAdminModels, useCreateModel, useUpdateModel, useDeleteModel,
+  useAdminModels, useCreateModel, useUpdateModel, useDeleteModel, useUploadModelPhoto,
 } from '@/hooks/useLookups';
 import type { BrandItem, ModelItem } from '@/api/lookups';
 import { C, TH } from '@/components/ui/tokens';
@@ -30,14 +30,51 @@ type ModalKind =
 
 // ─── Models section (loaded per brand when expanded) ─────────────────────────
 
+function ModelPhotoButton({
+  brandId, model, toast,
+}: {
+  brandId: string;
+  model:   ModelItem;
+  toast:   (kind: ToastKind, msg: string) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const uploadPhoto = useUploadModelPhoto();
+
+  function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    uploadPhoto.mutate(
+      { id: model.id, file, brandId },
+      { onError: () => toast('error', `Failed to upload photo for "${model.name}".`) },
+    );
+  }
+
+  return (
+    <>
+      <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={handleFileChange} />
+      <button
+        aria-label={`Upload photo for ${model.name}`}
+        onClick={() => inputRef.current?.click()}
+        disabled={uploadPhoto.isPending}
+        className="flex items-center gap-1 rounded-md px-2 py-1 hover:bg-[#EFF4FF]"
+        style={{ color: C.accent, fontSize: 12 }}
+      >
+        <Camera size={12} strokeWidth={2} /> {uploadPhoto.isPending ? 'Uploading…' : model.imageUrl ? 'Replace photo' : 'Add photo'}
+      </button>
+    </>
+  );
+}
+
 function BrandModels({
   brand,
-  onAddModel, onEditModel, onDeleteModel,
+  onAddModel, onEditModel, onDeleteModel, toast,
 }: {
   brand:         BrandItem;
   onAddModel:    (brand: BrandItem) => void;
   onEditModel:   (brand: BrandItem, model: ModelItem) => void;
   onDeleteModel: (brand: BrandItem, model: ModelItem) => void;
+  toast:         (kind: ToastKind, msg: string) => void;
 }) {
   const { data: models = [], isLoading } = useAdminModels(brand.id);
 
@@ -60,11 +97,29 @@ function BrandModels({
           style={{ borderColor: C.borderLight, backgroundColor: '#FAFAFA' }}
         >
           <td className="py-2.5 pl-16 pr-5">
-            <span style={{ color: C.text, fontSize: 13 }}>{model.name}</span>
+            <div className="flex items-center gap-2.5">
+              {model.imageUrl ? (
+                <img
+                  src={model.imageUrl}
+                  alt={model.name}
+                  className="h-8 w-8 shrink-0 rounded-lg object-cover"
+                  style={{ border: `1px solid ${C.border}` }}
+                />
+              ) : (
+                <span
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                  style={{ backgroundColor: C.borderLight }}
+                >
+                  <Car size={14} color={C.textMuted} strokeWidth={2} />
+                </span>
+              )}
+              <span style={{ color: C.text, fontSize: 13 }}>{model.name}</span>
+            </div>
           </td>
           <td className="px-3 py-2.5" aria-hidden="true" />
           <td className="px-5 py-2.5 text-right">
             <div className="flex items-center justify-end gap-2">
+              <ModelPhotoButton brandId={brand.id} model={model} toast={toast} />
               <button
                 aria-label={`Edit model ${model.name}`}
                 onClick={() => onEditModel(brand, model)}
@@ -315,6 +370,7 @@ export function LookupBrandsPage() {
                             onAddModel={(b) => openModal({ type: 'addModel', brand: b })}
                             onEditModel={(b, m) => openModal({ type: 'editModel', brand: b, model: m })}
                             onDeleteModel={(b, m) => openModal({ type: 'deleteModel', brand: b, model: m })}
+                            toast={toast}
                           />
                         )}
                       </Fragment>

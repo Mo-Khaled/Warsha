@@ -48,6 +48,7 @@ public class AdminWorkshopController : ControllerBase
         var query = _context.Workshops
             .Include(w => w.Owner)
             .Include(w => w.WorkshopServices).ThenInclude(ws => ws.Service)
+            .Include(w => w.WorkshopBrands).ThenInclude(wb => wb.Brand)
             .Include(w => w.Photos)
             .Include(w => w.PhoneNumbers)
             .OrderByDescending(w => w.CreatedAt);
@@ -71,6 +72,9 @@ public class AdminWorkshopController : ControllerBase
                 ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive, IsOpen = w.IsOpen,
                 Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
                 ServiceIds = w.WorkshopServices.Select(ws => ws.ServiceId).ToList(),
+                Brands = w.WorkshopBrands.Select(wb => wb.Brand.Name).ToList(),
+                BrandIds = w.WorkshopBrands.Select(wb => wb.BrandId).ToList(),
+                ServesAllBrands = w.ServesAllBrands,
                 Photos = w.Photos.Select(p => p.Url).ToList(),
                 CreatedAt = w.CreatedAt, IsAdminFeatured = w.IsAdminFeatured
             }).ToListAsync();
@@ -270,6 +274,7 @@ public class AdminWorkshopController : ControllerBase
             case "Landmark": workshop.Landmark = update.NewValue; break;
             case "MapsUrl": workshop.MapsUrl = update.NewValue; break;
             case "PhoneNumbers": await ApplyPhoneNumbersUpdateAsync(workshop.Id, update.NewValue); break;
+            case "Brands": await ApplyBrandsUpdateAsync(workshop, update.NewValue); break;
         }
 
         update.Status = ApprovalStatus.APPROVED;
@@ -298,6 +303,32 @@ public class AdminWorkshopController : ControllerBase
                 Number = phone.Number,
                 Type = Enum.Parse<PhoneNumberType>(phone.Type)
             });
+        }
+    }
+
+    private async Task ApplyBrandsUpdateAsync(Workshop workshop, string? newValueJson)
+    {
+        if (newValueJson == null) return;
+
+        var requested = JsonSerializer.Deserialize<WorkshopBrandsUpdateDto>(newValueJson)
+            ?? new WorkshopBrandsUpdateDto();
+
+        workshop.ServesAllBrands = requested.ServesAllBrands;
+
+        var existing = await _context.WorkshopBrands
+            .Where(wb => wb.WorkshopId == workshop.Id).ToListAsync();
+        _context.WorkshopBrands.RemoveRange(existing);
+
+        if (!requested.ServesAllBrands)
+        {
+            foreach (var brandId in requested.BrandIds)
+            {
+                _context.WorkshopBrands.Add(new WorkshopBrand
+                {
+                    WorkshopId = workshop.Id,
+                    BrandId = brandId
+                });
+            }
         }
     }
 

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router';
-import { AlertCircle, ArrowRight, Wrench } from 'lucide-react';
+import { AlertCircle, ArrowRight, Eye, EyeOff, Wrench } from 'lucide-react';
 import { extractErrorMessage } from '@/api/client';
 import { WORKSHOP_OWNER_ROLE } from '@/features/shared/types';
 import { useAuth } from './useAuth';
@@ -10,6 +10,8 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -20,7 +22,7 @@ export function LoginPage() {
     setError('');
     setIsSubmitting(true);
     try {
-      const response = await login(email, password);
+      const response = await login(email, password, rememberMe);
       if (response.requiresOtp) {
         setError('This account requires OTP verification. Complete it in the Warsha mobile app.');
       } else if (response.user?.role !== WORKSHOP_OWNER_ROLE) {
@@ -74,14 +76,9 @@ export function LoginPage() {
           </label>
           <label>
             Password
-            <input
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete="current-password"
-              required
-            />
+            <span className="password-field"><input type={isPasswordVisible ? 'text' : 'password'} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required /><button type="button" onClick={() => setIsPasswordVisible((visible) => !visible)} aria-label={isPasswordVisible ? 'Hide password' : 'Show password'} aria-pressed={isPasswordVisible}>{isPasswordVisible ? <EyeOff size={18} /> : <Eye size={18} />}</button></span>
           </label>
+          <label className="remember-me"><input type="checkbox" checked={rememberMe} onChange={(event) => setRememberMe(event.target.checked)} /> <span>Remember me on this device</span></label>
           {error && (
             <p className="form-error">
               <AlertCircle size={16} />

@@ -35,6 +35,7 @@ public class WarshaDbContext : DbContext
     public DbSet<Workshop> Workshops => Set<Workshop>();
     public DbSet<WorkshopPhoto> WorkshopPhotos => Set<WorkshopPhoto>();
     public DbSet<WorkshopService> WorkshopServices => Set<WorkshopService>();
+    public DbSet<WorkshopBrand> WorkshopBrands => Set<WorkshopBrand>();
     public DbSet<WorkshopPendingUpdate> WorkshopPendingUpdates => Set<WorkshopPendingUpdate>();
     public DbSet<WorkshopApproval> WorkshopApprovals => Set<WorkshopApproval>();
     public DbSet<WorkshopWorkingHours> WorkshopWorkingHours => Set<WorkshopWorkingHours>();

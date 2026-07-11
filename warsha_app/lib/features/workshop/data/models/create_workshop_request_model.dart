@@ -16,6 +16,8 @@ class CreateWorkshopRequestModel {
   final double longitude;
   final List<String> serviceIds;
   final List<WorkshopPhoneNumberModel> phoneNumbers;
+  final List<String> brandIds;
+  final bool servesAllBrands;
 
   const CreateWorkshopRequestModel({
     required this.name,
@@ -29,6 +31,8 @@ class CreateWorkshopRequestModel {
     required this.longitude,
     required this.serviceIds,
     required this.phoneNumbers,
+    required this.brandIds,
+    required this.servesAllBrands,
   });
 
   factory CreateWorkshopRequestModel.fromJson(Map<String, dynamic> json) =>

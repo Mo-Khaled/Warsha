@@ -2,9 +2,10 @@ import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 
 const accessTokenKey = 'warsha_owner_access_token';
 const refreshTokenKey = 'warsha_owner_refresh_token';
+const sessionStores: Storage[] = [localStorage, sessionStorage];
 
-const baseURL = import.meta.env.VITE_API_URL;
-if (!baseURL) {
+const configuredApiUrl = import.meta.env.VITE_API_URL;
+if (!configuredApiUrl) {
   // This module is imported before React ever mounts, so a plain throw here
   // leaves the page blank with no feedback. Render a visible message instead
   // of silently falling back to a hardcoded URL that could go stale.
@@ -16,6 +17,7 @@ if (!baseURL) {
     '</div>';
   throw new Error('VITE_API_URL is not configured. Set it in your .env file (see .env.example).');
 }
+const baseURL = import.meta.env.DEV ? '/api' : configuredApiUrl;
 
 export const apiClient = axios.create({
   baseURL,
@@ -23,7 +25,7 @@ export const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use((config) => {
-  const accessToken = localStorage.getItem(accessTokenKey);
+  const accessToken = tokenStorage.accessToken();
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`;
   }
@@ -41,15 +43,14 @@ apiClient.interceptors.response.use(undefined, async (error: AxiosError) => {
   }
 
   originalRequest.retried = true;
-  const refreshToken = localStorage.getItem(refreshTokenKey);
+  const refreshToken = tokenStorage.refreshToken();
   if (!refreshToken) {
     return signOutAndReject(error);
   }
 
   try {
     const response = await axios.post(`${baseURL}/Auth/refresh`, { refreshToken });
-    localStorage.setItem(accessTokenKey, response.data.accessToken);
-    localStorage.setItem(refreshTokenKey, response.data.refreshToken);
+    tokenStorage.store(response.data.accessToken, response.data.refreshToken, tokenStorage.isPersistent());
     originalRequest.headers.Authorization = `Bearer ${response.data.accessToken}`;
     return apiClient(originalRequest);
   } catch {
@@ -58,8 +59,7 @@ apiClient.interceptors.response.use(undefined, async (error: AxiosError) => {
 });
 
 function signOutAndReject(error: unknown) {
-  localStorage.removeItem(accessTokenKey);
-  localStorage.removeItem(refreshTokenKey);
+  tokenStorage.clear();
   window.location.assign('/login');
   return Promise.reject(error);
 }
@@ -73,4 +73,27 @@ export function extractErrorMessage(error: unknown, fallback: string): string {
   return fallback;
 }
 
-export const tokenStorage = { accessTokenKey, refreshTokenKey };
+function tokenFromSession(key: string): string | null {
+  return sessionStores.map((store) => store.getItem(key)).find((token) => token !== null) ?? null;
+}
+
+export const tokenStorage = {
+  accessToken: () => tokenFromSession(accessTokenKey),
+  refreshToken: () => tokenFromSession(refreshTokenKey),
+  hasAccessToken: () => tokenFromSession(accessTokenKey) !== null,
+  isPersistent: () => localStorage.getItem(accessTokenKey) !== null,
+  store(accessToken: string, refreshToken: string, rememberMe: boolean) {
+    const targetStore = rememberMe ? localStorage : sessionStorage;
+    const otherStore = rememberMe ? sessionStorage : localStorage;
+    otherStore.removeItem(accessTokenKey);
+    otherStore.removeItem(refreshTokenKey);
+    targetStore.setItem(accessTokenKey, accessToken);
+    targetStore.setItem(refreshTokenKey, refreshToken);
+  },
+  clear() {
+    for (const store of sessionStores) {
+      store.removeItem(accessTokenKey);
+      store.removeItem(refreshTokenKey);
+    }
+  },
+};

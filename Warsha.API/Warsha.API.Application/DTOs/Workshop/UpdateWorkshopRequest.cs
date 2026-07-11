@@ -32,4 +32,7 @@ public class UpdateWorkshopRequest
     public double? Longitude { get; set; }
 
     public List<WorkshopPhoneNumberRequest>? PhoneNumbers { get; set; }
+
+    public List<Guid>? BrandIds { get; set; }
+    public bool? ServesAllBrands { get; set; }
 }
