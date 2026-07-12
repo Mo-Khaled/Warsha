@@ -35,4 +35,5 @@ public class Workshop : BaseEntity
     public ICollection<WorkshopWorkingHours> WorkingHours { get; set; } = new List<WorkshopWorkingHours>();
     public ICollection<FavoriteWorkshop> FavoritedBy { get; set; } = new List<FavoriteWorkshop>();
     public ICollection<WorkshopPhoneNumber> PhoneNumbers { get; set; } = new List<WorkshopPhoneNumber>();
+    public ICollection<WorkshopBranch> Branches { get; set; } = new List<WorkshopBranch>();
 }

@@ -51,6 +51,7 @@ public class AdminWorkshopController : ControllerBase
             .Include(w => w.WorkshopBrands).ThenInclude(wb => wb.Brand)
             .Include(w => w.Photos)
             .Include(w => w.PhoneNumbers)
+            .Include(w => w.Branches)
             .OrderByDescending(w => w.CreatedAt);
 
         var totalCount = await query.CountAsync();
@@ -76,6 +77,13 @@ public class AdminWorkshopController : ControllerBase
                 BrandIds = w.WorkshopBrands.Select(wb => wb.BrandId).ToList(),
                 ServesAllBrands = w.ServesAllBrands,
                 Photos = w.Photos.Select(p => p.Url).ToList(),
+                Branches = w.Branches.Select(b => new WorkshopBranchDto
+                {
+                    Id = b.Id, Name = b.Name,
+                    City = b.City, Street = b.Street, PostalCode = b.PostalCode, Landmark = b.Landmark, MapsUrl = b.MapsUrl,
+                    Latitude = b.Latitude, Longitude = b.Longitude,
+                    PhoneNumber = b.PhoneNumber, IsActive = b.IsActive
+                }).ToList(),
                 CreatedAt = w.CreatedAt, IsAdminFeatured = w.IsAdminFeatured
             }).ToListAsync();
 
@@ -273,7 +281,8 @@ public class AdminWorkshopController : ControllerBase
             case "PostalCode": workshop.PostalCode = update.NewValue; break;
             case "Landmark": workshop.Landmark = update.NewValue; break;
             case "MapsUrl": workshop.MapsUrl = update.NewValue; break;
-            case "PhoneNumbers": await ApplyPhoneNumbersUpdateAsync(workshop.Id, update.NewValue); break;
+            case "Location": ApplyLocationUpdate(workshop, update.NewValue); break;
+            case "PhoneNumbers": await ApplyPhoneNumbersUpdateAsync(workshop.Id, workshop.OwnerId, update.NewValue); break;
             case "Brands": await ApplyBrandsUpdateAsync(workshop, update.NewValue); break;
         }
 
@@ -281,15 +290,31 @@ public class AdminWorkshopController : ControllerBase
         await _context.SaveChangesAsync();
         await _cache.RemoveAsync($"workshop:detail:{workshop.Id}");
         await _cache.RemoveTrackedAsync(WorkshopController.SearchKeySet);
+        await _cache.RemoveTrackedAsync(WorkshopController.NearbyKeySet);
         return NoContent();
     }
 
-    private async Task ApplyPhoneNumbersUpdateAsync(Guid workshopId, string? newValueJson)
+    private static void ApplyLocationUpdate(Workshop workshop, string? newValueJson)
+    {
+        if (newValueJson == null) return;
+
+        var location = JsonSerializer.Deserialize<WorkshopLocationUpdateDto>(newValueJson);
+        workshop.Latitude = location?.Latitude;
+        workshop.Longitude = location?.Longitude;
+    }
+
+    private async Task ApplyPhoneNumbersUpdateAsync(Guid workshopId, Guid ownerId, string? newValueJson)
     {
         if (newValueJson == null) return;
 
         var requested = JsonSerializer.Deserialize<List<WorkshopPhoneNumberDto>>(newValueJson)
             ?? new List<WorkshopPhoneNumberDto>();
+
+        // Data may have shifted between the owner submitting this update and
+        // an admin approving it (e.g. another workshop grabbed one of these
+        // numbers in the meantime) — re-check uniqueness at approval time
+        // rather than silently creating a duplicate.
+        await EnsurePhoneNumbersAreUniqueAsync(requested.Select(p => p.Number), workshopId, ownerId);
 
         var existing = await _context.WorkshopPhoneNumbers
             .Where(p => p.WorkshopId == workshopId).ToListAsync();
@@ -304,6 +329,38 @@ public class AdminWorkshopController : ControllerBase
                 Type = Enum.Parse<PhoneNumberType>(phone.Type)
             });
         }
+    }
+
+    // Mirrors WorkshopController.EnsurePhoneNumbersAreUniqueAsync, but takes
+    // the target workshop's owner explicitly since the caller here is the
+    // approving admin, not the workshop owner.
+    private async Task EnsurePhoneNumbersAreUniqueAsync(IEnumerable<string> numbers, Guid currentWorkshopId, Guid ownerId)
+    {
+        var normalizedSubmitted = numbers.Select(NormalizePhoneForComparison).ToList();
+
+        var otherWorkshopNumbers = await _context.WorkshopPhoneNumbers
+            .Where(p => p.WorkshopId != currentWorkshopId)
+            .Select(p => p.Number)
+            .ToListAsync();
+
+        if (otherWorkshopNumbers.Any(existing => normalizedSubmitted.Contains(NormalizePhoneForComparison(existing))))
+            throw new InvalidOperationException("One of these phone numbers is already registered to another workshop.");
+
+        var otherUserPhones = await _context.Users
+            .Where(u => u.Id != ownerId && u.EmailVerified && u.Phone != null)
+            .Select(u => u.Phone!)
+            .ToListAsync();
+
+        if (otherUserPhones.Any(existing => normalizedSubmitted.Contains(NormalizePhoneForComparison(existing))))
+            throw new InvalidOperationException("One of these phone numbers is already associated with another account.");
+    }
+
+    private static string NormalizePhoneForComparison(string phone)
+    {
+        var digitsOnly = new string(phone.Where(char.IsDigit).ToArray());
+        return digitsOnly.Length > 11 && digitsOnly.StartsWith("20")
+            ? digitsOnly[2..]
+            : digitsOnly;
     }
 
     private async Task ApplyBrandsUpdateAsync(Workshop workshop, string? newValueJson)

@@ -32,6 +32,13 @@ public class WorkshopDto
     public bool IsPremium { get; set; }
     public bool IsFeatured { get; set; }
     public bool IsAdminFeatured { get; set; }
+    public List<WorkshopBranchDto> Branches { get; set; } = new();
+
+    // Populated only by the "nearby" endpoint, to identify which location
+    // (main address or a specific branch) actually matched the search.
+    public double? DistanceKm { get; set; }
+    public Guid? MatchedBranchId { get; set; }
+    public string? MatchedBranchName { get; set; }
 }
 
 public class WorkingHoursDto

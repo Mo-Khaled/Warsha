@@ -985,6 +985,24 @@ abstract class S {
   /// **'تعذّر تحديد موقعك. سيتم إنشاء الورشة بدون إحداثيات دقيقة — يمكنك تحديثها لاحقاً.'**
   String get locationUnavailable;
 
+  /// No description provided for @updateLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث الموقع'**
+  String get updateLocation;
+
+  /// No description provided for @locationUpdateFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحديد موقعك. يرجى المحاولة مرة أخرى.'**
+  String get locationUpdateFailed;
+
+  /// No description provided for @missingLocationBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف موقع ورشتك ورابط خرائط جوجل حتى يتمكن العملاء من العثور عليك في نتائج \"القريبة مني\".'**
+  String get missingLocationBanner;
+
   /// No description provided for @dayClosed.
   ///
   /// In ar, this message translates to:

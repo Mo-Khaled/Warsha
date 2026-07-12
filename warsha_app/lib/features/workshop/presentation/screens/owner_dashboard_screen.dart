@@ -180,6 +180,44 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                 ),
               ),
             ],
+            if (w.latitude == null ||
+                w.longitude == null ||
+                (w.mapsUrl?.trim().isEmpty ?? true)) ...[
+              const SizedBox(height: 16),
+              EntranceFadeSlide(
+                delay: const Duration(milliseconds: 140),
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.pendingAmber.withValues(alpha: 0.1),
+                    border: Border.all(
+                      color: AppColors.pendingAmber.withValues(alpha: 0.4),
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.location_off_outlined,
+                        size: 18,
+                        color: AppColors.pendingAmber,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          l10n.missingLocationBanner,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.pendingAmber,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 24),
             // ── Stats row ────────────────────────────────────────────
             EntranceFadeSlide(
@@ -225,6 +263,12 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                 l10n.workingHours,
                 AppColors.purple,
                 '/workshop/working-hours',
+              ),
+              (
+                Icons.storefront_outlined,
+                'Manage Branches',
+                AppColors.glowBlue,
+                '/workshop/branches',
               ),
               (
                 Icons.star_outline_rounded,
@@ -375,11 +419,23 @@ class _EditAndResubmitButtons extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        TextButton(
-          onPressed: onResubmit,
-          child: const Text(
-            'Resubmit for Review',
-            style: TextStyle(color: AppColors.pendingAmber, fontWeight: FontWeight.w600),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: onResubmit,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.pendingAmber,
+              foregroundColor: Colors.black,
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            icon: const Icon(Icons.send_rounded, size: 18),
+            label: const Text(
+              'Resubmit for Review',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
           ),
         ),
       ],

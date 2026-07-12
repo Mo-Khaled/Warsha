@@ -36,20 +36,19 @@ public class AdminLookupController : ControllerBase
         "lookup:reminder-types"
     };
 
-    private static readonly HashSet<string> AllowedImageContentTypes = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    };
-
-    private static readonly HashSet<string> AllowedImageExtensions = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ".jpg",
-        ".jpeg",
-        ".png",
-        ".webp"
-    };
+    // Content-type as reported by the browser/OS is unreliable (some
+    // browser/OS combinations send an empty or generic value like
+    // "application/octet-stream" for legitimate image files), so we
+    // validate by extension only and derive the content-type to store
+    // from that extension rather than trusting the client's claim.
+    private static readonly Dictionary<string, string> ImageContentTypesByExtension =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            [".jpg"] = "image/jpeg",
+            [".jpeg"] = "image/jpeg",
+            [".png"] = "image/png",
+            [".webp"] = "image/webp"
+        };
 
     private const long MaxModelPhotoBytes = 5 * 1024 * 1024;
     private const string VehicleModelEntityType = "VehicleModel";
@@ -204,12 +203,12 @@ public class AdminLookupController : ControllerBase
             ?? throw new KeyNotFoundException("Model not found.");
 
         var file = request.File;
-        ValidateModelPhoto(file);
+        var contentType = ValidateModelPhotoAndGetContentType(file);
 
         await using var stream = file.OpenReadStream();
-        var storageKey = await UploadModelPhotoAsync(model, file, stream, cancellationToken);
+        var storageKey = await UploadModelPhotoAsync(model, file, contentType, stream, cancellationToken);
 
-        var mediaAsset = CreateModelPhotoAsset(model, file, storageKey);
+        var mediaAsset = CreateModelPhotoAsset(model, file, contentType, storageKey);
         _context.MediaAssets.Add(mediaAsset);
         model.ImageUrl = BuildMediaUrl(mediaAsset);
 
@@ -219,7 +218,7 @@ public class AdminLookupController : ControllerBase
         return Ok(new { model.Id, model.BrandId, model.Name, model.ImageUrl });
     }
 
-    private void ValidateModelPhoto(IFormFile file)
+    private static string ValidateModelPhotoAndGetContentType(IFormFile file)
     {
         if (file == null || file.Length == 0)
             throw new InvalidOperationException("A photo file is required.");
@@ -227,17 +226,18 @@ public class AdminLookupController : ControllerBase
         if (file.Length > MaxModelPhotoBytes)
             throw new InvalidOperationException("Model photo must be 5 MB or smaller.");
 
-        if (!AllowedImageContentTypes.Contains(file.ContentType))
-            throw new InvalidOperationException("Model photo must be a JPEG, PNG, or WebP image.");
-
         var extension = Path.GetExtension(file.FileName);
-        if (string.IsNullOrWhiteSpace(extension) || !AllowedImageExtensions.Contains(extension))
+        if (string.IsNullOrWhiteSpace(extension) ||
+            !ImageContentTypesByExtension.TryGetValue(extension, out var contentType))
             throw new InvalidOperationException("Model photo extension must be .jpg, .jpeg, .png, or .webp.");
+
+        return contentType;
     }
 
     private async Task<string> UploadModelPhotoAsync(
         VehicleModel model,
         IFormFile file,
+        string contentType,
         Stream stream,
         CancellationToken cancellationToken)
     {
@@ -247,12 +247,12 @@ public class AdminLookupController : ControllerBase
             Folder: $"models/{model.BrandId:N}/{model.Id:N}",
             FileName: storedFileName,
             Content: stream,
-            ContentType: file.ContentType);
+            ContentType: contentType);
 
         return await _storage.UploadFileAsync(uploadRequest, cancellationToken);
     }
 
-    private MediaAsset CreateModelPhotoAsset(VehicleModel model, IFormFile file, string storageKey) => new()
+    private MediaAsset CreateModelPhotoAsset(VehicleModel model, IFormFile file, string contentType, string storageKey) => new()
     {
         Id = Guid.NewGuid(),
         OwnerId = _currentUser.UserId,
@@ -261,7 +261,7 @@ public class AdminLookupController : ControllerBase
         Purpose = VehicleModelPhotoPurpose,
         OriginalFileName = Path.GetFileName(file.FileName),
         StorageKey = storageKey,
-        ContentType = file.ContentType,
+        ContentType = contentType,
         ByteSize = file.Length,
         AccessToken = CreateAccessToken(),
         IsPrimary = true

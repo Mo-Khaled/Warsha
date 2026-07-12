@@ -7,6 +7,7 @@ import 'package:warsha_app/features/workshop/data/models/create_workshop_request
 import 'package:warsha_app/features/workshop/data/models/set_working_hours_request_model.dart';
 import 'package:warsha_app/features/workshop/data/models/update_workshop_request_model.dart';
 import 'package:warsha_app/features/workshop/data/models/working_hours_model.dart';
+import 'package:warsha_app/features/workshop/data/models/workshop_branch_model.dart';
 import 'package:warsha_app/features/workshop/data/models/workshop_model.dart';
 
 abstract class WorkshopRemoteDataSource {
@@ -25,6 +26,11 @@ abstract class WorkshopRemoteDataSource {
   Future<void> removeFavorite(String workshopId);
   Future<WorkshopModel> uploadPhoto(String id, File imageFile);
   Future<WorkshopModel> deletePhoto(String id, String photoId);
+  Future<WorkshopModel> createBranch(
+      String id, CreateWorkshopBranchRequestModel request);
+  Future<WorkshopModel> updateBranch(
+      String id, String branchId, UpdateWorkshopBranchRequestModel request);
+  Future<WorkshopModel> deleteBranch(String id, String branchId);
 }
 
 class WorkshopRemoteDataSourceImpl implements WorkshopRemoteDataSource {
@@ -164,6 +170,34 @@ class WorkshopRemoteDataSourceImpl implements WorkshopRemoteDataSource {
   Future<WorkshopModel> deletePhoto(String id, String photoId) async {
     final response = await _dioClient.dio.delete(
       ApiConstants.workshopPhoto(id, photoId),
+    );
+    return WorkshopModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<WorkshopModel> createBranch(
+      String id, CreateWorkshopBranchRequestModel request) async {
+    final response = await _dioClient.dio.post(
+      ApiConstants.workshopBranches(id),
+      data: request.toJson(),
+    );
+    return WorkshopModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<WorkshopModel> updateBranch(
+      String id, String branchId, UpdateWorkshopBranchRequestModel request) async {
+    final response = await _dioClient.dio.put(
+      ApiConstants.workshopBranch(id, branchId),
+      data: request.toJson(),
+    );
+    return WorkshopModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<WorkshopModel> deleteBranch(String id, String branchId) async {
+    final response = await _dioClient.dio.delete(
+      ApiConstants.workshopBranch(id, branchId),
     );
     return WorkshopModel.fromJson(response.data as Map<String, dynamic>);
   }

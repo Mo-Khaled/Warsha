@@ -317,19 +317,39 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
     return true;
   }
 
+  // Prefers the backend's precomputed distance (from the "nearby" endpoint,
+  // already the minimum across the main location and active branches).
+  // Falls back to a client-side scan for result sets that didn't come from
+  // that endpoint (e.g. the plain name search with the "Nearby" filter
+  // toggled on), mirroring the same main-location-vs-branches logic.
   double? _distanceKmTo(WorkshopModel workshop) {
-    if (_userPosition == null ||
-        workshop.latitude == null ||
-        workshop.longitude == null) {
-      return null;
+    if (workshop.distanceKm != null) return workshop.distanceKm;
+    if (_userPosition == null) return null;
+
+    double? closest;
+    if (workshop.latitude != null && workshop.longitude != null) {
+      closest = Geolocator.distanceBetween(
+            _userPosition!.latitude,
+            _userPosition!.longitude,
+            workshop.latitude!,
+            workshop.longitude!,
+          ) /
+          1000;
     }
-    return Geolocator.distanceBetween(
-          _userPosition!.latitude,
-          _userPosition!.longitude,
-          workshop.latitude!,
-          workshop.longitude!,
-        ) /
-        1000;
+    for (final branch in workshop.branches ?? const []) {
+      if (!branch.isActive || branch.latitude == null || branch.longitude == null) {
+        continue;
+      }
+      final branchDistance = Geolocator.distanceBetween(
+            _userPosition!.latitude,
+            _userPosition!.longitude,
+            branch.latitude!,
+            branch.longitude!,
+          ) /
+          1000;
+      if (closest == null || branchDistance < closest) closest = branchDistance;
+    }
+    return closest;
   }
 
   List<WorkshopModel> _applyFiltersAndSort(
@@ -583,6 +603,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                                     child: _WorkshopCard(
                                       workshop: workshop,
                                       distanceKm: _distanceKmTo(workshop),
+                                      matchedBranchName: workshop.matchedBranchName,
                                       isFavorite: _favoriteIds.contains(
                                         workshop.id,
                                       ),
@@ -1139,6 +1160,7 @@ class _FilterSwitchRow extends StatelessWidget {
 class _WorkshopCard extends StatelessWidget {
   final WorkshopModel workshop;
   final double? distanceKm;
+  final String? matchedBranchName;
   final bool isFavorite;
   final VoidCallback onToggleFavorite;
   final VoidCallback onTap;
@@ -1147,6 +1169,7 @@ class _WorkshopCard extends StatelessWidget {
   const _WorkshopCard({
     required this.workshop,
     required this.distanceKm,
+    this.matchedBranchName,
     required this.isFavorite,
     required this.onToggleFavorite,
     required this.onTap,
@@ -1253,7 +1276,33 @@ class _WorkshopCard extends StatelessWidget {
                       ],
                     ],
                   ),
-                  if (workshop.displayAddress != null)
+                  if (matchedBranchName != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.storefront_outlined,
+                            size: 13,
+                            color: AppColors.glowBlue,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              '$matchedBranchName branch',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: AppColors.glowBlue,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  else if (workshop.displayAddress != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(

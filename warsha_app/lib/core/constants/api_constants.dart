@@ -41,6 +41,9 @@ class ApiConstants {
   static String workshopPhotos(String id) => '/Workshop/$id/photos';
   static String workshopPhoto(String id, String photoId) =>
       '/Workshop/$id/photos/$photoId';
+  static String workshopBranches(String id) => '/Workshop/$id/branches';
+  static String workshopBranch(String id, String branchId) =>
+      '/Workshop/$id/branches/$branchId';
 
   // Booking
   static const String bookings = '/Booking';

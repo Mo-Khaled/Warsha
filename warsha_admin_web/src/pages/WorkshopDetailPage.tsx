@@ -248,6 +248,45 @@ export function WorkshopDetailPage() {
                   ))}
                 </div>
               )}
+
+              {/* Branches */}
+              {w.branches.length > 0 && (
+                <>
+                  <h3 className="mt-6" style={{ color: C.text, fontSize: 16, fontWeight: 600 }}>Branches</h3>
+                  <div className="mt-3 flex flex-col gap-2">
+                    {w.branches.map((branch) => (
+                      <div key={branch.id} className="flex items-start justify-between gap-3 rounded-xl border px-4 py-3" style={{ borderColor: C.border }}>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span style={{ color: C.text, fontSize: 14, fontWeight: 600 }}>{branch.name}</span>
+                            {!branch.isActive && (
+                              <span className="rounded-md px-2 py-0.5" style={{ backgroundColor: C.errorBg, color: C.error, fontSize: 11, fontWeight: 600 }}>Inactive</span>
+                            )}
+                          </div>
+                          <div style={{ color: C.textSecond, fontSize: 13, marginTop: 2 }}>
+                            {[branch.street, branch.city].filter(Boolean).join(', ') || 'No address set'}
+                          </div>
+                          {branch.phoneNumber && (
+                            <div style={{ color: C.textMuted, fontSize: 12, marginTop: 2 }}>{branch.phoneNumber}</div>
+                          )}
+                        </div>
+                        {branch.mapsUrl && (
+                          <a
+                            href={branch.mapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex shrink-0 items-center gap-1"
+                            style={{ color: C.accent, fontSize: 12, fontWeight: 600 }}
+                          >
+                            <MapPin size={12} strokeWidth={2} />
+                            Maps
+                          </a>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           </AdminCard>
 

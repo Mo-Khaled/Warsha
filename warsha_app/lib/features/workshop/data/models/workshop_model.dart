@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:warsha_app/features/workshop/data/models/workshop_branch_model.dart';
 import 'package:warsha_app/features/workshop/data/models/working_hours_model.dart';
 import 'package:warsha_app/features/workshop/data/models/workshop_phone_number_model.dart';
 
@@ -34,7 +35,13 @@ class WorkshopModel {
   final bool? servesAllBrands;
   final List<String>? photos;
   final List<WorkingHoursModel>? workingHours;
+  final List<WorkshopBranchModel>? branches;
   final DateTime createdAt;
+
+  // Populated only by the "nearby" endpoint, to identify which location
+  // (main address or a specific branch) actually matched the search.
+  final double? distanceKm;
+  final String? matchedBranchName;
 
   const WorkshopModel({
     required this.id,
@@ -65,7 +72,10 @@ class WorkshopModel {
     this.servesAllBrands,
     this.photos,
     this.workingHours,
+    this.branches,
     required this.createdAt,
+    this.distanceKm,
+    this.matchedBranchName,
   });
 
   /// Composed single-line address for map pins / cards that only need one line.

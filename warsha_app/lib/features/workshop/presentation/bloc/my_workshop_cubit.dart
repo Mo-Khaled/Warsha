@@ -7,6 +7,7 @@ import 'package:warsha_app/features/workshop/data/models/create_workshop_request
 import 'package:warsha_app/features/workshop/data/models/set_working_hours_request_model.dart';
 import 'package:warsha_app/features/workshop/data/models/update_workshop_request_model.dart';
 import 'package:warsha_app/features/workshop/data/models/working_hours_model.dart';
+import 'package:warsha_app/features/workshop/data/models/workshop_branch_model.dart';
 import 'package:warsha_app/features/workshop/data/models/workshop_model.dart';
 import 'package:warsha_app/features/workshop/data/repositories/workshop_repository.dart';
 
@@ -130,6 +131,36 @@ class MyWorkshopCubit extends Cubit<MyWorkshopState> {
       id,
       SetWorkingHoursRequestModel(workingHours: hours),
     );
+    await result.fold(
+      (failure) async => emit(MyWorkshopError(failure.message)),
+      (_) async => await loadMyWorkshop(),
+    );
+  }
+
+  Future<void> createBranch(
+      String id, CreateWorkshopBranchRequestModel request) async {
+    emit(MyWorkshopLoading());
+    final result = await _workshopRepository.createBranch(id, request);
+    await result.fold(
+      (failure) async => emit(MyWorkshopError(failure.message)),
+      (_) async => await loadMyWorkshop(),
+    );
+  }
+
+  Future<void> updateBranch(String id, String branchId,
+      UpdateWorkshopBranchRequestModel request) async {
+    emit(MyWorkshopLoading());
+    final result =
+        await _workshopRepository.updateBranch(id, branchId, request);
+    await result.fold(
+      (failure) async => emit(MyWorkshopError(failure.message)),
+      (_) async => await loadMyWorkshop(),
+    );
+  }
+
+  Future<void> deleteBranch(String id, String branchId) async {
+    emit(MyWorkshopLoading());
+    final result = await _workshopRepository.deleteBranch(id, branchId);
     await result.fold(
       (failure) async => emit(MyWorkshopError(failure.message)),
       (_) async => await loadMyWorkshop(),

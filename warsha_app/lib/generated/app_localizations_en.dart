@@ -461,6 +461,17 @@ class SEn extends S {
       'Your location could not be detected. The workshop will be created without precise coordinates — you can update this later.';
 
   @override
+  String get updateLocation => 'Update location';
+
+  @override
+  String get locationUpdateFailed =>
+      'Your location could not be detected. Please try again.';
+
+  @override
+  String get missingLocationBanner =>
+      'Add your workshop\'s location and Google Maps link so customers can find you in \"Nearby\" search.';
+
+  @override
   String get dayClosed => 'Closed this day';
 
   @override

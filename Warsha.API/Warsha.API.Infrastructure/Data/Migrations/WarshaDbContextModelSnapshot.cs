@@ -3157,6 +3157,66 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.ToTable("workshop_approvals", (string)null);
                 });
 
+            modelBuilder.Entity("Warsha.API.Domain.Entities.WorkshopBranch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Landmark")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("MapsUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("PostalCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Street")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("WorkshopId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WorkshopId");
+
+                    b.ToTable("workshop_branches", (string)null);
+                });
+
             modelBuilder.Entity("Warsha.API.Domain.Entities.WorkshopBrand", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3810,6 +3870,17 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Navigation("Workshop");
                 });
 
+            modelBuilder.Entity("Warsha.API.Domain.Entities.WorkshopBranch", b =>
+                {
+                    b.HasOne("Warsha.API.Domain.Entities.Workshop", "Workshop")
+                        .WithMany("Branches")
+                        .HasForeignKey("WorkshopId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Workshop");
+                });
+
             modelBuilder.Entity("Warsha.API.Domain.Entities.WorkshopBrand", b =>
                 {
                     b.HasOne("Warsha.API.Domain.Entities.VehicleBrand", "Brand")
@@ -3995,6 +4066,8 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Navigation("Approvals");
 
                     b.Navigation("Bookings");
+
+                    b.Navigation("Branches");
 
                     b.Navigation("FavoritedBy");
 

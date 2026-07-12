@@ -459,6 +459,17 @@ class SAr extends S {
       'تعذّر تحديد موقعك. سيتم إنشاء الورشة بدون إحداثيات دقيقة — يمكنك تحديثها لاحقاً.';
 
   @override
+  String get updateLocation => 'تحديث الموقع';
+
+  @override
+  String get locationUpdateFailed =>
+      'تعذّر تحديد موقعك. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get missingLocationBanner =>
+      'أضف موقع ورشتك ورابط خرائط جوجل حتى يتمكن العملاء من العثور عليك في نتائج \"القريبة مني\".';
+
+  @override
   String get dayClosed => 'مغلق في هذا اليوم';
 
   @override

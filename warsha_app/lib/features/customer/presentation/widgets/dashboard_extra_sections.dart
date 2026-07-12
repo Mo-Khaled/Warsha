@@ -183,6 +183,9 @@ class PromotionsSection extends StatelessWidget {
               return SizedBox(
                 width: 220,
                 child: GlassCard(
+                  onTap: promo.workshopId != null
+                      ? () => context.push('/customer/workshops/${promo.workshopId}')
+                      : null,
                   padding: const EdgeInsets.all(14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

@@ -3,13 +3,13 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:warsha_app/core/constants/api_constants.dart';
 import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/core/network/dio_client.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/utils/location_capture.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
@@ -176,6 +176,7 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
   bool _initialized = false;
   String? _existingId;
   bool _locationWarning = false;
+  bool _updatingLocation = false;
   final Set<String> _selectedServiceIds = {};
   final Set<String> _selectedBrandIds = {};
   bool _servesAllBrands = false;
@@ -429,6 +430,33 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
                       keyboardType: TextInputType.url,
                       onFieldSubmitted: (_) => _onSave(),
                     ),
+                    if (_existingId != null) ...[
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: _updatingLocation ? null : _updateLocation,
+                          icon: _updatingLocation
+                              ? const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Icon(
+                                  Icons.my_location_rounded,
+                                  size: 18,
+                                  color: AppColors.glowBlue,
+                                ),
+                          label: Text(
+                            l10n.updateLocation,
+                            style: const TextStyle(
+                              color: AppColors.glowBlue,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 16),
                     _WorkshopPhotoPicker(
                       selectedImageFile: _selectedPhotoFile,
@@ -551,26 +579,39 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
     }).toList();
   }
 
+  Future<void> _updateLocation() async {
+    setState(() => _updatingLocation = true);
+    final position = await captureCurrentPosition();
+    if (!mounted) return;
+    setState(() => _updatingLocation = false);
+
+    if (position == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(S.of(context)!.locationUpdateFailed),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
+    context.read<MyWorkshopCubit>().updateWorkshop(
+          _existingId!,
+          UpdateWorkshopRequestModel(
+            latitude: position.latitude,
+            longitude: position.longitude,
+          ),
+        );
+  }
+
   Future<void> _createWithLocation(MyWorkshopCubit cubit) async {
     double lat = 0;
     double lng = 0;
-    try {
-      final permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        await Geolocator.requestPermission();
-      }
-      if (await Geolocator.isLocationServiceEnabled()) {
-        final position = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.medium,
-          ),
-        );
-        lat = position.latitude;
-        lng = position.longitude;
-      } else {
-        if (mounted) setState(() => _locationWarning = true);
-      }
-    } catch (_) {
+    final position = await captureCurrentPosition();
+    if (position != null) {
+      lat = position.latitude;
+      lng = position.longitude;
+    } else {
       if (mounted) setState(() => _locationWarning = true);
     }
 

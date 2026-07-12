@@ -8,6 +8,7 @@ import 'package:warsha_app/features/workshop/data/models/create_workshop_request
 import 'package:warsha_app/features/workshop/data/models/set_working_hours_request_model.dart';
 import 'package:warsha_app/features/workshop/data/models/update_workshop_request_model.dart';
 import 'package:warsha_app/features/workshop/data/models/working_hours_model.dart';
+import 'package:warsha_app/features/workshop/data/models/workshop_branch_model.dart';
 import 'package:warsha_app/features/workshop/data/models/workshop_model.dart';
 
 class WorkshopRepository with BaseRepository {
@@ -67,4 +68,16 @@ class WorkshopRepository with BaseRepository {
   Future<Either<Failure, WorkshopModel>> deletePhoto(
           String id, String photoId) =>
       call(() => _remoteDataSource.deletePhoto(id, photoId));
+
+  Future<Either<Failure, WorkshopModel>> createBranch(
+          String id, CreateWorkshopBranchRequestModel request) =>
+      call(() => _remoteDataSource.createBranch(id, request));
+
+  Future<Either<Failure, WorkshopModel>> updateBranch(
+          String id, String branchId, UpdateWorkshopBranchRequestModel request) =>
+      call(() => _remoteDataSource.updateBranch(id, branchId, request));
+
+  Future<Either<Failure, WorkshopModel>> deleteBranch(
+          String id, String branchId) =>
+      call(() => _remoteDataSource.deleteBranch(id, branchId));
 }

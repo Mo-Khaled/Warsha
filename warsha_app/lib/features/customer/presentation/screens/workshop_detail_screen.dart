@@ -506,7 +506,8 @@ class _QuickActions extends StatelessWidget {
             child: _QuickActionButton(
               icon: Icons.call_rounded,
               label: 'Call',
-              onTap: () => _callPhone(workshop.phoneNumbers!.first.number),
+              onTap: () =>
+                  _callPhone(context, workshop.phoneNumbers!.first.number),
             ),
           ),
         if (hasPhone && hasDirections) const SizedBox(width: 12),
@@ -522,9 +523,16 @@ class _QuickActions extends StatelessWidget {
     );
   }
 
-  Future<void> _callPhone(String phone) async {
+  Future<void> _callPhone(BuildContext context, String phone) async {
     final uri = Uri(scheme: 'tel', path: phone);
-    if (await canLaunchUrl(uri)) await launchUrl(uri);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
+      return;
+    }
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Unable to place a call from this device.')),
+    );
   }
 
   Future<void> _openDirections(WorkshopModel w) async {

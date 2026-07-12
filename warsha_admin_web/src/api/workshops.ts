@@ -5,6 +5,20 @@ export interface WorkshopPhoneNumber {
   type:   string;
 }
 
+export interface WorkshopBranch {
+  id:          string;
+  name:        string;
+  city:        string | null;
+  street:      string | null;
+  postalCode:  string | null;
+  landmark:    string | null;
+  mapsUrl:     string | null;
+  latitude:    number | null;
+  longitude:   number | null;
+  phoneNumber: string | null;
+  isActive:    boolean;
+}
+
 export interface AdminWorkshop {
   id:             string;
   ownerId:        string;
@@ -17,6 +31,7 @@ export interface AdminWorkshop {
   landmark:       string | null;
   mapsUrl:        string | null;
   phoneNumbers:   WorkshopPhoneNumber[];
+  branches:       WorkshopBranch[];
   latitude:       number | null;
   longitude:      number | null;
   ratingAverage:  number;

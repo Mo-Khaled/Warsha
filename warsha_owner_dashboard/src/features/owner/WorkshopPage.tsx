@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ownerApi } from '@/features/shared/api';
-import type { WorkingHours, Workshop } from '@/features/shared/types';
+import { ownerApi, type WorkshopBranchPayload } from '@/features/shared/api';
+import type { WorkingHours, Workshop, WorkshopBranch } from '@/features/shared/types';
 import { Card, ErrorState, PageHeader } from './components/common';
 import { queryKeys } from './queryKeys';
 
@@ -12,6 +12,12 @@ export function WorkshopPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [brandIds, setBrandIds] = useState<string[]>([]);
   const [servesAllBrands, setServesAllBrands] = useState(false);
+  const [coords, setCoords] = useState<{ latitude: number | null; longitude: number | null }>({
+    latitude: null,
+    longitude: null,
+  });
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
 
   const update = useMutation({
     mutationFn: ({ workshop, form }: { workshop: Workshop; form: HTMLFormElement }) =>
@@ -19,6 +25,7 @@ export function WorkshopPage() {
         ...(Object.fromEntries(new FormData(form)) as Pick<Workshop, 'name' | 'description' | 'city' | 'street' | 'mapsUrl'>),
         brandIds,
         servesAllBrands,
+        ...(coords.latitude != null && coords.longitude != null ? coords : {}),
       }),
     onSuccess: () => {
       setIsEditing(false);
@@ -50,7 +57,28 @@ export function WorkshopPage() {
   function startEditing() {
     setBrandIds(workshop.brandIds);
     setServesAllBrands(workshop.servesAllBrands);
+    setCoords({ latitude: null, longitude: null });
+    setLocationError(null);
     setIsEditing(true);
+  }
+
+  function useCurrentLocation() {
+    if (!navigator.geolocation) {
+      setLocationError('Location is not supported by this browser.');
+      return;
+    }
+    setLocating(true);
+    setLocationError(null);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setCoords({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+        setLocating(false);
+      },
+      () => {
+        setLocationError('Could not detect your location. Please try again.');
+        setLocating(false);
+      },
+    );
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -78,6 +106,15 @@ export function WorkshopPage() {
           <p>{workshop.latestApprovalNotes ?? 'Your changes are being reviewed by the Warsha team.'}</p>
         </Card>
       )}
+      {(workshop.latitude == null || workshop.longitude == null || !workshop.mapsUrl?.trim()) && (
+        <Card className="notice">
+          <strong>Location incomplete</strong>
+          <p>
+            Add your workshop&rsquo;s location and Google Maps link so customers can find you in &ldquo;Nearby&rdquo;
+            search.
+          </p>
+        </Card>
+      )}
       <div className="profile-grid">
         <Card>
           <form onSubmit={submit} className="profile-form">
@@ -94,6 +131,32 @@ export function WorkshopPage() {
               <FormField label="Street address" name="street" initial={workshop.street ?? ''} disabled={!isEditing} />
             </div>
             <FormField label="Google Maps link" name="mapsUrl" initial={workshop.mapsUrl ?? ''} disabled={!isEditing} />
+            {isEditing && (
+              <div className="form-field">
+                <span>Coordinates</span>
+                <div className="checkbox-row">
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    disabled={locating}
+                    onClick={useCurrentLocation}
+                  >
+                    {locating ? 'Detecting…' : 'Use my current location'}
+                  </button>
+                  {coords.latitude != null && coords.longitude != null && (
+                    <span>
+                      {coords.latitude.toFixed(5)}, {coords.longitude.toFixed(5)}
+                    </span>
+                  )}
+                  {coords.latitude == null && workshop.latitude != null && workshop.longitude != null && (
+                    <span>
+                      Current: {workshop.latitude.toFixed(5)}, {workshop.longitude.toFixed(5)}
+                    </span>
+                  )}
+                </div>
+                {locationError && <p className="form-error">{locationError}</p>}
+              </div>
+            )}
             <BrandsField
               brands={brandsQuery.data ?? []}
               selectedIds={brandIds}
@@ -137,6 +200,7 @@ export function WorkshopPage() {
         isSaving={hours.isPending}
         onSave={(values) => hours.mutate(values)}
       />
+      <BranchesEditor workshopId={workshop.id} branches={workshop.branches} />
     </div>
   );
 }
@@ -275,5 +339,263 @@ function WorkingHoursEditor({
         ))}
       </div>
     </Card>
+  );
+}
+
+const emptyBranchForm: WorkshopBranchPayload = {
+  name: '',
+  city: '',
+  street: '',
+  postalCode: '',
+  landmark: '',
+  mapsUrl: '',
+  phoneNumber: '',
+  latitude: null,
+  longitude: null,
+};
+
+function BranchesEditor({ workshopId, branches }: { workshopId: string; branches: WorkshopBranch[] }) {
+  const queryClient = useQueryClient();
+  const [editingId, setEditingId] = useState<string | 'new' | null>(null);
+  const [form, setForm] = useState<WorkshopBranchPayload>(emptyBranchForm);
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
+
+  function startAdding() {
+    setForm(emptyBranchForm);
+    setLocationError(null);
+    setEditingId('new');
+  }
+
+  function startEditing(branch: WorkshopBranch) {
+    setForm({
+      name: branch.name,
+      city: branch.city ?? '',
+      street: branch.street ?? '',
+      postalCode: branch.postalCode ?? '',
+      landmark: branch.landmark ?? '',
+      mapsUrl: branch.mapsUrl ?? '',
+      phoneNumber: branch.phoneNumber ?? '',
+      latitude: branch.latitude ?? null,
+      longitude: branch.longitude ?? null,
+      isActive: branch.isActive,
+    });
+    setLocationError(null);
+    setEditingId(branch.id);
+  }
+
+  function useCurrentLocation() {
+    if (!navigator.geolocation) {
+      setLocationError('Location is not supported by this browser.');
+      return;
+    }
+    setLocating(true);
+    setLocationError(null);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setForm((current) => ({
+          ...current,
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        }));
+        setLocating(false);
+      },
+      () => {
+        setLocationError('Could not detect your location. Please try again.');
+        setLocating(false);
+      },
+    );
+  }
+
+  const create = useMutation({
+    mutationFn: (payload: WorkshopBranchPayload) => ownerApi.createBranch(workshopId, payload),
+    onSuccess: () => {
+      setEditingId(null);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.workshop });
+    },
+  });
+  const update = useMutation({
+    mutationFn: ({ branchId, payload }: { branchId: string; payload: WorkshopBranchPayload }) =>
+      ownerApi.updateBranch(workshopId, branchId, payload),
+    onSuccess: () => {
+      setEditingId(null);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.workshop });
+    },
+  });
+  const remove = useMutation({
+    mutationFn: (branchId: string) => ownerApi.deleteBranch(workshopId, branchId),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: queryKeys.workshop }),
+  });
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (editingId === 'new') {
+      create.mutate(form);
+    } else if (editingId) {
+      update.mutate({ branchId: editingId, payload: form });
+    }
+  }
+
+  const isSaving = create.isPending || update.isPending;
+
+  return (
+    <Card className="hours-card">
+      <div className="card-heading">
+        <div>
+          <h3>Branches</h3>
+          <p>Add extra locations so nearby customers can find the closest one.</p>
+        </div>
+        {editingId === null && (
+          <button className="secondary-button" onClick={startAdding}>
+            Add branch
+          </button>
+        )}
+      </div>
+      <div className="hours-list">
+        {branches.length === 0 && editingId === null && <p className="muted">No branches added yet.</p>}
+        {branches.map((branch) =>
+          editingId === branch.id ? (
+            <BranchForm
+              key={branch.id}
+              form={form}
+              setForm={setForm}
+              locating={locating}
+              locationError={locationError}
+              onUseCurrentLocation={useCurrentLocation}
+              onCancel={() => setEditingId(null)}
+              onSubmit={submit}
+              isSaving={isSaving}
+              showActiveToggle
+            />
+          ) : (
+            <div className="review" key={branch.id}>
+              <div className="review-head">
+                <div>
+                  <strong>
+                    {branch.name} {!branch.isActive && <span className="status suspended">Inactive</span>}
+                  </strong>
+                  <span className="muted">
+                    {[branch.street, branch.city].filter(Boolean).join(', ') || 'No address set'}
+                    {branch.phoneNumber ? ` · ${branch.phoneNumber}` : ''}
+                  </span>
+                </div>
+                <div className="row-actions">
+                  <button className="secondary-button" onClick={() => startEditing(branch)}>
+                    Edit
+                  </button>
+                  <button
+                    className="secondary-button"
+                    disabled={remove.isPending}
+                    onClick={() => remove.mutate(branch.id)}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          ),
+        )}
+        {editingId === 'new' && (
+          <BranchForm
+            form={form}
+            setForm={setForm}
+            locating={locating}
+            locationError={locationError}
+            onUseCurrentLocation={useCurrentLocation}
+            onCancel={() => setEditingId(null)}
+            onSubmit={submit}
+            isSaving={isSaving}
+            showActiveToggle={false}
+          />
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function BranchForm({
+  form,
+  setForm,
+  locating,
+  locationError,
+  onUseCurrentLocation,
+  onCancel,
+  onSubmit,
+  isSaving,
+  showActiveToggle,
+}: {
+  form: WorkshopBranchPayload;
+  setForm(update: (current: WorkshopBranchPayload) => WorkshopBranchPayload): void;
+  locating: boolean;
+  locationError: string | null;
+  onUseCurrentLocation(): void;
+  onCancel(): void;
+  onSubmit(event: FormEvent<HTMLFormElement>): void;
+  isSaving: boolean;
+  showActiveToggle: boolean;
+}) {
+  function setField<K extends keyof WorkshopBranchPayload>(key: K, value: WorkshopBranchPayload[K]) {
+    setForm((current) => ({ ...current, [key]: value }));
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="profile-form" style={{ padding: '12px 0' }}>
+      <div className="form-grid">
+        <label className="form-field">
+          Branch name
+          <input value={form.name ?? ''} onChange={(event) => setField('name', event.target.value)} required />
+        </label>
+        <label className="form-field">
+          Phone (optional)
+          <input value={form.phoneNumber ?? ''} onChange={(event) => setField('phoneNumber', event.target.value)} />
+        </label>
+      </div>
+      <div className="form-grid">
+        <label className="form-field">
+          City
+          <input value={form.city ?? ''} onChange={(event) => setField('city', event.target.value)} />
+        </label>
+        <label className="form-field">
+          Street
+          <input value={form.street ?? ''} onChange={(event) => setField('street', event.target.value)} />
+        </label>
+      </div>
+      <label className="form-field">
+        Google Maps link (optional)
+        <input value={form.mapsUrl ?? ''} onChange={(event) => setField('mapsUrl', event.target.value)} />
+      </label>
+      <div className="form-field">
+        <span>Coordinates</span>
+        <div className="checkbox-row">
+          <button type="button" className="secondary-button" disabled={locating} onClick={onUseCurrentLocation}>
+            {locating ? 'Detecting…' : 'Use my current location'}
+          </button>
+          {form.latitude != null && form.longitude != null && (
+            <span>
+              {form.latitude.toFixed(5)}, {form.longitude.toFixed(5)}
+            </span>
+          )}
+        </div>
+        {locationError && <p className="form-error">{locationError}</p>}
+      </div>
+      {showActiveToggle && (
+        <label className="checkbox-row">
+          <input
+            type="checkbox"
+            checked={form.isActive ?? true}
+            onChange={(event) => setField('isActive', event.target.checked)}
+          />
+          Active (visible to customers)
+        </label>
+      )}
+      <div className="row-actions">
+        <button type="button" className="secondary-button" onClick={onCancel} disabled={isSaving}>
+          Cancel
+        </button>
+        <button className="primary-button" disabled={isSaving}>
+          {isSaving ? 'Saving…' : 'Save branch'}
+        </button>
+      </div>
+    </form>
   );
 }

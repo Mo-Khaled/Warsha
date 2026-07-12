@@ -1,10 +1,16 @@
 import { apiClient } from '@/api/client';
-import type { Booking, Brand, Dashboard, Notification, Review, WorkingHours, Workshop } from './types';
+import type { Booking, Brand, Dashboard, Notification, Review, WorkingHours, Workshop, WorkshopBranch } from './types';
 
 export interface UpdateWorkshopPayload extends Pick<Workshop, 'name' | 'description' | 'city' | 'street' | 'mapsUrl'> {
   brandIds: string[];
   servesAllBrands: boolean;
+  latitude?: number | null;
+  longitude?: number | null;
 }
+
+export type WorkshopBranchPayload = Partial<
+  Pick<WorkshopBranch, 'name' | 'city' | 'street' | 'postalCode' | 'landmark' | 'mapsUrl' | 'latitude' | 'longitude' | 'phoneNumber' | 'isActive'>
+>;
 
 export const ownerApi = {
   dashboard: () => apiClient.get<Dashboard>('/Dashboard/workshop').then(({ data }) => data),
@@ -20,6 +26,12 @@ export const ownerApi = {
   toggleOpen: (id: string) => apiClient.post(`/Workshop/${id}/toggle-open`),
   updateWorkshop: (id: string, payload: UpdateWorkshopPayload) => apiClient.put(`/Workshop/${id}`, payload),
   setWorkingHours: (id: string, hours: WorkingHours[]) => apiClient.put(`/Workshop/${id}/working-hours`, hours),
+  createBranch: (workshopId: string, payload: WorkshopBranchPayload) =>
+    apiClient.post<Workshop>(`/Workshop/${workshopId}/branches`, payload).then(({ data }) => data),
+  updateBranch: (workshopId: string, branchId: string, payload: WorkshopBranchPayload) =>
+    apiClient.put<Workshop>(`/Workshop/${workshopId}/branches/${branchId}`, payload).then(({ data }) => data),
+  deleteBranch: (workshopId: string, branchId: string) =>
+    apiClient.delete<Workshop>(`/Workshop/${workshopId}/branches/${branchId}`).then(({ data }) => data),
   exportBookings: () => apiClient.get('/Export/bookings', { responseType: 'blob' }),
   getBrands: () => apiClient.get<Brand[]>('/Lookup/brands').then(({ data }) => data),
 };

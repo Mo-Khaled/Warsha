@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:warsha_app/app.dart';
+import 'package:warsha_app/core/constants/app_constants.dart';
 import 'package:warsha_app/core/models/user_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/haptics.dart';
@@ -139,6 +142,19 @@ class _ProfileScreenState extends State<ProfileScreen>
                               ),
                               const SizedBox(height: 20),
                               _ProfileSection(
+                                label: 'Preferences',
+                                accentColor: AppColors.glowBlue,
+                                items: [
+                                  _ProfileItem(
+                                    icon: Icons.language_rounded,
+                                    label: l10n.language,
+                                    onTap: () =>
+                                        _showLanguagePicker(context, l10n),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 20),
+                              _ProfileSection(
                                 label: 'Support',
                                 accentColor: AppColors.glowBlue,
                                 items: [
@@ -208,6 +224,60 @@ class _ProfileScreenState extends State<ProfileScreen>
         );
       },
     );
+  }
+
+  void _showLanguagePicker(BuildContext context, S l10n) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.darkCard,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.selectLanguage,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 12),
+              ListTile(
+                leading: const Text('🇬🇧', style: TextStyle(fontSize: 22)),
+                title: Text(
+                  l10n.english,
+                  style: const TextStyle(color: Colors.white),
+                ),
+                onTap: () => _selectLanguage(sheetContext, 'en'),
+              ),
+              ListTile(
+                leading: const Text('🇪🇬', style: TextStyle(fontSize: 22)),
+                title: Text(
+                  l10n.arabic,
+                  style: const TextStyle(color: Colors.white),
+                ),
+                onTap: () => _selectLanguage(sheetContext, 'ar'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _selectLanguage(BuildContext sheetContext, String code) async {
+    final prefs = sl<SharedPreferences>();
+    await prefs.setString(AppConstants.localeKey, code);
+    await prefs.setBool(AppConstants.languageSelectedKey, true);
+    if (!sheetContext.mounted) return;
+    WarshaLocaleScope.of(sheetContext).setLocale(Locale(code));
+    Navigator.pop(sheetContext);
   }
 
   void _confirmLogout(BuildContext context, S l10n) {

@@ -59,6 +59,7 @@ import 'package:warsha_app/features/customer/presentation/screens/write_review_s
 import 'package:warsha_app/features/workshop/presentation/screens/owner_dashboard_screen.dart';
 import 'package:warsha_app/features/workshop/presentation/screens/edit_workshop_screen.dart';
 import 'package:warsha_app/features/workshop/presentation/screens/working_hours_screen.dart';
+import 'package:warsha_app/features/workshop/presentation/screens/manage_branches_screen.dart';
 import 'package:warsha_app/features/workshop/presentation/screens/booking_requests_screen.dart';
 import 'package:warsha_app/features/workshop/presentation/screens/workshop_jobs_screen.dart';
 import 'package:warsha_app/features/workshop/presentation/screens/job_detail_owner_screen.dart';
@@ -458,6 +459,11 @@ class AppRouter {
         path: '/workshop/working-hours',
         pageBuilder: (_, state) =>
             _slideFadePage(state, const WorkingHoursScreen()),
+      ),
+      GoRoute(
+        path: '/workshop/branches',
+        pageBuilder: (_, state) =>
+            _slideFadePage(state, const ManageBranchesScreen()),
       ),
       GoRoute(
         path: '/workshop/promotions',

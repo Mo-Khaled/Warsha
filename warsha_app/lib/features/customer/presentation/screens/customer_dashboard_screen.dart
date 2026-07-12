@@ -9,6 +9,7 @@ import 'package:warsha_app/core/widgets/dot_grid_painter.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/monogram_avatar.dart';
 import 'package:warsha_app/core/widgets/notification_bell.dart';
+import 'package:warsha_app/core/router/route_observer.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
 import 'package:warsha_app/core/widgets/status_badge.dart';
 import 'package:warsha_app/core/widgets/vehicle_image_fallback.dart';
@@ -24,8 +25,34 @@ import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_list_cubit
 import 'package:warsha_app/generated/app_localizations.dart';
 import 'package:warsha_app/injection_container.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute) appRouteObserver.subscribe(this, route);
+  }
+
+  @override
+  void dispose() {
+    appRouteObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  @override
+  void didPopNext() {
+    // A pushed screen (e.g. notifications) was popped back to this
+    // dashboard — reload so the unread-notifications badge reflects any
+    // notifications read while the user was away from this screen.
+    context.read<CustomerDashboardCubit>().loadDashboard();
+  }
 
   @override
   Widget build(BuildContext context) {

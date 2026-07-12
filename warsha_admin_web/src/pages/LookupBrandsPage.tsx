@@ -1,4 +1,5 @@
 import { Fragment, useRef, useState } from 'react';
+import axios from 'axios';
 import { ChevronDown, ChevronRight, Plus, Pencil, Trash2, Car, Camera } from 'lucide-react';
 import { AdminTopbar } from '@/components/layout/AdminTopbar';
 import { AdminCard } from '@/components/ui/AdminCard';
@@ -46,7 +47,14 @@ function ModelPhotoButton({
     if (!file) return;
     uploadPhoto.mutate(
       { id: model.id, file, brandId },
-      { onError: () => toast('error', `Failed to upload photo for "${model.name}".`) },
+      {
+        onError: (error) => {
+          const detail = axios.isAxiosError(error)
+            ? (error.response?.data as { message?: string } | undefined)?.message
+            : undefined;
+          toast('error', detail ?? `Failed to upload photo for "${model.name}".`);
+        },
+      },
     );
   }
 
