@@ -1,0 +1,369 @@
+import 'package:flutter/material.dart';
+
+class SubscriptionPlansPage extends StatefulWidget {
+  const SubscriptionPlansPage({super.key});
+
+  @override
+  State<SubscriptionPlansPage> createState() =>
+      _SubscriptionPlansPageState();
+}
+
+class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
+  final PageController _pageController =
+      PageController(viewportFraction: 0.82);
+
+  int currentPage = 0;
+
+  final List<SubscriptionPlan> plans = [
+    SubscriptionPlan(
+      title: "Free",
+      price: "EGP 0",
+      duration: "/month",
+      current: true,
+      color: Colors.white,
+      features: const [
+        PlanFeature("3 vehicles max", true),
+        PlanFeature("5 AI messages/day", true),
+        PlanFeature("Basic workshop search", true),
+        PlanFeature("Priority listing", false),
+        PlanFeature("Unlimited bookings", false),
+      ],
+    ),
+    SubscriptionPlan(
+      title: "Basic",
+      price: "EGP 49",
+      duration: "/month",
+      color: const Color(0xff2F63F6),
+      features: const [
+        PlanFeature("10 vehicles", true),
+        PlanFeature("20 AI messages/day", true),
+        PlanFeature("Advanced search + nearby", true),
+        PlanFeature("Priority listing", true),
+        PlanFeature("Unlimited bookings", false),
+      ],
+    ),
+    SubscriptionPlan(
+      title: "Premium",
+      price: "EGP 99",
+      duration: "/month",
+      color: const Color(0xff101828),
+      features: const [
+        PlanFeature("Unlimited vehicles", true),
+        PlanFeature("Unlimited AI", true),
+        PlanFeature("Workshop analytics", true),
+        PlanFeature("Priority listing", true),
+        PlanFeature("Unlimited bookings", true),
+      ],
+    ),
+  ];
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xffF6F7FB),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 22),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 12),
+
+              const Text(
+                "Choose Your Plan",
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 6),
+
+              Text(
+                "Unlock premium features",
+                style: TextStyle(
+                  color: Colors.grey.shade600,
+                  fontSize: 15,
+                ),
+              ),
+
+              const SizedBox(height: 40),
+
+              Expanded(
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: plans.length,
+                  onPageChanged: (index) {
+                    setState(() {
+                      currentPage = index;
+                    });
+                  },
+                  itemBuilder: (context, index) {
+                    final plan = plans[index];
+
+                    return AnimatedPadding(
+                      duration: const Duration(milliseconds: 250),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: currentPage == index ? 0 : 18,
+                      ),
+                      child: PlanCard(
+                        plan: plan,
+                        selected: currentPage == index,
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+              const SizedBox(height: 18),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(
+                  plans.length,
+                  (index) => AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    width: currentPage == index ? 22 : 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: currentPage == index
+                          ? const Color(0xff2F63F6)
+                          : Colors.grey.shade300,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 30),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class SubscriptionPlan {
+  final String title;
+  final String price;
+  final String duration;
+  final bool current;
+  final Color color;
+  final List<PlanFeature> features;
+
+  SubscriptionPlan({
+    required this.title,
+    required this.price,
+    required this.duration,
+    required this.features,
+    required this.color,
+    this.current = false,
+  });
+}
+
+class PlanFeature {
+  final String text;
+  final bool available;
+
+  const PlanFeature(this.text, this.available);
+}
+class PlanCard extends StatelessWidget {
+  final SubscriptionPlan plan;
+  final bool selected;
+
+  const PlanCard({
+    super.key,
+    required this.plan,
+    required this.selected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bool darkCard = plan.color != Colors.white;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeInOut,
+      decoration: BoxDecoration(
+        color: plan.color,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(
+          color: selected
+              ? const Color(0xff2F63F6)
+              : Colors.grey.shade300,
+          width: selected ? 2 : 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(.08),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (plan.current)
+              Align(
+                alignment: Alignment.topRight,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.green.shade100,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    "Current Plan",
+                    style: TextStyle(
+                      color: Colors.green.shade700,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ),
+
+            Text(
+              plan.title,
+              style: TextStyle(
+                color: darkCard ? Colors.white : Colors.black,
+                fontWeight: FontWeight.bold,
+                fontSize: 30,
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: plan.price,
+                    style: TextStyle(
+                      color: darkCard ? Colors.white : Colors.black,
+                      fontSize: 34,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  TextSpan(
+                    text: plan.duration,
+                    style: TextStyle(
+                      color: darkCard
+                          ? Colors.white70
+                          : Colors.grey.shade700,
+                      fontSize: 18,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 30),
+
+            ...plan.features.map(
+              (feature) => Padding(
+                padding: const EdgeInsets.only(bottom: 18),
+                child: FeatureTile(
+                  feature: feature,
+                  dark: darkCard,
+                ),
+              ),
+            ),
+
+            const Spacer(),
+
+            SizedBox(
+              width: double.infinity,
+              height: 56,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: darkCard
+                      ? Colors.white
+                      : const Color(0xff2F63F6),
+                  foregroundColor: darkCard
+                      ? plan.color
+                      : Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                ),
+                onPressed: () {},
+                child: Text(
+                  plan.current ? "Current Plan" : "Choose Plan",
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class FeatureTile extends StatelessWidget {
+  final PlanFeature feature;
+  final bool dark;
+
+  const FeatureTile({
+    super.key,
+    required this.feature,
+    required this.dark,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final Color enabledColor =
+        dark ? Colors.white : Colors.black87;
+
+    final Color disabledColor =
+        dark ? Colors.white38 : Colors.grey;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          feature.available ? Icons.check : Icons.close,
+          color: feature.available
+              ? Colors.green
+              : disabledColor,
+          size: 22,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            feature.text,
+            style: TextStyle(
+              fontSize: 15,
+              decoration: feature.available
+                  ? null
+                  : TextDecoration.lineThrough,
+              color: feature.available
+                  ? enabledColor
+                  : disabledColor,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

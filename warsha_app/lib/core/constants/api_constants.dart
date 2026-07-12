@@ -92,6 +92,27 @@ class ApiConstants {
   // Config
   static const String config = '/Config';
 
+  // Subscription
+  static const String subscriptionPlans = '/Subscription/plans';
+  static const String mySubscription = '/Subscription/my';
+  static const String subscribe = '/Subscription/subscribe';
+  static const String cancelSubscription = '/Subscription/cancel';
+  static const String subscriptionTransactions = '/Subscription/transactions';
+  static const String subscriptionFeatures = '/Subscription/features';
+
+  // Payment
+  static const String paymentMethods = '/Payment/methods';
+  static String paymentMethod(String id) => '/Payment/methods/$id';
+  static const String paymentMethodSetup = '/Payment/methods/setup';
+  static String paymentMethodSetDefault(String id) =>
+      '/Payment/methods/$id/default';
+
+  // Custom-scheme URLs the in-app checkout WebView watches for to detect
+  // completion. Must match the backend's Stripe:SuccessUrl/Stripe:CancelUrl
+  // config for this to work end-to-end.
+  static const String paymentSuccessUrl = 'warsha://payment/success';
+  static const String paymentCancelUrl = 'warsha://payment/cancel';
+
   // Dashboard
   static const String customerDashboard = '/Dashboard/customer';
   static const String workshopDashboard = '/Dashboard/workshop';

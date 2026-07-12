@@ -127,6 +127,11 @@ public class FawryPaymentService : IPaymentGatewayService
         return Task.CompletedTask;
     }
 
+    public Task<PaymentInitiationResult> InitiateSetupAsync(Guid userId, string? existingGatewayCustomerId, string? returnUrl)
+    {
+        throw new NotSupportedException($"{Gateway} does not support saving payment methods.");
+    }
+
     private static string ComputeSha256(string input)
     {
         var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(input));

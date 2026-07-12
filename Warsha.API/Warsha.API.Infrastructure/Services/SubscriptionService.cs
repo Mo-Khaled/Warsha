@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Warsha.API.Application.DTOs.Payment;
 using Warsha.API.Application.DTOs.Subscription;
 using Warsha.API.Application.Interfaces;
 using Warsha.API.Domain.Entities;
@@ -78,6 +79,24 @@ public class SubscriptionService : ISubscriptionService
         await _cache.RemoveAsync($"subscription:features:{userId}");
     }
 
+    public async Task<AddPaymentMethodResponse> CreatePaymentMethodSetupAsync(Guid userId, string? returnUrl)
+    {
+        var gatewayService = _gatewayFactory.GetGateway(PaymentGateway.STRIPE);
+
+        var existingCustomerId = await _context.PaymentMethods
+            .Where(m => m.UserId == userId && m.Gateway == PaymentGateway.STRIPE)
+            .Select(m => m.GatewayCustomerId)
+            .FirstOrDefaultAsync();
+
+        var result = await gatewayService.InitiateSetupAsync(userId, existingCustomerId, returnUrl);
+
+        return new AddPaymentMethodResponse
+        {
+            SetupUrl = result.RedirectUrl,
+            SessionId = result.GatewayOrderId
+        };
+    }
+
     public async Task ProcessGatewayWebhookAsync(PaymentGateway gateway, string payload, string signature)
     {
         var gatewayService = _gatewayFactory.GetGateway(gateway);
@@ -86,6 +105,15 @@ public class SubscriptionService : ISubscriptionService
             throw new InvalidOperationException("Invalid webhook signature.");
 
         var webhookEvent = await gatewayService.ParseWebhookAsync(payload);
+
+        // A save-card setup session has no associated PaymentTransaction —
+        // handle it separately before the transaction-centric lookup below,
+        // which would otherwise silently no-op on a null transaction.
+        if (webhookEvent.Type == "payment_method_added")
+        {
+            await HandlePaymentMethodAddedAsync(gateway, webhookEvent);
+            return;
+        }
 
         var transaction = await _context.PaymentTransactions
             .Include(t => t.Subscription)
@@ -253,5 +281,32 @@ public class SubscriptionService : ISubscriptionService
         transaction.Subscription.Status = SubscriptionStatus.CANCELLED;
         transaction.Subscription.CancelledAt = DateTime.UtcNow;
         _cache.RemoveAsync($"subscription:features:{transaction.UserId}");
+    }
+
+    private async Task HandlePaymentMethodAddedAsync(PaymentGateway gateway, WebhookEvent webhookEvent)
+    {
+        if (!webhookEvent.Metadata.TryGetValue("user_id", out var userIdRaw) || !Guid.TryParse(userIdRaw, out var userId))
+            return;
+        if (string.IsNullOrEmpty(webhookEvent.GatewayPaymentMethodId)) return;
+
+        var alreadySaved = await _context.PaymentMethods.AnyAsync(m =>
+            m.Gateway == gateway && m.GatewayPaymentMethodId == webhookEvent.GatewayPaymentMethodId);
+        if (alreadySaved) return;
+
+        var hasExistingMethod = await _context.PaymentMethods.AnyAsync(m => m.UserId == userId);
+
+        _context.PaymentMethods.Add(new PaymentMethod
+        {
+            UserId = userId,
+            Gateway = gateway,
+            GatewayCustomerId = webhookEvent.GatewayCustomerId ?? string.Empty,
+            GatewayPaymentMethodId = webhookEvent.GatewayPaymentMethodId,
+            CardLast4 = webhookEvent.CardLast4,
+            CardBrand = webhookEvent.CardBrand,
+            ExpiresAt = webhookEvent.CardExpiresAt,
+            IsDefault = !hasExistingMethod
+        });
+
+        await _context.SaveChangesAsync();
     }
 }

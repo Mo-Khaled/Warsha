@@ -93,4 +93,30 @@ public class PaymentController : ControllerBase
         await _context.SaveChangesAsync();
         return NoContent();
     }
+
+    [HttpPost("methods/setup")]
+    [Authorize]
+    public async Task<ActionResult<AddPaymentMethodResponse>> SetupPaymentMethod([FromBody] AddPaymentMethodRequest request)
+    {
+        var result = await _subscriptionService.CreatePaymentMethodSetupAsync(_currentUser.UserId, request.ReturnUrl);
+        return Ok(result);
+    }
+
+    [HttpPut("methods/{id}/default")]
+    [Authorize]
+    public async Task<IActionResult> SetDefaultPaymentMethod(Guid id)
+    {
+        var methods = await _context.PaymentMethods
+            .Where(m => m.UserId == _currentUser.UserId)
+            .ToListAsync();
+
+        var target = methods.FirstOrDefault(m => m.Id == id)
+            ?? throw new KeyNotFoundException("Payment method not found.");
+
+        foreach (var method in methods)
+            method.IsDefault = method.Id == target.Id;
+
+        await _context.SaveChangesAsync();
+        return NoContent();
+    }
 }

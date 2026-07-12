@@ -29,6 +29,9 @@ import 'package:warsha_app/features/admin/presentation/bloc/admin_pending_update
 import 'package:warsha_app/features/admin/presentation/bloc/admin_lookups_cubit.dart';
 import 'package:warsha_app/features/admin/presentation/bloc/admin_reviews_cubit.dart';
 import 'package:warsha_app/features/admin/presentation/bloc/admin_broadcast_cubit.dart';
+import 'package:warsha_app/features/subscription/presentation/bloc/subscription_cubit.dart';
+import 'package:warsha_app/features/subscription/presentation/bloc/payment_history_cubit.dart';
+import 'package:warsha_app/features/subscription/presentation/bloc/payment_methods_cubit.dart';
 import 'package:warsha_app/injection_container.dart';
 import 'package:warsha_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:warsha_app/features/auth/presentation/screens/register_screen.dart';
@@ -68,6 +71,12 @@ import 'package:warsha_app/features/workshop/presentation/screens/owner_promotio
 import 'package:warsha_app/features/announcement/presentation/bloc/owner_promotions_cubit.dart';
 import 'package:warsha_app/features/announcement/presentation/bloc/announcement_cubit.dart';
 import 'package:warsha_app/features/legal/presentation/screens/terms_screen.dart';
+import 'package:warsha_app/features/subscription/presentation/screens/subscription_plans_screen.dart';
+import 'package:warsha_app/features/subscription/presentation/screens/payment_method_select_screen.dart';
+import 'package:warsha_app/features/subscription/presentation/screens/payment_webview_screen.dart';
+import 'package:warsha_app/features/subscription/presentation/screens/my_subscription_screen.dart';
+import 'package:warsha_app/features/subscription/presentation/screens/payment_history_screen.dart';
+import 'package:warsha_app/features/subscription/presentation/screens/payment_methods_screen.dart';
 import 'package:warsha_app/features/legal/presentation/screens/privacy_screen.dart';
 import 'package:warsha_app/features/support/presentation/bloc/support_ticket_cubit.dart';
 import 'package:warsha_app/features/support/presentation/screens/account_disabled_screen.dart';
@@ -209,8 +218,7 @@ class AppRouter {
                   return _slideFadePage(
                     state,
                     BlocProvider(
-                      create: (_) =>
-                          sl<VehicleDetailCubit>()..loadVehicle(id),
+                      create: (_) => sl<VehicleDetailCubit>()..loadVehicle(id),
                       child: const VehicleDetailScreen(),
                     ),
                   );
@@ -232,8 +240,7 @@ class AppRouter {
                   return _slideFadePage(
                     state,
                     BlocProvider(
-                      create: (_) =>
-                          sl<AiChatCubit>()..loadConversation(id),
+                      create: (_) => sl<AiChatCubit>()..loadConversation(id),
                       child: const AiChatScreen(),
                     ),
                   );
@@ -286,9 +293,12 @@ class AppRouter {
             state,
             MultiBlocProvider(
               providers: [
-                BlocProvider(create: (_) => sl<WorkshopDetailCubit>()..loadWorkshop(id)),
                 BlocProvider(
-                  create: (_) => sl<AnnouncementCubit>()..loadWorkshopPromotions(id),
+                  create: (_) => sl<WorkshopDetailCubit>()..loadWorkshop(id),
+                ),
+                BlocProvider(
+                  create: (_) =>
+                      sl<AnnouncementCubit>()..loadWorkshopPromotions(id),
                 ),
               ],
               child: WorkshopDetailScreen(workshopId: id),
@@ -378,8 +388,12 @@ class AppRouter {
             path: '/workshop/home',
             builder: (_, _) => MultiBlocProvider(
               providers: [
-                BlocProvider(create: (_) => sl<MyWorkshopCubit>()..loadMyWorkshop()),
-                BlocProvider(create: (_) => sl<NotificationCubit>()..loadNotifications()),
+                BlocProvider(
+                  create: (_) => sl<MyWorkshopCubit>()..loadMyWorkshop(),
+                ),
+                BlocProvider(
+                  create: (_) => sl<NotificationCubit>()..loadNotifications(),
+                ),
               ],
               child: const OwnerDashboardScreen(),
             ),
@@ -448,7 +462,9 @@ class AppRouter {
           state,
           MultiBlocProvider(
             providers: [
-              BlocProvider(create: (_) => sl<MyWorkshopCubit>()..loadMyWorkshop()),
+              BlocProvider(
+                create: (_) => sl<MyWorkshopCubit>()..loadMyWorkshop(),
+              ),
               BlocProvider(create: (_) => sl<ReviewCubit>()),
             ],
             child: const ReviewsReplyScreen(),
@@ -610,7 +626,72 @@ class AppRouter {
       ),
       GoRoute(
         path: '/account-disabled',
-        pageBuilder: (_, state) => _slideFadePage(state, const AccountDisabledScreen()),
+        pageBuilder: (_, state) =>
+            _slideFadePage(state, const AccountDisabledScreen()),
+      ),
+
+      // ── Subscription ─────────────────────────────────────────────
+      GoRoute(
+        path: '/subscription/plans',
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<SubscriptionCubit>(),
+            child: const SubscriptionPlansScreen(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/subscription/payment-method',
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<SubscriptionCubit>(),
+            child: PaymentMethodSelectScreen(
+              args: state.extra! as SelectedPlanArgs,
+            ),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/subscription/checkout',
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          PaymentWebViewScreen(args: state.extra! as PaymentWebViewArgs),
+        ),
+      ),
+      GoRoute(
+        path: '/subscription/my',
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (_) => sl<SubscriptionCubit>()),
+              BlocProvider(create: (_) => sl<PaymentHistoryCubit>()),
+            ],
+            child: const MySubscriptionScreen(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/subscription/history',
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<PaymentHistoryCubit>(),
+            child: const PaymentHistoryScreen(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/subscription/payment-methods',
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<PaymentMethodsCubit>(),
+            child: const PaymentMethodsScreen(),
+          ),
+        ),
       ),
     ],
   );

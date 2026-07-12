@@ -88,6 +88,11 @@ public class PaymobPaymentService : IPaymentGatewayService
         return Task.CompletedTask;
     }
 
+    public Task<PaymentInitiationResult> InitiateSetupAsync(Guid userId, string? existingGatewayCustomerId, string? returnUrl)
+    {
+        throw new NotSupportedException($"{Gateway} does not support saving payment methods.");
+    }
+
     private async Task<string> GetAuthTokenAsync(HttpClient client)
     {
         var response = await client.PostAsJsonAsync("/api/auth/tokens", new { api_key = _config["Paymob:ApiKey"] });

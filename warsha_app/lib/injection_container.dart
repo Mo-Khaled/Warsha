@@ -22,6 +22,11 @@ import 'package:warsha_app/features/workshop/data/repositories/workshop_reposito
 import 'package:warsha_app/features/workshop/presentation/bloc/my_workshop_cubit.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/workshop_detail_cubit.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/workshop_search_cubit.dart';
+import 'package:warsha_app/features/subscription/data/datasources/subscription_remote_data_source.dart';
+import 'package:warsha_app/features/subscription/data/repositories/subscription_repository.dart';
+import 'package:warsha_app/features/subscription/presentation/bloc/subscription_cubit.dart';
+import 'package:warsha_app/features/subscription/presentation/bloc/payment_history_cubit.dart';
+import 'package:warsha_app/features/subscription/presentation/bloc/payment_methods_cubit.dart';
 import 'package:warsha_app/features/booking/data/datasources/booking_remote_data_source.dart';
 import 'package:warsha_app/features/booking/data/repositories/booking_repository.dart';
 import 'package:warsha_app/features/booking/presentation/bloc/booking_detail_cubit.dart';
@@ -197,4 +202,15 @@ Future<void> initDependencies() async {
     () => AdminLookupsCubit(adminRepository: sl(), lookupRepository: sl()),
   );
   sl.registerFactory(() => AdminBroadcastCubit(adminRepository: sl()));
+
+  // ── Subscription ──
+  sl.registerLazySingleton<SubscriptionRemoteDataSource>(
+    () => SubscriptionRemoteDataSourceImpl(dioClient: sl()),
+  );
+  sl.registerLazySingleton(
+    () => SubscriptionRepository(remoteDataSource: sl()),
+  );
+  sl.registerFactory(() => SubscriptionCubit(subscriptionRepository: sl()));
+  sl.registerFactory(() => PaymentHistoryCubit(subscriptionRepository: sl()));
+  sl.registerFactory(() => PaymentMethodsCubit(subscriptionRepository: sl()));
 }

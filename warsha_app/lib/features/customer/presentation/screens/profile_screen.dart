@@ -36,9 +36,10 @@ class _ProfileScreenState extends State<ProfileScreen>
       duration: const Duration(milliseconds: 500),
     )..forward();
     _fadeScale = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
-    _slideUp = Tween(begin: const Offset(0, 0.08), end: Offset.zero).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-    );
+    _slideUp = Tween(
+      begin: const Offset(0, 0.08),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
   }
 
   @override
@@ -84,7 +85,10 @@ class _ProfileScreenState extends State<ProfileScreen>
                     final bottomInset = MediaQuery.paddingOf(context).bottom;
                     return SingleChildScrollView(
                       padding: EdgeInsets.fromLTRB(
-                        20, 24, 20, bottomInset + 100,
+                        20,
+                        24,
+                        20,
+                        bottomInset + 100,
                       ),
                       child: FadeTransition(
                         opacity: _fadeScale,
@@ -123,6 +127,26 @@ class _ProfileScreenState extends State<ProfileScreen>
                                     label: 'Change Password',
                                     onTap: () => context.push(
                                       '/customer/profile/change-password',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 20),
+                              _ProfileSection(
+                                label: 'Billing',
+                                accentColor: AppColors.glowBlue,
+                                items: [
+                                  _ProfileItem(
+                                    icon: Icons.workspace_premium_outlined,
+                                    label: 'My Subscription',
+                                    onTap: () =>
+                                        context.push('/subscription/my'),
+                                  ),
+                                  _ProfileItem(
+                                    icon: Icons.credit_card_rounded,
+                                    label: 'Payment Methods',
+                                    onTap: () => context.push(
+                                      '/subscription/payment-methods',
                                     ),
                                   ),
                                 ],
@@ -180,14 +204,12 @@ class _ProfileScreenState extends State<ProfileScreen>
                                   _ProfileItem(
                                     icon: Icons.description_rounded,
                                     label: l10n.termsAndConditions,
-                                    onTap: () =>
-                                        context.push('/legal/terms'),
+                                    onTap: () => context.push('/legal/terms'),
                                   ),
                                   _ProfileItem(
                                     icon: Icons.privacy_tip_rounded,
                                     label: l10n.privacyPolicy,
-                                    onTap: () =>
-                                        context.push('/legal/privacy'),
+                                    onTap: () => context.push('/legal/privacy'),
                                   ),
                                 ],
                               ),
@@ -348,10 +370,12 @@ class _AvatarHeroState extends State<_AvatarHero>
       duration: const Duration(milliseconds: 220),
       reverseDuration: const Duration(milliseconds: 320),
     );
-    _scale = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.94), weight: 40),
-      TweenSequenceItem(tween: Tween(begin: 0.94, end: 1.0), weight: 60),
-    ]).animate(CurvedAnimation(parent: _pulseController, curve: Curves.easeOut));
+    _scale = TweenSequence<double>(
+      [
+        TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.94), weight: 40),
+        TweenSequenceItem(tween: Tween(begin: 0.94, end: 1.0), weight: 60),
+      ],
+    ).animate(CurvedAnimation(parent: _pulseController, curve: Curves.easeOut));
     _glow = TweenSequence<double>([
       TweenSequenceItem(tween: Tween(begin: 0.4, end: 0.85), weight: 40),
       TweenSequenceItem(tween: Tween(begin: 0.85, end: 0.4), weight: 60),

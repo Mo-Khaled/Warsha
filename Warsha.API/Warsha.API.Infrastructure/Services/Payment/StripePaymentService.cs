@@ -82,7 +82,7 @@ public class StripePaymentService : IPaymentGatewayService
         }
     }
 
-    public Task<WebhookEvent> ParseWebhookAsync(string payload)
+    public async Task<WebhookEvent> ParseWebhookAsync(string payload)
     {
         var stripeEvent = EventUtility.ParseEvent(payload);
         var webhookEvent = new WebhookEvent();
@@ -91,11 +91,16 @@ public class StripePaymentService : IPaymentGatewayService
         {
             case EventTypes.CheckoutSessionCompleted:
                 var session = stripeEvent.Data.Object as Session;
-                webhookEvent.Type = "payment_success";
-                webhookEvent.GatewayTransactionId = session?.PaymentIntentId ?? session?.Id ?? "";
-                webhookEvent.Amount = (decimal)(session?.AmountTotal ?? 0) / 100;
-                webhookEvent.Currency = session?.Currency?.ToUpper();
-                webhookEvent.Metadata = session?.Metadata ?? new Dictionary<string, string>();
+                if (session?.Mode == "setup")
+                    await PopulateSetupCompletedEventAsync(webhookEvent, session);
+                else
+                {
+                    webhookEvent.Type = "payment_success";
+                    webhookEvent.GatewayTransactionId = session?.PaymentIntentId ?? session?.Id ?? "";
+                    webhookEvent.Amount = (decimal)(session?.AmountTotal ?? 0) / 100;
+                    webhookEvent.Currency = session?.Currency?.ToUpper();
+                    webhookEvent.Metadata = session?.Metadata ?? new Dictionary<string, string>();
+                }
                 break;
 
             case EventTypes.InvoicePaymentFailed:
@@ -113,12 +118,71 @@ public class StripePaymentService : IPaymentGatewayService
                 break;
         }
 
-        return Task.FromResult(webhookEvent);
+        return webhookEvent;
+    }
+
+    // A "setup" mode Checkout Session (started by InitiateSetupAsync) has no
+    // charge to confirm — it resolves to a saved card via its SetupIntent,
+    // which we resolve here so the caller can persist a PaymentMethod row
+    // without needing to know anything about the Stripe API shape.
+    private static async Task PopulateSetupCompletedEventAsync(WebhookEvent webhookEvent, Session session)
+    {
+        webhookEvent.Type = "payment_method_added";
+        webhookEvent.Metadata = session.Metadata ?? new Dictionary<string, string>();
+        webhookEvent.GatewayCustomerId = session.CustomerId;
+
+        if (string.IsNullOrEmpty(session.SetupIntentId)) return;
+
+        var setupIntent = await new SetupIntentService().GetAsync(session.SetupIntentId);
+        if (string.IsNullOrEmpty(setupIntent.PaymentMethodId)) return;
+
+        webhookEvent.GatewayPaymentMethodId = setupIntent.PaymentMethodId;
+
+        var paymentMethod = await new PaymentMethodService().GetAsync(setupIntent.PaymentMethodId);
+        webhookEvent.CardLast4 = paymentMethod.Card?.Last4;
+        webhookEvent.CardBrand = paymentMethod.Card?.Brand;
+        if (paymentMethod.Card is not null)
+        {
+            webhookEvent.CardExpiresAt = new DateTime((int)paymentMethod.Card.ExpYear, (int)paymentMethod.Card.ExpMonth, 1)
+                .AddMonths(1).AddDays(-1);
+        }
     }
 
     public async Task CancelRecurringPaymentAsync(string gatewaySubscriptionId)
     {
         var service = new Stripe.SubscriptionService();
         await service.CancelAsync(gatewaySubscriptionId);
+    }
+
+    public async Task<PaymentInitiationResult> InitiateSetupAsync(Guid userId, string? existingGatewayCustomerId, string? returnUrl)
+    {
+        var customerId = existingGatewayCustomerId;
+        if (string.IsNullOrEmpty(customerId))
+        {
+            var customer = await new CustomerService().CreateAsync(new CustomerCreateOptions
+            {
+                Metadata = new Dictionary<string, string> { ["user_id"] = userId.ToString() }
+            });
+            customerId = customer.Id;
+        }
+
+        var options = new SessionCreateOptions
+        {
+            Mode = "setup",
+            Customer = customerId,
+            PaymentMethodTypes = new List<string> { "card" },
+            SuccessUrl = _config["Stripe:SuccessUrl"] + "?session_id={CHECKOUT_SESSION_ID}",
+            CancelUrl = _config["Stripe:CancelUrl"],
+            Metadata = new Dictionary<string, string> { ["user_id"] = userId.ToString() }
+        };
+
+        var session = await new SessionService().CreateAsync(options);
+
+        return new PaymentInitiationResult
+        {
+            RedirectUrl = session.Url,
+            GatewayOrderId = session.Id,
+            GatewayTransactionId = session.Id
+        };
     }
 }

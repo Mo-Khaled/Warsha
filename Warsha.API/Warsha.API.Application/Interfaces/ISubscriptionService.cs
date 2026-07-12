@@ -1,3 +1,4 @@
+using Warsha.API.Application.DTOs.Payment;
 using Warsha.API.Application.DTOs.Subscription;
 using Warsha.API.Domain.Enums;
 
@@ -11,4 +12,5 @@ public interface ISubscriptionService
     Task CancelSubscriptionAsync(Guid userId, CancelSubscriptionRequest request);
     Task ProcessGatewayWebhookAsync(PaymentGateway gateway, string payload, string signature);
     Task HandleExpiredSubscriptionsAsync();
+    Task<AddPaymentMethodResponse> CreatePaymentMethodSetupAsync(Guid userId, string? returnUrl);
 }
