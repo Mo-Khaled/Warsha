@@ -142,7 +142,7 @@ export function WorkshopDetailPage() {
           {/* ── Left ── */}
           <AdminCard>
             {w.photos.length > 0 ? (
-              <div className="flex h-[200px] w-full gap-1 overflow-x-auto rounded-t-xl">
+              <div className="flex h-50 w-full gap-1 overflow-x-auto rounded-t-xl">
                 {w.photos.map((url) => (
                   <img
                     key={url}
@@ -153,7 +153,7 @@ export function WorkshopDetailPage() {
                 ))}
               </div>
             ) : (
-              <div className="flex h-[200px] w-full items-center justify-center rounded-t-xl" style={{ backgroundColor: '#E5E7EB' }}>
+              <div className="flex h-50 w-full items-center justify-center rounded-t-xl" style={{ backgroundColor: '#E5E7EB' }}>
                 <Wrench size={48} color={C.textMuted} strokeWidth={1.5} />
               </div>
             )}
