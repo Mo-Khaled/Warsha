@@ -51,6 +51,8 @@ import 'package:warsha_app/features/announcement/presentation/bloc/announcement_
 import 'package:warsha_app/features/announcement/presentation/bloc/owner_promotions_cubit.dart';
 import 'package:warsha_app/features/dashboard/data/datasources/dashboard_remote_data_source.dart';
 import 'package:warsha_app/features/dashboard/data/repositories/dashboard_repository.dart';
+import 'package:warsha_app/features/export/data/datasources/export_remote_data_source.dart';
+import 'package:warsha_app/features/export/data/repositories/export_repository.dart';
 import 'package:warsha_app/features/dashboard/presentation/bloc/customer_dashboard_cubit.dart';
 import 'package:warsha_app/features/ai/data/datasources/ai_remote_data_source.dart';
 import 'package:warsha_app/features/ai/data/repositories/ai_repository.dart';
@@ -176,6 +178,12 @@ Future<void> initDependencies() async {
   );
   sl.registerLazySingleton(() => DashboardRepository(remoteDataSource: sl()));
   sl.registerFactory(() => CustomerDashboardCubit(dashboardRepository: sl()));
+
+  // â”€â”€ Export â”€â”€
+  sl.registerLazySingleton<ExportRemoteDataSource>(
+    () => ExportRemoteDataSourceImpl(dioClient: sl()),
+  );
+  sl.registerLazySingleton(() => ExportRepository(remoteDataSource: sl()));
 
   // â”€â”€ AI â”€â”€
   sl.registerLazySingleton<AiRemoteDataSource>(

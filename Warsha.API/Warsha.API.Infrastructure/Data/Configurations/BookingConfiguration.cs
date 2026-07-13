@@ -12,6 +12,7 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
         builder.HasKey(b => b.Id);
         builder.Property(b => b.Status).IsRequired().HasConversion<string>().HasMaxLength(20);
         builder.Property(b => b.Notes).HasMaxLength(1000);
+        builder.Property(b => b.VehicleInfoSnapshot).HasMaxLength(200);
 
         builder.HasOne(b => b.Customer)
             .WithMany(u => u.Bookings)
@@ -21,7 +22,7 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
         builder.HasOne(b => b.Vehicle)
             .WithMany(v => v.Bookings)
             .HasForeignKey(b => b.VehicleId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.SetNull);
 
         builder.HasOne(b => b.Workshop)
             .WithMany(w => w.Bookings)

@@ -20,11 +20,13 @@ class VehicleModelLookup {
   final String id;
   final String brandId;
   final String name;
+  final String? imageUrl;
 
   const VehicleModelLookup({
     required this.id,
     required this.brandId,
     required this.name,
+    this.imageUrl,
   });
 
   factory VehicleModelLookup.fromJson(Map<String, dynamic> json) =>
@@ -40,6 +42,7 @@ class ServiceModel {
   final String? categoryName;
   final String name;
   final String? description;
+  final bool requiresMileage;
 
   const ServiceModel({
     required this.id,
@@ -47,6 +50,7 @@ class ServiceModel {
     this.categoryName,
     required this.name,
     this.description,
+    this.requiresMileage = false,
   });
 
   factory ServiceModel.fromJson(Map<String, dynamic> json) =>

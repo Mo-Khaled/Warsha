@@ -28,6 +28,13 @@ class AdminLookupsError extends AdminLookupsState {
   List<Object?> get props => [message];
 }
 
+class AdminServicesLoaded extends AdminLookupsState {
+  final List<ServiceModel> services;
+  const AdminServicesLoaded(this.services);
+  @override
+  List<Object?> get props => [services];
+}
+
 class AdminLookupsCubit extends Cubit<AdminLookupsState> {
   final AdminRepository _adminRepository;
   final LookupRepository _lookupRepository;
@@ -62,7 +69,23 @@ class AdminLookupsCubit extends Cubit<AdminLookupsState> {
     final result = await _lookupRepository.getServices();
     result.fold(
       (failure) => emit(AdminLookupsError(failure.message)),
-      (services) => emit(AdminLookupsLoaded(services.cast<LookupModel>())),
+      (services) => emit(AdminServicesLoaded(services)),
+    );
+  }
+
+  Future<void> updateServiceRequiresMileage(ServiceModel service, bool requiresMileage) async {
+    final result = await _adminRepository.updateService(
+      service.id,
+      AdminServiceRequestModel(
+        categoryId: service.categoryId ?? '',
+        name: service.name,
+        description: service.description,
+        requiresMileage: requiresMileage,
+      ),
+    );
+    await result.fold(
+      (failure) async => emit(AdminLookupsError(failure.message)),
+      (_) async => await loadServices(),
     );
   }
 

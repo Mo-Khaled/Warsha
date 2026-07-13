@@ -871,6 +871,12 @@ abstract class S {
   /// **'هل تريد حذف حسابك؟ لا يمكن التراجع عن هذا الإجراء.'**
   String get deleteAccountConfirm;
 
+  /// No description provided for @deleteAccountReviewNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيقوم أحد المشرفين بمراجعة طلبك، وسيتم بعد ذلك حذف حسابك بالكامل. لا يمكن التراجع عن هذا الإجراء.'**
+  String get deleteAccountReviewNotice;
+
   /// No description provided for @logoutConfirm.
   ///
   /// In ar, this message translates to:

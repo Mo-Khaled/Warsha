@@ -138,6 +138,13 @@ class _ProfileScreenState extends State<ProfileScreen>
                                         '/customer/profile/change-password',
                                       ),
                                     ),
+                                    _ProfileItem(
+                                      icon: Icons.delete_forever_rounded,
+                                      label: 'Delete Account',
+                                      onTap: () => context.push(
+                                        '/customer/profile/delete-account',
+                                      ),
+                                    ),
                                   ],
                                 ),
                                 SizedBox(height: 20),

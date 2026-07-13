@@ -421,12 +421,12 @@ public class AdminLookupController : ControllerBase
         if (await _context.Services.AnyAsync(s => s.CategoryId == request.CategoryId && s.Name == request.Name))
             throw new InvalidOperationException("Service already exists in this category.");
 
-        var service = new Service { CategoryId = request.CategoryId, Name = request.Name, Description = request.Description, IsActive = true };
+        var service = new Service { CategoryId = request.CategoryId, Name = request.Name, Description = request.Description, IsActive = true, RequiresMileage = request.RequiresMileage };
         _context.Services.Add(service);
         await _context.SaveChangesAsync();
         await InvalidateLookupCacheAsync();
         await NotifyLookupChangedAsync(LookupChangeTypes.Services, LookupChangeActions.Created, service.Id, service.CategoryId);
-        return Ok(new { service.Id, service.CategoryId, service.Name, service.Description });
+        return Ok(new { service.Id, service.CategoryId, service.Name, service.Description, service.RequiresMileage });
     }
 
     [HttpPut("services/{id}")]
@@ -436,6 +436,7 @@ public class AdminLookupController : ControllerBase
             ?? throw new KeyNotFoundException("Service not found.");
         service.Name = request.Name;
         service.Description = request.Description;
+        service.RequiresMileage = request.RequiresMileage;
         if (request.CategoryId != Guid.Empty) service.CategoryId = request.CategoryId;
         await _context.SaveChangesAsync();
         await InvalidateLookupCacheAsync();

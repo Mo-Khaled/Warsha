@@ -36,22 +36,15 @@ class NotificationBell extends StatelessWidget {
           ),
           if (unreadCount > 0)
             Positioned(
-              right: -2,
-              top: -2,
+              right: -1,
+              top: -1,
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                width: 10,
+                height: 10,
                 decoration: BoxDecoration(
                   color: context.appColors.error,
-                  borderRadius: BorderRadius.circular(999),
+                  shape: BoxShape.circle,
                   border: Border.all(color: context.appColors.background, width: 1.5),
-                ),
-                child: Text(
-                  unreadCount > 9 ? '9+' : '$unreadCount',
-                  style: TextStyle(
-                    color: context.appColors.textPrimary,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                  ),
                 ),
               ),
             ),

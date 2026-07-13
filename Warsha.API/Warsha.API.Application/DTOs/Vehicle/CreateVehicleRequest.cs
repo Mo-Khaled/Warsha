@@ -13,8 +13,8 @@ public class CreateVehicleRequest
     [Required, Range(1900, 2100)]
     public int Year { get; set; }
 
-    [Required, StringLength(20, MinimumLength = 1)]
-    public string PlateNumber { get; set; } = string.Empty;
+    [StringLength(20)]
+    public string? PlateNumber { get; set; }
 
     public Guid? ColorId { get; set; }
 

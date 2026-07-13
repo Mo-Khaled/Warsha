@@ -28,8 +28,8 @@ class ServicesScreen extends StatelessWidget {
               ),
             );
           }
-          if (state is AdminLookupsLoaded) {
-            if (state.items.isEmpty) {
+          if (state is AdminServicesLoaded) {
+            if (state.services.isEmpty) {
               return EmptyState(
                 icon: Icons.build_rounded,
                 message: l10n.noServicesYet,
@@ -37,13 +37,16 @@ class ServicesScreen extends StatelessWidget {
             }
             return ListView.separated(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
-              itemCount: state.items.length,
+              itemCount: state.services.length,
               separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (context, index) => _ServiceTile(
-                item: state.items[index],
+                item: state.services[index],
                 onDelete: () => context
                     .read<AdminLookupsCubit>()
-                    .deleteService(state.items[index].id),
+                    .deleteService(state.services[index].id),
+                onRequiresMileageChanged: (value) => context
+                    .read<AdminLookupsCubit>()
+                    .updateServiceRequiresMileage(state.services[index], value),
               ),
             );
           }
@@ -55,56 +58,84 @@ class ServicesScreen extends StatelessWidget {
 }
 
 class _ServiceTile extends StatelessWidget {
-  final LookupModel item;
+  final ServiceModel item;
   final VoidCallback onDelete;
+  final ValueChanged<bool> onRequiresMileageChanged;
 
-  const _ServiceTile({required this.item, required this.onDelete});
+  const _ServiceTile({
+    required this.item,
+    required this.onDelete,
+    required this.onRequiresMileageChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
     return GlassCard(
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: Color(0xFF059669).withValues(alpha: 0.13),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.build_rounded,
-              size: 18,
-              color: Color(0xFF059669),
-            ),
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: Color(0xFF059669).withValues(alpha: 0.13),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.build_rounded,
+                  size: 18,
+                  color: Color(0xFF059669),
+                ),
+              ),
+              SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  item.name,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              GestureDetector(
+                onTap: onDelete,
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: context.appColors.error.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: context.appColors.error.withValues(alpha: 0.3)),
+                  ),
+                  child: Icon(
+                    Icons.delete_outline_rounded,
+                    size: 16,
+                    color: context.appColors.error,
+                  ),
+                ),
+              ),
+            ],
           ),
-          SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              item.name,
-              style: TextStyle(
-                color: context.appColors.textPrimary,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
+          const Divider(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Requires mileage at booking',
+                  style: TextStyle(
+                    color: context.appColors.textMuted,
+                    fontSize: 13,
+                  ),
+                ),
               ),
-            ),
-          ),
-          GestureDetector(
-            onTap: onDelete,
-            child: Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: context.appColors.error.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-                border: Border.all(color: context.appColors.error.withValues(alpha: 0.3)),
+              Switch(
+                value: item.requiresMileage,
+                onChanged: onRequiresMileageChanged,
               ),
-              child: Icon(
-                Icons.delete_outline_rounded,
-                size: 16,
-                color: context.appColors.error,
-              ),
-            ),
+            ],
           ),
         ],
       ),

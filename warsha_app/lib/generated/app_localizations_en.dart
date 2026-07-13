@@ -402,6 +402,10 @@ class SEn extends S {
       'Do you want to delete your account? This action cannot be undone.';
 
   @override
+  String get deleteAccountReviewNotice =>
+      'Your request will be reviewed by an admin, and your account will then be completely deleted. This action cannot be undone.';
+
+  @override
   String get logoutConfirm => 'Do you want to logout?';
 
   @override

@@ -52,6 +52,7 @@ class _PressScaleState extends State<PressScale>
     return ConstrainedBox(
       constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTapDown: (_) => _controller.forward(),
         onTapUp: (_) => _controller.reverse(),
         onTapCancel: () => _controller.reverse(),

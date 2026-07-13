@@ -71,13 +71,17 @@ public class UserController : ControllerBase
         });
     }
 
+    // Deletion is not instant: it's queued for an admin to review, then the
+    // admin actually deactivates the account (see AdminUserController). This
+    // keeps IsActive reserved for admin ban/disable, so the two states never
+    // collide.
     [HttpDelete("account")]
     public async Task<IActionResult> DeleteAccount()
     {
         var user = await _context.Users.FindAsync(_currentUser.UserId)
             ?? throw new KeyNotFoundException("User not found.");
 
-        user.IsActive = false;
+        user.DeletionRequestedAt = DateTime.UtcNow;
         await _context.SaveChangesAsync();
         return NoContent();
     }

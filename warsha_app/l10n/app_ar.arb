@@ -130,6 +130,7 @@
   "deleteVehicleConfirm": "هل تريد حذف هذه السيارة؟",
   "cancelBookingConfirm": "هل تريد إلغاء هذا الحجز؟",
   "deleteAccountConfirm": "هل تريد حذف حسابك؟ لا يمكن التراجع عن هذا الإجراء.",
+  "deleteAccountReviewNotice": "سيقوم أحد المشرفين بمراجعة طلبك، وسيتم بعد ذلك حذف حسابك بالكامل. لا يمكن التراجع عن هذا الإجراء.",
   "logoutConfirm": "هل تريد تسجيل الخروج؟",
   "km": "كم",
   "conversations": "المحادثات",

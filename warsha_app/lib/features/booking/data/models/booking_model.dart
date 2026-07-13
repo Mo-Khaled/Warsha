@@ -7,7 +7,7 @@ class BookingModel {
   final String id;
   final String customerId;
   final String? customerName;
-  final String vehicleId;
+  final String? vehicleId;
   final String? vehicleInfo;
   final String workshopId;
   final String? workshopName;
@@ -23,7 +23,7 @@ class BookingModel {
     required this.id,
     required this.customerId,
     this.customerName,
-    required this.vehicleId,
+    this.vehicleId,
     this.vehicleInfo,
     required this.workshopId,
     this.workshopName,

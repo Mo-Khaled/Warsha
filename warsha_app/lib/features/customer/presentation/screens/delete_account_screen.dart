@@ -1,0 +1,69 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/widgets/app_button.dart';
+import 'package:warsha_app/core/widgets/dark_scaffold.dart';
+import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:warsha_app/features/user/presentation/bloc/user_cubit.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
+
+class DeleteAccountScreen extends StatelessWidget {
+  const DeleteAccountScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
+
+    return BlocListener<UserCubit, UserState>(
+      listener: (context, state) {
+        if (state is UserAccountDeletionRequested) {
+          context.read<AuthBloc>().add(LogoutRequested());
+        } else if (state is UserError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(state.message), backgroundColor: context.appColors.error),
+          );
+        }
+      },
+      child: DarkScaffold(
+        title: l10n.deleteAccount,
+        body: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: context.appColors.error.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Icon(Icons.warning_amber_rounded, color: context.appColors.error, size: 32),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                l10n.deleteAccountReviewNotice,
+                style: TextStyle(color: context.appColors.textMuted, fontSize: 15, height: 1.5),
+              ),
+              const Spacer(),
+              BlocBuilder<UserCubit, UserState>(
+                builder: (context, state) {
+                  final isSubmitting = state is UserLoading;
+                  return AppButton(
+                    text: l10n.deleteAccount,
+                    isLoading: isSubmitting,
+                    backgroundColor: context.appColors.error,
+                    onPressed: isSubmitting
+                        ? null
+                        : () => context.read<UserCubit>().deleteAccount(),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

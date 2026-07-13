@@ -6,7 +6,7 @@ part 'job_model.g.dart';
 class JobModel {
   final String id;
   final String bookingId;
-  final String vehicleId;
+  final String? vehicleId;
   final String? vehicleInfo;
   final String customerId;
   final String? customerName;
@@ -21,7 +21,7 @@ class JobModel {
   const JobModel({
     required this.id,
     required this.bookingId,
-    required this.vehicleId,
+    this.vehicleId,
     this.vehicleInfo,
     required this.customerId,
     this.customerName,

@@ -11,6 +11,7 @@ public class VehicleModelDto
     public Guid Id { get; set; }
     public Guid BrandId { get; set; }
     public string Name { get; set; } = string.Empty;
+    public string? ImageUrl { get; set; }
 }
 
 public class ServiceDto
@@ -20,4 +21,5 @@ public class ServiceDto
     public string CategoryName { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
+    public bool RequiresMileage { get; set; }
 }

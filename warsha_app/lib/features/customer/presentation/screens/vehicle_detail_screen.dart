@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/utils/csv_export_helper.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loaders/tire_loading_indicator.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
+import 'package:warsha_app/features/export/data/repositories/export_repository.dart';
 import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_detail_cubit.dart';
+import 'package:warsha_app/injection_container.dart';
 
 class VehicleDetailScreen extends StatefulWidget {
   const VehicleDetailScreen({super.key});
@@ -18,6 +21,20 @@ class VehicleDetailScreen extends StatefulWidget {
 
 class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
   bool _isDeleting = false;
+  bool _isExporting = false;
+
+  Future<void> _exportHistory(String vehicleId) async {
+    setState(() => _isExporting = true);
+    final result = await sl<ExportRepository>().exportVehicleHistory(vehicleId);
+    if (!mounted) return;
+    setState(() => _isExporting = false);
+    await result.fold(
+      (failure) async => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(failure.message), backgroundColor: context.appColors.error),
+      ),
+      (bytes) async => shareCsv(bytes, 'vehicle-history.csv'),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +49,16 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
           title: title,
           actions: [
             if (state is VehicleDetailLoaded) ...[
+              IconButton(
+                icon: _isExporting
+                    ? TireLoadingIndicator(size: 20, color: context.appColors.glowBlue)
+                    : Icon(
+                        Icons.ios_share_rounded,
+                        color: context.appColors.glowBlue,
+                        size: 22,
+                      ),
+                onPressed: _isExporting ? null : () => _exportHistory(state.vehicle.id),
+              ),
               IconButton(
                 icon: Icon(
                   Icons.edit_outlined,

@@ -18,6 +18,8 @@ public class ServiceRequest
 
     [StringLength(1000)]
     public string? Description { get; set; }
+
+    public bool RequiresMileage { get; set; }
 }
 
 public class RejectWorkshopRequest

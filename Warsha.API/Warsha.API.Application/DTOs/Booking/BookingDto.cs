@@ -5,8 +5,8 @@ public class BookingDto
     public Guid Id { get; set; }
     public Guid CustomerId { get; set; }
     public string CustomerName { get; set; } = string.Empty;
-    public Guid VehicleId { get; set; }
-    public string VehicleInfo { get; set; } = string.Empty;
+    public Guid? VehicleId { get; set; }
+    public string? VehicleInfo { get; set; }
     public Guid WorkshopId { get; set; }
     public string WorkshopName { get; set; } = string.Empty;
     public Guid ServiceId { get; set; }

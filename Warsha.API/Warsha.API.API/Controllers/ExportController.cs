@@ -76,8 +76,8 @@ public class ExportController : ControllerBase
             ?? throw new KeyNotFoundException("Workshop not found.");
 
         var bookings = await _context.Bookings
-            .Include(b => b.Customer).Include(b => b.Vehicle).ThenInclude(v => v.Brand)
-            .Include(b => b.Vehicle).ThenInclude(v => v.Model).Include(b => b.Service)
+            .Include(b => b.Customer).Include(b => b.Vehicle).ThenInclude(v => v!.Brand)
+            .Include(b => b.Vehicle).ThenInclude(v => v!.Model).Include(b => b.Service)
             .Where(b => b.WorkshopId == workshop.Id)
             .OrderByDescending(b => b.BookingDate)
             .ToListAsync();
@@ -87,7 +87,10 @@ public class ExportController : ControllerBase
 
         foreach (var b in bookings)
         {
-            csv.AppendLine($"{b.BookingDate},{b.BookingTime},\"{SanitizeCsv(b.Customer.FullName)}\",\"{SanitizeCsv(b.Vehicle.Brand.Name)} {SanitizeCsv(b.Vehicle.Model.Name)}\",\"{SanitizeCsv(b.Service.Name)}\",{b.Status},\"{SanitizeCsv(b.Notes)}\"");
+            var vehicleText = b.Vehicle != null
+                ? $"{b.Vehicle.Brand.Name} {b.Vehicle.Model.Name}"
+                : b.VehicleInfoSnapshot ?? "";
+            csv.AppendLine($"{b.BookingDate},{b.BookingTime},\"{SanitizeCsv(b.Customer.FullName)}\",\"{SanitizeCsv(vehicleText)}\",\"{SanitizeCsv(b.Service.Name)}\",{b.Status},\"{SanitizeCsv(b.Notes)}\"");
         }
 
         return File(Encoding.UTF8.GetBytes(csv.ToString()), "text/csv", "bookings-export.csv");
@@ -104,8 +107,9 @@ public class ExportController : ControllerBase
             ?? throw new KeyNotFoundException("Workshop not found.");
 
         var jobs = await _context.Jobs
-            .Include(j => j.Customer).Include(j => j.Vehicle).ThenInclude(v => v.Brand)
-            .Include(j => j.Vehicle).ThenInclude(v => v.Model)
+            .Include(j => j.Customer).Include(j => j.Vehicle).ThenInclude(v => v!.Brand)
+            .Include(j => j.Vehicle).ThenInclude(v => v!.Model)
+            .Include(j => j.Booking)
             .Where(j => j.WorkshopId == workshop.Id)
             .OrderByDescending(j => j.CreatedAt)
             .ToListAsync();
@@ -115,7 +119,10 @@ public class ExportController : ControllerBase
 
         foreach (var j in jobs)
         {
-            csv.AppendLine($"{j.StartedAt},{j.CompletedAt},\"{SanitizeCsv(j.Customer.FullName)}\",\"{SanitizeCsv(j.Vehicle.Brand.Name)} {SanitizeCsv(j.Vehicle.Model.Name)}\",{j.Status}");
+            var vehicleText = j.Vehicle != null
+                ? $"{j.Vehicle.Brand.Name} {j.Vehicle.Model.Name}"
+                : j.Booking.VehicleInfoSnapshot ?? "";
+            csv.AppendLine($"{j.StartedAt},{j.CompletedAt},\"{SanitizeCsv(j.Customer.FullName)}\",\"{SanitizeCsv(vehicleText)}\",{j.Status}");
         }
 
         return File(Encoding.UTF8.GetBytes(csv.ToString()), "text/csv", "jobs-export.csv");

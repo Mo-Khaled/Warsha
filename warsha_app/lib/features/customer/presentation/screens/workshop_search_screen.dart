@@ -15,6 +15,7 @@ import 'package:warsha_app/core/widgets/page_back_button.dart';
 import 'package:warsha_app/core/widgets/rating_stars.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
 import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
+import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_list_cubit.dart';
 import 'package:warsha_app/features/workshop/data/models/workshop_model.dart';
 import 'package:warsha_app/features/workshop/data/repositories/workshop_repository.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/workshop_search_cubit.dart';
@@ -411,6 +412,31 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final vehicleState = context.watch<VehicleListCubit>().state;
+    if (vehicleState is VehicleListLoaded && vehicleState.vehicles.isEmpty) {
+      return Scaffold(
+        backgroundColor: context.appColors.background,
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(24, 18, 24, 0),
+                child: Row(children: [PageBackButton()]),
+              ),
+              Expanded(
+                child: EmptyState(
+                  icon: Icons.directions_car_outlined,
+                  message: 'Add a vehicle first to search for workshops.',
+                  actionLabel: 'Add Vehicle',
+                  onAction: () => context.push('/customer/vehicles/add'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     final lookupState = context.watch<LookupCubit>().state;
     final categories = lookupState.serviceCategories;
     final servicesByCategory = <String, Set<String>>{};

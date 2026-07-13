@@ -325,6 +325,7 @@ class _HeroVehicleCard extends StatelessWidget {
       child: GlassCard(
         padding: EdgeInsets.zero,
         borderRadius: BorderRadius.circular(24),
+        onTap: () => context.push('/customer/vehicles/${vehicle.id}'),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -862,9 +863,12 @@ class _UpcomingBookingCard extends StatelessWidget {
             ),
           ),
           TextButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(ctx);
-              context.read<BookingListCubit>().cancelBooking(booking.id);
+              await context.read<BookingListCubit>().cancelBooking(booking.id);
+              if (context.mounted) {
+                context.read<CustomerDashboardCubit>().loadDashboard();
+              }
             },
             child: Text(
               'Cancel Booking',

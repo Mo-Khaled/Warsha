@@ -126,8 +126,9 @@ public class JobController : ControllerBase
     // back empty.
     private IQueryable<Job> JobEntityQuery() => _context.Jobs
         .IgnoreQueryFilters()
-        .Include(j => j.Vehicle).ThenInclude(v => v.Brand)
-        .Include(j => j.Vehicle).ThenInclude(v => v.Model)
+        .Include(j => j.Vehicle).ThenInclude(v => v!.Brand)
+        .Include(j => j.Vehicle).ThenInclude(v => v!.Model)
+        .Include(j => j.Booking)
         .Include(j => j.Customer)
         .Include(j => j.Notes)
         .Include(j => j.Photos)
@@ -137,7 +138,10 @@ public class JobController : ControllerBase
         .Select(j => new JobDto
         {
             Id = j.Id, BookingId = j.BookingId,
-            VehicleId = j.VehicleId, VehicleInfo = j.Vehicle.Brand.Name + " " + j.Vehicle.Model.Name + " " + j.Vehicle.Year,
+            VehicleId = j.VehicleId,
+            VehicleInfo = j.Vehicle != null
+                ? j.Vehicle.Brand.Name + " " + j.Vehicle.Model.Name + " " + j.Vehicle.Year
+                : j.Booking.VehicleInfoSnapshot,
             CustomerId = j.CustomerId, CustomerName = j.Customer.FullName,
             WorkshopId = j.WorkshopId, Status = j.Status.ToString(),
             StartedAt = j.StartedAt, CompletedAt = j.CompletedAt,

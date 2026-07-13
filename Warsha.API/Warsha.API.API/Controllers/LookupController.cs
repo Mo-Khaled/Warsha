@@ -39,7 +39,7 @@ public class LookupController : ControllerBase
         var result = await _cache.GetOrSetAsync($"lookup:models:{brandId}",
             () => _context.VehicleModels.Where(m => m.BrandId == brandId)
                 .OrderBy(m => m.Name == "Other" ? 1 : 0).ThenBy(m => m.Name)
-                .Select(m => new VehicleModelDto { Id = m.Id, BrandId = m.BrandId, Name = m.Name }).ToListAsync(),
+                .Select(m => new VehicleModelDto { Id = m.Id, BrandId = m.BrandId, Name = m.Name, ImageUrl = m.ImageUrl }).ToListAsync(),
             LookupCacheDuration);
         return Ok(result);
     }
@@ -84,7 +84,8 @@ public class LookupController : ControllerBase
                 .Select(s => new ServiceDto
                 {
                     Id = s.Id, CategoryId = s.CategoryId,
-                    CategoryName = s.Category.Name, Name = s.Name, Description = s.Description
+                    CategoryName = s.Category.Name, Name = s.Name, Description = s.Description,
+                    RequiresMileage = s.RequiresMileage
                 }).ToListAsync(),
             LookupCacheDuration);
         return Ok(result);

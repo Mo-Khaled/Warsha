@@ -400,6 +400,10 @@ class SAr extends S {
       'هل تريد حذف حسابك؟ لا يمكن التراجع عن هذا الإجراء.';
 
   @override
+  String get deleteAccountReviewNotice =>
+      'سيقوم أحد المشرفين بمراجعة طلبك، وسيتم بعد ذلك حذف حسابك بالكامل. لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
   String get logoutConfirm => 'هل تريد تسجيل الخروج؟';
 
   @override

@@ -28,10 +28,11 @@ public class AdminUserController : ControllerBase
 
     [HttpGet("users")]
     public async Task<ActionResult<List<UserDto>>> ListUsers(
-        [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] bool? pendingDeletion = null)
     {
         var query = _context.Users
             .Include(u => u.Role)
+            .Where(u => pendingDeletion != true || u.DeletionRequestedAt != null)
             .OrderByDescending(u => u.CreatedAt);
 
         var totalCount = await query.CountAsync();
@@ -44,7 +45,8 @@ public class AdminUserController : ControllerBase
                 Id = u.Id, Email = u.Email, FullName = u.FullName,
                 Phone = u.Phone, ProfileImage = u.ProfileImage,
                 Role = u.Role.Name, EmailVerified = u.EmailVerified,
-                IsActive = u.IsActive, CreatedAt = u.CreatedAt
+                IsActive = u.IsActive, CreatedAt = u.CreatedAt,
+                DeletionRequestedAt = u.DeletionRequestedAt
             }).ToListAsync();
 
         Response.Headers["X-Total-Count"] = totalCount.ToString();
@@ -59,6 +61,21 @@ public class AdminUserController : ControllerBase
         user.IsActive = false;
         await _context.SaveChangesAsync();
         await _audit.LogAsync("DisableUser", "User", id);
+        return NoContent();
+    }
+
+    // Finalizes a self-requested account deletion (see UserController.DeleteAccount):
+    // the account was only flagged for review, this is what actually deactivates it.
+    [HttpPost("users/{id}/approve-deletion")]
+    public async Task<IActionResult> ApproveDeletion(Guid id)
+    {
+        var user = await _context.Users.FindAsync(id)
+            ?? throw new KeyNotFoundException("User not found.");
+        if (user.DeletionRequestedAt == null)
+            throw new InvalidOperationException("This user has no pending deletion request.");
+        user.IsActive = false;
+        await _context.SaveChangesAsync();
+        await _audit.LogAsync("ApproveDeletion", "User", id);
         return NoContent();
     }
 

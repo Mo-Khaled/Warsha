@@ -1,7 +1,12 @@
+import 'dart:typed_data';
+
+import 'package:dartz/dartz.dart' hide State;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:warsha_app/core/error/failures.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/utils/csv_export_helper.dart';
 import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/error_view.dart';
@@ -10,9 +15,11 @@ import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/core/widgets/notification_bell.dart';
 import 'package:warsha_app/core/router/route_observer.dart';
 import 'package:warsha_app/core/widgets/section_header.dart';
+import 'package:warsha_app/features/export/data/repositories/export_repository.dart';
 import 'package:warsha_app/features/notification/presentation/bloc/notification_cubit.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/my_workshop_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
+import 'package:warsha_app/injection_container.dart';
 
 class OwnerDashboardScreen extends StatefulWidget {
   const OwnerDashboardScreen({super.key});
@@ -296,12 +303,77 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                 ),
               ),
             ),
+            EntranceFadeSlide(
+              delay: Duration(milliseconds: 580),
+              child: _QuickAction(
+                icon: Icons.ios_share_rounded,
+                label: 'Export Data',
+                color: context.appColors.success,
+                onTap: () => _showExportMenu(context),
+              ),
+            ),
           ],
         ),
       );
     }
 
     return SizedBox.shrink();
+  }
+
+  void _showExportMenu(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: context.appColors.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Icons.calendar_today_rounded, color: context.appColors.glowBlue),
+              title: Text('Bookings CSV', style: TextStyle(color: context.appColors.textPrimary)),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _exportData(context, (r) => r.exportBookings(), 'bookings.csv');
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.build_rounded, color: context.appColors.glowBlue),
+              title: Text('Jobs CSV', style: TextStyle(color: context.appColors.textPrimary)),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _exportData(context, (r) => r.exportJobs(), 'jobs.csv');
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.star_outline_rounded, color: context.appColors.glowBlue),
+              title: Text('Reviews CSV', style: TextStyle(color: context.appColors.textPrimary)),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _exportData(context, (r) => r.exportReviews(), 'reviews.csv');
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _exportData(
+    BuildContext context,
+    Future<Either<Failure, Uint8List>> Function(ExportRepository) call,
+    String filename,
+  ) async {
+    final result = await call(sl<ExportRepository>());
+    if (!context.mounted) return;
+    await result.fold(
+      (failure) async => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(failure.message), backgroundColor: context.appColors.error),
+      ),
+      (bytes) async => shareCsv(bytes, filename),
+    );
   }
 }
 

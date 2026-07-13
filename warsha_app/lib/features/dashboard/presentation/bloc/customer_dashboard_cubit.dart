@@ -34,7 +34,9 @@ class CustomerDashboardCubit extends Cubit<CustomerDashboardState> {
         super(CustomerDashboardInitial());
 
   Future<void> loadDashboard() async {
-    emit(CustomerDashboardLoading());
+    // Skip the loading flash on a refresh-in-place (e.g. after cancelling a
+    // booking) — only show the full skeleton on the very first load.
+    if (state is! CustomerDashboardLoaded) emit(CustomerDashboardLoading());
     final result = await _dashboardRepository.getCustomerDashboard();
     result.fold(
       (failure) => emit(CustomerDashboardError(failure.message)),

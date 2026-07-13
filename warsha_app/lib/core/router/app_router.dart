@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:warsha_app/core/constants/app_constants.dart';
 import 'package:warsha_app/core/router/route_observer.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:warsha_app/features/user/presentation/bloc/user_cubit.dart';
@@ -48,6 +50,7 @@ import 'package:warsha_app/features/customer/presentation/screens/ai_chat_screen
 import 'package:warsha_app/features/customer/presentation/screens/profile_screen.dart';
 import 'package:warsha_app/features/customer/presentation/screens/edit_profile_screen.dart';
 import 'package:warsha_app/features/customer/presentation/screens/change_password_screen.dart';
+import 'package:warsha_app/features/customer/presentation/screens/delete_account_screen.dart';
 import 'package:warsha_app/features/customer/presentation/screens/notification_screen.dart';
 import 'package:warsha_app/features/customer/presentation/screens/workshop_search_screen.dart';
 import 'package:warsha_app/features/customer/presentation/screens/workshop_detail_screen.dart';
@@ -118,7 +121,11 @@ class AppRouter {
         return '/verify-otp';
       }
 
-      if (!isAuthenticated && !isAuthRoute) return '/onboarding';
+      if (!isAuthenticated && !isAuthRoute) {
+        final completedOnboarding =
+            sl<SharedPreferences>().getBool(AppConstants.onboardingKey) ?? false;
+        return completedOnboarding ? '/login' : '/onboarding';
+      }
 
       if (isAuthenticated && isAuthRoute) {
         final role = (authState).user.role;
@@ -251,8 +258,11 @@ class AppRouter {
           ),
           GoRoute(
             path: '/customer/workshops',
-            builder: (_, _) => BlocProvider(
-              create: (_) => sl<WorkshopSearchCubit>(),
+            builder: (_, _) => MultiBlocProvider(
+              providers: [
+                BlocProvider(create: (_) => sl<WorkshopSearchCubit>()),
+                BlocProvider(create: (_) => sl<VehicleListCubit>()..loadVehicles()),
+              ],
               child: const WorkshopSearchScreen(),
             ),
           ),
@@ -274,6 +284,16 @@ class AppRouter {
         path: '/customer/profile/change-password',
         pageBuilder: (_, state) =>
             _slideFadePage(state, const ChangePasswordScreen()),
+      ),
+      GoRoute(
+        path: '/customer/profile/delete-account',
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<UserCubit>(),
+            child: const DeleteAccountScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: '/customer/workshops/search',

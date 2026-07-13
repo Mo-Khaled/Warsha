@@ -52,10 +52,13 @@ public class VehicleController : ControllerBase
         if (request.Mileage < 0)
             throw new InvalidOperationException("Mileage must be >= 0.");
 
-        var duplicate = await _context.Vehicles.IgnoreQueryFilters()
-            .AnyAsync(v => v.PlateNumber == request.PlateNumber);
-        if (duplicate)
-            throw new InvalidOperationException("This plate number is already registered.");
+        if (!string.IsNullOrWhiteSpace(request.PlateNumber))
+        {
+            var duplicate = await _context.Vehicles.IgnoreQueryFilters()
+                .AnyAsync(v => v.PlateNumber == request.PlateNumber);
+            if (duplicate)
+                throw new InvalidOperationException("This plate number is already registered.");
+        }
 
         var vehicle = new Vehicle
         {

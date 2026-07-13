@@ -89,6 +89,7 @@ class _GlassCardState extends State<GlassCard>
       button: true,
       label: widget.semanticsLabel,
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTapDown: (_) => _pressController.forward(),
         onTapUp: (_) => _pressController.reverse(),
         onTapCancel: () => _pressController.reverse(),

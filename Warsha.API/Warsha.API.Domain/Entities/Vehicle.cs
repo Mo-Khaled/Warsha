@@ -8,7 +8,7 @@ public class Vehicle : BaseEntity
     public Guid BrandId { get; set; }
     public Guid ModelId { get; set; }
     public int Year { get; set; }
-    public string PlateNumber { get; set; } = string.Empty;
+    public string? PlateNumber { get; set; }
     public Guid? ColorId { get; set; }
     public Guid TransmissionTypeId { get; set; }
     public int Mileage { get; set; }

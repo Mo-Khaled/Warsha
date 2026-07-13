@@ -324,8 +324,10 @@ class _TimePicker extends StatelessWidget {
       context: context,
       initialTime: _currentTime,
       builder: (context, child) => Theme(
-        data: ThemeData.dark().copyWith(
-          colorScheme: ColorScheme.dark(
+        data: Theme.of(context).copyWith(
+          colorScheme: (Theme.of(context).brightness == Brightness.dark
+                  ? ColorScheme.dark
+                  : ColorScheme.light)(
             primary: context.appColors.glowBlue,
             surface: context.appColors.card,
           ),

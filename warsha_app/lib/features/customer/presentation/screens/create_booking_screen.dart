@@ -7,6 +7,7 @@ import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
+import 'package:warsha_app/core/widgets/empty_state.dart';
 import 'package:warsha_app/core/widgets/loaders/wrench_gear_loading_indicator.dart';
 import 'package:warsha_app/core/widgets/success_overlay.dart';
 import 'package:warsha_app/core/widgets/rating_stars.dart';
@@ -30,12 +31,15 @@ class CreateBookingScreen extends StatefulWidget {
 
 class _CreateBookingScreenState extends State<CreateBookingScreen> {
   final _notesController = TextEditingController();
+  final _mileageController = TextEditingController();
   String? _vehicleId;
   String? _serviceId;
   String? _serviceName;
+  bool _serviceRequiresMileage = false;
   DateTime? _selectedDate;
   TimeOfDay? _selectedTime;
   List<VehicleModel> _vehicles = [];
+  bool _vehiclesLoaded = false;
 
   String? _selectedWorkshopId;
   List<WorkshopModel> _recommendedWorkshops = [];
@@ -52,15 +56,21 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
     final result = await sl<VehicleRepository>().getVehicles();
     if (!mounted) return;
     result.fold(
-      (failure) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            '${S.of(context)!.failedToLoadVehicles}: ${failure.message}',
+      (failure) {
+        setState(() => _vehiclesLoaded = true);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '${S.of(context)!.failedToLoadVehicles}: ${failure.message}',
+            ),
+            backgroundColor: context.appColors.error,
           ),
-          backgroundColor: context.appColors.error,
-        ),
-      ),
-      (vehicles) => setState(() => _vehicles = vehicles),
+        );
+      },
+      (vehicles) => setState(() {
+        _vehicles = vehicles;
+        _vehiclesLoaded = true;
+      }),
     );
   }
 
@@ -93,12 +103,26 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
   @override
   void dispose() {
     _notesController.dispose();
+    _mileageController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
+
+    if (_vehiclesLoaded && _vehicles.isEmpty) {
+      return DarkScaffold(
+        title: l10n.bookAService,
+        body: EmptyState(
+          icon: Icons.directions_car_outlined,
+          message: 'Add a vehicle first to book a service.',
+          actionLabel: 'Add Vehicle',
+          onAction: () => context.push('/customer/vehicles/add'),
+        ),
+      );
+    }
+
     final passedWorkshopId = GoRouterState.of(context).extra as String?;
     final lookupState = context.watch<LookupCubit>().state;
     final needsWorkshopPicker = passedWorkshopId == null;
@@ -138,7 +162,17 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                           ),
                         )
                         .toList(),
-                    onSelected: (id) => setState(() => _vehicleId = id),
+                    onSelected: (id) {
+                      setState(() {
+                        _vehicleId = id;
+                        final vehicle = _vehicles
+                            .cast<VehicleModel?>()
+                            .firstWhere((v) => v?.id == id, orElse: () => null);
+                        if (vehicle != null) {
+                          _mileageController.text = vehicle.mileage.toString();
+                        }
+                      });
+                    },
                   ),
                   const SizedBox(height: 16),
 
@@ -158,6 +192,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                       setState(() {
                         _serviceId = id;
                         _serviceName = service.name;
+                        _serviceRequiresMileage = service.requiresMileage;
                       });
                       if (needsWorkshopPicker) {
                         _loadRecommendedWorkshops(service.name);
@@ -165,6 +200,16 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                     },
                   ),
                   const SizedBox(height: 16),
+
+                  if (_serviceRequiresMileage) ...[
+                    AppTextField(
+                      controller: _mileageController,
+                      label: 'Current Mileage',
+                      hint: 'e.g. 45000',
+                      keyboardType: TextInputType.number,
+                    ),
+                    const SizedBox(height: 16),
+                  ],
 
                   // Workshop picker (shown only when arriving without a preset workshopId)
                   if (needsWorkshopPicker && _serviceId != null)
@@ -196,7 +241,10 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                         lastDate: DateTime.now().add(Duration(days: 90)),
                         builder: (context, child) => Theme(
                           data: Theme.of(context).copyWith(
-                            colorScheme: ColorScheme.dark(
+                            colorScheme:
+                                (Theme.of(context).brightness == Brightness.dark
+                                        ? ColorScheme.dark
+                                        : ColorScheme.light)(
                               primary: context.appColors.glowBlue,
                               surface: context.appColors.card,
                               onSurface: context.appColors.textPrimary,
@@ -223,7 +271,10 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                         initialTime: TimeOfDay.now(),
                         builder: (context, child) => Theme(
                           data: Theme.of(context).copyWith(
-                            colorScheme: ColorScheme.dark(
+                            colorScheme:
+                                (Theme.of(context).brightness == Brightness.dark
+                                        ? ColorScheme.dark
+                                        : ColorScheme.light)(
                               primary: context.appColors.glowBlue,
                               surface: context.appColors.card,
                               onSurface: context.appColors.textPrimary,
@@ -270,7 +321,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
     );
   }
 
-  void _onSubmit(String? passedWorkshopId) {
+  Future<void> _onSubmit(String? passedWorkshopId) async {
     final l10n = S.of(context)!;
     final workshopId = passedWorkshopId ?? _selectedWorkshopId;
     if (_vehicleId == null ||
@@ -286,11 +337,39 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
       );
       return;
     }
+
+    final mileage = int.tryParse(_mileageController.text.trim());
+    if (_serviceRequiresMileage && mileage == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Please enter the vehicle\'s current mileage.'),
+          backgroundColor: context.appColors.amber,
+        ),
+      );
+      return;
+    }
+
+    if (_serviceRequiresMileage && mileage != null) {
+      final mileageResult = await sl<VehicleRepository>().updateMileage(_vehicleId!, mileage);
+      if (!mounted) return;
+      final failed = mileageResult.fold((_) => true, (_) => false);
+      if (failed) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to update vehicle mileage. Please try again.'),
+            backgroundColor: context.appColors.error,
+          ),
+        );
+        return;
+      }
+    }
+
     final dateStr =
         '${_selectedDate!.year}-${_selectedDate!.month.toString().padLeft(2, '0')}-${_selectedDate!.day.toString().padLeft(2, '0')}';
     final timeStr =
         '${_selectedTime!.hour.toString().padLeft(2, '0')}:${_selectedTime!.minute.toString().padLeft(2, '0')}';
 
+    if (!mounted) return;
     context.read<CreateBookingCubit>().createBooking(
       CreateBookingRequestModel(
         vehicleId: _vehicleId!,

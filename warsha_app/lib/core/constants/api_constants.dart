@@ -28,6 +28,13 @@ class ApiConstants {
   static String vehicle(String id) => '/Vehicle/$id';
   static String vehicleMileage(String id) => '/Vehicle/$id/mileage';
 
+  // Export
+  static String exportVehicleHistory(String vehicleId) =>
+      '/Export/vehicles/$vehicleId/history';
+  static const String exportBookings = '/Export/bookings';
+  static const String exportJobs = '/Export/jobs';
+  static const String exportReviews = '/Export/reviews';
+
   // Workshop
   static const String workshops = '/Workshop';
   static String workshop(String id) => '/Workshop/$id';

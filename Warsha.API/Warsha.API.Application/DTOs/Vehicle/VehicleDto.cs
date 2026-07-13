@@ -9,7 +9,7 @@ public class VehicleDto
     public Guid ModelId { get; set; }
     public string ModelName { get; set; } = string.Empty;
     public int Year { get; set; }
-    public string PlateNumber { get; set; } = string.Empty;
+    public string? PlateNumber { get; set; }
     public Guid? ColorId { get; set; }
     public string? ColorName { get; set; }
     public Guid TransmissionTypeId { get; set; }

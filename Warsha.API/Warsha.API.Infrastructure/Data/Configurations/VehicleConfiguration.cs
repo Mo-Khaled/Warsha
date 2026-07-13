@@ -10,10 +10,13 @@ public class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
     {
         builder.ToTable("vehicles");
         builder.HasKey(v => v.Id);
-        builder.Property(v => v.PlateNumber).IsRequired().HasMaxLength(20);
+        builder.Property(v => v.PlateNumber).HasMaxLength(20);
         builder.Property(v => v.ImageUrl).HasMaxLength(500);
 
-        builder.HasIndex(v => v.PlateNumber).IsUnique();
+        // Plate number is optional, so the unique constraint only applies to
+        // vehicles that actually have one (Postgres treats every NULL as
+        // distinct, but a filtered index makes that explicit and future-proof).
+        builder.HasIndex(v => v.PlateNumber).IsUnique().HasFilter("\"PlateNumber\" IS NOT NULL");
 
         builder.HasOne(v => v.Owner)
             .WithMany(u => u.Vehicles)

@@ -4,8 +4,8 @@ public class JobDto
 {
     public Guid Id { get; set; }
     public Guid BookingId { get; set; }
-    public Guid VehicleId { get; set; }
-    public string VehicleInfo { get; set; } = string.Empty;
+    public Guid? VehicleId { get; set; }
+    public string? VehicleInfo { get; set; }
     public Guid CustomerId { get; set; }
     public string CustomerName { get; set; } = string.Empty;
     public Guid WorkshopId { get; set; }

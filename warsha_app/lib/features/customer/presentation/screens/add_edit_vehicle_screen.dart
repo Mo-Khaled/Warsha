@@ -127,6 +127,12 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
     final selectedModels = _brandId == null
         ? const <VehicleModelLookup>[]
         : lookupState.modelsFor(_brandId!);
+    final selectedModel = _modelId == null
+        ? null
+        : selectedModels.cast<VehicleModelLookup?>().firstWhere(
+              (m) => m?.id == _modelId,
+              orElse: () => null,
+            );
 
     return BlocListener<VehicleFormCubit, VehicleFormState>(
       listener: (context, state) {
@@ -161,7 +167,9 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
                 _ImmutableVehicleSummary(vehicle: _editingVehicle!),
                 const SizedBox(height: 20),
               ],
-              _VehiclePhotoPreview(imageUrl: _editingVehicle?.imageUrl),
+              _VehiclePhotoPreview(
+                imageUrl: _editingVehicle?.imageUrl ?? selectedModel?.imageUrl,
+              ),
               const SizedBox(height: 20),
               if (!_isEditMode) ...[
                 _PickerField(

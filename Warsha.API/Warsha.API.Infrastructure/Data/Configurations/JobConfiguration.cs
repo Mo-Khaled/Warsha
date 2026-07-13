@@ -22,7 +22,7 @@ public class JobConfiguration : IEntityTypeConfiguration<Job>
         builder.HasOne(j => j.Vehicle)
             .WithMany()
             .HasForeignKey(j => j.VehicleId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.SetNull);
 
         builder.HasOne(j => j.Customer)
             .WithMany()

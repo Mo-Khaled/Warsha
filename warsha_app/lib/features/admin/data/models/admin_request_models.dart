@@ -37,11 +37,13 @@ class AdminServiceRequestModel {
   final String categoryId;
   final String name;
   final String? description;
+  final bool requiresMileage;
 
   const AdminServiceRequestModel({
     required this.categoryId,
     required this.name,
     this.description,
+    this.requiresMileage = false,
   });
 
   factory AdminServiceRequestModel.fromJson(Map<String, dynamic> json) =>

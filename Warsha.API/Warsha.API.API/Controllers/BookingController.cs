@@ -29,7 +29,9 @@ public class BookingController : ControllerBase
     [Authorize(Roles = "CUSTOMER")]
     public async Task<ActionResult<BookingDto>> Create([FromBody] CreateBookingRequest request)
     {
-        var vehicle = await _context.Vehicles.FindAsync(request.VehicleId)
+        var vehicle = await _context.Vehicles
+            .Include(v => v.Brand).Include(v => v.Model)
+            .FirstOrDefaultAsync(v => v.Id == request.VehicleId)
             ?? throw new InvalidOperationException("Vehicle not found.");
         if (vehicle.OwnerId != _currentUser.UserId)
             throw new InvalidOperationException("Vehicle does not belong to you.");
@@ -53,7 +55,8 @@ public class BookingController : ControllerBase
             BookingDate = DateOnly.Parse(request.BookingDate),
             BookingTime = TimeOnly.Parse(request.BookingTime),
             Status = BookingStatus.PENDING,
-            Notes = request.Notes
+            Notes = request.Notes,
+            VehicleInfoSnapshot = $"{vehicle.Brand.Name} {vehicle.Model.Name} {vehicle.Year}"
         };
 
         _context.Bookings.Add(booking);
@@ -176,14 +179,17 @@ public class BookingController : ControllerBase
     // owner's requests silently come back empty.
     private IQueryable<BookingDto> BookingQuery() => _context.Bookings
         .IgnoreQueryFilters()
-        .Include(b => b.Customer).Include(b => b.Vehicle).ThenInclude(v => v.Brand)
-        .Include(b => b.Vehicle).ThenInclude(v => v.Model)
+        .Include(b => b.Customer).Include(b => b.Vehicle).ThenInclude(v => v!.Brand)
+        .Include(b => b.Vehicle).ThenInclude(v => v!.Model)
         .Include(b => b.Workshop).Include(b => b.Service)
         .OrderByDescending(b => b.CreatedAt)
         .Select(b => new BookingDto
         {
             Id = b.Id, CustomerId = b.CustomerId, CustomerName = b.Customer.FullName,
-            VehicleId = b.VehicleId, VehicleInfo = b.Vehicle.Brand.Name + " " + b.Vehicle.Model.Name + " " + b.Vehicle.Year,
+            VehicleId = b.VehicleId,
+            VehicleInfo = b.Vehicle != null
+                ? b.Vehicle.Brand.Name + " " + b.Vehicle.Model.Name + " " + b.Vehicle.Year
+                : b.VehicleInfoSnapshot,
             WorkshopId = b.WorkshopId, WorkshopName = b.Workshop.Name,
             ServiceId = b.ServiceId, ServiceName = b.Service.Name,
             BookingDate = b.BookingDate.ToString("yyyy-MM-dd"),

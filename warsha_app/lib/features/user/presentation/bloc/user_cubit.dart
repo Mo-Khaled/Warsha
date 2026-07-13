@@ -30,6 +30,8 @@ class UserError extends UserState {
   List<Object?> get props => [message];
 }
 
+class UserAccountDeletionRequested extends UserState {}
+
 // â”€â”€ Cubit â”€â”€
 
 class UserCubit extends Cubit<UserState> {
@@ -64,7 +66,7 @@ class UserCubit extends Cubit<UserState> {
     final result = await _userRepository.deleteAccount();
     result.fold(
       (failure) => emit(UserError(failure.message)),
-      (_) => emit(UserInitial()),
+      (_) => emit(UserAccountDeletionRequested()),
     );
   }
 }
