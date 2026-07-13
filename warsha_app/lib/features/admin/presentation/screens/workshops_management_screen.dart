@@ -34,66 +34,76 @@ class WorkshopsManagementScreen extends StatelessWidget {
               ),
             ),
           ),
-          SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(top: 20, bottom: 8),
-                  child: Text(
-                    l10n.workshops,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: context.appColors.textPrimary,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
+          Positioned.fill(
+            child: SafeArea(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(top: 20, bottom: 8),
+                    child: Text(
+                      l10n.workshops,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: context.appColors.textPrimary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
-                ),
-                Expanded(
-                  child: BlocBuilder<AdminWorkshopsCubit, AdminWorkshopsState>(
-                    builder: (context, state) {
-                      if (state is AdminWorkshopsLoading) {
-                        return LoadingIndicator();
-                      }
-                      if (state is AdminWorkshopsError) {
-                        return Center(
-                          child: Text(
-                            state.message,
-                            style: TextStyle(color: context.appColors.error),
-                          ),
-                        );
-                      }
-                      if (state is AdminWorkshopsLoaded) {
-                        if (state.workshops.isEmpty) {
-                          return const EmptyState(
-                            icon: Icons.store_outlined,
-                            message: 'No workshops',
-                          );
-                        }
-                        return ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
-                          itemCount: state.workshops.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 12),
-                          itemBuilder: (context, index) {
-                            final w = state.workshops[index];
-                            return _WorkshopTile(
-                              workshop: w,
-                              onSuspend: () => context
-                                  .read<AdminWorkshopsCubit>()
-                                  .suspendWorkshop(w.id),
-                              onRestore: () => context
-                                  .read<AdminWorkshopsCubit>()
-                                  .restoreWorkshop(w.id),
-                            );
+                  Expanded(
+                    child:
+                        BlocBuilder<AdminWorkshopsCubit, AdminWorkshopsState>(
+                          builder: (context, state) {
+                            if (state is AdminWorkshopsLoading) {
+                              return LoadingIndicator();
+                            }
+                            if (state is AdminWorkshopsError) {
+                              return Center(
+                                child: Text(
+                                  state.message,
+                                  style: TextStyle(
+                                    color: context.appColors.error,
+                                  ),
+                                ),
+                              );
+                            }
+                            if (state is AdminWorkshopsLoaded) {
+                              if (state.workshops.isEmpty) {
+                                return const EmptyState(
+                                  icon: Icons.store_outlined,
+                                  message: 'No workshops',
+                                );
+                              }
+                              return ListView.separated(
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  8,
+                                  20,
+                                  100,
+                                ),
+                                itemCount: state.workshops.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(height: 12),
+                                itemBuilder: (context, index) {
+                                  final w = state.workshops[index];
+                                  return _WorkshopTile(
+                                    workshop: w,
+                                    onSuspend: () => context
+                                        .read<AdminWorkshopsCubit>()
+                                        .suspendWorkshop(w.id),
+                                    onRestore: () => context
+                                        .read<AdminWorkshopsCubit>()
+                                        .restoreWorkshop(w.id),
+                                  );
+                                },
+                              );
+                            }
+                            return const SizedBox.shrink();
                           },
-                        );
-                      }
-                      return const SizedBox.shrink();
-                    },
+                        ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
@@ -184,10 +194,7 @@ class _WorkshopTile extends StatelessWidget {
                 GestureDetector(
                   onTap: onSuspend,
                   child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 5,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                     decoration: BoxDecoration(
                       color: context.appColors.error.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
@@ -209,10 +216,7 @@ class _WorkshopTile extends StatelessWidget {
                 GestureDetector(
                   onTap: onRestore,
                   child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 5,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                     decoration: BoxDecoration(
                       color: context.appColors.success.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),

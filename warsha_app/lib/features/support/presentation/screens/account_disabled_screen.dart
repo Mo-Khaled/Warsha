@@ -9,7 +9,7 @@ import 'package:warsha_app/core/widgets/glass_card.dart';
 
 /// Shown when a disabled account tries to log in. There's no valid session
 /// at this point, so this deliberately does NOT reuse the authenticated
-/// `/support/contact` ticket screen ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â it just gives the user a direct way to
+/// `/support/contact` ticket screen — it just gives the user a direct way to
 /// reach support instead.
 class AccountDisabledScreen extends StatelessWidget {
   const AccountDisabledScreen({super.key});

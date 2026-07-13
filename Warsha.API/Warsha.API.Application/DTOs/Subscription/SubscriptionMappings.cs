@@ -44,18 +44,37 @@ public static class SubscriptionMappings
 
     private static List<string> BuildFeatureList(SubscriptionPlan plan)
     {
+        var isCustomer = plan.TargetRole == "CUSTOMER";
         var features = new List<string>();
+
         if (plan.MaxAiMessagesPerDay == int.MaxValue) features.Add("Unlimited AI Chat");
         else features.Add($"{plan.MaxAiMessagesPerDay} AI messages/day");
+
         if (plan.AllowPhotoUpload) features.Add("Photo Uploads");
-        if (plan.MaxVehicles == int.MaxValue) features.Add("Unlimited Vehicles");
-        else features.Add($"Up to {plan.MaxVehicles} vehicle(s)");
-        if (plan.AllowPriorityListing) features.Add("Priority Search Listing");
-        if (plan.AllowAdvancedAnalytics) features.Add("Advanced Analytics");
-        if (plan.MaxActiveBookings == int.MaxValue) features.Add("Unlimited Active Bookings");
-        else features.Add($"Up to {plan.MaxActiveBookings} active bookings");
-        if (plan.AllowDataExport) features.Add("Data Export (CSV/PDF)");
-        if (plan.AllowFeaturedBadge) features.Add("Featured Badge");
+
+        // Vehicles are a customer-only concept (their garage); active bookings
+        // are a workshop-owner-only concept (jobs they can accept at once) —
+        // showing both regardless of TargetRole confused customers with
+        // workshop-facing limits and vice versa.
+        if (isCustomer)
+        {
+            if (plan.MaxVehicles == int.MaxValue) features.Add("Unlimited Vehicles");
+            else features.Add($"Up to {plan.MaxVehicles} vehicle(s)");
+        }
+        else
+        {
+            if (plan.MaxActiveBookings == int.MaxValue) features.Add("Unlimited Active Bookings");
+            else features.Add($"Up to {plan.MaxActiveBookings} active bookings");
+            if (plan.AllowPriorityListing) features.Add("Priority Search Listing");
+            if (plan.AllowAdvancedAnalytics) features.Add("Advanced Analytics");
+            if (plan.AllowFeaturedBadge) features.Add("Featured Badge");
+        }
+
+        if (plan.AllowDataExport)
+        {
+            features.Add(isCustomer ? "Vehicle History Export (CSV/PDF)" : "Business Data Export (CSV/PDF)");
+        }
+
         return features;
     }
 }

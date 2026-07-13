@@ -197,7 +197,7 @@ class _BookingCard extends StatelessWidget {
               SizedBox(width: 5),
               Text(
                 booking.bookingTime != null
-                    ? '$dateStr ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ${booking.bookingTime}'
+                    ? '$dateStr · ${booking.bookingTime}'
                     : dateStr,
                 style: TextStyle(
                   color: context.appColors.textMuted,

@@ -33,66 +33,70 @@ class UsersManagementScreen extends StatelessWidget {
               ),
             ),
           ),
-          SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(top: 20, bottom: 8),
-                  child: Text(
-                    l10n.users,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: context.appColors.textPrimary,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
+          Positioned.fill(
+            child: SafeArea(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(top: 20, bottom: 8),
+                    child: Text(
+                      l10n.users,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: context.appColors.textPrimary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
-                ),
-                Expanded(
-                  child: BlocBuilder<AdminUsersCubit, AdminUsersState>(
-                    builder: (context, state) {
-                      if (state is AdminUsersLoading) return LoadingIndicator();
-                      if (state is AdminUsersError) {
-                        return Center(
-                          child: Text(
-                            state.message,
-                            style: TextStyle(color: context.appColors.error),
-                          ),
-                        );
-                      }
-                      if (state is AdminUsersLoaded) {
-                        if (state.users.isEmpty) {
-                          return const EmptyState(
-                            icon: Icons.people_outline,
-                            message: 'No users',
+                  Expanded(
+                    child: BlocBuilder<AdminUsersCubit, AdminUsersState>(
+                      builder: (context, state) {
+                        if (state is AdminUsersLoading)
+                          return LoadingIndicator();
+                        if (state is AdminUsersError) {
+                          return Center(
+                            child: Text(
+                              state.message,
+                              style: TextStyle(color: context.appColors.error),
+                            ),
                           );
                         }
-                        return ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
-                          itemCount: state.users.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 10),
-                          itemBuilder: (context, index) => _UserTile(
-                            user: state.users[index],
-                            onToggle: () {
-                              final u = state.users[index];
-                              if (u.isActive) {
-                                context
-                                    .read<AdminUsersCubit>()
-                                    .disableUser(u.id);
-                              } else {
-                                context
-                                    .read<AdminUsersCubit>()
-                                    .enableUser(u.id);
-                              }
-                            },
-                          ),
-                        );
-                      }
-                      return SizedBox.shrink();
-                    },
+                        if (state is AdminUsersLoaded) {
+                          if (state.users.isEmpty) {
+                            return const EmptyState(
+                              icon: Icons.people_outline,
+                              message: 'No users',
+                            );
+                          }
+                          return ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                            itemCount: state.users.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 10),
+                            itemBuilder: (context, index) => _UserTile(
+                              user: state.users[index],
+                              onToggle: () {
+                                final u = state.users[index];
+                                if (u.isActive) {
+                                  context.read<AdminUsersCubit>().disableUser(
+                                    u.id,
+                                  );
+                                } else {
+                                  context.read<AdminUsersCubit>().enableUser(
+                                    u.id,
+                                  );
+                                }
+                              },
+                            ),
+                          );
+                        }
+                        return SizedBox.shrink();
+                      },
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
@@ -154,7 +158,9 @@ class _UserTile extends StatelessWidget {
                     SizedBox(width: 6),
                     _Pill(
                       label: user.isActive ? l10n.active : l10n.disabled,
-                      color: user.isActive ? context.appColors.success : context.appColors.error,
+                      color: user.isActive
+                          ? context.appColors.success
+                          : context.appColors.error,
                     ),
                   ],
                 ),

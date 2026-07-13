@@ -55,39 +55,41 @@ class ColorsLookupScreen extends StatelessWidget {
               ),
             ),
           ),
-          SafeArea(
-            child: BlocBuilder<AdminLookupsCubit, AdminLookupsState>(
-              builder: (context, state) {
-                if (state is AdminLookupsLoading) return LoadingIndicator();
-                if (state is AdminLookupsError) {
-                  return Center(
-                    child: Text(
-                      state.message,
-                      style: TextStyle(color: context.appColors.error),
-                    ),
-                  );
-                }
-                if (state is AdminLookupsLoaded) {
-                  if (state.items.isEmpty) {
-                    return EmptyState(
-                      icon: Icons.palette_rounded,
-                      message: l10n.noColorsYet,
+          Positioned.fill(
+            child: SafeArea(
+              child: BlocBuilder<AdminLookupsCubit, AdminLookupsState>(
+                builder: (context, state) {
+                  if (state is AdminLookupsLoading) return LoadingIndicator();
+                  if (state is AdminLookupsError) {
+                    return Center(
+                      child: Text(
+                        state.message,
+                        style: TextStyle(color: context.appColors.error),
+                      ),
                     );
                   }
-                  return ListView.separated(
-                    padding: EdgeInsets.fromLTRB(20, 12, 20, 100),
-                    itemCount: state.items.length,
-                    separatorBuilder: (_, _) => SizedBox(height: 10),
-                    itemBuilder: (context, index) => _ColorTile(
-                      item: state.items[index],
-                      onDelete: () => context
-                          .read<AdminLookupsCubit>()
-                          .deleteColor(state.items[index].id),
-                    ),
-                  );
-                }
-                return SizedBox.shrink();
-              },
+                  if (state is AdminLookupsLoaded) {
+                    if (state.items.isEmpty) {
+                      return EmptyState(
+                        icon: Icons.palette_rounded,
+                        message: l10n.noColorsYet,
+                      );
+                    }
+                    return ListView.separated(
+                      padding: EdgeInsets.fromLTRB(20, 12, 20, 100),
+                      itemCount: state.items.length,
+                      separatorBuilder: (_, _) => SizedBox(height: 10),
+                      itemBuilder: (context, index) => _ColorTile(
+                        item: state.items[index],
+                        onDelete: () => context
+                            .read<AdminLookupsCubit>()
+                            .deleteColor(state.items[index].id),
+                      ),
+                    );
+                  }
+                  return SizedBox.shrink();
+                },
+              ),
             ),
           ),
         ],
@@ -105,7 +107,10 @@ class ColorsLookupScreen extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           l10n.addColor,
-          style: TextStyle(color: context.appColors.textPrimary, fontWeight: FontWeight.w800),
+          style: TextStyle(
+            color: context.appColors.textPrimary,
+            fontWeight: FontWeight.w800,
+          ),
         ),
         content: TextField(
           controller: controller,
@@ -126,7 +131,10 @@ class ColorsLookupScreen extends StatelessWidget {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: context.appColors.purple, width: 1.5),
+              borderSide: BorderSide(
+                color: context.appColors.purple,
+                width: 1.5,
+              ),
             ),
           ),
         ),
@@ -142,14 +150,17 @@ class ColorsLookupScreen extends StatelessWidget {
             onPressed: () {
               Navigator.pop(ctx);
               if (controller.text.trim().isNotEmpty) {
-                context
-                    .read<AdminLookupsCubit>()
-                    .createColor(controller.text.trim());
+                context.read<AdminLookupsCubit>().createColor(
+                  controller.text.trim(),
+                );
               }
             },
             child: Text(
               'Add',
-              style: TextStyle(color: context.appColors.purple, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                color: context.appColors.purple,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -201,7 +212,9 @@ class _ColorTile extends StatelessWidget {
               decoration: BoxDecoration(
                 color: context.appColors.error.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
-                border: Border.all(color: context.appColors.error.withValues(alpha: 0.3)),
+                border: Border.all(
+                  color: context.appColors.error.withValues(alpha: 0.3),
+                ),
               ),
               child: Icon(
                 Icons.delete_outline_rounded,

@@ -9,966 +9,966 @@ class SAr extends S {
   SAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appName => 'ÙˆØ±Ø´Ø©';
+  String get appName => 'ورشة';
 
   @override
-  String get login => 'ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„';
+  String get login => 'تسجيل الدخول';
 
   @override
-  String get register => 'Ø¥Ù†Ø´Ø§Ø¡ Ø­Ø³Ø§Ø¨';
+  String get register => 'إنشاء حساب';
 
   @override
-  String get email => 'Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ';
+  String get email => 'البريد الإلكتروني';
 
   @override
-  String get password => 'ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±';
+  String get password => 'كلمة المرور';
 
   @override
-  String get fullName => 'Ø§Ù„Ø§Ø³Ù… Ø§Ù„ÙƒØ§Ù…Ù„';
+  String get fullName => 'الاسم الكامل';
 
   @override
-  String get customer => 'Ø¹Ù…ÙŠÙ„';
+  String get customer => 'عميل';
 
   @override
-  String get workshopOwner => 'ØµØ§Ø­Ø¨ ÙˆØ±Ø´Ø©';
+  String get workshopOwner => 'صاحب ورشة';
 
   @override
-  String get welcome => 'Ù…Ø±Ø­Ø¨Ø§ Ø¨Ùƒ ÙÙŠ ÙˆØ±Ø´Ø©';
+  String get welcome => 'مرحبا بك في ورشة';
 
   @override
-  String get onboardingTitle1 => 'Ø§Ø¨Ø­Ø« Ø¹Ù† ÙˆØ±Ø´Ø©';
+  String get onboardingTitle1 => 'ابحث عن ورشة';
 
   @override
-  String get onboardingDesc1 => 'Ø§Ø¨Ø­Ø« Ø¹Ù† Ø£ÙØ¶Ù„ Ø§Ù„ÙˆØ±Ø´ Ø§Ù„Ù‚Ø±ÙŠØ¨Ø© Ù…Ù†Ùƒ';
+  String get onboardingDesc1 => 'ابحث عن أفضل الورش القريبة منك';
 
   @override
-  String get onboardingTitle2 => 'Ø§Ø­Ø¬Ø² Ù…ÙˆØ¹Ø¯Ùƒ';
+  String get onboardingTitle2 => 'احجز موعدك';
 
   @override
-  String get onboardingDesc2 => 'Ø§Ø­Ø¬Ø² Ù…ÙˆØ¹Ø¯ ØµÙŠØ§Ù†Ø© Ø³ÙŠØ§Ø±ØªÙƒ Ø¨Ø³Ù‡ÙˆÙ„Ø©';
+  String get onboardingDesc2 => 'احجز موعد صيانة سيارتك بسهولة';
 
   @override
-  String get onboardingTitle3 => 'ØªØ§Ø¨Ø¹ Ø­Ø§Ù„Ø© Ø³ÙŠØ§Ø±ØªÙƒ';
+  String get onboardingTitle3 => 'تابع حالة سيارتك';
 
   @override
-  String get onboardingDesc3 => 'ØªØ§Ø¨Ø¹ Ø­Ø§Ù„Ø© ØµÙŠØ§Ù†Ø© Ø³ÙŠØ§Ø±ØªÙƒ Ù„Ø­Ø¸Ø© Ø¨Ù„Ø­Ø¸Ø©';
+  String get onboardingDesc3 => 'تابع حالة صيانة سيارتك لحظة بلحظة';
 
   @override
-  String get getStarted => 'Ø§Ø¨Ø¯Ø£ Ø§Ù„Ø¢Ù†';
+  String get getStarted => 'ابدأ الآن';
 
   @override
-  String get next => 'Ø§Ù„ØªØ§Ù„ÙŠ';
+  String get next => 'التالي';
 
   @override
-  String get alreadyHaveAccount => 'Ù„Ø¯ÙŠÙƒ Ø­Ø³Ø§Ø¨ Ø¨Ø§Ù„ÙØ¹Ù„ØŸ';
+  String get alreadyHaveAccount => 'لديك حساب بالفعل؟';
 
   @override
-  String get dontHaveAccount => 'Ù„ÙŠØ³ Ù„Ø¯ÙŠÙƒ Ø­Ø³Ø§Ø¨ØŸ';
+  String get dontHaveAccount => 'ليس لديك حساب؟';
 
   @override
-  String get registerAs => 'Ø³Ø¬Ù„ ÙƒÙ€';
+  String get registerAs => 'سجل كـ';
 
   @override
-  String get myVehicles => 'Ø³ÙŠØ§Ø±Ø§ØªÙŠ';
+  String get myVehicles => 'سياراتي';
 
   @override
-  String get addVehicle => 'Ø¥Ø¶Ø§ÙØ© Ø³ÙŠØ§Ø±Ø©';
+  String get addVehicle => 'إضافة سيارة';
 
   @override
-  String get editVehicle => 'ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ø³ÙŠØ§Ø±Ø©';
+  String get editVehicle => 'تعديل السيارة';
 
   @override
-  String get brand => 'Ø§Ù„Ù…Ø§Ø±ÙƒØ©';
+  String get brand => 'الماركة';
 
   @override
-  String get model => 'Ø§Ù„Ù…ÙˆØ¯ÙŠÙ„';
+  String get model => 'الموديل';
 
   @override
-  String get year => 'Ø§Ù„Ø³Ù†Ø©';
+  String get year => 'السنة';
 
   @override
-  String get plateNumber => 'Ø±Ù‚Ù… Ø§Ù„Ù„ÙˆØ­Ø©';
+  String get plateNumber => 'رقم اللوحة';
 
   @override
-  String get mileage => 'Ø§Ù„Ù…Ø³Ø§ÙØ© Ø§Ù„Ù…Ù‚Ø·ÙˆØ¹Ø©';
+  String get mileage => 'المسافة المقطوعة';
 
   @override
-  String get color => 'Ø§Ù„Ù„ÙˆÙ†';
+  String get color => 'اللون';
 
   @override
-  String get transmissionType => 'Ù†Ø§Ù‚Ù„ Ø§Ù„Ø­Ø±ÙƒØ©';
+  String get transmissionType => 'ناقل الحركة';
 
   @override
-  String get search => 'Ø¨Ø­Ø«';
+  String get search => 'بحث';
 
   @override
-  String get searchWorkshops => 'Ø§Ø¨Ø­Ø« Ø¹Ù† ÙˆØ±Ø´Ø©';
+  String get searchWorkshops => 'ابحث عن ورشة';
 
   @override
-  String get nearby => 'ÙˆØ±Ø´ Ù‚Ø±ÙŠØ¨Ø©';
+  String get nearby => 'ورش قريبة';
 
   @override
-  String get nearbyWorkshops => 'ÙˆØ±Ø´ Ù‚Ø±ÙŠØ¨Ø© Ù…Ù†Ùƒ';
+  String get nearbyWorkshops => 'ورش قريبة منك';
 
   @override
-  String get bookNow => 'Ø§Ø­Ø¬Ø² Ø§Ù„Ø¢Ù†';
+  String get bookNow => 'احجز الآن';
 
   @override
-  String get myBookings => 'Ø­Ø¬ÙˆØ²Ø§ØªÙŠ';
+  String get myBookings => 'حجوزاتي';
 
   @override
-  String get bookingRequests => 'Ø·Ù„Ø¨Ø§Øª Ø§Ù„Ø­Ø¬Ø²';
+  String get bookingRequests => 'طلبات الحجز';
 
   @override
-  String get createBooking => 'Ø¥Ù†Ø´Ø§Ø¡ Ø­Ø¬Ø²';
+  String get createBooking => 'إنشاء حجز';
 
   @override
-  String get selectVehicle => 'Ø§Ø®ØªØ± Ø§Ù„Ø³ÙŠØ§Ø±Ø©';
+  String get selectVehicle => 'اختر السيارة';
 
   @override
-  String get selectService => 'Ø§Ø®ØªØ± Ø§Ù„Ø®Ø¯Ù…Ø©';
+  String get selectService => 'اختر الخدمة';
 
   @override
-  String get selectDate => 'Ø§Ø®ØªØ± Ø§Ù„ØªØ§Ø±ÙŠØ®';
+  String get selectDate => 'اختر التاريخ';
 
   @override
-  String get selectTime => 'Ø§Ø®ØªØ± Ø§Ù„ÙˆÙ‚Øª';
+  String get selectTime => 'اختر الوقت';
 
   @override
-  String get notes => 'Ù…Ù„Ø§Ø­Ø¸Ø§Øª';
+  String get notes => 'ملاحظات';
 
   @override
-  String get pending => 'Ù‚ÙŠØ¯ Ø§Ù„Ø§Ù†ØªØ¸Ø§Ø±';
+  String get pending => 'قيد الانتظار';
 
   @override
-  String get confirmed => 'Ù…Ø¤ÙƒØ¯';
+  String get confirmed => 'مؤكد';
 
   @override
-  String get cancelled => 'Ù…Ù„ØºÙŠ';
+  String get cancelled => 'ملغي';
 
   @override
-  String get completed => 'Ù…ÙƒØªÙ…Ù„';
+  String get completed => 'مكتمل';
 
   @override
-  String get rejected => 'Ù…Ø±ÙÙˆØ¶';
+  String get rejected => 'مرفوض';
 
   @override
-  String get waiting => 'ÙÙŠ Ø§Ù„Ø§Ù†ØªØ¸Ø§Ø±';
+  String get waiting => 'في الانتظار';
 
   @override
-  String get inProgress => 'Ù‚ÙŠØ¯ Ø§Ù„ØªÙ†ÙÙŠØ°';
+  String get inProgress => 'قيد التنفيذ';
 
   @override
-  String get notifications => 'Ø§Ù„Ø¥Ø´Ø¹Ø§Ø±Ø§Øª';
+  String get notifications => 'الإشعارات';
 
   @override
-  String get markAllRead => 'ØªØ­Ø¯ÙŠØ¯ Ø§Ù„ÙƒÙ„ ÙƒÙ…Ù‚Ø±ÙˆØ¡';
+  String get markAllRead => 'تحديد الكل كمقروء';
 
   @override
-  String get profile => 'Ø§Ù„Ù…Ù„Ù Ø§Ù„Ø´Ø®ØµÙŠ';
+  String get profile => 'الملف الشخصي';
 
   @override
-  String get editProfile => 'ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ù…Ù„Ù Ø§Ù„Ø´Ø®ØµÙŠ';
+  String get editProfile => 'تعديل الملف الشخصي';
 
   @override
-  String get changePassword => 'ØªØºÙŠÙŠØ± ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±';
+  String get changePassword => 'تغيير كلمة المرور';
 
   @override
-  String get currentPassword => 'ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ø§Ù„Ø­Ø§Ù„ÙŠØ©';
+  String get currentPassword => 'كلمة المرور الحالية';
 
   @override
-  String get newPassword => 'ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ø§Ù„Ø¬Ø¯ÙŠØ¯Ø©';
+  String get newPassword => 'كلمة المرور الجديدة';
 
   @override
-  String get logout => 'ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø®Ø±ÙˆØ¬';
+  String get logout => 'تسجيل الخروج';
 
   @override
-  String get logoutAll => 'ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø®Ø±ÙˆØ¬ Ù…Ù† Ø¬Ù…ÙŠØ¹ Ø§Ù„Ø£Ø¬Ù‡Ø²Ø©';
+  String get logoutAll => 'تسجيل الخروج من جميع الأجهزة';
 
   @override
-  String get deleteAccount => 'Ø­Ø°Ù Ø§Ù„Ø­Ø³Ø§Ø¨';
+  String get deleteAccount => 'حذف الحساب';
 
   @override
-  String get aiAssistant => 'Ø§Ù„Ù…Ø³Ø§Ø¹Ø¯ Ø§Ù„Ø°ÙƒÙŠ';
+  String get aiAssistant => 'المساعد الذكي';
 
   @override
-  String get askAboutYourCar => 'Ø§Ø³Ø£Ù„ Ø¹Ù† Ø³ÙŠØ§Ø±ØªÙƒ';
+  String get askAboutYourCar => 'اسأل عن سيارتك';
 
   @override
-  String get typeYourQuestion => 'Ø§ÙƒØªØ¨ Ø³Ø¤Ø§Ù„Ùƒ...';
+  String get typeYourQuestion => 'اكتب سؤالك...';
 
   @override
-  String get reviews => 'Ø§Ù„ØªÙ‚ÙŠÙŠÙ…Ø§Øª';
+  String get reviews => 'التقييمات';
 
   @override
-  String get myReviews => 'ØªÙ‚ÙŠÙŠÙ…Ø§ØªÙŠ';
+  String get myReviews => 'تقييماتي';
 
   @override
-  String get writeReview => 'Ø§ÙƒØªØ¨ ØªÙ‚ÙŠÙŠÙ…';
+  String get writeReview => 'اكتب تقييم';
 
   @override
-  String get replyToReview => 'Ø±Ø¯ Ø¹Ù„Ù‰ Ø§Ù„ØªÙ‚ÙŠÙŠÙ…';
+  String get replyToReview => 'رد على التقييم';
 
   @override
-  String get rating => 'Ø§Ù„ØªÙ‚ÙŠÙŠÙ…';
+  String get rating => 'التقييم';
 
   @override
-  String get comment => 'ØªØ¹Ù„ÙŠÙ‚';
+  String get comment => 'تعليق';
 
   @override
-  String get jobs => 'Ø§Ù„Ø£Ø¹Ù…Ø§Ù„';
+  String get jobs => 'الأعمال';
 
   @override
-  String get myJobs => 'Ø£Ø¹Ù…Ø§Ù„ÙŠ';
+  String get myJobs => 'أعمالي';
 
   @override
-  String get workshopJobs => 'Ø£Ø¹Ù…Ø§Ù„ Ø§Ù„ÙˆØ±Ø´Ø©';
+  String get workshopJobs => 'أعمال الورشة';
 
   @override
-  String get updateStatus => 'ØªØ­Ø¯ÙŠØ« Ø§Ù„Ø­Ø§Ù„Ø©';
+  String get updateStatus => 'تحديث الحالة';
 
   @override
-  String get addNote => 'Ø¥Ø¶Ø§ÙØ© Ù…Ù„Ø§Ø­Ø¸Ø©';
+  String get addNote => 'إضافة ملاحظة';
 
   @override
-  String get dashboard => 'Ù„ÙˆØ­Ø© Ø§Ù„ØªØ­ÙƒÙ…';
+  String get dashboard => 'لوحة التحكم';
 
   @override
-  String get totalVehicles => 'Ø¥Ø¬Ù…Ø§Ù„ÙŠ Ø§Ù„Ø³ÙŠØ§Ø±Ø§Øª';
+  String get totalVehicles => 'إجمالي السيارات';
 
   @override
-  String get upcomingBookings => 'Ø§Ù„Ø­Ø¬ÙˆØ²Ø§Øª Ø§Ù„Ù‚Ø§Ø¯Ù…Ø©';
+  String get upcomingBookings => 'الحجوزات القادمة';
 
   @override
-  String get unreadNotifications => 'Ø¥Ø´Ø¹Ø§Ø±Ø§Øª ØºÙŠØ± Ù…Ù‚Ø±ÙˆØ¡Ø©';
+  String get unreadNotifications => 'إشعارات غير مقروءة';
 
   @override
-  String get serviceReminders => 'ØªØ°ÙƒÙŠØ±Ø§Øª Ø§Ù„ØµÙŠØ§Ù†Ø©';
+  String get serviceReminders => 'تذكيرات الصيانة';
 
   @override
-  String get todaysBookings => 'Ø­Ø¬ÙˆØ²Ø§Øª Ø§Ù„ÙŠÙˆÙ…';
+  String get todaysBookings => 'حجوزات اليوم';
 
   @override
-  String get activeJobs => 'Ø£Ø¹Ù…Ø§Ù„ Ù†Ø´Ø·Ø©';
+  String get activeJobs => 'أعمال نشطة';
 
   @override
-  String get totalCustomers => 'Ø¥Ø¬Ù…Ø§Ù„ÙŠ Ø§Ù„Ø¹Ù…Ù„Ø§Ø¡';
+  String get totalCustomers => 'إجمالي العملاء';
 
   @override
-  String get averageRating => 'Ù…ØªÙˆØ³Ø· Ø§Ù„ØªÙ‚ÙŠÙŠÙ…';
+  String get averageRating => 'متوسط التقييم';
 
   @override
-  String get recentReviews => 'Ø£Ø­Ø¯Ø« Ø§Ù„ØªÙ‚ÙŠÙŠÙ…Ø§Øª';
+  String get recentReviews => 'أحدث التقييمات';
 
   @override
-  String get myWorkshop => 'ÙˆØ±Ø´ØªÙŠ';
+  String get myWorkshop => 'ورشتي';
 
   @override
-  String get createWorkshop => 'Ø¥Ù†Ø´Ø§Ø¡ ÙˆØ±Ø´Ø©';
+  String get createWorkshop => 'إنشاء ورشة';
 
   @override
-  String get editWorkshop => 'ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„ÙˆØ±Ø´Ø©';
+  String get editWorkshop => 'تعديل الورشة';
 
   @override
-  String get workshopName => 'Ø§Ø³Ù… Ø§Ù„ÙˆØ±Ø´Ø©';
+  String get workshopName => 'اسم الورشة';
 
   @override
-  String get workshopDescription => 'ÙˆØµÙ Ø§Ù„ÙˆØ±Ø´Ø©';
+  String get workshopDescription => 'وصف الورشة';
 
   @override
-  String get phone => 'Ø±Ù‚Ù… Ø§Ù„Ù‡Ø§ØªÙ';
+  String get phone => 'رقم الهاتف';
 
   @override
-  String get address => 'Ø§Ù„Ø¹Ù†ÙˆØ§Ù†';
+  String get address => 'العنوان';
 
   @override
-  String get services => 'Ø§Ù„Ø®Ø¯Ù…Ø§Øª';
+  String get services => 'الخدمات';
 
   @override
-  String get selectAtLeastOneService => 'ÙŠØ±Ø¬Ù‰ Ø§Ø®ØªÙŠØ§Ø± Ø®Ø¯Ù…Ø© ÙˆØ§Ø­Ø¯Ø© Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„';
+  String get selectAtLeastOneService => 'يرجى اختيار خدمة واحدة على الأقل';
 
   @override
   String get selectAtLeastOneBrand =>
-      'ÙŠØ±Ø¬Ù‰ Ø§Ø®ØªÙŠØ§Ø± Ù…Ø§Ø±ÙƒØ© ÙˆØ§Ø­Ø¯Ø© Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„ØŒ Ø£Ùˆ ØªØ­Ø¯ÙŠØ¯ Ø£Ù† Ù‡Ø°Ù‡ Ø§Ù„ÙˆØ±Ø´Ø© ØªØ¹Ù…Ù„ Ù…Ø¹ Ø¬Ù…ÙŠØ¹ Ø§Ù„Ù…Ø§Ø±ÙƒØ§Øª';
+      'يرجى اختيار ماركة واحدة على الأقل، أو تحديد أن هذه الورشة تعمل مع جميع الماركات';
 
   @override
-  String get searchServices => 'Ø§Ø¨Ø­Ø« Ø¹Ù† Ø§Ù„Ø®Ø¯Ù…Ø§Øª';
+  String get searchServices => 'ابحث عن الخدمات';
 
   @override
   String servicesSelectedCount(int count) {
-    return 'ØªÙ… Ø§Ø®ØªÙŠØ§Ø± $count';
+    return 'تم اختيار $count';
   }
 
   @override
-  String get clearSelection => 'Ù…Ø³Ø­';
+  String get clearSelection => 'مسح';
 
   @override
-  String get noServicesFound => 'Ù„Ù… ÙŠØªÙ… Ø§Ù„Ø¹Ø«ÙˆØ± Ø¹Ù„Ù‰ Ø®Ø¯Ù…Ø§Øª';
+  String get noServicesFound => 'لم يتم العثور على خدمات';
 
   @override
-  String get tryDifferentSearchTerm => 'Ø¬Ø±Ù‘Ø¨ ÙƒÙ„Ù…Ø© Ø¨Ø­Ø« Ù…Ø®ØªÙ„ÙØ©';
+  String get tryDifferentSearchTerm => 'جرّب كلمة بحث مختلفة';
 
   @override
-  String get otherServiceCategory => 'Ø£Ø®Ø±Ù‰';
+  String get otherServiceCategory => 'أخرى';
 
   @override
-  String get photos => 'Ø§Ù„ØµÙˆØ±';
+  String get photos => 'الصور';
 
   @override
-  String get pendingApproval => 'ÙÙŠ Ø§Ù†ØªØ¸Ø§Ø± Ø§Ù„Ù…ÙˆØ§ÙÙ‚Ø©';
+  String get pendingApproval => 'في انتظار الموافقة';
 
   @override
-  String get approved => 'Ù…ÙˆØ§ÙÙ‚ Ø¹Ù„ÙŠÙ‡';
+  String get approved => 'موافق عليه';
 
   @override
-  String get suspended => 'Ù…ÙˆÙ‚ÙˆÙ';
+  String get suspended => 'موقوف';
 
   @override
-  String get noData => 'Ù„Ø§ ØªÙˆØ¬Ø¯ Ø¨ÙŠØ§Ù†Ø§Øª';
+  String get noData => 'لا توجد بيانات';
 
   @override
-  String get retry => 'Ø¥Ø¹Ø§Ø¯Ø© Ø§Ù„Ù…Ø­Ø§ÙˆÙ„Ø©';
+  String get retry => 'إعادة المحاولة';
 
   @override
-  String get cancel => 'Ø¥Ù„ØºØ§Ø¡';
+  String get cancel => 'إلغاء';
 
   @override
-  String get confirm => 'ØªØ£ÙƒÙŠØ¯';
+  String get confirm => 'تأكيد';
 
   @override
-  String get reject => 'Ø±ÙØ¶';
+  String get reject => 'رفض';
 
   @override
-  String get delete => 'Ø­Ø°Ù';
+  String get delete => 'حذف';
 
   @override
-  String get save => 'Ø­ÙØ¸';
+  String get save => 'حفظ';
 
   @override
-  String get submit => 'Ø¥Ø±Ø³Ø§Ù„';
+  String get submit => 'إرسال';
 
   @override
-  String get error => 'Ø­Ø¯Ø« Ø®Ø·Ø£';
+  String get error => 'حدث خطأ';
 
   @override
-  String get networkError => 'ØªØ­Ù‚Ù‚ Ù…Ù† Ø§ØªØµØ§Ù„ Ø§Ù„Ø¥Ù†ØªØ±Ù†Øª';
+  String get networkError => 'تحقق من اتصال الإنترنت';
 
   @override
-  String get sessionExpired => 'Ø§Ù†ØªÙ‡Øª Ø§Ù„Ø¬Ù„Ø³Ø©ØŒ ÙŠØ±Ø¬Ù‰ ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ù…Ø±Ø© Ø£Ø®Ø±Ù‰';
+  String get sessionExpired => 'انتهت الجلسة، يرجى تسجيل الدخول مرة أخرى';
 
   @override
-  String get unknownError => 'Ø­Ø¯Ø« Ø®Ø·Ø£ ØºÙŠØ± Ù…ØªÙˆÙ‚Ø¹';
+  String get unknownError => 'حدث خطأ غير متوقع';
 
   @override
-  String get language => 'Ø§Ù„Ù„ØºØ©';
+  String get language => 'اللغة';
 
   @override
-  String get arabic => 'Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©';
+  String get arabic => 'العربية';
 
   @override
   String get english => 'English';
 
   @override
-  String get home => 'Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ©';
+  String get home => 'الرئيسية';
 
   @override
-  String get all => 'Ø§Ù„ÙƒÙ„';
+  String get all => 'الكل';
 
   @override
-  String get viewAll => 'Ø¹Ø±Ø¶ Ø§Ù„ÙƒÙ„';
+  String get viewAll => 'عرض الكل';
 
   @override
-  String get bookingCancelled => 'ØªÙ… Ø¥Ù„ØºØ§Ø¡ Ø§Ù„Ø­Ø¬Ø²';
+  String get bookingCancelled => 'تم إلغاء الحجز';
 
   @override
-  String get bookingConfirmed => 'ØªÙ… ØªØ£ÙƒÙŠØ¯ Ø§Ù„Ø­Ø¬Ø²';
+  String get bookingConfirmed => 'تم تأكيد الحجز';
 
   @override
-  String get bookingRejected => 'ØªÙ… Ø±ÙØ¶ Ø§Ù„Ø­Ø¬Ø²';
+  String get bookingRejected => 'تم رفض الحجز';
 
   @override
-  String get areYouSure => 'Ù‡Ù„ Ø£Ù†Øª Ù…ØªØ£ÙƒØ¯ØŸ';
+  String get areYouSure => 'هل أنت متأكد؟';
 
   @override
-  String get deleteVehicleConfirm => 'Ù‡Ù„ ØªØ±ÙŠØ¯ Ø­Ø°Ù Ù‡Ø°Ù‡ Ø§Ù„Ø³ÙŠØ§Ø±Ø©ØŸ';
+  String get deleteVehicleConfirm => 'هل تريد حذف هذه السيارة؟';
 
   @override
-  String get cancelBookingConfirm => 'Ù‡Ù„ ØªØ±ÙŠØ¯ Ø¥Ù„ØºØ§Ø¡ Ù‡Ø°Ø§ Ø§Ù„Ø­Ø¬Ø²ØŸ';
+  String get cancelBookingConfirm => 'هل تريد إلغاء هذا الحجز؟';
 
   @override
   String get deleteAccountConfirm =>
-      'Ù‡Ù„ ØªØ±ÙŠØ¯ Ø­Ø°Ù Ø­Ø³Ø§Ø¨ÙƒØŸ Ù„Ø§ ÙŠÙ…ÙƒÙ† Ø§Ù„ØªØ±Ø§Ø¬Ø¹ Ø¹Ù† Ù‡Ø°Ø§ Ø§Ù„Ø¥Ø¬Ø±Ø§Ø¡.';
+      'هل تريد حذف حسابك؟ لا يمكن التراجع عن هذا الإجراء.';
 
   @override
-  String get logoutConfirm => 'Ù‡Ù„ ØªØ±ÙŠØ¯ ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø®Ø±ÙˆØ¬ØŸ';
+  String get logoutConfirm => 'هل تريد تسجيل الخروج؟';
 
   @override
-  String get km => 'ÙƒÙ…';
+  String get km => 'كم';
 
   @override
-  String get conversations => 'Ø§Ù„Ù…Ø­Ø§Ø¯Ø«Ø§Øª';
+  String get conversations => 'المحادثات';
 
   @override
-  String get noConversations => 'Ù„Ø§ ØªÙˆØ¬Ø¯ Ù…Ø­Ø§Ø¯Ø«Ø§Øª';
+  String get noConversations => 'لا توجد محادثات';
 
   @override
-  String get noVehicles => 'Ù„Ø§ ØªÙˆØ¬Ø¯ Ø³ÙŠØ§Ø±Ø§Øª';
+  String get noVehicles => 'لا توجد سيارات';
 
   @override
-  String get noBookings => 'Ù„Ø§ ØªÙˆØ¬Ø¯ Ø­Ø¬ÙˆØ²Ø§Øª';
+  String get noBookings => 'لا توجد حجوزات';
 
   @override
-  String get noJobs => 'Ù„Ø§ ØªÙˆØ¬Ø¯ Ø£Ø¹Ù…Ø§Ù„';
+  String get noJobs => 'لا توجد أعمال';
 
   @override
-  String get noReviews => 'Ù„Ø§ ØªÙˆØ¬Ø¯ ØªÙ‚ÙŠÙŠÙ…Ø§Øª';
+  String get noReviews => 'لا توجد تقييمات';
 
   @override
-  String get noNotifications => 'Ù„Ø§ ØªÙˆØ¬Ø¯ Ø¥Ø´Ø¹Ø§Ø±Ø§Øª';
+  String get noNotifications => 'لا توجد إشعارات';
 
   @override
-  String get workshopNotApproved => 'Ø§Ù„ÙˆØ±Ø´Ø© ÙÙŠ Ø§Ù†ØªØ¸Ø§Ø± Ø§Ù„Ù…ÙˆØ§ÙÙ‚Ø©';
+  String get workshopNotApproved => 'الورشة في انتظار الموافقة';
 
   @override
   String get cannotDeleteVehicleWithBookings =>
-      'Ù„Ø§ ÙŠÙ…ÙƒÙ† Ø­Ø°Ù Ø³ÙŠØ§Ø±Ø© Ù„Ø¯ÙŠÙ‡Ø§ Ø­Ø¬ÙˆØ²Ø§Øª Ù†Ø´Ø·Ø©';
+      'لا يمكن حذف سيارة لديها حجوزات نشطة';
 
   @override
-  String get open => 'Ù…ÙØªÙˆØ­';
+  String get open => 'مفتوح';
 
   @override
-  String get closed => 'Ù…ØºÙ„Ù‚';
+  String get closed => 'مغلق';
 
   @override
-  String get toggleOpen => 'ØªØºÙŠÙŠØ± Ø­Ø§Ù„Ø© Ø§Ù„ÙˆØ±Ø´Ø©';
+  String get toggleOpen => 'تغيير حالة الورشة';
 
   @override
-  String get workingHours => 'Ø³Ø§Ø¹Ø§Øª Ø§Ù„Ø¹Ù…Ù„';
+  String get workingHours => 'ساعات العمل';
 
   @override
-  String get setWorkingHours => 'ØªØ¹ÙŠÙŠÙ† Ø³Ø§Ø¹Ø§Øª Ø§Ù„Ø¹Ù…Ù„';
+  String get setWorkingHours => 'تعيين ساعات العمل';
 
   @override
-  String get openTime => 'ÙˆÙ‚Øª Ø§Ù„ÙØªØ­';
+  String get openTime => 'وقت الفتح';
 
   @override
-  String get closeTime => 'ÙˆÙ‚Øª Ø§Ù„Ø¥ØºÙ„Ø§Ù‚';
+  String get closeTime => 'وقت الإغلاق';
 
   @override
   String get locationUnavailable =>
-      'ØªØ¹Ø°Ù‘Ø± ØªØ­Ø¯ÙŠØ¯ Ù…ÙˆÙ‚Ø¹Ùƒ. Ø³ÙŠØªÙ… Ø¥Ù†Ø´Ø§Ø¡ Ø§Ù„ÙˆØ±Ø´Ø© Ø¨Ø¯ÙˆÙ† Ø¥Ø­Ø¯Ø§Ø«ÙŠØ§Øª Ø¯Ù‚ÙŠÙ‚Ø© â€” ÙŠÙ…ÙƒÙ†Ùƒ ØªØ­Ø¯ÙŠØ«Ù‡Ø§ Ù„Ø§Ø­Ù‚Ø§Ù‹.';
+      'تعذّر تحديد موقعك. سيتم إنشاء الورشة بدون إحداثيات دقيقة — يمكنك تحديثها لاحقاً.';
 
   @override
-  String get updateLocation => 'ØªØ­Ø¯ÙŠØ« Ø§Ù„Ù…ÙˆÙ‚Ø¹';
+  String get updateLocation => 'تحديث الموقع';
 
   @override
   String get locationUpdateFailed =>
-      'ØªØ¹Ø°Ù‘Ø± ØªØ­Ø¯ÙŠØ¯ Ù…ÙˆÙ‚Ø¹Ùƒ. ÙŠØ±Ø¬Ù‰ Ø§Ù„Ù…Ø­Ø§ÙˆÙ„Ø© Ù…Ø±Ø© Ø£Ø®Ø±Ù‰.';
+      'تعذّر تحديد موقعك. يرجى المحاولة مرة أخرى.';
 
   @override
   String get missingLocationBanner =>
-      'Ø£Ø¶Ù Ù…ÙˆÙ‚Ø¹ ÙˆØ±Ø´ØªÙƒ ÙˆØ±Ø§Ø¨Ø· Ø®Ø±Ø§Ø¦Ø· Ø¬ÙˆØ¬Ù„ Ø­ØªÙ‰ ÙŠØªÙ…ÙƒÙ† Ø§Ù„Ø¹Ù…Ù„Ø§Ø¡ Ù…Ù† Ø§Ù„Ø¹Ø«ÙˆØ± Ø¹Ù„ÙŠÙƒ ÙÙŠ Ù†ØªØ§Ø¦Ø¬ \"Ø§Ù„Ù‚Ø±ÙŠØ¨Ø© Ù…Ù†ÙŠ\".';
+      'أضف موقع ورشتك ورابط خرائط جوجل حتى يتمكن العملاء من العثور عليك في نتائج \"القريبة مني\".';
 
   @override
-  String get dayClosed => 'Ù…ØºÙ„Ù‚ ÙÙŠ Ù‡Ø°Ø§ Ø§Ù„ÙŠÙˆÙ…';
+  String get dayClosed => 'مغلق في هذا اليوم';
 
   @override
-  String get sunday => 'Ø§Ù„Ø£Ø­Ø¯';
+  String get sunday => 'الأحد';
 
   @override
-  String get monday => 'Ø§Ù„Ø§Ø«Ù†ÙŠÙ†';
+  String get monday => 'الاثنين';
 
   @override
-  String get tuesday => 'Ø§Ù„Ø«Ù„Ø§Ø«Ø§Ø¡';
+  String get tuesday => 'الثلاثاء';
 
   @override
-  String get wednesday => 'Ø§Ù„Ø£Ø±Ø¨Ø¹Ø§Ø¡';
+  String get wednesday => 'الأربعاء';
 
   @override
-  String get thursday => 'Ø§Ù„Ø®Ù…ÙŠØ³';
+  String get thursday => 'الخميس';
 
   @override
-  String get friday => 'Ø§Ù„Ø¬Ù…Ø¹Ø©';
+  String get friday => 'الجمعة';
 
   @override
-  String get saturday => 'Ø§Ù„Ø³Ø¨Øª';
+  String get saturday => 'السبت';
 
   @override
-  String get workshopCurrentlyOpen => 'Ø§Ù„ÙˆØ±Ø´Ø© Ù…ÙØªÙˆØ­Ø© Ø­Ø§Ù„ÙŠØ§Ù‹';
+  String get workshopCurrentlyOpen => 'الورشة مفتوحة حالياً';
 
   @override
-  String get workshopCurrentlyClosed => 'Ø§Ù„ÙˆØ±Ø´Ø© Ù…ØºÙ„Ù‚Ø© Ø­Ø§Ù„ÙŠØ§Ù‹';
+  String get workshopCurrentlyClosed => 'الورشة مغلقة حالياً';
 
   @override
-  String get goodMorning => 'ØµØ¨Ø§Ø­ Ø§Ù„Ø®ÙŠØ±ØŒ';
+  String get goodMorning => 'صباح الخير،';
 
   @override
-  String get quickActions => 'Ø¥Ø¬Ø±Ø§Ø¡Ø§Øª Ø³Ø±ÙŠØ¹Ø©';
+  String get quickActions => 'إجراءات سريعة';
 
   @override
-  String get findAWorkshop => 'Ø§Ø¨Ø­Ø« Ø¹Ù† ÙˆØ±Ø´Ø©';
+  String get findAWorkshop => 'ابحث عن ورشة';
 
   @override
-  String get searchOrBrowseNearby => 'Ø§Ø¨Ø­Ø« Ø£Ùˆ ØªØµÙØ­ Ø§Ù„Ù‚Ø±ÙŠØ¨Ø©';
+  String get searchOrBrowseNearby => 'ابحث أو تصفح القريبة';
 
   @override
-  String get registerNewVehicle => 'Ø³Ø¬Ù‘Ù„ Ù…Ø±ÙƒØ¨Ø© Ø¬Ø¯ÙŠØ¯Ø©';
+  String get registerNewVehicle => 'سجّل مركبة جديدة';
 
   @override
-  String get askAboutYourVehicle => 'Ø§Ø³Ø£Ù„ Ø¹Ù† Ù…Ø±ÙƒØ¨ØªÙƒ';
+  String get askAboutYourVehicle => 'اسأل عن مركبتك';
 
   @override
-  String get searchWorkshopsByName => 'Ø§Ø¨Ø­Ø« Ø¹Ù† ÙˆØ±Ø´Ø© Ø¨Ø§Ù„Ø§Ø³Ù…';
+  String get searchWorkshopsByName => 'ابحث عن ورشة بالاسم';
 
   @override
-  String get tapNearbyToFind => 'Ø§Ø¶ØºØ· Ø§Ù„Ù‚Ø±ÙŠØ¨Ø© Ù„Ù„Ø¨Ø­Ø« Ø¹Ù† ÙˆØ±Ø´ Ø¨Ø§Ù„Ù‚Ø±Ø¨ Ù…Ù†Ùƒ';
+  String get tapNearbyToFind => 'اضغط القريبة للبحث عن ورش بالقرب منك';
 
   @override
   String workshopsFound(int count) {
-    return 'ØªÙ… Ø§Ù„Ø¹Ø«ÙˆØ± Ø¹Ù„Ù‰ $count ÙˆØ±Ø´Ø©';
+    return 'تم العثور على $count ورشة';
   }
 
   @override
-  String get searchByName => 'Ø¨Ø­Ø« Ø¨Ø§Ù„Ø§Ø³Ù…';
+  String get searchByName => 'بحث بالاسم';
 
   @override
-  String get about => 'Ø¹Ù† Ø§Ù„ÙˆØ±Ø´Ø©';
+  String get about => 'عن الورشة';
 
   @override
-  String get bookAService => 'Ø§Ø­Ø¬Ø² Ø®Ø¯Ù…Ø©';
+  String get bookAService => 'احجز خدمة';
 
   @override
-  String get viewOnGoogleMaps => 'Ø¹Ø±Ø¶ Ø¹Ù„Ù‰ Ø®Ø±Ø§Ø¦Ø· Ø¬ÙˆØ¬Ù„';
+  String get viewOnGoogleMaps => 'عرض على خرائط جوجل';
 
   @override
-  String get locationPermissionRequired => 'Ø¥Ø°Ù† Ø§Ù„Ù…ÙˆÙ‚Ø¹ Ù…Ø·Ù„ÙˆØ¨ Ù„Ù„Ø¨Ø­Ø« Ø§Ù„Ù‚Ø±ÙŠØ¨';
+  String get locationPermissionRequired => 'إذن الموقع مطلوب للبحث القريب';
 
   @override
-  String get enableLocationServices => 'ÙŠØ±Ø¬Ù‰ ØªÙØ¹ÙŠÙ„ Ø®Ø¯Ù…Ø§Øª Ø§Ù„Ù…ÙˆÙ‚Ø¹';
+  String get enableLocationServices => 'يرجى تفعيل خدمات الموقع';
 
   @override
-  String get bookingDetails => 'ØªÙØ§ØµÙŠÙ„ Ø§Ù„Ø­Ø¬Ø²';
+  String get bookingDetails => 'تفاصيل الحجز';
 
   @override
-  String get bookingConfirmedTitle => 'ØªÙ… ØªØ£ÙƒÙŠØ¯ Ø§Ù„Ø­Ø¬Ø²';
+  String get bookingConfirmedTitle => 'تم تأكيد الحجز';
 
   @override
-  String get backToHome => 'Ø§Ù„Ø¹ÙˆØ¯Ø© Ù„Ù„Ø±Ø¦ÙŠØ³ÙŠØ©';
+  String get backToHome => 'العودة للرئيسية';
 
   @override
-  String get confirmBooking => 'ØªØ£ÙƒÙŠØ¯ Ø§Ù„Ø­Ø¬Ø²';
+  String get confirmBooking => 'تأكيد الحجز';
 
   @override
-  String get fillAllRequired => 'ÙŠØ±Ø¬Ù‰ Ù…Ù„Ø¡ Ø¬Ù…ÙŠØ¹ Ø§Ù„Ø­Ù‚ÙˆÙ„ Ø§Ù„Ù…Ø·Ù„ÙˆØ¨Ø©';
+  String get fillAllRequired => 'يرجى ملء جميع الحقول المطلوبة';
 
   @override
-  String get fillAllDropdowns => 'ÙŠØ±Ø¬Ù‰ Ù…Ù„Ø¡ Ø¬Ù…ÙŠØ¹ Ø§Ù„Ù‚ÙˆØ§Ø¦Ù… Ø§Ù„Ù…Ù†Ø³Ø¯Ù„Ø©';
+  String get fillAllDropdowns => 'يرجى ملء جميع القوائم المنسدلة';
 
   @override
-  String get notesOptional => 'Ù…Ù„Ø§Ø­Ø¸Ø§Øª (Ø§Ø®ØªÙŠØ§Ø±ÙŠ)';
+  String get notesOptional => 'ملاحظات (اختياري)';
 
   @override
-  String get anySpecialRequests => 'Ø£ÙŠ Ø·Ù„Ø¨Ø§Øª Ø®Ø§ØµØ©...';
+  String get anySpecialRequests => 'أي طلبات خاصة...';
 
   @override
-  String get vehicleSaved => 'ØªÙ… Ø­ÙØ¸ Ø§Ù„Ù…Ø±ÙƒØ¨Ø©';
+  String get vehicleSaved => 'تم حفظ المركبة';
 
   @override
-  String get saveVehicle => 'Ø­ÙØ¸ Ø§Ù„Ù…Ø±ÙƒØ¨Ø©';
+  String get saveVehicle => 'حفظ المركبة';
 
   @override
-  String get failedToLoadVehicles => 'ÙØ´Ù„ ÙÙŠ ØªØ­Ù…ÙŠÙ„ Ø§Ù„Ù…Ø±ÙƒØ¨Ø§Øª';
+  String get failedToLoadVehicles => 'فشل في تحميل المركبات';
 
   @override
-  String get jobDetails => 'ØªÙØ§ØµÙŠÙ„ Ø§Ù„Ø¹Ù…Ù„';
+  String get jobDetails => 'تفاصيل العمل';
 
   @override
-  String get notStarted => 'Ù„Ù… ÙŠØ¨Ø¯Ø£';
+  String get notStarted => 'لم يبدأ';
 
   @override
-  String get startJob => 'Ø¨Ø¯Ø¡ Ø§Ù„Ø¹Ù…Ù„';
+  String get startJob => 'بدء العمل';
 
   @override
-  String get markComplete => 'ØªØ­Ø¯ÙŠØ¯ ÙƒÙ…ÙƒØªÙ…Ù„';
+  String get markComplete => 'تحديد كمكتمل';
 
   @override
-  String get writeAReview => 'Ø§ÙƒØªØ¨ ØªÙ‚ÙŠÙŠÙ…';
+  String get writeAReview => 'اكتب تقييم';
 
   @override
-  String get howWasYourExperience => 'ÙƒÙŠÙ ÙƒØ§Ù†Øª ØªØ¬Ø±Ø¨ØªÙƒØŸ';
+  String get howWasYourExperience => 'كيف كانت تجربتك؟';
 
   @override
-  String get tapToRate => 'Ø§Ø¶ØºØ· Ù„Ù„ØªÙ‚ÙŠÙŠÙ…';
+  String get tapToRate => 'اضغط للتقييم';
 
   @override
-  String get commentOptional => 'ØªØ¹Ù„ÙŠÙ‚ (Ø§Ø®ØªÙŠØ§Ø±ÙŠ)';
+  String get commentOptional => 'تعليق (اختياري)';
 
   @override
-  String get tellUsAboutExperience => 'Ø£Ø®Ø¨Ø±Ù†Ø§ Ø¹Ù† ØªØ¬Ø±Ø¨ØªÙƒ...';
+  String get tellUsAboutExperience => 'أخبرنا عن تجربتك...';
 
   @override
-  String get submitReview => 'Ø¥Ø±Ø³Ø§Ù„ Ø§Ù„ØªÙ‚ÙŠÙŠÙ…';
+  String get submitReview => 'إرسال التقييم';
 
   @override
-  String get reviewSubmitted => 'ØªÙ… Ø¥Ø±Ø³Ø§Ù„ Ø§Ù„ØªÙ‚ÙŠÙŠÙ…!';
+  String get reviewSubmitted => 'تم إرسال التقييم!';
 
   @override
-  String get missingBookingId => 'Ù…Ø¹Ø±Ù‘Ù Ø§Ù„Ø­Ø¬Ø² Ù…ÙÙ‚ÙˆØ¯';
+  String get missingBookingId => 'معرّف الحجز مفقود';
 
   @override
-  String get readAll => 'Ù‚Ø±Ø§Ø¡Ø© Ø§Ù„ÙƒÙ„';
+  String get readAll => 'قراءة الكل';
 
   @override
-  String get thinking => 'Ø¬Ø§Ø±ÙŠ Ø§Ù„ØªÙÙƒÙŠØ±...';
+  String get thinking => 'جاري التفكير...';
 
   @override
-  String get noConversationsYet => 'Ù„Ø§ ØªÙˆØ¬Ø¯ Ù…Ø­Ø§Ø¯Ø«Ø§Øª Ø¨Ø¹Ø¯\nØ§Ø³Ø£Ù„ Ø¹Ù† Ù…Ø±ÙƒØ¨ØªÙƒ!';
+  String get noConversationsYet => 'لا توجد محادثات بعد\nاسأل عن مركبتك!';
 
   @override
-  String get aiChat => 'Ù…Ø­Ø§Ø¯Ø«Ø© Ø§Ù„Ø°ÙƒØ§Ø¡ Ø§Ù„Ø§ØµØ·Ù†Ø§Ø¹ÙŠ';
+  String get aiChat => 'محادثة الذكاء الاصطناعي';
 
   @override
-  String get generalQuestion => 'Ø³Ø¤Ø§Ù„ Ø¹Ø§Ù…';
+  String get generalQuestion => 'سؤال عام';
 
   @override
-  String get saveChanges => 'Ø­ÙØ¸ Ø§Ù„ØªØºÙŠÙŠØ±Ø§Øª';
+  String get saveChanges => 'حفظ التغييرات';
 
   @override
-  String get emailCantBeChanged => 'Ù„Ø§ ÙŠÙ…ÙƒÙ† ØªØºÙŠÙŠØ± Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ.';
+  String get emailCantBeChanged => 'لا يمكن تغيير البريد الإلكتروني.';
 
   @override
-  String get profileUpdated => 'ØªÙ… ØªØ­Ø¯ÙŠØ« Ø§Ù„Ù…Ù„Ù Ø§Ù„Ø´Ø®ØµÙŠ';
+  String get profileUpdated => 'تم تحديث الملف الشخصي';
 
   @override
-  String get passwordUpdated => 'ØªÙ… ØªØ­Ø¯ÙŠØ« ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±';
+  String get passwordUpdated => 'تم تحديث كلمة المرور';
 
   @override
-  String get confirmPassword => 'ØªØ£ÙƒÙŠØ¯ ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±';
+  String get confirmPassword => 'تأكيد كلمة المرور';
 
   @override
-  String get minSixChars => 'Ù¦ Ø£Ø­Ø±Ù Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„';
+  String get minSixChars => '٦ أحرف على الأقل';
 
   @override
-  String get passwordsDoNotMatch => 'ÙƒÙ„Ù…Ø§Øª Ø§Ù„Ù…Ø±ÙˆØ± ØºÙŠØ± Ù…ØªØ·Ø§Ø¨Ù‚Ø©';
+  String get passwordsDoNotMatch => 'كلمات المرور غير متطابقة';
 
   @override
-  String get updatePassword => 'ØªØ­Ø¯ÙŠØ« ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±';
+  String get updatePassword => 'تحديث كلمة المرور';
 
   @override
-  String get required => 'Ù…Ø·Ù„ÙˆØ¨';
+  String get required => 'مطلوب';
 
   @override
-  String get welcomeOwner => 'Ù…Ø±Ø­Ø¨Ø§Ù‹ØŒ';
+  String get welcomeOwner => 'مرحباً،';
 
   @override
-  String get noWorkshopYet => 'Ù„Ø§ ØªÙˆØ¬Ø¯ ÙˆØ±Ø´Ø© Ø¨Ø¹Ø¯';
+  String get noWorkshopYet => 'لا توجد ورشة بعد';
 
   @override
-  String get avgRating => 'Ù…ØªÙˆØ³Ø· Ø§Ù„ØªÙ‚ÙŠÙŠÙ…';
+  String get avgRating => 'متوسط التقييم';
 
   @override
-  String get yourReply => 'Ø±Ø¯Ùƒ';
+  String get yourReply => 'ردك';
 
   @override
-  String get reply => 'Ø±Ø¯';
+  String get reply => 'رد';
 
   @override
-  String get writeYourReply => 'Ø§ÙƒØªØ¨ Ø±Ø¯Ùƒ...';
+  String get writeYourReply => 'اكتب ردك...';
 
   @override
-  String get send => 'Ø¥Ø±Ø³Ø§Ù„';
+  String get send => 'إرسال';
 
   @override
-  String get workshopSaved => 'ØªÙ… Ø­ÙØ¸ Ø§Ù„ÙˆØ±Ø´Ø©';
+  String get workshopSaved => 'تم حفظ الورشة';
 
   @override
-  String get workingHoursSaved => 'ØªÙ… Ø­ÙØ¸ Ø³Ø§Ø¹Ø§Øª Ø§Ù„Ø¹Ù…Ù„';
+  String get workingHoursSaved => 'تم حفظ ساعات العمل';
 
   @override
-  String get noteSaved => 'ØªÙ… Ø¥Ø¶Ø§ÙØ© Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø© Ø¨Ù†Ø¬Ø§Ø­';
+  String get noteSaved => 'تم إضافة الملاحظة بنجاح';
 
   @override
-  String get replySent => 'ØªÙ… Ø¥Ø±Ø³Ø§Ù„ Ø§Ù„Ø±Ø¯ Ø¨Ù†Ø¬Ø§Ø­';
+  String get replySent => 'تم إرسال الرد بنجاح';
 
   @override
-  String get bookingCreated => 'ØªÙ… Ø¥Ù†Ø´Ø§Ø¡ Ø§Ù„Ø­Ø¬Ø² Ø¨Ù†Ø¬Ø§Ø­';
+  String get bookingCreated => 'تم إنشاء الحجز بنجاح';
 
   @override
-  String get saveHours => 'Ø­ÙØ¸ Ø§Ù„Ø³Ø§Ø¹Ø§Øª';
+  String get saveHours => 'حفظ الساعات';
 
   @override
-  String get adminPanel => 'Ù„ÙˆØ­Ø© Ø§Ù„Ø¥Ø¯Ø§Ø±Ø©';
+  String get adminPanel => 'لوحة الإدارة';
 
   @override
-  String get needsAttention => 'ÙŠØ­ØªØ§Ø¬ Ø§Ù†ØªØ¨Ø§Ù‡';
+  String get needsAttention => 'يحتاج انتباه';
 
   @override
-  String get management => 'Ø§Ù„Ø¥Ø¯Ø§Ø±Ø©';
+  String get management => 'الإدارة';
 
   @override
-  String get manageUsers => 'Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù…ÙŠÙ†';
+  String get manageUsers => 'إدارة المستخدمين';
 
   @override
-  String get manageWorkshops => 'Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„ÙˆØ±Ø´';
+  String get manageWorkshops => 'إدارة الورش';
 
   @override
-  String get lookupsHub => 'Ù…Ø±ÙƒØ² Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª';
+  String get lookupsHub => 'مركز البيانات';
 
   @override
-  String get broadcastNotification => 'Ø¥Ø´Ø¹Ø§Ø± Ø¹Ø§Ù…';
+  String get broadcastNotification => 'إشعار عام';
 
   @override
-  String get pendingWorkshopApprovals => 'ÙˆØ±Ø´ Ø¨Ø§Ù†ØªØ¸Ø§Ø± Ø§Ù„Ù…ÙˆØ§ÙÙ‚Ø©';
+  String get pendingWorkshopApprovals => 'ورش بانتظار الموافقة';
 
   @override
-  String get pendingWorkshopUpdates => 'ØªØ­Ø¯ÙŠØ«Ø§Øª ÙˆØ±Ø´ Ø¨Ø§Ù†ØªØ¸Ø§Ø± Ø§Ù„Ù…Ø±Ø§Ø¬Ø¹Ø©';
+  String get pendingWorkshopUpdates => 'تحديثات ورش بانتظار المراجعة';
 
   @override
-  String get reviewsToModerate => 'ØªÙ‚ÙŠÙŠÙ…Ø§Øª Ø¨Ø­Ø§Ø¬Ø© Ù„Ù„Ù…Ø±Ø§Ø¬Ø¹Ø©';
+  String get reviewsToModerate => 'تقييمات بحاجة للمراجعة';
 
   @override
-  String get users => 'Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù…ÙˆÙ†';
+  String get users => 'المستخدمون';
 
   @override
-  String get workshops => 'Ø§Ù„ÙˆØ±Ø´';
+  String get workshops => 'الورش';
 
   @override
-  String get lookups => 'Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ù…Ø±Ø¬Ø¹ÙŠØ©';
+  String get lookups => 'البيانات المرجعية';
 
   @override
-  String get active => 'Ù†Ø´Ø·';
+  String get active => 'نشط';
 
   @override
-  String get disabled => 'Ù…Ø¹Ø·Ù‘Ù„';
+  String get disabled => 'معطّل';
 
   @override
-  String get suspend => 'ØªØ¹Ù„ÙŠÙ‚';
+  String get suspend => 'تعليق';
 
   @override
-  String get restore => 'Ø§Ø³ØªØ¹Ø§Ø¯Ø©';
+  String get restore => 'استعادة';
 
   @override
-  String get pendingApprovals => 'Ø§Ù„Ù…ÙˆØ§ÙÙ‚Ø§Øª Ø§Ù„Ù…Ø¹Ù„Ù‚Ø©';
+  String get pendingApprovals => 'الموافقات المعلقة';
 
   @override
-  String get pendingUpdates => 'Ø§Ù„ØªØ­Ø¯ÙŠØ«Ø§Øª Ø§Ù„Ù…Ø¹Ù„Ù‚Ø©';
+  String get pendingUpdates => 'التحديثات المعلقة';
 
   @override
-  String get noPendingApprovals => 'Ù„Ø§ ØªÙˆØ¬Ø¯ Ù…ÙˆØ§ÙÙ‚Ø§Øª Ù…Ø¹Ù„Ù‚Ø©';
+  String get noPendingApprovals => 'لا توجد موافقات معلقة';
 
   @override
-  String get noPendingUpdates => 'Ù„Ø§ ØªÙˆØ¬Ø¯ ØªØ­Ø¯ÙŠØ«Ø§Øª Ù…Ø¹Ù„Ù‚Ø©';
+  String get noPendingUpdates => 'لا توجد تحديثات معلقة';
 
   @override
-  String get rejectWorkshop => 'Ø±ÙØ¶ Ø§Ù„ÙˆØ±Ø´Ø©';
+  String get rejectWorkshop => 'رفض الورشة';
 
   @override
-  String get reasonForRejection => 'Ø³Ø¨Ø¨ Ø§Ù„Ø±ÙØ¶...';
+  String get reasonForRejection => 'سبب الرفض...';
 
   @override
-  String get approve => 'Ù…ÙˆØ§ÙÙ‚Ø©';
+  String get approve => 'موافقة';
 
   @override
-  String get reviewModeration => 'Ù…Ø±Ø§Ø¬Ø¹Ø© Ø§Ù„ØªÙ‚ÙŠÙŠÙ…Ø§Øª';
+  String get reviewModeration => 'مراجعة التقييمات';
 
   @override
-  String get noReviewsToModerate => 'Ù„Ø§ ØªÙˆØ¬Ø¯ ØªÙ‚ÙŠÙŠÙ…Ø§Øª Ù„Ù„Ù…Ø±Ø§Ø¬Ø¹Ø©';
+  String get noReviewsToModerate => 'لا توجد تقييمات للمراجعة';
 
   @override
-  String get broadcast => 'Ø¨Ø«';
+  String get broadcast => 'بث';
 
   @override
-  String get notificationType => 'Ù†ÙˆØ¹ Ø§Ù„Ø¥Ø´Ø¹Ø§Ø±';
+  String get notificationType => 'نوع الإشعار';
 
   @override
-  String get system => 'Ù†Ø¸Ø§Ù…';
+  String get system => 'نظام';
 
   @override
-  String get promotion => 'ØªØ±ÙˆÙŠØ¬';
+  String get promotion => 'ترويج';
 
   @override
-  String get reminder => 'ØªØ°ÙƒÙŠØ±';
+  String get reminder => 'تذكير';
 
   @override
-  String get title => 'Ø§Ù„Ø¹Ù†ÙˆØ§Ù†';
+  String get title => 'العنوان';
 
   @override
-  String get message => 'Ø§Ù„Ø±Ø³Ø§Ù„Ø©';
+  String get message => 'الرسالة';
 
   @override
-  String get sendNotification => 'Ø¥Ø±Ø³Ø§Ù„ Ø§Ù„Ø¥Ø´Ø¹Ø§Ø±';
+  String get sendNotification => 'إرسال الإشعار';
 
   @override
-  String get notificationSent => 'ØªÙ… Ø¥Ø±Ø³Ø§Ù„ Ø§Ù„Ø¥Ø´Ø¹Ø§Ø±!';
+  String get notificationSent => 'تم إرسال الإشعار!';
 
   @override
-  String get fillAllFields => 'ÙŠØ±Ø¬Ù‰ Ù…Ù„Ø¡ Ø¬Ù…ÙŠØ¹ Ø§Ù„Ø­Ù‚ÙˆÙ„';
+  String get fillAllFields => 'يرجى ملء جميع الحقول';
 
   @override
-  String get brandsAndModels => 'Ø§Ù„Ù…Ø§Ø±ÙƒØ§Øª ÙˆØ§Ù„Ù…ÙˆØ¯ÙŠÙ„Ø§Øª';
+  String get brandsAndModels => 'الماركات والموديلات';
 
   @override
-  String get colors => 'Ø§Ù„Ø£Ù„ÙˆØ§Ù†';
+  String get colors => 'الألوان';
 
   @override
-  String get addBrand => 'Ø¥Ø¶Ø§ÙØ© Ù…Ø§Ø±ÙƒØ©';
+  String get addBrand => 'إضافة ماركة';
 
   @override
-  String get brandName => 'Ø§Ø³Ù… Ø§Ù„Ù…Ø§Ø±ÙƒØ©';
+  String get brandName => 'اسم الماركة';
 
   @override
-  String get addColor => 'Ø¥Ø¶Ø§ÙØ© Ù„ÙˆÙ†';
+  String get addColor => 'إضافة لون';
 
   @override
-  String get colorName => 'Ø§Ø³Ù… Ø§Ù„Ù„ÙˆÙ†';
+  String get colorName => 'اسم اللون';
 
   @override
-  String get noBrandsYet => 'Ù„Ø§ ØªÙˆØ¬Ø¯ Ù…Ø§Ø±ÙƒØ§Øª Ø¨Ø¹Ø¯';
+  String get noBrandsYet => 'لا توجد ماركات بعد';
 
   @override
-  String get noColorsYet => 'Ù„Ø§ ØªÙˆØ¬Ø¯ Ø£Ù„ÙˆØ§Ù† Ø¨Ø¹Ø¯';
+  String get noColorsYet => 'لا توجد ألوان بعد';
 
   @override
-  String get noServicesYet => 'Ù„Ø§ ØªÙˆØ¬Ø¯ Ø®Ø¯Ù…Ø§Øª Ø¨Ø¹Ø¯';
+  String get noServicesYet => 'لا توجد خدمات بعد';
 
   @override
-  String get termsAndConditions => 'Ø§Ù„Ø´Ø±ÙˆØ· ÙˆØ§Ù„Ø£Ø­ÙƒØ§Ù…';
+  String get termsAndConditions => 'الشروط والأحكام';
 
   @override
-  String get privacyPolicy => 'Ø³ÙŠØ§Ø³Ø© Ø§Ù„Ø®ØµÙˆØµÙŠØ©';
+  String get privacyPolicy => 'سياسة الخصوصية';
 
   @override
-  String get iAccept => 'Ø£ÙˆØ§ÙÙ‚';
+  String get iAccept => 'أوافق';
 
   @override
-  String get lastUpdated => 'Ø¢Ø®Ø± ØªØ­Ø¯ÙŠØ«';
+  String get lastUpdated => 'آخر تحديث';
 
   @override
-  String get selectLanguage => 'Ø§Ø®ØªØ± Ø§Ù„Ù„ØºØ©';
+  String get selectLanguage => 'اختر اللغة';
 
   @override
-  String get chooseYourLanguage => 'Ø§Ø®ØªØ± Ø§Ù„Ù„ØºØ© Ø§Ù„ØªÙŠ ØªØ±ÙŠØ¯ Ø§Ø³ØªØ®Ø¯Ø§Ù…Ù‡Ø§ ÙÙŠ ÙˆØ±Ø´Ø©';
+  String get chooseYourLanguage => 'اختر اللغة التي تريد استخدامها في ورشة';
 
   @override
-  String get verifyYourEmail => 'ØªØ£ÙƒÙŠØ¯ Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ';
+  String get verifyYourEmail => 'تأكيد البريد الإلكتروني';
 
   @override
-  String get weSentCodeTo => 'Ø£Ø±Ø³Ù„Ù†Ø§ Ø±Ù…Ø² ØªØ­Ù‚Ù‚ Ù…ÙƒÙˆÙ† Ù…Ù† 6 Ø£Ø±Ù‚Ø§Ù… Ø¥Ù„Ù‰';
+  String get weSentCodeTo => 'أرسلنا رمز تحقق مكون من 6 أرقام إلى';
 
   @override
-  String get verify => 'ØªØ£ÙƒÙŠØ¯';
+  String get verify => 'تأكيد';
 
   @override
-  String get didntGetCode => 'Ù„Ù… ÙŠØµÙ„Ùƒ Ø§Ù„Ø±Ù…Ø²ØŸ';
+  String get didntGetCode => 'لم يصلك الرمز؟';
 
   @override
-  String get resend => 'Ø¥Ø¹Ø§Ø¯Ø© Ø§Ù„Ø¥Ø±Ø³Ø§Ù„';
+  String get resend => 'إعادة الإرسال';
 
   @override
   String resendIn(int seconds) {
-    return 'Ø¥Ø¹Ø§Ø¯Ø© Ø§Ù„Ø¥Ø±Ø³Ø§Ù„ Ø®Ù„Ø§Ù„ 00:$seconds';
+    return 'إعادة الإرسال خلال 00:$seconds';
   }
 
   @override
-  String get forgotPassword => 'Ù†Ø³ÙŠØª ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±ØŸ';
+  String get forgotPassword => 'نسيت كلمة المرور؟';
 
   @override
-  String get forgotPasswordTitle => 'Ø¥Ø¹Ø§Ø¯Ø© ØªØ¹ÙŠÙŠÙ† ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±';
+  String get forgotPasswordTitle => 'إعادة تعيين كلمة المرور';
 
   @override
   String get forgotPasswordDescription =>
-      'Ø£Ø¯Ø®Ù„ Ø¨Ø±ÙŠØ¯Ùƒ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ ÙˆØ³Ù†Ø±Ø³Ù„ Ù„Ùƒ Ø±Ù…Ø² ØªØ­Ù‚Ù‚.';
+      'أدخل بريدك الإلكتروني وسنرسل لك رمز تحقق.';
 
   @override
-  String get sendResetCode => 'Ø¥Ø±Ø³Ø§Ù„ Ø±Ù…Ø² Ø§Ù„ØªØ­Ù‚Ù‚';
+  String get sendResetCode => 'إرسال رمز التحقق';
 
   @override
-  String get resetPassword => 'Ø¥Ø¹Ø§Ø¯Ø© ØªØ¹ÙŠÙŠÙ† ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±';
+  String get resetPassword => 'إعادة تعيين كلمة المرور';
 
   @override
-  String get verificationCode => 'Ø±Ù…Ø² Ø§Ù„ØªØ­Ù‚Ù‚';
+  String get verificationCode => 'رمز التحقق';
 
   @override
-  String get otpMustBeSixDigits => 'Ø£Ø¯Ø®Ù„ Ø§Ù„Ø±Ù…Ø² Ø§Ù„Ù…ÙƒÙˆÙ† Ù…Ù† 6 Ø£Ø±Ù‚Ø§Ù…';
+  String get otpMustBeSixDigits => 'أدخل الرمز المكون من 6 أرقام';
 
   @override
-  String get passwordResetSuccess => 'ØªÙ…Øª Ø¥Ø¹Ø§Ø¯Ø© ØªØ¹ÙŠÙŠÙ† ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ø¨Ù†Ø¬Ø§Ø­';
+  String get passwordResetSuccess => 'تمت إعادة تعيين كلمة المرور بنجاح';
 
   @override
-  String get passwordCannotBeSpaces => 'Ù„Ø§ ÙŠÙ…ÙƒÙ† Ø£Ù† ØªÙƒÙˆÙ† ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ù…Ø³Ø§ÙØ§Øª ÙÙ‚Ø·';
+  String get passwordCannotBeSpaces => 'لا يمكن أن تكون كلمة المرور مسافات فقط';
 
   @override
-  String get passwordRequirementLength => '8 Ø£Ø­Ø±Ù Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„';
+  String get passwordRequirementLength => '8 أحرف على الأقل';
 
   @override
-  String get passwordRequirementUppercase => 'Ø­Ø±Ù ÙƒØ¨ÙŠØ± ÙˆØ§Ø­Ø¯ Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„ (A-Z)';
+  String get passwordRequirementUppercase => 'حرف كبير واحد على الأقل (A-Z)';
 
   @override
-  String get passwordRequirementLowercase => 'Ø­Ø±Ù ØµØºÙŠØ± ÙˆØ§Ø­Ø¯ Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„ (a-z)';
+  String get passwordRequirementLowercase => 'حرف صغير واحد على الأقل (a-z)';
 
   @override
-  String get passwordRequirementNumber => 'Ø±Ù‚Ù… ÙˆØ§Ø­Ø¯ Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„ (0-9)';
+  String get passwordRequirementNumber => 'رقم واحد على الأقل (0-9)';
 
   @override
-  String get passwordRequirementSpecial => 'Ø±Ù…Ø² Ø®Ø§Øµ ÙˆØ§Ø­Ø¯ Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„ (@\$!%*?&#)';
+  String get passwordRequirementSpecial => 'رمز خاص واحد على الأقل (@\$!%*?&#)';
 
   @override
-  String get passwordStrengthVeryWeak => 'Ø¶Ø¹ÙŠÙØ© Ø¬Ø¯Ø§';
+  String get passwordStrengthVeryWeak => 'ضعيفة جدا';
 
   @override
-  String get passwordStrengthWeak => 'Ø¶Ø¹ÙŠÙØ©';
+  String get passwordStrengthWeak => 'ضعيفة';
 
   @override
-  String get passwordStrengthFair => 'Ù…ØªÙˆØ³Ø·Ø©';
+  String get passwordStrengthFair => 'متوسطة';
 
   @override
-  String get passwordStrengthGood => 'Ø¬ÙŠØ¯Ø©';
+  String get passwordStrengthGood => 'جيدة';
 
   @override
-  String get passwordStrengthStrong => 'Ù‚ÙˆÙŠØ©';
+  String get passwordStrengthStrong => 'قوية';
 
   @override
-  String get loadingYourGarage => 'Ø¬Ø§Ø±ÙŠ ØªØ­Ù…ÙŠÙ„ Ø§Ù„Ù…Ø±Ø¢Ø¨...';
+  String get loadingYourGarage => 'جاري تحميل المرآب...';
 
   @override
-  String get otpResentSuccess => 'ØªÙ… Ø¥Ø±Ø³Ø§Ù„ Ø±Ù…Ø² ØªØ­Ù‚Ù‚ Ø¬Ø¯ÙŠØ¯';
+  String get otpResentSuccess => 'تم إرسال رمز تحقق جديد';
 
   @override
-  String get workshopPendingApprovalMessage => 'ÙˆØ±Ø´ØªÙƒ Ù‚ÙŠØ¯ Ù…Ø±Ø§Ø¬Ø¹Ø© Ø§Ù„Ø¥Ø¯Ø§Ø±Ø©.';
+  String get workshopPendingApprovalMessage => 'ورشتك قيد مراجعة الإدارة.';
 
   @override
-  String get jobInfo => 'ØªÙØ§ØµÙŠÙ„ Ø§Ù„Ù…Ù‡Ù…Ø©';
+  String get jobInfo => 'تفاصيل المهمة';
 
   @override
-  String get workshop => 'Ø§Ù„ÙˆØ±Ø´Ø©';
+  String get workshop => 'الورشة';
 
   @override
-  String get service => 'Ø§Ù„Ø®Ø¯Ù…Ø©';
+  String get service => 'الخدمة';
 
   @override
-  String get vehicle => 'Ø§Ù„Ø³ÙŠØ§Ø±Ø©';
+  String get vehicle => 'السيارة';
 
   @override
-  String get date => 'Ø§Ù„ØªØ§Ø±ÙŠØ®';
+  String get date => 'التاريخ';
 
   @override
-  String get time => 'Ø§Ù„ÙˆÙ‚Øª';
+  String get time => 'الوقت';
 
   @override
-  String get jobNotes => 'Ù…Ù„Ø§Ø­Ø¸Ø§Øª Ø§Ù„Ù…Ù‡Ù…Ø©';
+  String get jobNotes => 'ملاحظات المهمة';
 
   @override
-  String get theme => 'Ø§Ù„Ø³Ù…Ø©';
+  String get theme => 'السمة';
 
   @override
-  String get selectTheme => 'Ø§Ø®ØªØ± Ø§Ù„Ø³Ù…Ø©';
+  String get selectTheme => 'اختر السمة';
 
   @override
-  String get lightTheme => 'ÙØ§ØªØ­';
+  String get lightTheme => 'فاتح';
 
   @override
-  String get darkTheme => 'Ø¯Ø§ÙƒÙ†';
+  String get darkTheme => 'داكن';
 
   @override
-  String get systemTheme => 'Ø¥Ø¹Ø¯Ø§Ø¯ Ø§Ù„Ø¬Ù‡Ø§Ø²';
+  String get systemTheme => 'إعداد الجهاز';
 }

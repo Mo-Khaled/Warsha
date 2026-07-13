@@ -12,7 +12,7 @@ import 'package:warsha_app/features/workshop/presentation/bloc/workshop_search_c
 import 'package:warsha_app/injection_container.dart';
 
 /// Featured workshop card for the Home dashboard, backed by real
-/// [WorkshopModel] data (rating, review count, open/closed, premium badge ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â
+/// [WorkshopModel] data (rating, review count, open/closed, premium badge —
 /// all fields that exist on the model). Prefers a workshop flagged
 /// `isFeatured`; falls back to the highest-rated one; renders nothing if no
 /// workshops are available, rather than fabricating a placeholder.
@@ -154,7 +154,7 @@ class _FeaturedWorkshopCard extends StatelessWidget {
   }
 }
 
-/// Promotions & Offers carousel ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â driven by the admin-managed Announcement
+/// Promotions & Offers carousel — driven by the admin-managed Announcement
 /// API (type=PROMOTION). Renders nothing while there's no active promotion,
 /// rather than fabricating placeholder content.
 class PromotionsSection extends StatelessWidget {
@@ -252,7 +252,7 @@ class PromotionsSection extends StatelessWidget {
   }
 }
 
-/// Warsha News carousel ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â driven by the admin-managed Announcement API
+/// Warsha News carousel — driven by the admin-managed Announcement API
 /// (type=NEWS). Redesigned as horizontally-scrolling accent cards (matching
 /// the visual weight of [PromotionsSection]) instead of a plain bulleted
 /// list, and rendered near the top of the dashboard. Renders nothing when

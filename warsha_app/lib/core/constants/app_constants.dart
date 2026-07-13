@@ -1,6 +1,6 @@
 class AppConstants {
   static const String appName = 'Warsha';
-  static const String appNameAr = 'ÃƒÆ’Ã¢â€žÂ¢Ãƒâ€¹Ã¢â‚¬Â ÃƒÆ’Ã‹Å“Ãƒâ€šÃ‚Â±ÃƒÆ’Ã‹Å“Ãƒâ€šÃ‚Â´ÃƒÆ’Ã‹Å“Ãƒâ€šÃ‚Â©';
+  static const String appNameAr = 'ورشة';
   static const String accessTokenKey = 'access_token';
   static const String refreshTokenKey = 'refresh_token';
   static const String userRoleKey = 'user_role';

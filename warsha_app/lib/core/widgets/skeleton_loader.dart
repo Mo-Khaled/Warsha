@@ -52,7 +52,7 @@ class SkeletonVehicleCard extends StatelessWidget {
 }
 
 /// A skeleton list item resembling a card with an avatar, two text lines, and
-/// a badge ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â used as a loading placeholder in list screens.
+/// a badge — used as a loading placeholder in list screens.
 class SkeletonListItem extends StatelessWidget {
   const SkeletonListItem({super.key});
 

@@ -116,29 +116,32 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
               ),
           const SizedBox(height: 28),
           EntranceFadeSlide(
-            child: Row(
-              children: [
-                Expanded(
-                  child: _PlanPriceCard(
-                    label: 'Monthly',
-                    price: premiumPlan.monthlyPriceEgp,
-                    period: '/month',
-                    selected: _isMonthly,
-                    onTap: () => setState(() => _isMonthly = true),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _PlanPriceCard(
+                      label: 'Monthly',
+                      price: premiumPlan.monthlyPriceEgp,
+                      period: '/month',
+                      selected: _isMonthly,
+                      onTap: () => setState(() => _isMonthly = true),
+                    ),
                   ),
-                ),
-                SizedBox(width: 12),
-                Expanded(
-                  child: _PlanPriceCard(
-                    label: 'Yearly',
-                    price: premiumPlan.yearlyPriceEgp,
-                    period: '/year',
-                    badge: 'BEST VALUE',
-                    selected: !_isMonthly,
-                    onTap: () => setState(() => _isMonthly = false),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: _PlanPriceCard(
+                      label: 'Yearly',
+                      price: premiumPlan.yearlyPriceEgp,
+                      period: '/year',
+                      badge: 'BEST VALUE',
+                      selected: !_isMonthly,
+                      onTap: () => setState(() => _isMonthly = false),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           SizedBox(height: 24),

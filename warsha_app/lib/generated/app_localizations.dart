@@ -46,12 +46,12 @@ import 'app_localizations_en.dart';
 ///
 /// iOS applications define key application metadata, including supported
 /// locales, in an Info.plist file that is built into the application bundle.
-/// To configure the locales supported by your app, youâ€™ll need to edit this
+/// To configure the locales supported by your app, you’ll need to edit this
 /// file.
 ///
-/// First, open your projectâ€™s ios/Runner.xcworkspace Xcode workspace file.
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
 /// Then, in the Project Navigator, open the Info.plist file under the Runner
-/// projectâ€™s Runner folder.
+/// project’s Runner folder.
 ///
 /// Next, select the Information Property List item, select Add Item from the
 /// Editor menu, then select Localizations from the pop-up menu.
@@ -100,709 +100,709 @@ abstract class S {
   /// No description provided for @appName.
   ///
   /// In ar, this message translates to:
-  /// **'ÙˆØ±Ø´Ø©'**
+  /// **'ورشة'**
   String get appName;
 
   /// No description provided for @login.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„'**
+  /// **'تسجيل الدخول'**
   String get login;
 
   /// No description provided for @register.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ù†Ø´Ø§Ø¡ Ø­Ø³Ø§Ø¨'**
+  /// **'إنشاء حساب'**
   String get register;
 
   /// No description provided for @email.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ'**
+  /// **'البريد الإلكتروني'**
   String get email;
 
   /// No description provided for @password.
   ///
   /// In ar, this message translates to:
-  /// **'ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±'**
+  /// **'كلمة المرور'**
   String get password;
 
   /// No description provided for @fullName.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø§Ø³Ù… Ø§Ù„ÙƒØ§Ù…Ù„'**
+  /// **'الاسم الكامل'**
   String get fullName;
 
   /// No description provided for @customer.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¹Ù…ÙŠÙ„'**
+  /// **'عميل'**
   String get customer;
 
   /// No description provided for @workshopOwner.
   ///
   /// In ar, this message translates to:
-  /// **'ØµØ§Ø­Ø¨ ÙˆØ±Ø´Ø©'**
+  /// **'صاحب ورشة'**
   String get workshopOwner;
 
   /// No description provided for @welcome.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…Ø±Ø­Ø¨Ø§ Ø¨Ùƒ ÙÙŠ ÙˆØ±Ø´Ø©'**
+  /// **'مرحبا بك في ورشة'**
   String get welcome;
 
   /// No description provided for @onboardingTitle1.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø¨Ø­Ø« Ø¹Ù† ÙˆØ±Ø´Ø©'**
+  /// **'ابحث عن ورشة'**
   String get onboardingTitle1;
 
   /// No description provided for @onboardingDesc1.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø¨Ø­Ø« Ø¹Ù† Ø£ÙØ¶Ù„ Ø§Ù„ÙˆØ±Ø´ Ø§Ù„Ù‚Ø±ÙŠØ¨Ø© Ù…Ù†Ùƒ'**
+  /// **'ابحث عن أفضل الورش القريبة منك'**
   String get onboardingDesc1;
 
   /// No description provided for @onboardingTitle2.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø­Ø¬Ø² Ù…ÙˆØ¹Ø¯Ùƒ'**
+  /// **'احجز موعدك'**
   String get onboardingTitle2;
 
   /// No description provided for @onboardingDesc2.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø­Ø¬Ø² Ù…ÙˆØ¹Ø¯ ØµÙŠØ§Ù†Ø© Ø³ÙŠØ§Ø±ØªÙƒ Ø¨Ø³Ù‡ÙˆÙ„Ø©'**
+  /// **'احجز موعد صيانة سيارتك بسهولة'**
   String get onboardingDesc2;
 
   /// No description provided for @onboardingTitle3.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ§Ø¨Ø¹ Ø­Ø§Ù„Ø© Ø³ÙŠØ§Ø±ØªÙƒ'**
+  /// **'تابع حالة سيارتك'**
   String get onboardingTitle3;
 
   /// No description provided for @onboardingDesc3.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ§Ø¨Ø¹ Ø­Ø§Ù„Ø© ØµÙŠØ§Ù†Ø© Ø³ÙŠØ§Ø±ØªÙƒ Ù„Ø­Ø¸Ø© Ø¨Ù„Ø­Ø¸Ø©'**
+  /// **'تابع حالة صيانة سيارتك لحظة بلحظة'**
   String get onboardingDesc3;
 
   /// No description provided for @getStarted.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø¨Ø¯Ø£ Ø§Ù„Ø¢Ù†'**
+  /// **'ابدأ الآن'**
   String get getStarted;
 
   /// No description provided for @next.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„ØªØ§Ù„ÙŠ'**
+  /// **'التالي'**
   String get next;
 
   /// No description provided for @alreadyHaveAccount.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ø¯ÙŠÙƒ Ø­Ø³Ø§Ø¨ Ø¨Ø§Ù„ÙØ¹Ù„ØŸ'**
+  /// **'لديك حساب بالفعل؟'**
   String get alreadyHaveAccount;
 
   /// No description provided for @dontHaveAccount.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„ÙŠØ³ Ù„Ø¯ÙŠÙƒ Ø­Ø³Ø§Ø¨ØŸ'**
+  /// **'ليس لديك حساب؟'**
   String get dontHaveAccount;
 
   /// No description provided for @registerAs.
   ///
   /// In ar, this message translates to:
-  /// **'Ø³Ø¬Ù„ ÙƒÙ€'**
+  /// **'سجل كـ'**
   String get registerAs;
 
   /// No description provided for @myVehicles.
   ///
   /// In ar, this message translates to:
-  /// **'Ø³ÙŠØ§Ø±Ø§ØªÙŠ'**
+  /// **'سياراتي'**
   String get myVehicles;
 
   /// No description provided for @addVehicle.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø¶Ø§ÙØ© Ø³ÙŠØ§Ø±Ø©'**
+  /// **'إضافة سيارة'**
   String get addVehicle;
 
   /// No description provided for @editVehicle.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ø³ÙŠØ§Ø±Ø©'**
+  /// **'تعديل السيارة'**
   String get editVehicle;
 
   /// No description provided for @brand.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ù…Ø§Ø±ÙƒØ©'**
+  /// **'الماركة'**
   String get brand;
 
   /// No description provided for @model.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ù…ÙˆØ¯ÙŠÙ„'**
+  /// **'الموديل'**
   String get model;
 
   /// No description provided for @year.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø³Ù†Ø©'**
+  /// **'السنة'**
   String get year;
 
   /// No description provided for @plateNumber.
   ///
   /// In ar, this message translates to:
-  /// **'Ø±Ù‚Ù… Ø§Ù„Ù„ÙˆØ­Ø©'**
+  /// **'رقم اللوحة'**
   String get plateNumber;
 
   /// No description provided for @mileage.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ù…Ø³Ø§ÙØ© Ø§Ù„Ù…Ù‚Ø·ÙˆØ¹Ø©'**
+  /// **'المسافة المقطوعة'**
   String get mileage;
 
   /// No description provided for @color.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ù„ÙˆÙ†'**
+  /// **'اللون'**
   String get color;
 
   /// No description provided for @transmissionType.
   ///
   /// In ar, this message translates to:
-  /// **'Ù†Ø§Ù‚Ù„ Ø§Ù„Ø­Ø±ÙƒØ©'**
+  /// **'ناقل الحركة'**
   String get transmissionType;
 
   /// No description provided for @search.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¨Ø­Ø«'**
+  /// **'بحث'**
   String get search;
 
   /// No description provided for @searchWorkshops.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø¨Ø­Ø« Ø¹Ù† ÙˆØ±Ø´Ø©'**
+  /// **'ابحث عن ورشة'**
   String get searchWorkshops;
 
   /// No description provided for @nearby.
   ///
   /// In ar, this message translates to:
-  /// **'ÙˆØ±Ø´ Ù‚Ø±ÙŠØ¨Ø©'**
+  /// **'ورش قريبة'**
   String get nearby;
 
   /// No description provided for @nearbyWorkshops.
   ///
   /// In ar, this message translates to:
-  /// **'ÙˆØ±Ø´ Ù‚Ø±ÙŠØ¨Ø© Ù…Ù†Ùƒ'**
+  /// **'ورش قريبة منك'**
   String get nearbyWorkshops;
 
   /// No description provided for @bookNow.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø­Ø¬Ø² Ø§Ù„Ø¢Ù†'**
+  /// **'احجز الآن'**
   String get bookNow;
 
   /// No description provided for @myBookings.
   ///
   /// In ar, this message translates to:
-  /// **'Ø­Ø¬ÙˆØ²Ø§ØªÙŠ'**
+  /// **'حجوزاتي'**
   String get myBookings;
 
   /// No description provided for @bookingRequests.
   ///
   /// In ar, this message translates to:
-  /// **'Ø·Ù„Ø¨Ø§Øª Ø§Ù„Ø­Ø¬Ø²'**
+  /// **'طلبات الحجز'**
   String get bookingRequests;
 
   /// No description provided for @createBooking.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ù†Ø´Ø§Ø¡ Ø­Ø¬Ø²'**
+  /// **'إنشاء حجز'**
   String get createBooking;
 
   /// No description provided for @selectVehicle.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø®ØªØ± Ø§Ù„Ø³ÙŠØ§Ø±Ø©'**
+  /// **'اختر السيارة'**
   String get selectVehicle;
 
   /// No description provided for @selectService.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø®ØªØ± Ø§Ù„Ø®Ø¯Ù…Ø©'**
+  /// **'اختر الخدمة'**
   String get selectService;
 
   /// No description provided for @selectDate.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø®ØªØ± Ø§Ù„ØªØ§Ø±ÙŠØ®'**
+  /// **'اختر التاريخ'**
   String get selectDate;
 
   /// No description provided for @selectTime.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø®ØªØ± Ø§Ù„ÙˆÙ‚Øª'**
+  /// **'اختر الوقت'**
   String get selectTime;
 
   /// No description provided for @notes.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…Ù„Ø§Ø­Ø¸Ø§Øª'**
+  /// **'ملاحظات'**
   String get notes;
 
   /// No description provided for @pending.
   ///
   /// In ar, this message translates to:
-  /// **'Ù‚ÙŠØ¯ Ø§Ù„Ø§Ù†ØªØ¸Ø§Ø±'**
+  /// **'قيد الانتظار'**
   String get pending;
 
   /// No description provided for @confirmed.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…Ø¤ÙƒØ¯'**
+  /// **'مؤكد'**
   String get confirmed;
 
   /// No description provided for @cancelled.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…Ù„ØºÙŠ'**
+  /// **'ملغي'**
   String get cancelled;
 
   /// No description provided for @completed.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…ÙƒØªÙ…Ù„'**
+  /// **'مكتمل'**
   String get completed;
 
   /// No description provided for @rejected.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…Ø±ÙÙˆØ¶'**
+  /// **'مرفوض'**
   String get rejected;
 
   /// No description provided for @waiting.
   ///
   /// In ar, this message translates to:
-  /// **'ÙÙŠ Ø§Ù„Ø§Ù†ØªØ¸Ø§Ø±'**
+  /// **'في الانتظار'**
   String get waiting;
 
   /// No description provided for @inProgress.
   ///
   /// In ar, this message translates to:
-  /// **'Ù‚ÙŠØ¯ Ø§Ù„ØªÙ†ÙÙŠØ°'**
+  /// **'قيد التنفيذ'**
   String get inProgress;
 
   /// No description provided for @notifications.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø¥Ø´Ø¹Ø§Ø±Ø§Øª'**
+  /// **'الإشعارات'**
   String get notifications;
 
   /// No description provided for @markAllRead.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ­Ø¯ÙŠØ¯ Ø§Ù„ÙƒÙ„ ÙƒÙ…Ù‚Ø±ÙˆØ¡'**
+  /// **'تحديد الكل كمقروء'**
   String get markAllRead;
 
   /// No description provided for @profile.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ù…Ù„Ù Ø§Ù„Ø´Ø®ØµÙŠ'**
+  /// **'الملف الشخصي'**
   String get profile;
 
   /// No description provided for @editProfile.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ù…Ù„Ù Ø§Ù„Ø´Ø®ØµÙŠ'**
+  /// **'تعديل الملف الشخصي'**
   String get editProfile;
 
   /// No description provided for @changePassword.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØºÙŠÙŠØ± ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±'**
+  /// **'تغيير كلمة المرور'**
   String get changePassword;
 
   /// No description provided for @currentPassword.
   ///
   /// In ar, this message translates to:
-  /// **'ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ø§Ù„Ø­Ø§Ù„ÙŠØ©'**
+  /// **'كلمة المرور الحالية'**
   String get currentPassword;
 
   /// No description provided for @newPassword.
   ///
   /// In ar, this message translates to:
-  /// **'ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ø§Ù„Ø¬Ø¯ÙŠØ¯Ø©'**
+  /// **'كلمة المرور الجديدة'**
   String get newPassword;
 
   /// No description provided for @logout.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø®Ø±ÙˆØ¬'**
+  /// **'تسجيل الخروج'**
   String get logout;
 
   /// No description provided for @logoutAll.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø®Ø±ÙˆØ¬ Ù…Ù† Ø¬Ù…ÙŠØ¹ Ø§Ù„Ø£Ø¬Ù‡Ø²Ø©'**
+  /// **'تسجيل الخروج من جميع الأجهزة'**
   String get logoutAll;
 
   /// No description provided for @deleteAccount.
   ///
   /// In ar, this message translates to:
-  /// **'Ø­Ø°Ù Ø§Ù„Ø­Ø³Ø§Ø¨'**
+  /// **'حذف الحساب'**
   String get deleteAccount;
 
   /// No description provided for @aiAssistant.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ù…Ø³Ø§Ø¹Ø¯ Ø§Ù„Ø°ÙƒÙŠ'**
+  /// **'المساعد الذكي'**
   String get aiAssistant;
 
   /// No description provided for @askAboutYourCar.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø³Ø£Ù„ Ø¹Ù† Ø³ÙŠØ§Ø±ØªÙƒ'**
+  /// **'اسأل عن سيارتك'**
   String get askAboutYourCar;
 
   /// No description provided for @typeYourQuestion.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§ÙƒØªØ¨ Ø³Ø¤Ø§Ù„Ùƒ...'**
+  /// **'اكتب سؤالك...'**
   String get typeYourQuestion;
 
   /// No description provided for @reviews.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„ØªÙ‚ÙŠÙŠÙ…Ø§Øª'**
+  /// **'التقييمات'**
   String get reviews;
 
   /// No description provided for @myReviews.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙ‚ÙŠÙŠÙ…Ø§ØªÙŠ'**
+  /// **'تقييماتي'**
   String get myReviews;
 
   /// No description provided for @writeReview.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§ÙƒØªØ¨ ØªÙ‚ÙŠÙŠÙ…'**
+  /// **'اكتب تقييم'**
   String get writeReview;
 
   /// No description provided for @replyToReview.
   ///
   /// In ar, this message translates to:
-  /// **'Ø±Ø¯ Ø¹Ù„Ù‰ Ø§Ù„ØªÙ‚ÙŠÙŠÙ…'**
+  /// **'رد على التقييم'**
   String get replyToReview;
 
   /// No description provided for @rating.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„ØªÙ‚ÙŠÙŠÙ…'**
+  /// **'التقييم'**
   String get rating;
 
   /// No description provided for @comment.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ¹Ù„ÙŠÙ‚'**
+  /// **'تعليق'**
   String get comment;
 
   /// No description provided for @jobs.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø£Ø¹Ù…Ø§Ù„'**
+  /// **'الأعمال'**
   String get jobs;
 
   /// No description provided for @myJobs.
   ///
   /// In ar, this message translates to:
-  /// **'Ø£Ø¹Ù…Ø§Ù„ÙŠ'**
+  /// **'أعمالي'**
   String get myJobs;
 
   /// No description provided for @workshopJobs.
   ///
   /// In ar, this message translates to:
-  /// **'Ø£Ø¹Ù…Ø§Ù„ Ø§Ù„ÙˆØ±Ø´Ø©'**
+  /// **'أعمال الورشة'**
   String get workshopJobs;
 
   /// No description provided for @updateStatus.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ­Ø¯ÙŠØ« Ø§Ù„Ø­Ø§Ù„Ø©'**
+  /// **'تحديث الحالة'**
   String get updateStatus;
 
   /// No description provided for @addNote.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø¶Ø§ÙØ© Ù…Ù„Ø§Ø­Ø¸Ø©'**
+  /// **'إضافة ملاحظة'**
   String get addNote;
 
   /// No description provided for @dashboard.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„ÙˆØ­Ø© Ø§Ù„ØªØ­ÙƒÙ…'**
+  /// **'لوحة التحكم'**
   String get dashboard;
 
   /// No description provided for @totalVehicles.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø¬Ù…Ø§Ù„ÙŠ Ø§Ù„Ø³ÙŠØ§Ø±Ø§Øª'**
+  /// **'إجمالي السيارات'**
   String get totalVehicles;
 
   /// No description provided for @upcomingBookings.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø­Ø¬ÙˆØ²Ø§Øª Ø§Ù„Ù‚Ø§Ø¯Ù…Ø©'**
+  /// **'الحجوزات القادمة'**
   String get upcomingBookings;
 
   /// No description provided for @unreadNotifications.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø´Ø¹Ø§Ø±Ø§Øª ØºÙŠØ± Ù…Ù‚Ø±ÙˆØ¡Ø©'**
+  /// **'إشعارات غير مقروءة'**
   String get unreadNotifications;
 
   /// No description provided for @serviceReminders.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ°ÙƒÙŠØ±Ø§Øª Ø§Ù„ØµÙŠØ§Ù†Ø©'**
+  /// **'تذكيرات الصيانة'**
   String get serviceReminders;
 
   /// No description provided for @todaysBookings.
   ///
   /// In ar, this message translates to:
-  /// **'Ø­Ø¬ÙˆØ²Ø§Øª Ø§Ù„ÙŠÙˆÙ…'**
+  /// **'حجوزات اليوم'**
   String get todaysBookings;
 
   /// No description provided for @activeJobs.
   ///
   /// In ar, this message translates to:
-  /// **'Ø£Ø¹Ù…Ø§Ù„ Ù†Ø´Ø·Ø©'**
+  /// **'أعمال نشطة'**
   String get activeJobs;
 
   /// No description provided for @totalCustomers.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø¬Ù…Ø§Ù„ÙŠ Ø§Ù„Ø¹Ù…Ù„Ø§Ø¡'**
+  /// **'إجمالي العملاء'**
   String get totalCustomers;
 
   /// No description provided for @averageRating.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…ØªÙˆØ³Ø· Ø§Ù„ØªÙ‚ÙŠÙŠÙ…'**
+  /// **'متوسط التقييم'**
   String get averageRating;
 
   /// No description provided for @recentReviews.
   ///
   /// In ar, this message translates to:
-  /// **'Ø£Ø­Ø¯Ø« Ø§Ù„ØªÙ‚ÙŠÙŠÙ…Ø§Øª'**
+  /// **'أحدث التقييمات'**
   String get recentReviews;
 
   /// No description provided for @myWorkshop.
   ///
   /// In ar, this message translates to:
-  /// **'ÙˆØ±Ø´ØªÙŠ'**
+  /// **'ورشتي'**
   String get myWorkshop;
 
   /// No description provided for @createWorkshop.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ù†Ø´Ø§Ø¡ ÙˆØ±Ø´Ø©'**
+  /// **'إنشاء ورشة'**
   String get createWorkshop;
 
   /// No description provided for @editWorkshop.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„ÙˆØ±Ø´Ø©'**
+  /// **'تعديل الورشة'**
   String get editWorkshop;
 
   /// No description provided for @workshopName.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø³Ù… Ø§Ù„ÙˆØ±Ø´Ø©'**
+  /// **'اسم الورشة'**
   String get workshopName;
 
   /// No description provided for @workshopDescription.
   ///
   /// In ar, this message translates to:
-  /// **'ÙˆØµÙ Ø§Ù„ÙˆØ±Ø´Ø©'**
+  /// **'وصف الورشة'**
   String get workshopDescription;
 
   /// No description provided for @phone.
   ///
   /// In ar, this message translates to:
-  /// **'Ø±Ù‚Ù… Ø§Ù„Ù‡Ø§ØªÙ'**
+  /// **'رقم الهاتف'**
   String get phone;
 
   /// No description provided for @address.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø¹Ù†ÙˆØ§Ù†'**
+  /// **'العنوان'**
   String get address;
 
   /// No description provided for @services.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø®Ø¯Ù…Ø§Øª'**
+  /// **'الخدمات'**
   String get services;
 
   /// No description provided for @selectAtLeastOneService.
   ///
   /// In ar, this message translates to:
-  /// **'ÙŠØ±Ø¬Ù‰ Ø§Ø®ØªÙŠØ§Ø± Ø®Ø¯Ù…Ø© ÙˆØ§Ø­Ø¯Ø© Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„'**
+  /// **'يرجى اختيار خدمة واحدة على الأقل'**
   String get selectAtLeastOneService;
 
   /// No description provided for @selectAtLeastOneBrand.
   ///
   /// In ar, this message translates to:
-  /// **'ÙŠØ±Ø¬Ù‰ Ø§Ø®ØªÙŠØ§Ø± Ù…Ø§Ø±ÙƒØ© ÙˆØ§Ø­Ø¯Ø© Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„ØŒ Ø£Ùˆ ØªØ­Ø¯ÙŠØ¯ Ø£Ù† Ù‡Ø°Ù‡ Ø§Ù„ÙˆØ±Ø´Ø© ØªØ¹Ù…Ù„ Ù…Ø¹ Ø¬Ù…ÙŠØ¹ Ø§Ù„Ù…Ø§Ø±ÙƒØ§Øª'**
+  /// **'يرجى اختيار ماركة واحدة على الأقل، أو تحديد أن هذه الورشة تعمل مع جميع الماركات'**
   String get selectAtLeastOneBrand;
 
   /// No description provided for @searchServices.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø¨Ø­Ø« Ø¹Ù† Ø§Ù„Ø®Ø¯Ù…Ø§Øª'**
+  /// **'ابحث عن الخدمات'**
   String get searchServices;
 
   /// No description provided for @servicesSelectedCount.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙ… Ø§Ø®ØªÙŠØ§Ø± {count}'**
+  /// **'تم اختيار {count}'**
   String servicesSelectedCount(int count);
 
   /// No description provided for @clearSelection.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…Ø³Ø­'**
+  /// **'مسح'**
   String get clearSelection;
 
   /// No description provided for @noServicesFound.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ù… ÙŠØªÙ… Ø§Ù„Ø¹Ø«ÙˆØ± Ø¹Ù„Ù‰ Ø®Ø¯Ù…Ø§Øª'**
+  /// **'لم يتم العثور على خدمات'**
   String get noServicesFound;
 
   /// No description provided for @tryDifferentSearchTerm.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¬Ø±Ù‘Ø¨ ÙƒÙ„Ù…Ø© Ø¨Ø­Ø« Ù…Ø®ØªÙ„ÙØ©'**
+  /// **'جرّب كلمة بحث مختلفة'**
   String get tryDifferentSearchTerm;
 
   /// No description provided for @otherServiceCategory.
   ///
   /// In ar, this message translates to:
-  /// **'Ø£Ø®Ø±Ù‰'**
+  /// **'أخرى'**
   String get otherServiceCategory;
 
   /// No description provided for @photos.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„ØµÙˆØ±'**
+  /// **'الصور'**
   String get photos;
 
   /// No description provided for @pendingApproval.
   ///
   /// In ar, this message translates to:
-  /// **'ÙÙŠ Ø§Ù†ØªØ¸Ø§Ø± Ø§Ù„Ù…ÙˆØ§ÙÙ‚Ø©'**
+  /// **'في انتظار الموافقة'**
   String get pendingApproval;
 
   /// No description provided for @approved.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…ÙˆØ§ÙÙ‚ Ø¹Ù„ÙŠÙ‡'**
+  /// **'موافق عليه'**
   String get approved;
 
   /// No description provided for @suspended.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…ÙˆÙ‚ÙˆÙ'**
+  /// **'موقوف'**
   String get suspended;
 
   /// No description provided for @noData.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ø§ ØªÙˆØ¬Ø¯ Ø¨ÙŠØ§Ù†Ø§Øª'**
+  /// **'لا توجد بيانات'**
   String get noData;
 
   /// No description provided for @retry.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø¹Ø§Ø¯Ø© Ø§Ù„Ù…Ø­Ø§ÙˆÙ„Ø©'**
+  /// **'إعادة المحاولة'**
   String get retry;
 
   /// No description provided for @cancel.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ù„ØºØ§Ø¡'**
+  /// **'إلغاء'**
   String get cancel;
 
   /// No description provided for @confirm.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ£ÙƒÙŠØ¯'**
+  /// **'تأكيد'**
   String get confirm;
 
   /// No description provided for @reject.
   ///
   /// In ar, this message translates to:
-  /// **'Ø±ÙØ¶'**
+  /// **'رفض'**
   String get reject;
 
   /// No description provided for @delete.
   ///
   /// In ar, this message translates to:
-  /// **'Ø­Ø°Ù'**
+  /// **'حذف'**
   String get delete;
 
   /// No description provided for @save.
   ///
   /// In ar, this message translates to:
-  /// **'Ø­ÙØ¸'**
+  /// **'حفظ'**
   String get save;
 
   /// No description provided for @submit.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø±Ø³Ø§Ù„'**
+  /// **'إرسال'**
   String get submit;
 
   /// No description provided for @error.
   ///
   /// In ar, this message translates to:
-  /// **'Ø­Ø¯Ø« Ø®Ø·Ø£'**
+  /// **'حدث خطأ'**
   String get error;
 
   /// No description provided for @networkError.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ­Ù‚Ù‚ Ù…Ù† Ø§ØªØµØ§Ù„ Ø§Ù„Ø¥Ù†ØªØ±Ù†Øª'**
+  /// **'تحقق من اتصال الإنترنت'**
   String get networkError;
 
   /// No description provided for @sessionExpired.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù†ØªÙ‡Øª Ø§Ù„Ø¬Ù„Ø³Ø©ØŒ ÙŠØ±Ø¬Ù‰ ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ù…Ø±Ø© Ø£Ø®Ø±Ù‰'**
+  /// **'انتهت الجلسة، يرجى تسجيل الدخول مرة أخرى'**
   String get sessionExpired;
 
   /// No description provided for @unknownError.
   ///
   /// In ar, this message translates to:
-  /// **'Ø­Ø¯Ø« Ø®Ø·Ø£ ØºÙŠØ± Ù…ØªÙˆÙ‚Ø¹'**
+  /// **'حدث خطأ غير متوقع'**
   String get unknownError;
 
   /// No description provided for @language.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ù„ØºØ©'**
+  /// **'اللغة'**
   String get language;
 
   /// No description provided for @arabic.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©'**
+  /// **'العربية'**
   String get arabic;
 
   /// No description provided for @english.
@@ -814,1189 +814,1189 @@ abstract class S {
   /// No description provided for @home.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ©'**
+  /// **'الرئيسية'**
   String get home;
 
   /// No description provided for @all.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„ÙƒÙ„'**
+  /// **'الكل'**
   String get all;
 
   /// No description provided for @viewAll.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¹Ø±Ø¶ Ø§Ù„ÙƒÙ„'**
+  /// **'عرض الكل'**
   String get viewAll;
 
   /// No description provided for @bookingCancelled.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙ… Ø¥Ù„ØºØ§Ø¡ Ø§Ù„Ø­Ø¬Ø²'**
+  /// **'تم إلغاء الحجز'**
   String get bookingCancelled;
 
   /// No description provided for @bookingConfirmed.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙ… ØªØ£ÙƒÙŠØ¯ Ø§Ù„Ø­Ø¬Ø²'**
+  /// **'تم تأكيد الحجز'**
   String get bookingConfirmed;
 
   /// No description provided for @bookingRejected.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙ… Ø±ÙØ¶ Ø§Ù„Ø­Ø¬Ø²'**
+  /// **'تم رفض الحجز'**
   String get bookingRejected;
 
   /// No description provided for @areYouSure.
   ///
   /// In ar, this message translates to:
-  /// **'Ù‡Ù„ Ø£Ù†Øª Ù…ØªØ£ÙƒØ¯ØŸ'**
+  /// **'هل أنت متأكد؟'**
   String get areYouSure;
 
   /// No description provided for @deleteVehicleConfirm.
   ///
   /// In ar, this message translates to:
-  /// **'Ù‡Ù„ ØªØ±ÙŠØ¯ Ø­Ø°Ù Ù‡Ø°Ù‡ Ø§Ù„Ø³ÙŠØ§Ø±Ø©ØŸ'**
+  /// **'هل تريد حذف هذه السيارة؟'**
   String get deleteVehicleConfirm;
 
   /// No description provided for @cancelBookingConfirm.
   ///
   /// In ar, this message translates to:
-  /// **'Ù‡Ù„ ØªØ±ÙŠØ¯ Ø¥Ù„ØºØ§Ø¡ Ù‡Ø°Ø§ Ø§Ù„Ø­Ø¬Ø²ØŸ'**
+  /// **'هل تريد إلغاء هذا الحجز؟'**
   String get cancelBookingConfirm;
 
   /// No description provided for @deleteAccountConfirm.
   ///
   /// In ar, this message translates to:
-  /// **'Ù‡Ù„ ØªØ±ÙŠØ¯ Ø­Ø°Ù Ø­Ø³Ø§Ø¨ÙƒØŸ Ù„Ø§ ÙŠÙ…ÙƒÙ† Ø§Ù„ØªØ±Ø§Ø¬Ø¹ Ø¹Ù† Ù‡Ø°Ø§ Ø§Ù„Ø¥Ø¬Ø±Ø§Ø¡.'**
+  /// **'هل تريد حذف حسابك؟ لا يمكن التراجع عن هذا الإجراء.'**
   String get deleteAccountConfirm;
 
   /// No description provided for @logoutConfirm.
   ///
   /// In ar, this message translates to:
-  /// **'Ù‡Ù„ ØªØ±ÙŠØ¯ ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø®Ø±ÙˆØ¬ØŸ'**
+  /// **'هل تريد تسجيل الخروج؟'**
   String get logoutConfirm;
 
   /// No description provided for @km.
   ///
   /// In ar, this message translates to:
-  /// **'ÙƒÙ…'**
+  /// **'كم'**
   String get km;
 
   /// No description provided for @conversations.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ù…Ø­Ø§Ø¯Ø«Ø§Øª'**
+  /// **'المحادثات'**
   String get conversations;
 
   /// No description provided for @noConversations.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ø§ ØªÙˆØ¬Ø¯ Ù…Ø­Ø§Ø¯Ø«Ø§Øª'**
+  /// **'لا توجد محادثات'**
   String get noConversations;
 
   /// No description provided for @noVehicles.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ø§ ØªÙˆØ¬Ø¯ Ø³ÙŠØ§Ø±Ø§Øª'**
+  /// **'لا توجد سيارات'**
   String get noVehicles;
 
   /// No description provided for @noBookings.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ø§ ØªÙˆØ¬Ø¯ Ø­Ø¬ÙˆØ²Ø§Øª'**
+  /// **'لا توجد حجوزات'**
   String get noBookings;
 
   /// No description provided for @noJobs.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ø§ ØªÙˆØ¬Ø¯ Ø£Ø¹Ù…Ø§Ù„'**
+  /// **'لا توجد أعمال'**
   String get noJobs;
 
   /// No description provided for @noReviews.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ø§ ØªÙˆØ¬Ø¯ ØªÙ‚ÙŠÙŠÙ…Ø§Øª'**
+  /// **'لا توجد تقييمات'**
   String get noReviews;
 
   /// No description provided for @noNotifications.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ø§ ØªÙˆØ¬Ø¯ Ø¥Ø´Ø¹Ø§Ø±Ø§Øª'**
+  /// **'لا توجد إشعارات'**
   String get noNotifications;
 
   /// No description provided for @workshopNotApproved.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„ÙˆØ±Ø´Ø© ÙÙŠ Ø§Ù†ØªØ¸Ø§Ø± Ø§Ù„Ù…ÙˆØ§ÙÙ‚Ø©'**
+  /// **'الورشة في انتظار الموافقة'**
   String get workshopNotApproved;
 
   /// No description provided for @cannotDeleteVehicleWithBookings.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ø§ ÙŠÙ…ÙƒÙ† Ø­Ø°Ù Ø³ÙŠØ§Ø±Ø© Ù„Ø¯ÙŠÙ‡Ø§ Ø­Ø¬ÙˆØ²Ø§Øª Ù†Ø´Ø·Ø©'**
+  /// **'لا يمكن حذف سيارة لديها حجوزات نشطة'**
   String get cannotDeleteVehicleWithBookings;
 
   /// No description provided for @open.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…ÙØªÙˆØ­'**
+  /// **'مفتوح'**
   String get open;
 
   /// No description provided for @closed.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…ØºÙ„Ù‚'**
+  /// **'مغلق'**
   String get closed;
 
   /// No description provided for @toggleOpen.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØºÙŠÙŠØ± Ø­Ø§Ù„Ø© Ø§Ù„ÙˆØ±Ø´Ø©'**
+  /// **'تغيير حالة الورشة'**
   String get toggleOpen;
 
   /// No description provided for @workingHours.
   ///
   /// In ar, this message translates to:
-  /// **'Ø³Ø§Ø¹Ø§Øª Ø§Ù„Ø¹Ù…Ù„'**
+  /// **'ساعات العمل'**
   String get workingHours;
 
   /// No description provided for @setWorkingHours.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ¹ÙŠÙŠÙ† Ø³Ø§Ø¹Ø§Øª Ø§Ù„Ø¹Ù…Ù„'**
+  /// **'تعيين ساعات العمل'**
   String get setWorkingHours;
 
   /// No description provided for @openTime.
   ///
   /// In ar, this message translates to:
-  /// **'ÙˆÙ‚Øª Ø§Ù„ÙØªØ­'**
+  /// **'وقت الفتح'**
   String get openTime;
 
   /// No description provided for @closeTime.
   ///
   /// In ar, this message translates to:
-  /// **'ÙˆÙ‚Øª Ø§Ù„Ø¥ØºÙ„Ø§Ù‚'**
+  /// **'وقت الإغلاق'**
   String get closeTime;
 
   /// No description provided for @locationUnavailable.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ¹Ø°Ù‘Ø± ØªØ­Ø¯ÙŠØ¯ Ù…ÙˆÙ‚Ø¹Ùƒ. Ø³ÙŠØªÙ… Ø¥Ù†Ø´Ø§Ø¡ Ø§Ù„ÙˆØ±Ø´Ø© Ø¨Ø¯ÙˆÙ† Ø¥Ø­Ø¯Ø§Ø«ÙŠØ§Øª Ø¯Ù‚ÙŠÙ‚Ø© â€” ÙŠÙ…ÙƒÙ†Ùƒ ØªØ­Ø¯ÙŠØ«Ù‡Ø§ Ù„Ø§Ø­Ù‚Ø§Ù‹.'**
+  /// **'تعذّر تحديد موقعك. سيتم إنشاء الورشة بدون إحداثيات دقيقة — يمكنك تحديثها لاحقاً.'**
   String get locationUnavailable;
 
   /// No description provided for @updateLocation.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ­Ø¯ÙŠØ« Ø§Ù„Ù…ÙˆÙ‚Ø¹'**
+  /// **'تحديث الموقع'**
   String get updateLocation;
 
   /// No description provided for @locationUpdateFailed.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ¹Ø°Ù‘Ø± ØªØ­Ø¯ÙŠØ¯ Ù…ÙˆÙ‚Ø¹Ùƒ. ÙŠØ±Ø¬Ù‰ Ø§Ù„Ù…Ø­Ø§ÙˆÙ„Ø© Ù…Ø±Ø© Ø£Ø®Ø±Ù‰.'**
+  /// **'تعذّر تحديد موقعك. يرجى المحاولة مرة أخرى.'**
   String get locationUpdateFailed;
 
   /// No description provided for @missingLocationBanner.
   ///
   /// In ar, this message translates to:
-  /// **'Ø£Ø¶Ù Ù…ÙˆÙ‚Ø¹ ÙˆØ±Ø´ØªÙƒ ÙˆØ±Ø§Ø¨Ø· Ø®Ø±Ø§Ø¦Ø· Ø¬ÙˆØ¬Ù„ Ø­ØªÙ‰ ÙŠØªÙ…ÙƒÙ† Ø§Ù„Ø¹Ù…Ù„Ø§Ø¡ Ù…Ù† Ø§Ù„Ø¹Ø«ÙˆØ± Ø¹Ù„ÙŠÙƒ ÙÙŠ Ù†ØªØ§Ø¦Ø¬ \"Ø§Ù„Ù‚Ø±ÙŠØ¨Ø© Ù…Ù†ÙŠ\".'**
+  /// **'أضف موقع ورشتك ورابط خرائط جوجل حتى يتمكن العملاء من العثور عليك في نتائج \"القريبة مني\".'**
   String get missingLocationBanner;
 
   /// No description provided for @dayClosed.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…ØºÙ„Ù‚ ÙÙŠ Ù‡Ø°Ø§ Ø§Ù„ÙŠÙˆÙ…'**
+  /// **'مغلق في هذا اليوم'**
   String get dayClosed;
 
   /// No description provided for @sunday.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø£Ø­Ø¯'**
+  /// **'الأحد'**
   String get sunday;
 
   /// No description provided for @monday.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø§Ø«Ù†ÙŠÙ†'**
+  /// **'الاثنين'**
   String get monday;
 
   /// No description provided for @tuesday.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø«Ù„Ø§Ø«Ø§Ø¡'**
+  /// **'الثلاثاء'**
   String get tuesday;
 
   /// No description provided for @wednesday.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø£Ø±Ø¨Ø¹Ø§Ø¡'**
+  /// **'الأربعاء'**
   String get wednesday;
 
   /// No description provided for @thursday.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø®Ù…ÙŠØ³'**
+  /// **'الخميس'**
   String get thursday;
 
   /// No description provided for @friday.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø¬Ù…Ø¹Ø©'**
+  /// **'الجمعة'**
   String get friday;
 
   /// No description provided for @saturday.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø³Ø¨Øª'**
+  /// **'السبت'**
   String get saturday;
 
   /// No description provided for @workshopCurrentlyOpen.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„ÙˆØ±Ø´Ø© Ù…ÙØªÙˆØ­Ø© Ø­Ø§Ù„ÙŠØ§Ù‹'**
+  /// **'الورشة مفتوحة حالياً'**
   String get workshopCurrentlyOpen;
 
   /// No description provided for @workshopCurrentlyClosed.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„ÙˆØ±Ø´Ø© Ù…ØºÙ„Ù‚Ø© Ø­Ø§Ù„ÙŠØ§Ù‹'**
+  /// **'الورشة مغلقة حالياً'**
   String get workshopCurrentlyClosed;
 
   /// No description provided for @goodMorning.
   ///
   /// In ar, this message translates to:
-  /// **'ØµØ¨Ø§Ø­ Ø§Ù„Ø®ÙŠØ±ØŒ'**
+  /// **'صباح الخير،'**
   String get goodMorning;
 
   /// No description provided for @quickActions.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø¬Ø±Ø§Ø¡Ø§Øª Ø³Ø±ÙŠØ¹Ø©'**
+  /// **'إجراءات سريعة'**
   String get quickActions;
 
   /// No description provided for @findAWorkshop.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø¨Ø­Ø« Ø¹Ù† ÙˆØ±Ø´Ø©'**
+  /// **'ابحث عن ورشة'**
   String get findAWorkshop;
 
   /// No description provided for @searchOrBrowseNearby.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø¨Ø­Ø« Ø£Ùˆ ØªØµÙØ­ Ø§Ù„Ù‚Ø±ÙŠØ¨Ø©'**
+  /// **'ابحث أو تصفح القريبة'**
   String get searchOrBrowseNearby;
 
   /// No description provided for @registerNewVehicle.
   ///
   /// In ar, this message translates to:
-  /// **'Ø³Ø¬Ù‘Ù„ Ù…Ø±ÙƒØ¨Ø© Ø¬Ø¯ÙŠØ¯Ø©'**
+  /// **'سجّل مركبة جديدة'**
   String get registerNewVehicle;
 
   /// No description provided for @askAboutYourVehicle.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø³Ø£Ù„ Ø¹Ù† Ù…Ø±ÙƒØ¨ØªÙƒ'**
+  /// **'اسأل عن مركبتك'**
   String get askAboutYourVehicle;
 
   /// No description provided for @searchWorkshopsByName.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø¨Ø­Ø« Ø¹Ù† ÙˆØ±Ø´Ø© Ø¨Ø§Ù„Ø§Ø³Ù…'**
+  /// **'ابحث عن ورشة بالاسم'**
   String get searchWorkshopsByName;
 
   /// No description provided for @tapNearbyToFind.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø¶ØºØ· Ø§Ù„Ù‚Ø±ÙŠØ¨Ø© Ù„Ù„Ø¨Ø­Ø« Ø¹Ù† ÙˆØ±Ø´ Ø¨Ø§Ù„Ù‚Ø±Ø¨ Ù…Ù†Ùƒ'**
+  /// **'اضغط القريبة للبحث عن ورش بالقرب منك'**
   String get tapNearbyToFind;
 
   /// No description provided for @workshopsFound.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙ… Ø§Ù„Ø¹Ø«ÙˆØ± Ø¹Ù„Ù‰ {count} ÙˆØ±Ø´Ø©'**
+  /// **'تم العثور على {count} ورشة'**
   String workshopsFound(int count);
 
   /// No description provided for @searchByName.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¨Ø­Ø« Ø¨Ø§Ù„Ø§Ø³Ù…'**
+  /// **'بحث بالاسم'**
   String get searchByName;
 
   /// No description provided for @about.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¹Ù† Ø§Ù„ÙˆØ±Ø´Ø©'**
+  /// **'عن الورشة'**
   String get about;
 
   /// No description provided for @bookAService.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø­Ø¬Ø² Ø®Ø¯Ù…Ø©'**
+  /// **'احجز خدمة'**
   String get bookAService;
 
   /// No description provided for @viewOnGoogleMaps.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¹Ø±Ø¶ Ø¹Ù„Ù‰ Ø®Ø±Ø§Ø¦Ø· Ø¬ÙˆØ¬Ù„'**
+  /// **'عرض على خرائط جوجل'**
   String get viewOnGoogleMaps;
 
   /// No description provided for @locationPermissionRequired.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø°Ù† Ø§Ù„Ù…ÙˆÙ‚Ø¹ Ù…Ø·Ù„ÙˆØ¨ Ù„Ù„Ø¨Ø­Ø« Ø§Ù„Ù‚Ø±ÙŠØ¨'**
+  /// **'إذن الموقع مطلوب للبحث القريب'**
   String get locationPermissionRequired;
 
   /// No description provided for @enableLocationServices.
   ///
   /// In ar, this message translates to:
-  /// **'ÙŠØ±Ø¬Ù‰ ØªÙØ¹ÙŠÙ„ Ø®Ø¯Ù…Ø§Øª Ø§Ù„Ù…ÙˆÙ‚Ø¹'**
+  /// **'يرجى تفعيل خدمات الموقع'**
   String get enableLocationServices;
 
   /// No description provided for @bookingDetails.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙØ§ØµÙŠÙ„ Ø§Ù„Ø­Ø¬Ø²'**
+  /// **'تفاصيل الحجز'**
   String get bookingDetails;
 
   /// No description provided for @bookingConfirmedTitle.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙ… ØªØ£ÙƒÙŠØ¯ Ø§Ù„Ø­Ø¬Ø²'**
+  /// **'تم تأكيد الحجز'**
   String get bookingConfirmedTitle;
 
   /// No description provided for @backToHome.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø¹ÙˆØ¯Ø© Ù„Ù„Ø±Ø¦ÙŠØ³ÙŠØ©'**
+  /// **'العودة للرئيسية'**
   String get backToHome;
 
   /// No description provided for @confirmBooking.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ£ÙƒÙŠØ¯ Ø§Ù„Ø­Ø¬Ø²'**
+  /// **'تأكيد الحجز'**
   String get confirmBooking;
 
   /// No description provided for @fillAllRequired.
   ///
   /// In ar, this message translates to:
-  /// **'ÙŠØ±Ø¬Ù‰ Ù…Ù„Ø¡ Ø¬Ù…ÙŠØ¹ Ø§Ù„Ø­Ù‚ÙˆÙ„ Ø§Ù„Ù…Ø·Ù„ÙˆØ¨Ø©'**
+  /// **'يرجى ملء جميع الحقول المطلوبة'**
   String get fillAllRequired;
 
   /// No description provided for @fillAllDropdowns.
   ///
   /// In ar, this message translates to:
-  /// **'ÙŠØ±Ø¬Ù‰ Ù…Ù„Ø¡ Ø¬Ù…ÙŠØ¹ Ø§Ù„Ù‚ÙˆØ§Ø¦Ù… Ø§Ù„Ù…Ù†Ø³Ø¯Ù„Ø©'**
+  /// **'يرجى ملء جميع القوائم المنسدلة'**
   String get fillAllDropdowns;
 
   /// No description provided for @notesOptional.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…Ù„Ø§Ø­Ø¸Ø§Øª (Ø§Ø®ØªÙŠØ§Ø±ÙŠ)'**
+  /// **'ملاحظات (اختياري)'**
   String get notesOptional;
 
   /// No description provided for @anySpecialRequests.
   ///
   /// In ar, this message translates to:
-  /// **'Ø£ÙŠ Ø·Ù„Ø¨Ø§Øª Ø®Ø§ØµØ©...'**
+  /// **'أي طلبات خاصة...'**
   String get anySpecialRequests;
 
   /// No description provided for @vehicleSaved.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙ… Ø­ÙØ¸ Ø§Ù„Ù…Ø±ÙƒØ¨Ø©'**
+  /// **'تم حفظ المركبة'**
   String get vehicleSaved;
 
   /// No description provided for @saveVehicle.
   ///
   /// In ar, this message translates to:
-  /// **'Ø­ÙØ¸ Ø§Ù„Ù…Ø±ÙƒØ¨Ø©'**
+  /// **'حفظ المركبة'**
   String get saveVehicle;
 
   /// No description provided for @failedToLoadVehicles.
   ///
   /// In ar, this message translates to:
-  /// **'ÙØ´Ù„ ÙÙŠ ØªØ­Ù…ÙŠÙ„ Ø§Ù„Ù…Ø±ÙƒØ¨Ø§Øª'**
+  /// **'فشل في تحميل المركبات'**
   String get failedToLoadVehicles;
 
   /// No description provided for @jobDetails.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙØ§ØµÙŠÙ„ Ø§Ù„Ø¹Ù…Ù„'**
+  /// **'تفاصيل العمل'**
   String get jobDetails;
 
   /// No description provided for @notStarted.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ù… ÙŠØ¨Ø¯Ø£'**
+  /// **'لم يبدأ'**
   String get notStarted;
 
   /// No description provided for @startJob.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¨Ø¯Ø¡ Ø§Ù„Ø¹Ù…Ù„'**
+  /// **'بدء العمل'**
   String get startJob;
 
   /// No description provided for @markComplete.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ­Ø¯ÙŠØ¯ ÙƒÙ…ÙƒØªÙ…Ù„'**
+  /// **'تحديد كمكتمل'**
   String get markComplete;
 
   /// No description provided for @writeAReview.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§ÙƒØªØ¨ ØªÙ‚ÙŠÙŠÙ…'**
+  /// **'اكتب تقييم'**
   String get writeAReview;
 
   /// No description provided for @howWasYourExperience.
   ///
   /// In ar, this message translates to:
-  /// **'ÙƒÙŠÙ ÙƒØ§Ù†Øª ØªØ¬Ø±Ø¨ØªÙƒØŸ'**
+  /// **'كيف كانت تجربتك؟'**
   String get howWasYourExperience;
 
   /// No description provided for @tapToRate.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø¶ØºØ· Ù„Ù„ØªÙ‚ÙŠÙŠÙ…'**
+  /// **'اضغط للتقييم'**
   String get tapToRate;
 
   /// No description provided for @commentOptional.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ¹Ù„ÙŠÙ‚ (Ø§Ø®ØªÙŠØ§Ø±ÙŠ)'**
+  /// **'تعليق (اختياري)'**
   String get commentOptional;
 
   /// No description provided for @tellUsAboutExperience.
   ///
   /// In ar, this message translates to:
-  /// **'Ø£Ø®Ø¨Ø±Ù†Ø§ Ø¹Ù† ØªØ¬Ø±Ø¨ØªÙƒ...'**
+  /// **'أخبرنا عن تجربتك...'**
   String get tellUsAboutExperience;
 
   /// No description provided for @submitReview.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø±Ø³Ø§Ù„ Ø§Ù„ØªÙ‚ÙŠÙŠÙ…'**
+  /// **'إرسال التقييم'**
   String get submitReview;
 
   /// No description provided for @reviewSubmitted.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙ… Ø¥Ø±Ø³Ø§Ù„ Ø§Ù„ØªÙ‚ÙŠÙŠÙ…!'**
+  /// **'تم إرسال التقييم!'**
   String get reviewSubmitted;
 
   /// No description provided for @missingBookingId.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…Ø¹Ø±Ù‘Ù Ø§Ù„Ø­Ø¬Ø² Ù…ÙÙ‚ÙˆØ¯'**
+  /// **'معرّف الحجز مفقود'**
   String get missingBookingId;
 
   /// No description provided for @readAll.
   ///
   /// In ar, this message translates to:
-  /// **'Ù‚Ø±Ø§Ø¡Ø© Ø§Ù„ÙƒÙ„'**
+  /// **'قراءة الكل'**
   String get readAll;
 
   /// No description provided for @thinking.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¬Ø§Ø±ÙŠ Ø§Ù„ØªÙÙƒÙŠØ±...'**
+  /// **'جاري التفكير...'**
   String get thinking;
 
   /// No description provided for @noConversationsYet.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ø§ ØªÙˆØ¬Ø¯ Ù…Ø­Ø§Ø¯Ø«Ø§Øª Ø¨Ø¹Ø¯\nØ§Ø³Ø£Ù„ Ø¹Ù† Ù…Ø±ÙƒØ¨ØªÙƒ!'**
+  /// **'لا توجد محادثات بعد\nاسأل عن مركبتك!'**
   String get noConversationsYet;
 
   /// No description provided for @aiChat.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…Ø­Ø§Ø¯Ø«Ø© Ø§Ù„Ø°ÙƒØ§Ø¡ Ø§Ù„Ø§ØµØ·Ù†Ø§Ø¹ÙŠ'**
+  /// **'محادثة الذكاء الاصطناعي'**
   String get aiChat;
 
   /// No description provided for @generalQuestion.
   ///
   /// In ar, this message translates to:
-  /// **'Ø³Ø¤Ø§Ù„ Ø¹Ø§Ù…'**
+  /// **'سؤال عام'**
   String get generalQuestion;
 
   /// No description provided for @saveChanges.
   ///
   /// In ar, this message translates to:
-  /// **'Ø­ÙØ¸ Ø§Ù„ØªØºÙŠÙŠØ±Ø§Øª'**
+  /// **'حفظ التغييرات'**
   String get saveChanges;
 
   /// No description provided for @emailCantBeChanged.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ø§ ÙŠÙ…ÙƒÙ† ØªØºÙŠÙŠØ± Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ.'**
+  /// **'لا يمكن تغيير البريد الإلكتروني.'**
   String get emailCantBeChanged;
 
   /// No description provided for @profileUpdated.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙ… ØªØ­Ø¯ÙŠØ« Ø§Ù„Ù…Ù„Ù Ø§Ù„Ø´Ø®ØµÙŠ'**
+  /// **'تم تحديث الملف الشخصي'**
   String get profileUpdated;
 
   /// No description provided for @passwordUpdated.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙ… ØªØ­Ø¯ÙŠØ« ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±'**
+  /// **'تم تحديث كلمة المرور'**
   String get passwordUpdated;
 
   /// No description provided for @confirmPassword.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ£ÙƒÙŠØ¯ ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±'**
+  /// **'تأكيد كلمة المرور'**
   String get confirmPassword;
 
   /// No description provided for @minSixChars.
   ///
   /// In ar, this message translates to:
-  /// **'Ù¦ Ø£Ø­Ø±Ù Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„'**
+  /// **'٦ أحرف على الأقل'**
   String get minSixChars;
 
   /// No description provided for @passwordsDoNotMatch.
   ///
   /// In ar, this message translates to:
-  /// **'ÙƒÙ„Ù…Ø§Øª Ø§Ù„Ù…Ø±ÙˆØ± ØºÙŠØ± Ù…ØªØ·Ø§Ø¨Ù‚Ø©'**
+  /// **'كلمات المرور غير متطابقة'**
   String get passwordsDoNotMatch;
 
   /// No description provided for @updatePassword.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ­Ø¯ÙŠØ« ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±'**
+  /// **'تحديث كلمة المرور'**
   String get updatePassword;
 
   /// No description provided for @required.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…Ø·Ù„ÙˆØ¨'**
+  /// **'مطلوب'**
   String get required;
 
   /// No description provided for @welcomeOwner.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…Ø±Ø­Ø¨Ø§Ù‹ØŒ'**
+  /// **'مرحباً،'**
   String get welcomeOwner;
 
   /// No description provided for @noWorkshopYet.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ø§ ØªÙˆØ¬Ø¯ ÙˆØ±Ø´Ø© Ø¨Ø¹Ø¯'**
+  /// **'لا توجد ورشة بعد'**
   String get noWorkshopYet;
 
   /// No description provided for @avgRating.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…ØªÙˆØ³Ø· Ø§Ù„ØªÙ‚ÙŠÙŠÙ…'**
+  /// **'متوسط التقييم'**
   String get avgRating;
 
   /// No description provided for @yourReply.
   ///
   /// In ar, this message translates to:
-  /// **'Ø±Ø¯Ùƒ'**
+  /// **'ردك'**
   String get yourReply;
 
   /// No description provided for @reply.
   ///
   /// In ar, this message translates to:
-  /// **'Ø±Ø¯'**
+  /// **'رد'**
   String get reply;
 
   /// No description provided for @writeYourReply.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§ÙƒØªØ¨ Ø±Ø¯Ùƒ...'**
+  /// **'اكتب ردك...'**
   String get writeYourReply;
 
   /// No description provided for @send.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø±Ø³Ø§Ù„'**
+  /// **'إرسال'**
   String get send;
 
   /// No description provided for @workshopSaved.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙ… Ø­ÙØ¸ Ø§Ù„ÙˆØ±Ø´Ø©'**
+  /// **'تم حفظ الورشة'**
   String get workshopSaved;
 
   /// No description provided for @workingHoursSaved.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙ… Ø­ÙØ¸ Ø³Ø§Ø¹Ø§Øª Ø§Ù„Ø¹Ù…Ù„'**
+  /// **'تم حفظ ساعات العمل'**
   String get workingHoursSaved;
 
   /// No description provided for @noteSaved.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙ… Ø¥Ø¶Ø§ÙØ© Ø§Ù„Ù…Ù„Ø§Ø­Ø¸Ø© Ø¨Ù†Ø¬Ø§Ø­'**
+  /// **'تم إضافة الملاحظة بنجاح'**
   String get noteSaved;
 
   /// No description provided for @replySent.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙ… Ø¥Ø±Ø³Ø§Ù„ Ø§Ù„Ø±Ø¯ Ø¨Ù†Ø¬Ø§Ø­'**
+  /// **'تم إرسال الرد بنجاح'**
   String get replySent;
 
   /// No description provided for @bookingCreated.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙ… Ø¥Ù†Ø´Ø§Ø¡ Ø§Ù„Ø­Ø¬Ø² Ø¨Ù†Ø¬Ø§Ø­'**
+  /// **'تم إنشاء الحجز بنجاح'**
   String get bookingCreated;
 
   /// No description provided for @saveHours.
   ///
   /// In ar, this message translates to:
-  /// **'Ø­ÙØ¸ Ø§Ù„Ø³Ø§Ø¹Ø§Øª'**
+  /// **'حفظ الساعات'**
   String get saveHours;
 
   /// No description provided for @adminPanel.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„ÙˆØ­Ø© Ø§Ù„Ø¥Ø¯Ø§Ø±Ø©'**
+  /// **'لوحة الإدارة'**
   String get adminPanel;
 
   /// No description provided for @needsAttention.
   ///
   /// In ar, this message translates to:
-  /// **'ÙŠØ­ØªØ§Ø¬ Ø§Ù†ØªØ¨Ø§Ù‡'**
+  /// **'يحتاج انتباه'**
   String get needsAttention;
 
   /// No description provided for @management.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø¥Ø¯Ø§Ø±Ø©'**
+  /// **'الإدارة'**
   String get management;
 
   /// No description provided for @manageUsers.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù…ÙŠÙ†'**
+  /// **'إدارة المستخدمين'**
   String get manageUsers;
 
   /// No description provided for @manageWorkshops.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„ÙˆØ±Ø´'**
+  /// **'إدارة الورش'**
   String get manageWorkshops;
 
   /// No description provided for @lookupsHub.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…Ø±ÙƒØ² Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª'**
+  /// **'مركز البيانات'**
   String get lookupsHub;
 
   /// No description provided for @broadcastNotification.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø´Ø¹Ø§Ø± Ø¹Ø§Ù…'**
+  /// **'إشعار عام'**
   String get broadcastNotification;
 
   /// No description provided for @pendingWorkshopApprovals.
   ///
   /// In ar, this message translates to:
-  /// **'ÙˆØ±Ø´ Ø¨Ø§Ù†ØªØ¸Ø§Ø± Ø§Ù„Ù…ÙˆØ§ÙÙ‚Ø©'**
+  /// **'ورش بانتظار الموافقة'**
   String get pendingWorkshopApprovals;
 
   /// No description provided for @pendingWorkshopUpdates.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ­Ø¯ÙŠØ«Ø§Øª ÙˆØ±Ø´ Ø¨Ø§Ù†ØªØ¸Ø§Ø± Ø§Ù„Ù…Ø±Ø§Ø¬Ø¹Ø©'**
+  /// **'تحديثات ورش بانتظار المراجعة'**
   String get pendingWorkshopUpdates;
 
   /// No description provided for @reviewsToModerate.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙ‚ÙŠÙŠÙ…Ø§Øª Ø¨Ø­Ø§Ø¬Ø© Ù„Ù„Ù…Ø±Ø§Ø¬Ø¹Ø©'**
+  /// **'تقييمات بحاجة للمراجعة'**
   String get reviewsToModerate;
 
   /// No description provided for @users.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù…ÙˆÙ†'**
+  /// **'المستخدمون'**
   String get users;
 
   /// No description provided for @workshops.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„ÙˆØ±Ø´'**
+  /// **'الورش'**
   String get workshops;
 
   /// No description provided for @lookups.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ù…Ø±Ø¬Ø¹ÙŠØ©'**
+  /// **'البيانات المرجعية'**
   String get lookups;
 
   /// No description provided for @active.
   ///
   /// In ar, this message translates to:
-  /// **'Ù†Ø´Ø·'**
+  /// **'نشط'**
   String get active;
 
   /// No description provided for @disabled.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…Ø¹Ø·Ù‘Ù„'**
+  /// **'معطّل'**
   String get disabled;
 
   /// No description provided for @suspend.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ¹Ù„ÙŠÙ‚'**
+  /// **'تعليق'**
   String get suspend;
 
   /// No description provided for @restore.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø³ØªØ¹Ø§Ø¯Ø©'**
+  /// **'استعادة'**
   String get restore;
 
   /// No description provided for @pendingApprovals.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ù…ÙˆØ§ÙÙ‚Ø§Øª Ø§Ù„Ù…Ø¹Ù„Ù‚Ø©'**
+  /// **'الموافقات المعلقة'**
   String get pendingApprovals;
 
   /// No description provided for @pendingUpdates.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„ØªØ­Ø¯ÙŠØ«Ø§Øª Ø§Ù„Ù…Ø¹Ù„Ù‚Ø©'**
+  /// **'التحديثات المعلقة'**
   String get pendingUpdates;
 
   /// No description provided for @noPendingApprovals.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ø§ ØªÙˆØ¬Ø¯ Ù…ÙˆØ§ÙÙ‚Ø§Øª Ù…Ø¹Ù„Ù‚Ø©'**
+  /// **'لا توجد موافقات معلقة'**
   String get noPendingApprovals;
 
   /// No description provided for @noPendingUpdates.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ø§ ØªÙˆØ¬Ø¯ ØªØ­Ø¯ÙŠØ«Ø§Øª Ù…Ø¹Ù„Ù‚Ø©'**
+  /// **'لا توجد تحديثات معلقة'**
   String get noPendingUpdates;
 
   /// No description provided for @rejectWorkshop.
   ///
   /// In ar, this message translates to:
-  /// **'Ø±ÙØ¶ Ø§Ù„ÙˆØ±Ø´Ø©'**
+  /// **'رفض الورشة'**
   String get rejectWorkshop;
 
   /// No description provided for @reasonForRejection.
   ///
   /// In ar, this message translates to:
-  /// **'Ø³Ø¨Ø¨ Ø§Ù„Ø±ÙØ¶...'**
+  /// **'سبب الرفض...'**
   String get reasonForRejection;
 
   /// No description provided for @approve.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…ÙˆØ§ÙÙ‚Ø©'**
+  /// **'موافقة'**
   String get approve;
 
   /// No description provided for @reviewModeration.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…Ø±Ø§Ø¬Ø¹Ø© Ø§Ù„ØªÙ‚ÙŠÙŠÙ…Ø§Øª'**
+  /// **'مراجعة التقييمات'**
   String get reviewModeration;
 
   /// No description provided for @noReviewsToModerate.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ø§ ØªÙˆØ¬Ø¯ ØªÙ‚ÙŠÙŠÙ…Ø§Øª Ù„Ù„Ù…Ø±Ø§Ø¬Ø¹Ø©'**
+  /// **'لا توجد تقييمات للمراجعة'**
   String get noReviewsToModerate;
 
   /// No description provided for @broadcast.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¨Ø«'**
+  /// **'بث'**
   String get broadcast;
 
   /// No description provided for @notificationType.
   ///
   /// In ar, this message translates to:
-  /// **'Ù†ÙˆØ¹ Ø§Ù„Ø¥Ø´Ø¹Ø§Ø±'**
+  /// **'نوع الإشعار'**
   String get notificationType;
 
   /// No description provided for @system.
   ///
   /// In ar, this message translates to:
-  /// **'Ù†Ø¸Ø§Ù…'**
+  /// **'نظام'**
   String get system;
 
   /// No description provided for @promotion.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ±ÙˆÙŠØ¬'**
+  /// **'ترويج'**
   String get promotion;
 
   /// No description provided for @reminder.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ°ÙƒÙŠØ±'**
+  /// **'تذكير'**
   String get reminder;
 
   /// No description provided for @title.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø¹Ù†ÙˆØ§Ù†'**
+  /// **'العنوان'**
   String get title;
 
   /// No description provided for @message.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø±Ø³Ø§Ù„Ø©'**
+  /// **'الرسالة'**
   String get message;
 
   /// No description provided for @sendNotification.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø±Ø³Ø§Ù„ Ø§Ù„Ø¥Ø´Ø¹Ø§Ø±'**
+  /// **'إرسال الإشعار'**
   String get sendNotification;
 
   /// No description provided for @notificationSent.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙ… Ø¥Ø±Ø³Ø§Ù„ Ø§Ù„Ø¥Ø´Ø¹Ø§Ø±!'**
+  /// **'تم إرسال الإشعار!'**
   String get notificationSent;
 
   /// No description provided for @fillAllFields.
   ///
   /// In ar, this message translates to:
-  /// **'ÙŠØ±Ø¬Ù‰ Ù…Ù„Ø¡ Ø¬Ù…ÙŠØ¹ Ø§Ù„Ø­Ù‚ÙˆÙ„'**
+  /// **'يرجى ملء جميع الحقول'**
   String get fillAllFields;
 
   /// No description provided for @brandsAndModels.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ù…Ø§Ø±ÙƒØ§Øª ÙˆØ§Ù„Ù…ÙˆØ¯ÙŠÙ„Ø§Øª'**
+  /// **'الماركات والموديلات'**
   String get brandsAndModels;
 
   /// No description provided for @colors.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø£Ù„ÙˆØ§Ù†'**
+  /// **'الألوان'**
   String get colors;
 
   /// No description provided for @addBrand.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø¶Ø§ÙØ© Ù…Ø§Ø±ÙƒØ©'**
+  /// **'إضافة ماركة'**
   String get addBrand;
 
   /// No description provided for @brandName.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø³Ù… Ø§Ù„Ù…Ø§Ø±ÙƒØ©'**
+  /// **'اسم الماركة'**
   String get brandName;
 
   /// No description provided for @addColor.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø¶Ø§ÙØ© Ù„ÙˆÙ†'**
+  /// **'إضافة لون'**
   String get addColor;
 
   /// No description provided for @colorName.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø³Ù… Ø§Ù„Ù„ÙˆÙ†'**
+  /// **'اسم اللون'**
   String get colorName;
 
   /// No description provided for @noBrandsYet.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ø§ ØªÙˆØ¬Ø¯ Ù…Ø§Ø±ÙƒØ§Øª Ø¨Ø¹Ø¯'**
+  /// **'لا توجد ماركات بعد'**
   String get noBrandsYet;
 
   /// No description provided for @noColorsYet.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ø§ ØªÙˆØ¬Ø¯ Ø£Ù„ÙˆØ§Ù† Ø¨Ø¹Ø¯'**
+  /// **'لا توجد ألوان بعد'**
   String get noColorsYet;
 
   /// No description provided for @noServicesYet.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ø§ ØªÙˆØ¬Ø¯ Ø®Ø¯Ù…Ø§Øª Ø¨Ø¹Ø¯'**
+  /// **'لا توجد خدمات بعد'**
   String get noServicesYet;
 
   /// No description provided for @termsAndConditions.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø´Ø±ÙˆØ· ÙˆØ§Ù„Ø£Ø­ÙƒØ§Ù…'**
+  /// **'الشروط والأحكام'**
   String get termsAndConditions;
 
   /// No description provided for @privacyPolicy.
   ///
   /// In ar, this message translates to:
-  /// **'Ø³ÙŠØ§Ø³Ø© Ø§Ù„Ø®ØµÙˆØµÙŠØ©'**
+  /// **'سياسة الخصوصية'**
   String get privacyPolicy;
 
   /// No description provided for @iAccept.
   ///
   /// In ar, this message translates to:
-  /// **'Ø£ÙˆØ§ÙÙ‚'**
+  /// **'أوافق'**
   String get iAccept;
 
   /// No description provided for @lastUpdated.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¢Ø®Ø± ØªØ­Ø¯ÙŠØ«'**
+  /// **'آخر تحديث'**
   String get lastUpdated;
 
   /// No description provided for @selectLanguage.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø®ØªØ± Ø§Ù„Ù„ØºØ©'**
+  /// **'اختر اللغة'**
   String get selectLanguage;
 
   /// No description provided for @chooseYourLanguage.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø®ØªØ± Ø§Ù„Ù„ØºØ© Ø§Ù„ØªÙŠ ØªØ±ÙŠØ¯ Ø§Ø³ØªØ®Ø¯Ø§Ù…Ù‡Ø§ ÙÙŠ ÙˆØ±Ø´Ø©'**
+  /// **'اختر اللغة التي تريد استخدامها في ورشة'**
   String get chooseYourLanguage;
 
   /// No description provided for @verifyYourEmail.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ£ÙƒÙŠØ¯ Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ'**
+  /// **'تأكيد البريد الإلكتروني'**
   String get verifyYourEmail;
 
   /// No description provided for @weSentCodeTo.
   ///
   /// In ar, this message translates to:
-  /// **'Ø£Ø±Ø³Ù„Ù†Ø§ Ø±Ù…Ø² ØªØ­Ù‚Ù‚ Ù…ÙƒÙˆÙ† Ù…Ù† 6 Ø£Ø±Ù‚Ø§Ù… Ø¥Ù„Ù‰'**
+  /// **'أرسلنا رمز تحقق مكون من 6 أرقام إلى'**
   String get weSentCodeTo;
 
   /// No description provided for @verify.
   ///
   /// In ar, this message translates to:
-  /// **'ØªØ£ÙƒÙŠØ¯'**
+  /// **'تأكيد'**
   String get verify;
 
   /// No description provided for @didntGetCode.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ù… ÙŠØµÙ„Ùƒ Ø§Ù„Ø±Ù…Ø²ØŸ'**
+  /// **'لم يصلك الرمز؟'**
   String get didntGetCode;
 
   /// No description provided for @resend.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø¹Ø§Ø¯Ø© Ø§Ù„Ø¥Ø±Ø³Ø§Ù„'**
+  /// **'إعادة الإرسال'**
   String get resend;
 
   /// No description provided for @resendIn.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø¹Ø§Ø¯Ø© Ø§Ù„Ø¥Ø±Ø³Ø§Ù„ Ø®Ù„Ø§Ù„ 00:{seconds}'**
+  /// **'إعادة الإرسال خلال 00:{seconds}'**
   String resendIn(int seconds);
 
   /// No description provided for @forgotPassword.
   ///
   /// In ar, this message translates to:
-  /// **'Ù†Ø³ÙŠØª ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±ØŸ'**
+  /// **'نسيت كلمة المرور؟'**
   String get forgotPassword;
 
   /// No description provided for @forgotPasswordTitle.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø¹Ø§Ø¯Ø© ØªØ¹ÙŠÙŠÙ† ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±'**
+  /// **'إعادة تعيين كلمة المرور'**
   String get forgotPasswordTitle;
 
   /// No description provided for @forgotPasswordDescription.
   ///
   /// In ar, this message translates to:
-  /// **'Ø£Ø¯Ø®Ù„ Ø¨Ø±ÙŠØ¯Ùƒ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ ÙˆØ³Ù†Ø±Ø³Ù„ Ù„Ùƒ Ø±Ù…Ø² ØªØ­Ù‚Ù‚.'**
+  /// **'أدخل بريدك الإلكتروني وسنرسل لك رمز تحقق.'**
   String get forgotPasswordDescription;
 
   /// No description provided for @sendResetCode.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø±Ø³Ø§Ù„ Ø±Ù…Ø² Ø§Ù„ØªØ­Ù‚Ù‚'**
+  /// **'إرسال رمز التحقق'**
   String get sendResetCode;
 
   /// No description provided for @resetPassword.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø¹Ø§Ø¯Ø© ØªØ¹ÙŠÙŠÙ† ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±'**
+  /// **'إعادة تعيين كلمة المرور'**
   String get resetPassword;
 
   /// No description provided for @verificationCode.
   ///
   /// In ar, this message translates to:
-  /// **'Ø±Ù…Ø² Ø§Ù„ØªØ­Ù‚Ù‚'**
+  /// **'رمز التحقق'**
   String get verificationCode;
 
   /// No description provided for @otpMustBeSixDigits.
   ///
   /// In ar, this message translates to:
-  /// **'Ø£Ø¯Ø®Ù„ Ø§Ù„Ø±Ù…Ø² Ø§Ù„Ù…ÙƒÙˆÙ† Ù…Ù† 6 Ø£Ø±Ù‚Ø§Ù…'**
+  /// **'أدخل الرمز المكون من 6 أرقام'**
   String get otpMustBeSixDigits;
 
   /// No description provided for @passwordResetSuccess.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙ…Øª Ø¥Ø¹Ø§Ø¯Ø© ØªØ¹ÙŠÙŠÙ† ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ø¨Ù†Ø¬Ø§Ø­'**
+  /// **'تمت إعادة تعيين كلمة المرور بنجاح'**
   String get passwordResetSuccess;
 
   /// No description provided for @passwordCannotBeSpaces.
   ///
   /// In ar, this message translates to:
-  /// **'Ù„Ø§ ÙŠÙ…ÙƒÙ† Ø£Ù† ØªÙƒÙˆÙ† ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ù…Ø³Ø§ÙØ§Øª ÙÙ‚Ø·'**
+  /// **'لا يمكن أن تكون كلمة المرور مسافات فقط'**
   String get passwordCannotBeSpaces;
 
   /// No description provided for @passwordRequirementLength.
   ///
   /// In ar, this message translates to:
-  /// **'8 Ø£Ø­Ø±Ù Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„'**
+  /// **'8 أحرف على الأقل'**
   String get passwordRequirementLength;
 
   /// No description provided for @passwordRequirementUppercase.
   ///
   /// In ar, this message translates to:
-  /// **'Ø­Ø±Ù ÙƒØ¨ÙŠØ± ÙˆØ§Ø­Ø¯ Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„ (A-Z)'**
+  /// **'حرف كبير واحد على الأقل (A-Z)'**
   String get passwordRequirementUppercase;
 
   /// No description provided for @passwordRequirementLowercase.
   ///
   /// In ar, this message translates to:
-  /// **'Ø­Ø±Ù ØµØºÙŠØ± ÙˆØ§Ø­Ø¯ Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„ (a-z)'**
+  /// **'حرف صغير واحد على الأقل (a-z)'**
   String get passwordRequirementLowercase;
 
   /// No description provided for @passwordRequirementNumber.
   ///
   /// In ar, this message translates to:
-  /// **'Ø±Ù‚Ù… ÙˆØ§Ø­Ø¯ Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„ (0-9)'**
+  /// **'رقم واحد على الأقل (0-9)'**
   String get passwordRequirementNumber;
 
   /// No description provided for @passwordRequirementSpecial.
   ///
   /// In ar, this message translates to:
-  /// **'Ø±Ù…Ø² Ø®Ø§Øµ ÙˆØ§Ø­Ø¯ Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„ (@\$!%*?&#)'**
+  /// **'رمز خاص واحد على الأقل (@\$!%*?&#)'**
   String get passwordRequirementSpecial;
 
   /// No description provided for @passwordStrengthVeryWeak.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¶Ø¹ÙŠÙØ© Ø¬Ø¯Ø§'**
+  /// **'ضعيفة جدا'**
   String get passwordStrengthVeryWeak;
 
   /// No description provided for @passwordStrengthWeak.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¶Ø¹ÙŠÙØ©'**
+  /// **'ضعيفة'**
   String get passwordStrengthWeak;
 
   /// No description provided for @passwordStrengthFair.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…ØªÙˆØ³Ø·Ø©'**
+  /// **'متوسطة'**
   String get passwordStrengthFair;
 
   /// No description provided for @passwordStrengthGood.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¬ÙŠØ¯Ø©'**
+  /// **'جيدة'**
   String get passwordStrengthGood;
 
   /// No description provided for @passwordStrengthStrong.
   ///
   /// In ar, this message translates to:
-  /// **'Ù‚ÙˆÙŠØ©'**
+  /// **'قوية'**
   String get passwordStrengthStrong;
 
   /// No description provided for @loadingYourGarage.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¬Ø§Ø±ÙŠ ØªØ­Ù…ÙŠÙ„ Ø§Ù„Ù…Ø±Ø¢Ø¨...'**
+  /// **'جاري تحميل المرآب...'**
   String get loadingYourGarage;
 
   /// No description provided for @otpResentSuccess.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙ… Ø¥Ø±Ø³Ø§Ù„ Ø±Ù…Ø² ØªØ­Ù‚Ù‚ Ø¬Ø¯ÙŠØ¯'**
+  /// **'تم إرسال رمز تحقق جديد'**
   String get otpResentSuccess;
 
   /// No description provided for @workshopPendingApprovalMessage.
   ///
   /// In ar, this message translates to:
-  /// **'ÙˆØ±Ø´ØªÙƒ Ù‚ÙŠØ¯ Ù…Ø±Ø§Ø¬Ø¹Ø© Ø§Ù„Ø¥Ø¯Ø§Ø±Ø©.'**
+  /// **'ورشتك قيد مراجعة الإدارة.'**
   String get workshopPendingApprovalMessage;
 
   /// No description provided for @jobInfo.
   ///
   /// In ar, this message translates to:
-  /// **'ØªÙØ§ØµÙŠÙ„ Ø§Ù„Ù…Ù‡Ù…Ø©'**
+  /// **'تفاصيل المهمة'**
   String get jobInfo;
 
   /// No description provided for @workshop.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„ÙˆØ±Ø´Ø©'**
+  /// **'الورشة'**
   String get workshop;
 
   /// No description provided for @service.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø®Ø¯Ù…Ø©'**
+  /// **'الخدمة'**
   String get service;
 
   /// No description provided for @vehicle.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø³ÙŠØ§Ø±Ø©'**
+  /// **'السيارة'**
   String get vehicle;
 
   /// No description provided for @date.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„ØªØ§Ø±ÙŠØ®'**
+  /// **'التاريخ'**
   String get date;
 
   /// No description provided for @time.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„ÙˆÙ‚Øª'**
+  /// **'الوقت'**
   String get time;
 
   /// No description provided for @jobNotes.
   ///
   /// In ar, this message translates to:
-  /// **'Ù…Ù„Ø§Ø­Ø¸Ø§Øª Ø§Ù„Ù…Ù‡Ù…Ø©'**
+  /// **'ملاحظات المهمة'**
   String get jobNotes;
 
   /// No description provided for @theme.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ù„Ø³Ù…Ø©'**
+  /// **'السمة'**
   String get theme;
 
   /// No description provided for @selectTheme.
   ///
   /// In ar, this message translates to:
-  /// **'Ø§Ø®ØªØ± Ø§Ù„Ø³Ù…Ø©'**
+  /// **'اختر السمة'**
   String get selectTheme;
 
   /// No description provided for @lightTheme.
   ///
   /// In ar, this message translates to:
-  /// **'ÙØ§ØªØ­'**
+  /// **'فاتح'**
   String get lightTheme;
 
   /// No description provided for @darkTheme.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¯Ø§ÙƒÙ†'**
+  /// **'داكن'**
   String get darkTheme;
 
   /// No description provided for @systemTheme.
   ///
   /// In ar, this message translates to:
-  /// **'Ø¥Ø¹Ø¯Ø§Ø¯ Ø§Ù„Ø¬Ù‡Ø§Ø²'**
+  /// **'إعداد الجهاز'**
   String get systemTheme;
 }
 

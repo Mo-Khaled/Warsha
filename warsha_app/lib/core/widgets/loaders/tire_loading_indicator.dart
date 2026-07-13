@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 
 /// A lightweight, continuously-spinning tire/wheel used as the app's
-/// general-purpose loading indicator. No progress percentage ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â it's meant
+/// general-purpose loading indicator. No progress percentage — it's meant
 /// to instantly feel automotive without slowing perceived load time.
 class TireLoadingIndicator extends StatefulWidget {
   final double size;

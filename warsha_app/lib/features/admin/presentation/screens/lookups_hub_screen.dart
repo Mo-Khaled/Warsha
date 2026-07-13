@@ -29,49 +29,51 @@ class LookupsHubScreen extends StatelessWidget {
               ),
             ),
           ),
-          SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(top: 20, bottom: 8),
-                  child: Text(
-                    l10n.lookups,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: context.appColors.textPrimary,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
+          Positioned.fill(
+            child: SafeArea(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(top: 20, bottom: 8),
+                    child: Text(
+                      l10n.lookups,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: context.appColors.textPrimary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
-                ),
-                Expanded(
-                  child: ListView(
-                    padding: EdgeInsets.fromLTRB(20, 8, 20, 100),
-                    children: [
-                      _LookupTile(
-                        icon: Icons.directions_car_rounded,
-                        label: l10n.brandsAndModels,
-                        color: context.appColors.glowBlue,
-                        onTap: () => context.push('/admin/lookups/brands'),
-                      ),
-                      SizedBox(height: 12),
-                      _LookupTile(
-                        icon: Icons.palette_rounded,
-                        label: l10n.colors,
-                        color: context.appColors.purple,
-                        onTap: () => context.push('/admin/lookups/colors'),
-                      ),
-                      const SizedBox(height: 12),
-                      _LookupTile(
-                        icon: Icons.build_rounded,
-                        label: l10n.services,
-                        color: const Color(0xFF059669),
-                        onTap: () => context.push('/admin/lookups/services'),
-                      ),
-                    ],
+                  Expanded(
+                    child: ListView(
+                      padding: EdgeInsets.fromLTRB(20, 8, 20, 100),
+                      children: [
+                        _LookupTile(
+                          icon: Icons.directions_car_rounded,
+                          label: l10n.brandsAndModels,
+                          color: context.appColors.glowBlue,
+                          onTap: () => context.push('/admin/lookups/brands'),
+                        ),
+                        SizedBox(height: 12),
+                        _LookupTile(
+                          icon: Icons.palette_rounded,
+                          label: l10n.colors,
+                          color: context.appColors.purple,
+                          onTap: () => context.push('/admin/lookups/colors'),
+                        ),
+                        const SizedBox(height: 12),
+                        _LookupTile(
+                          icon: Icons.build_rounded,
+                          label: l10n.services,
+                          color: const Color(0xFF059669),
+                          onTap: () => context.push('/admin/lookups/services'),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
