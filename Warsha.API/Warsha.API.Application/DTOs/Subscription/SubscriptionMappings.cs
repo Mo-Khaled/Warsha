@@ -17,7 +17,11 @@ public static class SubscriptionMappings
             YearlyPriceEgp = plan.YearlyPriceEgp,
             MonthlyPriceUsd = plan.MonthlyPriceUsd,
             YearlyPriceUsd = plan.YearlyPriceUsd,
-            Features = BuildFeatureList(plan)
+            Features = BuildFeatureList(plan),
+            AppleMonthlyProductId = plan.AppleMonthlyProductId,
+            AppleYearlyProductId = plan.AppleYearlyProductId,
+            GoogleMonthlyProductId = plan.GoogleMonthlyProductId,
+            GoogleYearlyProductId = plan.GoogleYearlyProductId
         };
     }
 

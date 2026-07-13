@@ -15,19 +15,19 @@ class UsersManagementScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
     return Scaffold(
-      backgroundColor: AppColors.darkBg,
+      backgroundColor: context.appColors.background,
       body: Stack(
         children: [
-          const Positioned.fill(
+          Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    AppColors.gradientTop,
-                    AppColors.gradientMid,
-                    AppColors.gradientBottom,
+                    context.appColors.gradientTop,
+                    context.appColors.gradientMid,
+                    context.appColors.gradientBottom,
                   ],
                 ),
               ),
@@ -37,12 +37,12 @@ class UsersManagementScreen extends StatelessWidget {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(top: 20, bottom: 8),
+                  padding: EdgeInsets.only(top: 20, bottom: 8),
                   child: Text(
                     l10n.users,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: context.appColors.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                     ),
@@ -51,12 +51,12 @@ class UsersManagementScreen extends StatelessWidget {
                 Expanded(
                   child: BlocBuilder<AdminUsersCubit, AdminUsersState>(
                     builder: (context, state) {
-                      if (state is AdminUsersLoading) return const LoadingIndicator();
+                      if (state is AdminUsersLoading) return LoadingIndicator();
                       if (state is AdminUsersError) {
                         return Center(
                           child: Text(
                             state.message,
-                            style: const TextStyle(color: AppColors.error),
+                            style: TextStyle(color: context.appColors.error),
                           ),
                         );
                       }
@@ -88,7 +88,7 @@ class UsersManagementScreen extends StatelessWidget {
                           ),
                         );
                       }
-                      return const SizedBox.shrink();
+                      return SizedBox.shrink();
                     },
                   ),
                 ),
@@ -117,44 +117,44 @@ class _UserTile extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: AppColors.glowBlue.withValues(alpha: 0.13),
+              color: context.appColors.glowBlue.withValues(alpha: 0.13),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.person_rounded,
               size: 20,
-              color: AppColors.glowBlue,
+              color: context.appColors.glowBlue,
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   user.fullName,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2),
                 Text(
                   user.email,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF6B7280),
+                    color: context.appColors.textTertiary,
                   ),
                 ),
-                const SizedBox(height: 5),
+                SizedBox(height: 5),
                 Row(
                   children: [
-                    _Pill(label: user.role, color: AppColors.glowBlue),
-                    const SizedBox(width: 6),
+                    _Pill(label: user.role, color: context.appColors.glowBlue),
+                    SizedBox(width: 6),
                     _Pill(
                       label: user.isActive ? l10n.active : l10n.disabled,
-                      color: user.isActive ? AppColors.success : AppColors.error,
+                      color: user.isActive ? context.appColors.success : context.appColors.error,
                     ),
                   ],
                 ),
@@ -163,9 +163,9 @@ class _UserTile extends StatelessWidget {
           ),
           Switch(
             value: user.isActive,
-            activeThumbColor: AppColors.success,
-            activeTrackColor: AppColors.success.withValues(alpha: 0.4),
-            inactiveTrackColor: AppColors.darkBorder,
+            activeThumbColor: context.appColors.success,
+            activeTrackColor: context.appColors.success.withValues(alpha: 0.4),
+            inactiveTrackColor: context.appColors.border,
             onChanged: (_) => onToggle(),
           ),
         ],

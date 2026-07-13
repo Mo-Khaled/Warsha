@@ -238,13 +238,12 @@ builder.Services.AddScoped<ILookupChangeNotifier, SignalRLookupChangeNotifier>()
 builder.Services.AddScoped<IStorageService, RailwayS3StorageService>();
 builder.Services.AddScoped<Warsha.API.Infrastructure.Services.IAuditService, Warsha.API.Infrastructure.Services.AuditService>();
 
-// Payment & Subscription
-builder.Services.AddHttpClient("Paymob", c => c.BaseAddress = new Uri(builder.Configuration["Paymob:BaseUrl"] ?? "https://accept.paymob.com/api"));
-builder.Services.AddHttpClient("Fawry", c => c.BaseAddress = new Uri(builder.Configuration["Fawry:BaseUrl"] ?? "https://atfawry.fawrystaging.com"));
-builder.Services.AddScoped<Warsha.API.Application.Interfaces.IPaymentGatewayService, Warsha.API.Infrastructure.Services.Payment.StripePaymentService>();
-builder.Services.AddScoped<Warsha.API.Application.Interfaces.IPaymentGatewayService, Warsha.API.Infrastructure.Services.Payment.PaymobPaymentService>();
-builder.Services.AddScoped<Warsha.API.Application.Interfaces.IPaymentGatewayService, Warsha.API.Infrastructure.Services.Payment.FawryPaymentService>();
-builder.Services.AddScoped<Warsha.API.Infrastructure.Services.Payment.PaymentGatewayFactory>();
+// Payment & Subscription — native in-app purchases, verified server-side
+// against Apple/Google directly (see Services/Iap/).
+builder.Services.AddHttpClient("AppleIAP");
+builder.Services.AddScoped<Warsha.API.Application.Interfaces.IIapVerificationService, Warsha.API.Infrastructure.Services.Iap.AppleIapService>();
+builder.Services.AddScoped<Warsha.API.Application.Interfaces.IIapVerificationService, Warsha.API.Infrastructure.Services.Iap.GoogleIapService>();
+builder.Services.AddScoped<Warsha.API.Infrastructure.Services.Iap.IapVerificationServiceFactory>();
 builder.Services.AddScoped<Warsha.API.Application.Interfaces.ISubscriptionService, Warsha.API.Infrastructure.Services.SubscriptionService>();
 builder.Services.AddScoped<Warsha.API.Application.Interfaces.IFeatureGateService, Warsha.API.Infrastructure.Services.FeatureGateService>();
 builder.Services.AddHostedService<Warsha.API.Infrastructure.Services.SubscriptionBackgroundService>();

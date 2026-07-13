@@ -62,7 +62,6 @@ public class WarshaDbContext : DbContext
     public DbSet<SubscriptionPlan> SubscriptionPlans => Set<SubscriptionPlan>();
     public DbSet<UserSubscription> UserSubscriptions => Set<UserSubscription>();
     public DbSet<PaymentTransaction> PaymentTransactions => Set<PaymentTransaction>();
-    public DbSet<PaymentMethod> PaymentMethods => Set<PaymentMethod>();
 
     public DbSet<SupportTicket> SupportTickets => Set<SupportTicket>();
     public DbSet<Announcement> Announcements => Set<Announcement>();
@@ -94,9 +93,6 @@ public class WarshaDbContext : DbContext
 
         modelBuilder.Entity<UserSubscription>()
             .HasQueryFilter(s => _currentUserId == Guid.Empty || s.UserId == _currentUserId);
-
-        modelBuilder.Entity<PaymentMethod>()
-            .HasQueryFilter(pm => _currentUserId == Guid.Empty || pm.UserId == _currentUserId);
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

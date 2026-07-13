@@ -7,7 +7,7 @@ class GlassCard extends StatefulWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final BorderRadius borderRadius;
-  final Color borderColor;
+  final Color? borderColor;
   final double opacity;
   final double blurRadius;
   final VoidCallback? onTap;
@@ -18,7 +18,7 @@ class GlassCard extends StatefulWidget {
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.borderRadius = const BorderRadius.all(Radius.circular(20)),
-    this.borderColor = AppColors.darkBorder,
+    this.borderColor,
     this.opacity = 0.72,
     this.blurRadius = 18.0,
     this.onTap,
@@ -39,8 +39,8 @@ class _GlassCardState extends State<GlassCard>
     super.initState();
     _pressController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 100),
-      reverseDuration: const Duration(milliseconds: 150),
+      duration: Duration(milliseconds: 100),
+      reverseDuration: Duration(milliseconds: 150),
     );
     _scaleAnim = Tween<double>(begin: 1.0, end: 0.96).animate(
       CurvedAnimation(parent: _pressController, curve: Curves.easeOut),
@@ -65,13 +65,14 @@ class _GlassCardState extends State<GlassCard>
         child: Container(
           padding: widget.padding,
           decoration: BoxDecoration(
-            color: AppColors.darkCard.withValues(alpha: widget.opacity),
+            color: context.appColors.card.withValues(alpha: widget.opacity),
             borderRadius: widget.borderRadius,
             border: Border.all(
-                color: widget.borderColor.withValues(alpha: 0.72)),
-            boxShadow: const [
+                color: (widget.borderColor ?? context.appColors.border)
+                    .withValues(alpha: 0.72)),
+            boxShadow: [
               BoxShadow(
-                color: Color(0x33000000),
+                color: context.appColors.shadow,
                 blurRadius: 24,
                 offset: Offset(0, 16),
               ),

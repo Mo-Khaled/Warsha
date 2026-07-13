@@ -15,16 +15,16 @@ class ColorsLookupScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
     return Scaffold(
-      backgroundColor: AppColors.darkBg,
+      backgroundColor: context.appColors.background,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: IconThemeData(color: context.appColors.textPrimary),
         title: Text(
           l10n.colors,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: context.appColors.textPrimary,
             fontSize: 17,
             fontWeight: FontWeight.w700,
           ),
@@ -32,24 +32,24 @@ class ColorsLookupScreen extends StatelessWidget {
         centerTitle: true,
       ),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: const Color(0xFF8B5CF6),
-        foregroundColor: Colors.white,
+        backgroundColor: context.appColors.purple,
+        foregroundColor: context.appColors.textPrimary,
         elevation: 4,
         onPressed: () => _showAddDialog(context),
-        child: const Icon(Icons.add_rounded),
+        child: Icon(Icons.add_rounded),
       ),
       body: Stack(
         children: [
-          const Positioned.fill(
+          Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    AppColors.gradientTop,
-                    AppColors.gradientMid,
-                    AppColors.gradientBottom,
+                    context.appColors.gradientTop,
+                    context.appColors.gradientMid,
+                    context.appColors.gradientBottom,
                   ],
                 ),
               ),
@@ -58,12 +58,12 @@ class ColorsLookupScreen extends StatelessWidget {
           SafeArea(
             child: BlocBuilder<AdminLookupsCubit, AdminLookupsState>(
               builder: (context, state) {
-                if (state is AdminLookupsLoading) return const LoadingIndicator();
+                if (state is AdminLookupsLoading) return LoadingIndicator();
                 if (state is AdminLookupsError) {
                   return Center(
                     child: Text(
                       state.message,
-                      style: const TextStyle(color: AppColors.error),
+                      style: TextStyle(color: context.appColors.error),
                     ),
                   );
                 }
@@ -75,9 +75,9 @@ class ColorsLookupScreen extends StatelessWidget {
                     );
                   }
                   return ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
+                    padding: EdgeInsets.fromLTRB(20, 12, 20, 100),
                     itemCount: state.items.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    separatorBuilder: (_, _) => SizedBox(height: 10),
                     itemBuilder: (context, index) => _ColorTile(
                       item: state.items[index],
                       onDelete: () => context
@@ -86,7 +86,7 @@ class ColorsLookupScreen extends StatelessWidget {
                     ),
                   );
                 }
-                return const SizedBox.shrink();
+                return SizedBox.shrink();
               },
             ),
           ),
@@ -101,32 +101,32 @@ class ColorsLookupScreen extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.darkCard,
+        backgroundColor: context.appColors.card,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           l10n.addColor,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+          style: TextStyle(color: context.appColors.textPrimary, fontWeight: FontWeight.w800),
         ),
         content: TextField(
           controller: controller,
           autofocus: true,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: context.appColors.textPrimary),
           decoration: InputDecoration(
             hintText: l10n.colorName,
-            hintStyle: const TextStyle(color: Color(0xFF4B5563)),
+            hintStyle: TextStyle(color: context.appColors.textDisabled),
             filled: true,
-            fillColor: AppColors.darkBg,
+            fillColor: context.appColors.background,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.darkBorder),
+              borderSide: BorderSide(color: context.appColors.border),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.darkBorder),
+              borderSide: BorderSide(color: context.appColors.border),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFF8B5CF6), width: 1.5),
+              borderSide: BorderSide(color: context.appColors.purple, width: 1.5),
             ),
           ),
         ),
@@ -135,7 +135,7 @@ class ColorsLookupScreen extends StatelessWidget {
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               l10n.cancel,
-              style: const TextStyle(color: Color(0xFF6B7280)),
+              style: TextStyle(color: context.appColors.textTertiary),
             ),
           ),
           TextButton(
@@ -147,9 +147,9 @@ class ColorsLookupScreen extends StatelessWidget {
                     .createColor(controller.text.trim());
               }
             },
-            child: const Text(
+            child: Text(
               'Add',
-              style: TextStyle(color: Color(0xFF8B5CF6), fontWeight: FontWeight.w700),
+              style: TextStyle(color: context.appColors.purple, fontWeight: FontWeight.w700),
             ),
           ),
         ],
@@ -173,21 +173,21 @@ class _ColorTile extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: const Color(0xFF8B5CF6).withValues(alpha: 0.13),
+              color: context.appColors.purple.withValues(alpha: 0.13),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.palette_rounded,
               size: 18,
-              color: Color(0xFF8B5CF6),
+              color: context.appColors.purple,
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: Text(
               item.name,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: context.appColors.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
@@ -199,14 +199,14 @@ class _ColorTile extends StatelessWidget {
               width: 34,
               height: 34,
               decoration: BoxDecoration(
-                color: AppColors.error.withValues(alpha: 0.1),
+                color: context.appColors.error.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
+                border: Border.all(color: context.appColors.error.withValues(alpha: 0.3)),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.delete_outline_rounded,
                 size: 16,
-                color: AppColors.error,
+                color: context.appColors.error,
               ),
             ),
           ),

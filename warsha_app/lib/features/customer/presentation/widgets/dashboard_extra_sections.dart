@@ -12,7 +12,7 @@ import 'package:warsha_app/features/workshop/presentation/bloc/workshop_search_c
 import 'package:warsha_app/injection_container.dart';
 
 /// Featured workshop card for the Home dashboard, backed by real
-/// [WorkshopModel] data (rating, review count, open/closed, premium badge —
+/// [WorkshopModel] data (rating, review count, open/closed, premium badge ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â
 /// all fields that exist on the model). Prefers a workshop flagged
 /// `isFeatured`; falls back to the highest-rated one; renders nothing if no
 /// workshops are available, rather than fabricating a placeholder.
@@ -58,24 +58,24 @@ class _FeaturedWorkshopCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GlassCard(
       onTap: () => context.push('/customer/workshops/${workshop.id}'),
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(14),
       child: Row(
         children: [
           Container(
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: AppColors.glowBlue.withValues(alpha: 0.13),
+              color: context.appColors.glowBlue.withValues(alpha: 0.13),
               borderRadius: BorderRadius.circular(14),
             ),
             alignment: Alignment.center,
-            child: const Icon(
+            child: Icon(
               Icons.storefront_rounded,
-              color: AppColors.glowBlue,
+              color: context.appColors.glowBlue,
               size: 26,
             ),
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,54 +87,54 @@ class _FeaturedWorkshopCard extends StatelessWidget {
                         workshop.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: context.appColors.textPrimary,
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),
                     if (workshop.isPremium == true)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.only(left: 6),
                         child: Icon(
                           Icons.verified_rounded,
-                          color: AppColors.glowBlue,
+                          color: context.appColors.glowBlue,
                           size: 16,
                         ),
                       ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Row(
                   children: [
                     RatingStars(rating: workshop.ratingAverage, size: 13),
-                    const SizedBox(width: 6),
+                    SizedBox(width: 6),
                     Text(
                       '(${workshop.reviewCount})',
-                      style: const TextStyle(
-                        color: Color(0xFF9CA3AF),
+                      style: TextStyle(
+                        color: context.appColors.textMuted,
                         fontSize: 12,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                     Container(
                       width: 6,
                       height: 6,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: workshop.isOpen
-                            ? AppColors.success
-                            : AppColors.textSecondary,
+                            ? context.appColors.success
+                            : context.appColors.textSecondary,
                       ),
                     ),
-                    const SizedBox(width: 4),
+                    SizedBox(width: 4),
                     Text(
                       workshop.isOpen ? 'Open' : 'Closed',
                       style: TextStyle(
                         color: workshop.isOpen
-                            ? AppColors.success
-                            : const Color(0xFF9CA3AF),
+                            ? context.appColors.success
+                            : context.appColors.textMuted,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -144,9 +144,9 @@ class _FeaturedWorkshopCard extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(
+          Icon(
             Icons.chevron_right_rounded,
-            color: Color(0xFF6B7280),
+            color: context.appColors.textTertiary,
           ),
         ],
       ),
@@ -154,7 +154,7 @@ class _FeaturedWorkshopCard extends StatelessWidget {
   }
 }
 
-/// Promotions & Offers carousel — driven by the admin-managed Announcement
+/// Promotions & Offers carousel ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â driven by the admin-managed Announcement
 /// API (type=PROMOTION). Renders nothing while there's no active promotion,
 /// rather than fabricating placeholder content.
 class PromotionsSection extends StatelessWidget {
@@ -168,7 +168,7 @@ class PromotionsSection extends StatelessWidget {
           return const SkeletonCard(height: 128);
         }
         if (state is! AnnouncementLoaded || state.promotions.isEmpty) {
-          return const SizedBox.shrink();
+          return SizedBox.shrink();
         }
 
         final promotions = state.promotions;
@@ -177,7 +177,7 @@ class PromotionsSection extends StatelessWidget {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: promotions.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            separatorBuilder: (_, _) => SizedBox(width: 10),
             itemBuilder: (context, index) {
               final promo = promotions[index];
               return SizedBox(
@@ -186,57 +186,57 @@ class PromotionsSection extends StatelessWidget {
                   onTap: promo.workshopId != null
                       ? () => context.push('/customer/workshops/${promo.workshopId}')
                       : null,
-                  padding: const EdgeInsets.all(14),
+                  padding: EdgeInsets.all(14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(
+                        padding: EdgeInsets.symmetric(
                           horizontal: 8,
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.secondary.withValues(alpha: 0.15),
+                          color: context.appColors.secondary.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Text(
+                        child: Text(
                           'OFFER',
                           style: TextStyle(
-                            color: AppColors.secondary,
+                            color: context.appColors.secondary,
                             fontSize: 10,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.4,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      SizedBox(height: 8),
                       Text(
                         promo.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: context.appColors.textPrimary,
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                           height: 1.2,
                         ),
                       ),
-                      const Spacer(),
+                      Spacer(),
                       if (promo.workshopName != null)
                         Text(
                           promo.workshopName!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFF9CA3AF),
+                          style: TextStyle(
+                            color: context.appColors.textMuted,
                             fontSize: 12,
                           ),
                         ),
                       if (promo.validUntil != null)
                         Text(
                           'Valid until ${DateFormat.yMMMd().format(promo.validUntil!)}',
-                          style: const TextStyle(
-                            color: Color(0xFF6B7280),
+                          style: TextStyle(
+                            color: context.appColors.textTertiary,
                             fontSize: 11,
                           ),
                         ),
@@ -252,7 +252,7 @@ class PromotionsSection extends StatelessWidget {
   }
 }
 
-/// Warsha News carousel — driven by the admin-managed Announcement API
+/// Warsha News carousel ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â driven by the admin-managed Announcement API
 /// (type=NEWS). Redesigned as horizontally-scrolling accent cards (matching
 /// the visual weight of [PromotionsSection]) instead of a plain bulleted
 /// list, and rendered near the top of the dashboard. Renders nothing when
@@ -265,44 +265,44 @@ class WarshaNewsSection extends StatelessWidget {
     return BlocBuilder<AnnouncementCubit, AnnouncementState>(
       builder: (context, state) {
         if (state is AnnouncementLoading || state is AnnouncementInitial) {
-          return const SkeletonCard(height: 96);
+          return SkeletonCard(height: 96);
         }
         if (state is! AnnouncementLoaded || state.news.isEmpty) {
-          return const SizedBox.shrink();
+          return SizedBox.shrink();
         }
 
         final news = state.news;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(Icons.campaign_rounded, color: AppColors.glowBlue, size: 18),
+                Icon(Icons.campaign_rounded, color: context.appColors.glowBlue, size: 18),
                 SizedBox(width: 8),
                 Text(
                   'Warsha News',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: context.appColors.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             SizedBox(
               height: 96,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: news.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                separatorBuilder: (_, _) => SizedBox(width: 10),
                 itemBuilder: (context, index) {
                   final item = news[index];
                   return SizedBox(
                     width: 260,
                     child: GlassCard(
-                      padding: const EdgeInsets.all(14),
-                      borderColor: AppColors.glowBlue.withValues(alpha: 0.3),
+                      padding: EdgeInsets.all(14),
+                      borderColor: context.appColors.glowBlue.withValues(alpha: 0.3),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -311,8 +311,8 @@ class WarshaNewsSection extends StatelessWidget {
                             item.title,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: context.appColors.textPrimary,
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                               height: 1.3,

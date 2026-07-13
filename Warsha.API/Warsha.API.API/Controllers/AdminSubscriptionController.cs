@@ -117,6 +117,8 @@ public class AdminSubscriptionController : ControllerBase
             AllowAdvancedAnalytics = request.AllowAdvancedAnalytics,
             MaxVehicles = request.MaxVehicles, MaxActiveBookings = request.MaxActiveBookings,
             AllowDataExport = request.AllowDataExport, AllowFeaturedBadge = request.AllowFeaturedBadge,
+            AppleMonthlyProductId = request.AppleMonthlyProductId, AppleYearlyProductId = request.AppleYearlyProductId,
+            GoogleMonthlyProductId = request.GoogleMonthlyProductId, GoogleYearlyProductId = request.GoogleYearlyProductId,
             IsActive = true
         };
 
@@ -148,6 +150,10 @@ public class AdminSubscriptionController : ControllerBase
         plan.MaxActiveBookings = request.MaxActiveBookings;
         plan.AllowDataExport = request.AllowDataExport;
         plan.AllowFeaturedBadge = request.AllowFeaturedBadge;
+        plan.AppleMonthlyProductId = request.AppleMonthlyProductId;
+        plan.AppleYearlyProductId = request.AppleYearlyProductId;
+        plan.GoogleMonthlyProductId = request.GoogleMonthlyProductId;
+        plan.GoogleYearlyProductId = request.GoogleYearlyProductId;
 
         await _context.SaveChangesAsync();
         return Ok(new { message = "Plan updated." });

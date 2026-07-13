@@ -54,7 +54,7 @@ class _WorkingHoursScreenState extends State<WorkingHoursScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(S.of(context)!.workingHoursSaved),
-                backgroundColor: AppColors.success,
+                backgroundColor: context.appColors.success,
               ),
             );
             context.pop();
@@ -62,7 +62,7 @@ class _WorkingHoursScreenState extends State<WorkingHoursScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.message),
-                backgroundColor: AppColors.error,
+                backgroundColor: context.appColors.error,
               ),
             );
           }
@@ -98,20 +98,20 @@ class _WorkingHoursScreenState extends State<WorkingHoursScreen> {
             body: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                  padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
                   child: Align(
                     alignment: Alignment.centerRight,
                     child: TextButton.icon(
                       onPressed: () => _copyToAllDays(dayNamesList),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.copy_all_rounded,
                         size: 16,
-                        color: AppColors.glowBlue,
+                        color: context.appColors.glowBlue,
                       ),
                       label: Text(
                         'Copy ${dayNamesList[0]} to all days',
-                        style: const TextStyle(
-                          color: AppColors.glowBlue,
+                        style: TextStyle(
+                          color: context.appColors.glowBlue,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
@@ -212,7 +212,7 @@ class _DayTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.only(bottom: 10),
       child: GlassCard(
         child: Column(
           children: [
@@ -221,8 +221,8 @@ class _DayTile extends StatelessWidget {
                 Expanded(
                   child: Text(
                     dayName,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: context.appColors.textPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                     ),
@@ -234,16 +234,16 @@ class _DayTile extends StatelessWidget {
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: schedule.isClosed
-                        ? AppColors.error
-                        : AppColors.success,
+                        ? context.appColors.error
+                        : context.appColors.success,
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 Switch(
                   value: !schedule.isClosed,
-                  activeTrackColor: AppColors.glowBlue.withValues(alpha: 0.5),
-                  activeThumbColor: AppColors.glowBlue,
-                  inactiveTrackColor: AppColors.darkBorder,
+                  activeTrackColor: context.appColors.glowBlue.withValues(alpha: 0.5),
+                  activeThumbColor: context.appColors.glowBlue,
+                  inactiveTrackColor: context.appColors.border,
                   onChanged: (open) {
                     schedule.isClosed = !open;
                     onChanged(schedule);
@@ -325,9 +325,9 @@ class _TimePicker extends StatelessWidget {
       initialTime: _currentTime,
       builder: (context, child) => Theme(
         data: ThemeData.dark().copyWith(
-          colorScheme: const ColorScheme.dark(
-            primary: AppColors.glowBlue,
-            surface: AppColors.darkCard,
+          colorScheme: ColorScheme.dark(
+            primary: context.appColors.glowBlue,
+            surface: context.appColors.card,
           ),
         ),
         child: child!,
@@ -344,7 +344,7 @@ class _TimePicker extends StatelessWidget {
       context: context,
       builder: (context) => Container(
         height: 260,
-        color: AppColors.darkCard,
+        color: context.appColors.card,
         child: Column(
           children: [
             SizedBox(
@@ -360,7 +360,7 @@ class _TimePicker extends StatelessWidget {
               ),
             ),
             CupertinoButton(
-              child: const Text('Done'),
+              child: Text('Done'),
               onPressed: () {
                 _emit(selected.hour, selected.minute);
                 Navigator.of(context).pop();
@@ -384,37 +384,37 @@ class _TimePicker extends StatelessWidget {
       scaleTo: 0.97,
       onTap: () => _pickTime(context),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         decoration: BoxDecoration(
-          color: AppColors.darkBg,
+          color: context.appColors.background,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.darkBorder),
+          border: Border.all(color: context.appColors.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.access_time_rounded,
                   size: 14,
-                  color: AppColors.textTertiary,
+                  color: context.appColors.textTertiary,
                 ),
-                const SizedBox(width: 6),
+                SizedBox(width: 6),
                 Text(
                   label,
-                  style: const TextStyle(
-                    color: AppColors.textTertiary,
+                  style: TextStyle(
+                    color: context.appColors.textTertiary,
                     fontSize: 12,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 4),
+            SizedBox(height: 4),
             Text(
               _format12h(value),
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: context.appColors.textPrimary,
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
               ),

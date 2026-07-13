@@ -30,8 +30,6 @@ import 'package:warsha_app/features/admin/presentation/bloc/admin_lookups_cubit.
 import 'package:warsha_app/features/admin/presentation/bloc/admin_reviews_cubit.dart';
 import 'package:warsha_app/features/admin/presentation/bloc/admin_broadcast_cubit.dart';
 import 'package:warsha_app/features/subscription/presentation/bloc/subscription_cubit.dart';
-import 'package:warsha_app/features/subscription/presentation/bloc/payment_history_cubit.dart';
-import 'package:warsha_app/features/subscription/presentation/bloc/payment_methods_cubit.dart';
 import 'package:warsha_app/injection_container.dart';
 import 'package:warsha_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:warsha_app/features/auth/presentation/screens/register_screen.dart';
@@ -72,11 +70,7 @@ import 'package:warsha_app/features/announcement/presentation/bloc/owner_promoti
 import 'package:warsha_app/features/announcement/presentation/bloc/announcement_cubit.dart';
 import 'package:warsha_app/features/legal/presentation/screens/terms_screen.dart';
 import 'package:warsha_app/features/subscription/presentation/screens/subscription_plans_screen.dart';
-import 'package:warsha_app/features/subscription/presentation/screens/payment_method_select_screen.dart';
-import 'package:warsha_app/features/subscription/presentation/screens/payment_webview_screen.dart';
 import 'package:warsha_app/features/subscription/presentation/screens/my_subscription_screen.dart';
-import 'package:warsha_app/features/subscription/presentation/screens/payment_history_screen.dart';
-import 'package:warsha_app/features/subscription/presentation/screens/payment_methods_screen.dart';
 import 'package:warsha_app/features/legal/presentation/screens/privacy_screen.dart';
 import 'package:warsha_app/features/support/presentation/bloc/support_ticket_cubit.dart';
 import 'package:warsha_app/features/support/presentation/screens/account_disabled_screen.dart';
@@ -135,7 +129,7 @@ class AppRouter {
       return null;
     },
     routes: [
-      // ── Auth ──────────────────────────────────────────────────────
+      // â”€â”€ Auth â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(
         path: '/onboarding',
@@ -172,7 +166,7 @@ class AppRouter {
             _slideFadePage(state, const OtpVerificationScreen()),
       ),
 
-      // ── Customer shell ────────────────────────────────────────────
+      // â”€â”€ Customer shell â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       ShellRoute(
         builder: (_, state, child) =>
             CustomerShellScreen(location: state.uri.path, child: child),
@@ -265,7 +259,7 @@ class AppRouter {
         ],
       ),
 
-      // ── Customer non-shell routes ─────────────────────────────────
+      // â”€â”€ Customer non-shell routes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       GoRoute(
         path: '/customer/profile/edit',
         pageBuilder: (_, state) => _slideFadePage(
@@ -380,7 +374,7 @@ class AppRouter {
         ),
       ),
 
-      // ── Workshop owner shell ──────────────────────────────────────
+      // â”€â”€ Workshop owner shell â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       ShellRoute(
         builder: (_, _, child) => WorkshopShellScreen(child: child),
         routes: [
@@ -422,7 +416,7 @@ class AppRouter {
         ],
       ),
 
-      // ── Workshop non-shell routes ─────────────────────────────────
+      // â”€â”€ Workshop non-shell routes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       GoRoute(
         path: '/workshop/setup',
         pageBuilder: (_, state) => _slideFadePage(
@@ -492,7 +486,7 @@ class AppRouter {
         ),
       ),
 
-      // ── Admin shell ───────────────────────────────────────────────
+      // â”€â”€ Admin shell â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       ShellRoute(
         builder: (_, _, child) => AdminShellScreen(child: child),
         routes: [
@@ -521,7 +515,7 @@ class AppRouter {
         ],
       ),
 
-      // ── Admin non-shell routes ────────────────────────────────────
+      // â”€â”€ Admin non-shell routes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       GoRoute(
         path: '/admin/approvals',
         pageBuilder: (_, state) => _slideFadePage(
@@ -593,7 +587,7 @@ class AppRouter {
         ),
       ),
 
-      // ── Legal ─────────────────────────────────────────────────────
+      // â”€â”€ Legal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       GoRoute(
         path: '/legal/terms',
         pageBuilder: (_, state) => _slideFadePage(state, const TermsScreen()),
@@ -603,7 +597,7 @@ class AppRouter {
         pageBuilder: (_, state) => _slideFadePage(state, const PrivacyScreen()),
       ),
 
-      // ── Support ───────────────────────────────────────────────────
+      // â”€â”€ Support â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       GoRoute(
         path: '/support/contact',
         pageBuilder: (_, state) => _slideFadePage(
@@ -630,7 +624,7 @@ class AppRouter {
             _slideFadePage(state, const AccountDisabledScreen()),
       ),
 
-      // ── Subscription ─────────────────────────────────────────────
+      // â”€â”€ Subscription â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       GoRoute(
         path: '/subscription/plans',
         pageBuilder: (_, state) => _slideFadePage(
@@ -642,54 +636,12 @@ class AppRouter {
         ),
       ),
       GoRoute(
-        path: '/subscription/payment-method',
+        path: '/subscription/my',
         pageBuilder: (_, state) => _slideFadePage(
           state,
           BlocProvider(
             create: (_) => sl<SubscriptionCubit>(),
-            child: PaymentMethodSelectScreen(
-              args: state.extra! as SelectedPlanArgs,
-            ),
-          ),
-        ),
-      ),
-      GoRoute(
-        path: '/subscription/checkout',
-        pageBuilder: (_, state) => _slideFadePage(
-          state,
-          PaymentWebViewScreen(args: state.extra! as PaymentWebViewArgs),
-        ),
-      ),
-      GoRoute(
-        path: '/subscription/my',
-        pageBuilder: (_, state) => _slideFadePage(
-          state,
-          MultiBlocProvider(
-            providers: [
-              BlocProvider(create: (_) => sl<SubscriptionCubit>()),
-              BlocProvider(create: (_) => sl<PaymentHistoryCubit>()),
-            ],
             child: const MySubscriptionScreen(),
-          ),
-        ),
-      ),
-      GoRoute(
-        path: '/subscription/history',
-        pageBuilder: (_, state) => _slideFadePage(
-          state,
-          BlocProvider(
-            create: (_) => sl<PaymentHistoryCubit>(),
-            child: const PaymentHistoryScreen(),
-          ),
-        ),
-      ),
-      GoRoute(
-        path: '/subscription/payment-methods',
-        pageBuilder: (_, state) => _slideFadePage(
-          state,
-          BlocProvider(
-            create: (_) => sl<PaymentMethodsCubit>(),
-            child: const PaymentMethodsScreen(),
           ),
         ),
       ),

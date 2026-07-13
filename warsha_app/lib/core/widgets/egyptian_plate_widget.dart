@@ -53,7 +53,7 @@ extension EgyptianPlateTypeX on EgyptianPlateType {
 }
 
 /// Renders an Egyptian vehicle license plate with the standard layout:
-/// colored top band (with flag + EGYPT/مصر) and split lower section
+/// colored top band (with flag + EGYPT/Ù…ØµØ±) and split lower section
 /// (letters right | numbers left).
 class EgyptianPlateWidget extends StatelessWidget {
   final String letters;
@@ -89,7 +89,7 @@ class EgyptianPlateWidget extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // ── Top band ──────────────────────────────────────────────
+          // â”€â”€ Top band â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
           Container(
             height: bandHeight,
             decoration: BoxDecoration(
@@ -108,7 +108,7 @@ class EgyptianPlateWidget extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       Text(
-                        'مصر',
+                        'Ù…ØµØ±',
                         style: TextStyle(
                           fontSize: bandHeight * 0.38,
                           fontWeight: FontWeight.w900,
@@ -131,7 +131,7 @@ class EgyptianPlateWidget extends StatelessWidget {
               ],
             ),
           ),
-          // ── Number section ────────────────────────────────────────
+          // â”€â”€ Number section â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
           IntrinsicHeight(
             child: Row(
               children: [

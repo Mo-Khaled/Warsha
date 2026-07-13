@@ -18,5 +18,9 @@ public class SubscriptionPlanConfiguration : IEntityTypeConfiguration<Subscripti
         builder.Property(p => p.YearlyPriceEgp).HasColumnType("decimal(18,2)");
         builder.Property(p => p.MonthlyPriceUsd).HasColumnType("decimal(18,2)");
         builder.Property(p => p.YearlyPriceUsd).HasColumnType("decimal(18,2)");
+        builder.Property(p => p.AppleMonthlyProductId).HasMaxLength(200);
+        builder.Property(p => p.AppleYearlyProductId).HasMaxLength(200);
+        builder.Property(p => p.GoogleMonthlyProductId).HasMaxLength(200);
+        builder.Property(p => p.GoogleYearlyProductId).HasMaxLength(200);
     }
 }

@@ -4,7 +4,7 @@ import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/core/realtime/lookup_changed_event.dart';
 import 'package:warsha_app/features/lookup/data/repositories/lookup_repository_impl.dart';
 
-// ── States ──
+// â”€â”€ States â”€â”€
 
 class LookupState extends Equatable {
   final List<LookupModel> brands;
@@ -65,7 +65,7 @@ class LookupState extends Equatable {
   ];
 }
 
-// ── Cubit ──
+// â”€â”€ Cubit â”€â”€
 
 class LookupCubit extends Cubit<LookupState> {
   static const _maxAge = Duration(seconds: 60);

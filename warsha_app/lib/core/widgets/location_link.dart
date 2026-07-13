@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class LocationLink extends StatelessWidget {
@@ -6,7 +7,7 @@ class LocationLink extends StatelessWidget {
   final double? latitude;
   final double? longitude;
 
-  const LocationLink({
+  LocationLink({
     super.key,
     required this.address,
     this.latitude,
@@ -20,35 +21,35 @@ class LocationLink extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Icon(Icons.location_on, size: 16, color: Color(0xFF6B7280)),
-            const SizedBox(width: 4),
+            Icon(Icons.location_on, size: 16, color: context.appColors.textTertiary),
+            SizedBox(width: 4),
             Expanded(
               child: Text(
                 address,
-                style: const TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
+                style: TextStyle(fontSize: 14, color: context.appColors.textTertiary),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: 6),
         GestureDetector(
           onTap: _openInMaps,
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.map_outlined, size: 16, color: Color(0xFF2563EB)),
+              Icon(Icons.map_outlined, size: 16, color: context.appColors.glowBlue),
               SizedBox(width: 4),
               Text(
                 'View on Google Maps',
                 style: TextStyle(
                   fontSize: 13,
-                  color: Color(0xFF2563EB),
+                  color: context.appColors.glowBlue,
                   fontWeight: FontWeight.w600,
                   decoration: TextDecoration.underline,
                 ),
               ),
               SizedBox(width: 4),
-              Icon(Icons.open_in_new, size: 12, color: Color(0xFF2563EB)),
+              Icon(Icons.open_in_new, size: 12, color: context.appColors.glowBlue),
             ],
           ),
         ),

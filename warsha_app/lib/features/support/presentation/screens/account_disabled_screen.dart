@@ -9,7 +9,7 @@ import 'package:warsha_app/core/widgets/glass_card.dart';
 
 /// Shown when a disabled account tries to log in. There's no valid session
 /// at this point, so this deliberately does NOT reuse the authenticated
-/// `/support/contact` ticket screen — it just gives the user a direct way to
+/// `/support/contact` ticket screen ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â it just gives the user a direct way to
 /// reach support instead.
 class AccountDisabledScreen extends StatelessWidget {
   const AccountDisabledScreen({super.key});
@@ -32,7 +32,7 @@ class AccountDisabledScreen extends StatelessWidget {
       title: 'Account Disabled',
       body: Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(24),
           child: GlassCard(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -41,31 +41,31 @@ class AccountDisabledScreen extends StatelessWidget {
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(
-                    color: AppColors.error.withValues(alpha: 0.13),
+                    color: context.appColors.error.withValues(alpha: 0.13),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.block_rounded,
-                    color: AppColors.error,
+                    color: context.appColors.error,
                     size: 30,
                   ),
                 ),
-                const SizedBox(height: 20),
-                const Text(
+                SizedBox(height: 20),
+                Text(
                   'Your account has been disabled',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: context.appColors.textPrimary,
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 10),
-                const Text(
+                SizedBox(height: 10),
+                Text(
                   'Please contact our support team so we can help resolve this issue.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Color(0xFF9CA3AF),
+                    color: context.appColors.textMuted,
                     fontSize: 14,
                     height: 1.5,
                   ),

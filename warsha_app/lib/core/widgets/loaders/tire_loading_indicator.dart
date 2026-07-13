@@ -4,16 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 
 /// A lightweight, continuously-spinning tire/wheel used as the app's
-/// general-purpose loading indicator. No progress percentage — it's meant
+/// general-purpose loading indicator. No progress percentage ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â it's meant
 /// to instantly feel automotive without slowing perceived load time.
 class TireLoadingIndicator extends StatefulWidget {
   final double size;
-  final Color color;
+  final Color? color;
 
   const TireLoadingIndicator({
     super.key,
     this.size = 36,
-    this.color = AppColors.glowBlue,
+    this.color,
   });
 
   @override
@@ -29,7 +29,7 @@ class _TireLoadingIndicatorState extends State<TireLoadingIndicator>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
+      duration: Duration(milliseconds: 900),
     )..repeat();
   }
 
@@ -41,6 +41,7 @@ class _TireLoadingIndicatorState extends State<TireLoadingIndicator>
 
   @override
   Widget build(BuildContext context) {
+    final color = widget.color ?? context.appColors.glowBlue;
     return SizedBox(
       width: widget.size,
       height: widget.size,
@@ -49,7 +50,7 @@ class _TireLoadingIndicatorState extends State<TireLoadingIndicator>
         builder: (context, _) => Transform.rotate(
           angle: _controller.value * 2 * pi,
           child: CustomPaint(
-            painter: _TirePainter(color: widget.color),
+            painter: _TirePainter(color: color),
           ),
         ),
       ),

@@ -13,7 +13,7 @@ import 'package:warsha_app/features/auth/data/models/reset_password_request_mode
 import 'package:warsha_app/features/auth/data/models/verify_otp_request_model.dart';
 import 'package:warsha_app/features/auth/data/repositories/auth_repository_impl.dart';
 
-// ── Events ──────────────────────────────────────────────────────────────
+// â”€â”€ Events â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 abstract class AuthEvent extends Equatable {
   const AuthEvent();
@@ -87,10 +87,10 @@ class CancelVerificationRequested extends AuthEvent {}
 
 class LogoutRequested extends AuthEvent {}
 
-// Internal event — fired when the auth interceptor clears tokens on 401/403.
+// Internal event â€” fired when the auth interceptor clears tokens on 401/403.
 class _AuthExpired extends AuthEvent {}
 
-// ── States ──────────────────────────────────────────────────────────────
+// â”€â”€ States â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 abstract class AuthState extends Equatable {
   const AuthState();
@@ -135,7 +135,7 @@ class PasswordResetCodeSent extends AuthState {
 
 class PasswordResetSuccess extends AuthState {}
 
-// ── Auth User (lightweight model for state) ─────────────────────────────
+// â”€â”€ Auth User (lightweight model for state) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 class AuthUser extends Equatable {
   final String id;
@@ -161,7 +161,7 @@ class AuthUser extends Equatable {
   List<Object?> get props => [id, email, fullName, role];
 }
 
-// ── Bloc ────────────────────────────────────────────────────────────────
+// â”€â”€ Bloc â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthRepository _authRepository;
@@ -404,4 +404,3 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   bool _isEmailNotVerified(String message) =>
       message.toLowerCase().contains('email not verified');
 }
-

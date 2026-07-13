@@ -365,7 +365,7 @@ class SEn extends S {
   String get language => 'Language';
 
   @override
-  String get arabic => 'العربية';
+  String get arabic => 'Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©';
 
   @override
   String get english => 'English';
@@ -458,7 +458,7 @@ class SEn extends S {
 
   @override
   String get locationUnavailable =>
-      'Your location could not be detected. The workshop will be created without precise coordinates — you can update this later.';
+      'Your location could not be detected. The workshop will be created without precise coordinates â€” you can update this later.';
 
   @override
   String get updateLocation => 'Update location';
@@ -965,4 +965,19 @@ class SEn extends S {
 
   @override
   String get jobNotes => 'Job Notes';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get selectTheme => 'Select theme';
+
+  @override
+  String get lightTheme => 'Light';
+
+  @override
+  String get darkTheme => 'Dark';
+
+  @override
+  String get systemTheme => 'System default';
 }

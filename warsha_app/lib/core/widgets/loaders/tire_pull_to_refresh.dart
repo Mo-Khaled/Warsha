@@ -10,7 +10,7 @@ class TirePullToRefresh extends StatelessWidget {
   final Future<void> Function() onRefresh;
   final Widget child;
 
-  const TirePullToRefresh({
+  TirePullToRefresh({
     super.key,
     required this.onRefresh,
     required this.child,
@@ -20,8 +20,8 @@ class TirePullToRefresh extends StatelessWidget {
   Widget build(BuildContext context) {
     return RefreshIndicator(
       onRefresh: onRefresh,
-      color: AppColors.glowBlue,
-      backgroundColor: AppColors.darkCard,
+      color: context.appColors.glowBlue,
+      backgroundColor: context.appColors.card,
       child: child,
     );
   }

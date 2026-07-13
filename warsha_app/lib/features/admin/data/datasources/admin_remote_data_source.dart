@@ -60,7 +60,7 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
   AdminRemoteDataSourceImpl({required DioClient dioClient})
       : _dioClient = dioClient;
 
-  // ── Users ──
+  // â”€â”€ Users â”€â”€
 
   @override
   Future<List<UserModel>> getUsers() async {
@@ -80,7 +80,7 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
     await _dioClient.dio.post(ApiConstants.adminEnableUser(id));
   }
 
-  // ── Workshops ──
+  // â”€â”€ Workshops â”€â”€
 
   @override
   Future<List<WorkshopModel>> getWorkshops() async {
@@ -122,7 +122,7 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
     await _dioClient.dio.post(ApiConstants.adminRestoreWorkshop(id));
   }
 
-  // ── Pending Updates ──
+  // â”€â”€ Pending Updates â”€â”€
 
   @override
   Future<List<WorkshopPendingUpdateModel>> getPendingUpdates() async {
@@ -144,14 +144,14 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
     await _dioClient.dio.post(ApiConstants.adminRejectUpdate(id));
   }
 
-  // ── Reviews ──
+  // â”€â”€ Reviews â”€â”€
 
   @override
   Future<void> deleteReview(String id) async {
     await _dioClient.dio.delete(ApiConstants.adminDeleteReview(id));
   }
 
-  // ── Broadcast ──
+  // â”€â”€ Broadcast â”€â”€
 
   @override
   Future<void> broadcastNotification(
@@ -162,9 +162,9 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
     );
   }
 
-  // ── Lookups CRUD ──
+  // â”€â”€ Lookups CRUD â”€â”€
 
-  // ── Brands ──
+  // â”€â”€ Brands â”€â”€
 
   @override
   Future<LookupModel> createBrand(AdminLookupRequestModel request) async {
@@ -185,7 +185,7 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
     await _dioClient.dio.delete(ApiConstants.adminBrand(id));
   }
 
-  // ── Models ──
+  // â”€â”€ Models â”€â”€
 
   @override
   Future<LookupModel> createModel(
@@ -207,7 +207,7 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
     await _dioClient.dio.delete(ApiConstants.adminModel(id));
   }
 
-  // ── Transmission Types ──
+  // â”€â”€ Transmission Types â”€â”€
 
   @override
   Future<LookupModel> createTransmissionType(AdminLookupRequestModel request) async {
@@ -228,7 +228,7 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
     await _dioClient.dio.delete(ApiConstants.adminTransmissionType(id));
   }
 
-  // ── Colors ──
+  // â”€â”€ Colors â”€â”€
 
   @override
   Future<LookupModel> createColor(AdminLookupRequestModel request) async {
@@ -249,7 +249,7 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
     await _dioClient.dio.delete(ApiConstants.adminColor(id));
   }
 
-  // ── Service Categories ──
+  // â”€â”€ Service Categories â”€â”€
 
   @override
   Future<LookupModel> createServiceCategory(
@@ -271,7 +271,7 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
     await _dioClient.dio.delete(ApiConstants.adminServiceCategory(id));
   }
 
-  // ── Services ──
+  // â”€â”€ Services â”€â”€
 
   @override
   Future<ServiceModel> createService(AdminServiceRequestModel request) async {
@@ -292,7 +292,7 @@ class AdminRemoteDataSourceImpl implements AdminRemoteDataSource {
     await _dioClient.dio.delete(ApiConstants.adminService(id));
   }
 
-  // ── Reminder Types ──
+  // â”€â”€ Reminder Types â”€â”€
 
   @override
   Future<LookupModel> createReminderType(AdminLookupRequestModel request) async {

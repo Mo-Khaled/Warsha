@@ -24,9 +24,8 @@ import 'package:warsha_app/features/workshop/presentation/bloc/workshop_detail_c
 import 'package:warsha_app/features/workshop/presentation/bloc/workshop_search_cubit.dart';
 import 'package:warsha_app/features/subscription/data/datasources/subscription_remote_data_source.dart';
 import 'package:warsha_app/features/subscription/data/repositories/subscription_repository.dart';
+import 'package:warsha_app/features/subscription/data/services/iap_service.dart';
 import 'package:warsha_app/features/subscription/presentation/bloc/subscription_cubit.dart';
-import 'package:warsha_app/features/subscription/presentation/bloc/payment_history_cubit.dart';
-import 'package:warsha_app/features/subscription/presentation/bloc/payment_methods_cubit.dart';
 import 'package:warsha_app/features/booking/data/datasources/booking_remote_data_source.dart';
 import 'package:warsha_app/features/booking/data/repositories/booking_repository.dart';
 import 'package:warsha_app/features/booking/presentation/bloc/booking_detail_cubit.dart';
@@ -70,29 +69,29 @@ import 'package:warsha_app/features/admin/presentation/bloc/admin_workshops_cubi
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
-  // ── External ──
+  // â”€â”€ External â”€â”€
   final sharedPrefs = await SharedPreferences.getInstance();
   sl.registerLazySingleton(() => sharedPrefs);
 
-  // ── Core ──
+  // â”€â”€ Core â”€â”€
   sl.registerLazySingleton(() => SecureStorage());
   sl.registerLazySingleton(() => DioClient(secureStorage: sl()));
 
-  // ── Auth ──
+  // â”€â”€ Auth â”€â”€
   sl.registerLazySingleton<AuthRemoteDataSource>(
     () => AuthRemoteDataSourceImpl(dioClient: sl()),
   );
   sl.registerLazySingleton(() => AuthRepository(remoteDataSource: sl()));
   sl.registerFactory(() => AuthBloc(authRepository: sl(), secureStorage: sl()));
 
-  // ── User ──
+  // â”€â”€ User â”€â”€
   sl.registerLazySingleton<UserRemoteDataSource>(
     () => UserRemoteDataSourceImpl(dioClient: sl()),
   );
   sl.registerLazySingleton(() => UserRepository(remoteDataSource: sl()));
   sl.registerFactory(() => UserCubit(userRepository: sl()));
 
-  // ── Lookup ──
+  // â”€â”€ Lookup â”€â”€
   sl.registerLazySingleton<LookupRemoteDataSource>(
     () => LookupRemoteDataSourceImpl(dioClient: sl()),
   );
@@ -100,7 +99,7 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton(() => LookupCubit(lookupRepository: sl()));
   sl.registerLazySingleton(() => LookupRealtimeSyncService(lookupCubit: sl()));
 
-  // ── Vehicle ──
+  // â”€â”€ Vehicle â”€â”€
   sl.registerLazySingleton<VehicleRemoteDataSource>(
     () => VehicleRemoteDataSourceImpl(dioClient: sl()),
   );
@@ -109,7 +108,7 @@ Future<void> initDependencies() async {
   sl.registerFactory(() => VehicleDetailCubit(vehicleRepository: sl()));
   sl.registerFactory(() => VehicleFormCubit(vehicleRepository: sl()));
 
-  // ── Workshop ──
+  // â”€â”€ Workshop â”€â”€
   sl.registerLazySingleton<WorkshopRemoteDataSource>(
     () => WorkshopRemoteDataSourceImpl(dioClient: sl()),
   );
@@ -118,7 +117,7 @@ Future<void> initDependencies() async {
   sl.registerFactory(() => WorkshopDetailCubit(workshopRepository: sl()));
   sl.registerFactory(() => MyWorkshopCubit(workshopRepository: sl()));
 
-  // ── Booking ──
+  // â”€â”€ Booking â”€â”€
   sl.registerLazySingleton<BookingRemoteDataSource>(
     () => BookingRemoteDataSourceImpl(dioClient: sl()),
   );
@@ -128,7 +127,7 @@ Future<void> initDependencies() async {
   sl.registerFactory(() => CreateBookingCubit(bookingRepository: sl()));
   sl.registerFactory(() => BookingRequestsCubit(bookingRepository: sl()));
 
-  // ── Job ──
+  // â”€â”€ Job â”€â”€
   sl.registerLazySingleton<JobRemoteDataSource>(
     () => JobRemoteDataSourceImpl(dioClient: sl()),
   );
@@ -136,14 +135,14 @@ Future<void> initDependencies() async {
   sl.registerFactory(() => JobListCubit(jobRepository: sl()));
   sl.registerFactory(() => JobDetailCubit(jobRepository: sl()));
 
-  // ── Review ──
+  // â”€â”€ Review â”€â”€
   sl.registerLazySingleton<ReviewRemoteDataSource>(
     () => ReviewRemoteDataSourceImpl(dioClient: sl()),
   );
   sl.registerLazySingleton(() => ReviewRepository(remoteDataSource: sl()));
   sl.registerFactory(() => ReviewCubit(reviewRepository: sl()));
 
-  // ── Notification ──
+  // â”€â”€ Notification â”€â”€
   sl.registerLazySingleton<NotificationRemoteDataSource>(
     () => NotificationRemoteDataSourceImpl(dioClient: sl()),
   );
@@ -152,7 +151,7 @@ Future<void> initDependencies() async {
   );
   sl.registerFactory(() => NotificationCubit(notificationRepository: sl()));
 
-  // ── Support Ticket ──
+  // â”€â”€ Support Ticket â”€â”€
   sl.registerLazySingleton<SupportTicketRemoteDataSource>(
     () => SupportTicketRemoteDataSourceImpl(dioClient: sl()),
   );
@@ -161,7 +160,7 @@ Future<void> initDependencies() async {
   );
   sl.registerFactory(() => SupportTicketCubit(supportTicketRepository: sl()));
 
-  // ── Announcement ──
+  // â”€â”€ Announcement â”€â”€
   sl.registerLazySingleton<AnnouncementRemoteDataSource>(
     () => AnnouncementRemoteDataSourceImpl(dioClient: sl()),
   );
@@ -171,14 +170,14 @@ Future<void> initDependencies() async {
   sl.registerFactory(() => AnnouncementCubit(announcementRepository: sl()));
   sl.registerFactory(() => OwnerPromotionsCubit(announcementRepository: sl()));
 
-  // ── Dashboard ──
+  // â”€â”€ Dashboard â”€â”€
   sl.registerLazySingleton<DashboardRemoteDataSource>(
     () => DashboardRemoteDataSourceImpl(dioClient: sl()),
   );
   sl.registerLazySingleton(() => DashboardRepository(remoteDataSource: sl()));
   sl.registerFactory(() => CustomerDashboardCubit(dashboardRepository: sl()));
 
-  // ── AI ──
+  // â”€â”€ AI â”€â”€
   sl.registerLazySingleton<AiRemoteDataSource>(
     () => AiRemoteDataSourceImpl(dioClient: sl()),
   );
@@ -186,7 +185,7 @@ Future<void> initDependencies() async {
   sl.registerFactory(() => AiConversationsCubit(aiRepository: sl()));
   sl.registerFactory(() => AiChatCubit(aiRepository: sl()));
 
-  // ── Admin ──
+  // â”€â”€ Admin â”€â”€
   sl.registerLazySingleton<AdminRemoteDataSource>(
     () => AdminRemoteDataSourceImpl(dioClient: sl()),
   );
@@ -203,14 +202,15 @@ Future<void> initDependencies() async {
   );
   sl.registerFactory(() => AdminBroadcastCubit(adminRepository: sl()));
 
-  // ── Subscription ──
+  // â”€â”€ Subscription â”€â”€
   sl.registerLazySingleton<SubscriptionRemoteDataSource>(
     () => SubscriptionRemoteDataSourceImpl(dioClient: sl()),
   );
   sl.registerLazySingleton(
     () => SubscriptionRepository(remoteDataSource: sl()),
   );
-  sl.registerFactory(() => SubscriptionCubit(subscriptionRepository: sl()));
-  sl.registerFactory(() => PaymentHistoryCubit(subscriptionRepository: sl()));
-  sl.registerFactory(() => PaymentMethodsCubit(subscriptionRepository: sl()));
+  sl.registerLazySingleton(() => IapService());
+  sl.registerFactory(
+    () => SubscriptionCubit(subscriptionRepository: sl(), iapService: sl()),
+  );
 }

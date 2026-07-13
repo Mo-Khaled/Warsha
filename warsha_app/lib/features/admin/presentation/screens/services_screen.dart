@@ -19,12 +19,12 @@ class ServicesScreen extends StatelessWidget {
       title: l10n.services,
       body: BlocBuilder<AdminLookupsCubit, AdminLookupsState>(
         builder: (context, state) {
-          if (state is AdminLookupsLoading) return const LoadingIndicator();
+          if (state is AdminLookupsLoading) return LoadingIndicator();
           if (state is AdminLookupsError) {
             return Center(
               child: Text(
                 state.message,
-                style: const TextStyle(color: AppColors.error),
+                style: TextStyle(color: context.appColors.error),
               ),
             );
           }
@@ -69,21 +69,21 @@ class _ServiceTile extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: const Color(0xFF059669).withValues(alpha: 0.13),
+              color: Color(0xFF059669).withValues(alpha: 0.13),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.build_rounded,
               size: 18,
               color: Color(0xFF059669),
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: Text(
               item.name,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: context.appColors.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
@@ -95,14 +95,14 @@ class _ServiceTile extends StatelessWidget {
               width: 34,
               height: 34,
               decoration: BoxDecoration(
-                color: AppColors.error.withValues(alpha: 0.1),
+                color: context.appColors.error.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
+                border: Border.all(color: context.appColors.error.withValues(alpha: 0.3)),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.delete_outline_rounded,
                 size: 16,
-                color: AppColors.error,
+                color: context.appColors.error,
               ),
             ),
           ),

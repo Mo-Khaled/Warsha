@@ -3,8 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/dot_grid_painter.dart';
 
-/// Standard dark scaffold used by all sub-screens in the app.
-/// Renders the dark gradient + dot-grid background, an optional custom top bar,
+/// Standard themed scaffold used by all sub-screens in the app.
+/// Renders a theme-aware gradient + dot-grid background, an optional custom top bar,
 /// and the provided body. The body should NOT include a Scaffold of its own.
 class DarkScaffold extends StatelessWidget {
   final String? title;
@@ -27,25 +27,27 @@ class DarkScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.darkBg,
+      backgroundColor: context.appColors.background,
       body: Stack(
         children: [
-          const Positioned.fill(
+          Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    AppColors.gradientTop,
-                    AppColors.gradientMid,
-                    AppColors.gradientBottom,
+                    context.appColors.gradientTop,
+                    context.appColors.gradientMid,
+                    context.appColors.gradientBottom,
                   ],
                 ),
               ),
             ),
           ),
-          const Positioned.fill(child: CustomPaint(painter: DotGridPainter())),
+          Positioned.fill(
+            child: CustomPaint(painter: DotGridPainter(context.appColors.gridDot)),
+          ),
           SafeArea(bottom: false, child: _buildContent(context)),
         ],
       ),
@@ -75,27 +77,27 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       child: Row(
         children: [
           if (showBack)
             IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_ios_new_rounded,
-                color: Colors.white,
+                color: context.appColors.textPrimary,
                 size: 20,
               ),
               onPressed: () => context.pop(),
             )
           else
-            const SizedBox(width: 48),
+            SizedBox(width: 48),
           Expanded(
             child: title != null
                 ? Text(
                     title!,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: context.appColors.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                     ),

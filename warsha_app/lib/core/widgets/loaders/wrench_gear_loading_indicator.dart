@@ -9,12 +9,12 @@ import 'package:warsha_app/core/theme/app_colors.dart';
 /// a workshop", not just "loading".
 class WrenchGearLoadingIndicator extends StatefulWidget {
   final double size;
-  final Color color;
+  final Color? color;
 
   const WrenchGearLoadingIndicator({
     super.key,
     this.size = 56,
-    this.color = AppColors.glowBlue,
+    this.color,
   });
 
   @override
@@ -32,11 +32,11 @@ class _WrenchGearLoadingIndicatorState
     super.initState();
     _gearController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2600),
+      duration: Duration(milliseconds: 2600),
     )..repeat();
     _orbitController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1800),
+      duration: Duration(milliseconds: 1800),
     )..repeat();
   }
 
@@ -49,6 +49,7 @@ class _WrenchGearLoadingIndicatorState
 
   @override
   Widget build(BuildContext context) {
+    final color = widget.color ?? context.appColors.glowBlue;
     return SizedBox(
       width: widget.size,
       height: widget.size,
@@ -58,7 +59,7 @@ class _WrenchGearLoadingIndicatorState
           painter: _WrenchGearPainter(
             gearTurn: _gearController.value,
             orbitTurn: _orbitController.value,
-            color: widget.color,
+            color: color,
           ),
         ),
       ),

@@ -17,13 +17,13 @@ class SkeletonBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: AppColors.darkCard,
-      highlightColor: AppColors.darkCardHighlight,
+      baseColor: context.appColors.card,
+      highlightColor: context.appColors.cardHighlight,
       child: Container(
         width: width,
         height: height,
         decoration: BoxDecoration(
-          color: AppColors.darkCard,
+          color: context.appColors.card,
           borderRadius: BorderRadius.circular(radius),
         ),
       ),
@@ -43,28 +43,28 @@ class SkeletonCard extends StatelessWidget {
 }
 
 class SkeletonVehicleCard extends StatelessWidget {
-  const SkeletonVehicleCard({super.key});
+  SkeletonVehicleCard({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const SkeletonBox(width: double.infinity, height: 300, radius: 20);
+    return SkeletonBox(width: double.infinity, height: 300, radius: 20);
   }
 }
 
 /// A skeleton list item resembling a card with an avatar, two text lines, and
-/// a badge — used as a loading placeholder in list screens.
+/// a badge ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â used as a loading placeholder in list screens.
 class SkeletonListItem extends StatelessWidget {
   const SkeletonListItem({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: AppColors.darkCard,
-      highlightColor: AppColors.darkCardHighlight,
+      baseColor: context.appColors.card,
+      highlightColor: context.appColors.cardHighlight,
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.darkCard,
+          color: context.appColors.card,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
@@ -73,11 +73,11 @@ class SkeletonListItem extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: AppColors.darkCardHighlight,
+                color: context.appColors.cardHighlight,
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,28 +86,28 @@ class SkeletonListItem extends StatelessWidget {
                     height: 14,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: AppColors.darkCardHighlight,
+                      color: context.appColors.cardHighlight,
                       borderRadius: BorderRadius.circular(7),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8),
                   Container(
                     height: 11,
                     width: 140,
                     decoration: BoxDecoration(
-                      color: AppColors.darkCardHighlight,
+                      color: context.appColors.cardHighlight,
                       borderRadius: BorderRadius.circular(5),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Container(
               height: 24,
               width: 64,
               decoration: BoxDecoration(
-                color: AppColors.darkCardHighlight,
+                color: context.appColors.cardHighlight,
                 borderRadius: BorderRadius.circular(999),
               ),
             ),

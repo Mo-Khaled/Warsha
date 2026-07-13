@@ -9,7 +9,7 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _color;
+    final color = _color(context);
     final label = _localizedStatus(context);
     return Semantics(
       label: 'Status: $label',
@@ -49,14 +49,14 @@ class StatusBadge extends StatelessWidget {
     };
   }
 
-  Color get _color => switch (status.toUpperCase()) {
-        'PENDING' || 'WAITING' => AppColors.statusPending,
-        'CONFIRMED' || 'APPROVED' => AppColors.statusConfirmed,
-        'CANCELLED' => AppColors.statusCancelled,
-        'REJECTED' => AppColors.statusRejected,
-        'COMPLETED' => AppColors.statusCompleted,
-        'IN_PROGRESS' => AppColors.statusInProgress,
-        'SUSPENDED' => AppColors.error,
-        _ => AppColors.textSecondary,
+  Color _color(BuildContext context) => switch (status.toUpperCase()) {
+        'PENDING' || 'WAITING' => context.appColors.statusPending,
+        'CONFIRMED' || 'APPROVED' => context.appColors.statusConfirmed,
+        'CANCELLED' => context.appColors.statusCancelled,
+        'REJECTED' => context.appColors.statusRejected,
+        'COMPLETED' => context.appColors.statusCompleted,
+        'IN_PROGRESS' => context.appColors.statusInProgress,
+        'SUSPENDED' => context.appColors.error,
+        _ => context.appColors.textSecondary,
       };
 }

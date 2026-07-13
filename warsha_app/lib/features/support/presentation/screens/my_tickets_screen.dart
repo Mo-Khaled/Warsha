@@ -33,20 +33,20 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
               state is SupportTicketListLoaded ? state.tickets : <SupportTicketModel>[];
 
           if (state is SupportTicketLoading && tickets.isEmpty) {
-            return const LoadingIndicator();
+            return LoadingIndicator();
           }
 
           if (tickets.isEmpty) {
-            return const EmptyState(
+            return EmptyState(
               icon: Icons.support_agent_rounded,
               message: 'You haven\'t submitted any tickets yet.',
             );
           }
 
           return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+            padding: EdgeInsets.fromLTRB(20, 8, 20, 40),
             itemCount: tickets.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 10),
+            separatorBuilder: (_, _) => SizedBox(height: 10),
             itemBuilder: (context, index) => TicketTile(ticket: tickets[index]),
           );
         },
@@ -58,25 +58,26 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
 class TicketTile extends StatelessWidget {
   final SupportTicketModel ticket;
 
-  const TicketTile({super.key, required this.ticket});
+  TicketTile({super.key, required this.ticket});
 
-  Color get _statusColor {
+  Color _statusColor(BuildContext context) {
     switch (ticket.status) {
       case 'RESOLVED':
-        return AppColors.success;
+        return context.appColors.success;
       case 'IN_PROGRESS':
-        return AppColors.glowBlue;
+        return context.appColors.glowBlue;
       case 'CLOSED':
-        return AppColors.textMuted;
+        return context.appColors.textMuted;
       default:
-        return AppColors.warning;
+        return context.appColors.warning;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final statusColor = _statusColor(context);
     return GlassCard(
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -85,8 +86,8 @@ class TicketTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   ticket.subject,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
@@ -95,15 +96,15 @@ class TicketTile extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: _statusColor.withValues(alpha: 0.15),
+                  color: statusColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
                   ticket.status.replaceAll('_', ' '),
                   style: TextStyle(
-                    color: _statusColor,
+                    color: statusColor,
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                   ),
@@ -111,11 +112,11 @@ class TicketTile extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Text(
             ticket.message,
-            style: const TextStyle(
-              color: Color(0xFF9CA3AF),
+            style: TextStyle(
+              color: context.appColors.textMuted,
               fontSize: 13,
               height: 1.4,
             ),
@@ -123,26 +124,26 @@ class TicketTile extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           if (ticket.adminResponse != null) ...[
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppColors.darkCardHighlight,
+                color: context.appColors.cardHighlight,
                 borderRadius: BorderRadius.circular(8),
-                border: const Border(
-                  left: BorderSide(color: AppColors.glowBlue, width: 3),
+                border: Border(
+                  left: BorderSide(color: context.appColors.glowBlue, width: 3),
                 ),
               ),
               child: Text(
                 ticket.adminResponse!,
-                style: const TextStyle(color: Colors.white, fontSize: 12.5, height: 1.4),
+                style: TextStyle(color: context.appColors.textPrimary, fontSize: 12.5, height: 1.4),
               ),
             ),
           ],
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Text(
             timeago.format(ticket.createdAt),
-            style: const TextStyle(color: Color(0xFF6B7280), fontSize: 11),
+            style: TextStyle(color: context.appColors.textTertiary, fontSize: 11),
           ),
         ],
       ),

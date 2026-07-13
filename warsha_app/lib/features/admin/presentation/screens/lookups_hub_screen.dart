@@ -11,19 +11,19 @@ class LookupsHubScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
     return Scaffold(
-      backgroundColor: AppColors.darkBg,
+      backgroundColor: context.appColors.background,
       body: Stack(
         children: [
-          const Positioned.fill(
+          Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    AppColors.gradientTop,
-                    AppColors.gradientMid,
-                    AppColors.gradientBottom,
+                    context.appColors.gradientTop,
+                    context.appColors.gradientMid,
+                    context.appColors.gradientBottom,
                   ],
                 ),
               ),
@@ -33,12 +33,12 @@ class LookupsHubScreen extends StatelessWidget {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(top: 20, bottom: 8),
+                  padding: EdgeInsets.only(top: 20, bottom: 8),
                   child: Text(
                     l10n.lookups,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: context.appColors.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                     ),
@@ -46,19 +46,19 @@ class LookupsHubScreen extends StatelessWidget {
                 ),
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                    padding: EdgeInsets.fromLTRB(20, 8, 20, 100),
                     children: [
                       _LookupTile(
                         icon: Icons.directions_car_rounded,
                         label: l10n.brandsAndModels,
-                        color: AppColors.glowBlue,
+                        color: context.appColors.glowBlue,
                         onTap: () => context.push('/admin/lookups/brands'),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12),
                       _LookupTile(
                         icon: Icons.palette_rounded,
                         label: l10n.colors,
-                        color: const Color(0xFF8B5CF6),
+                        color: context.appColors.purple,
                         onTap: () => context.push('/admin/lookups/colors'),
                       ),
                       const SizedBox(height: 12),
@@ -108,21 +108,21 @@ class _LookupTile extends StatelessWidget {
             ),
             child: Icon(icon, size: 20, color: color),
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: 14),
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: context.appColors.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
             ),
           ),
-          const Icon(
+          Icon(
             Icons.chevron_right_rounded,
             size: 18,
-            color: Color(0xFF4B5563),
+            color: context.appColors.textDisabled,
           ),
         ],
       ),

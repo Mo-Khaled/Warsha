@@ -71,7 +71,7 @@ class MyBookingsScreen extends StatelessWidget {
                 },
               );
             }
-            return const SizedBox.shrink();
+            return SizedBox.shrink();
           },
         ),
       ),
@@ -86,25 +86,25 @@ class MyBookingsScreen extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.darkCard,
+        backgroundColor: context.appColors.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
-        title: const Text(
+        title: Text(
           'Cancel Booking',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+          style: TextStyle(color: context.appColors.textPrimary, fontWeight: FontWeight.w800),
         ),
-        content: const Text(
+        content: Text(
           'Are you sure you want to cancel this booking?',
-          style: TextStyle(color: AppColors.textMuted, height: 1.5),
+          style: TextStyle(color: context.appColors.textMuted, height: 1.5),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text(
+            child: Text(
               'Keep',
               style: TextStyle(
-                color: Colors.white,
+                color: context.appColors.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -116,8 +116,8 @@ class MyBookingsScreen extends StatelessWidget {
             },
             child: Text(
               l10n.cancel,
-              style: const TextStyle(
-                color: AppColors.error,
+              style: TextStyle(
+                color: context.appColors.error,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -156,21 +156,21 @@ class _BookingCard extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: AppColors.glowBlue.withValues(alpha: 0.13),
+                  color: context.appColors.glowBlue.withValues(alpha: 0.13),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.store_rounded,
-                  color: AppColors.glowBlue,
+                  color: context.appColors.glowBlue,
                   size: 18,
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(
                 child: Text(
                   booking.workshopName ?? 'Workshop',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
@@ -181,45 +181,45 @@ class _BookingCard extends StatelessWidget {
               StatusBadge(status: booking.status),
             ],
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           Text(
             booking.serviceName ?? 'Service',
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+            style: TextStyle(color: context.appColors.textMuted, fontSize: 13),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.calendar_today_rounded,
                 size: 13,
-                color: AppColors.textTertiary,
+                color: context.appColors.textTertiary,
               ),
-              const SizedBox(width: 5),
+              SizedBox(width: 5),
               Text(
                 booking.bookingTime != null
-                    ? '$dateStr · ${booking.bookingTime}'
+                    ? '$dateStr ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ${booking.bookingTime}'
                     : dateStr,
-                style: const TextStyle(
-                  color: AppColors.textMuted,
+                style: TextStyle(
+                  color: context.appColors.textMuted,
                   fontSize: 13,
                 ),
               ),
             ],
           ),
           if (onCancel != null) ...[
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             Divider(
               height: 1,
-              color: AppColors.darkBorder.withValues(alpha: 0.5),
+              color: context.appColors.border.withValues(alpha: 0.5),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             Align(
               alignment: Alignment.centerRight,
               child: SizedBox(
                 width: 100,
                 child: ActionButton(
                   label: l10n.cancel,
-                  color: AppColors.error,
+                  color: context.appColors.error,
                   onTap: onCancel!,
                 ),
               ),

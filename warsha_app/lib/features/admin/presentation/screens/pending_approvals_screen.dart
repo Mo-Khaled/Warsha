@@ -20,12 +20,12 @@ class PendingApprovalsScreen extends StatelessWidget {
       title: l10n.pendingApprovals,
       body: BlocBuilder<AdminPendingApprovalsCubit, AdminPendingApprovalsState>(
         builder: (context, state) {
-          if (state is AdminPendingApprovalsLoading) return const LoadingIndicator();
+          if (state is AdminPendingApprovalsLoading) return LoadingIndicator();
           if (state is AdminPendingApprovalsError) {
             return Center(
               child: Text(
                 state.message,
-                style: const TextStyle(color: AppColors.error),
+                style: TextStyle(color: context.appColors.error),
               ),
             );
           }
@@ -37,9 +37,9 @@ class PendingApprovalsScreen extends StatelessWidget {
               );
             }
             return ListView.separated(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+              padding: EdgeInsets.fromLTRB(20, 8, 20, 40),
               itemCount: state.workshops.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              separatorBuilder: (_, _) => SizedBox(height: 12),
               itemBuilder: (context, index) => _ApprovalCard(
                 workshop: state.workshops[index],
                 onApprove: () => context
@@ -50,7 +50,7 @@ class PendingApprovalsScreen extends StatelessWidget {
               ),
             );
           }
-          return const SizedBox.shrink();
+          return SizedBox.shrink();
         },
       ),
     );
@@ -62,31 +62,31 @@ class PendingApprovalsScreen extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.darkCard,
+        backgroundColor: context.appColors.card,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           l10n.rejectWorkshop,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: context.appColors.textPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         content: TextField(
           controller: controller,
           maxLines: 3,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: context.appColors.textPrimary),
           decoration: InputDecoration(
             hintText: l10n.reasonForRejection,
-            hintStyle: const TextStyle(color: Color(0xFF4B5563)),
+            hintStyle: TextStyle(color: context.appColors.textDisabled),
             filled: true,
-            fillColor: AppColors.darkBg,
+            fillColor: context.appColors.background,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.darkBorder),
+              borderSide: BorderSide(color: context.appColors.border),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.darkBorder),
+              borderSide: BorderSide(color: context.appColors.border),
             ),
           ),
         ),
@@ -95,7 +95,7 @@ class PendingApprovalsScreen extends StatelessWidget {
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               l10n.cancel,
-              style: const TextStyle(color: Color(0xFF6B7280)),
+              style: TextStyle(color: context.appColors.textTertiary),
             ),
           ),
           TextButton(
@@ -107,8 +107,8 @@ class PendingApprovalsScreen extends StatelessWidget {
             },
             child: Text(
               l10n.reject,
-              style: const TextStyle(
-                color: AppColors.error,
+              style: TextStyle(
+                color: context.appColors.error,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -139,27 +139,27 @@ class _ApprovalCard extends StatelessWidget {
         children: [
           Text(
             workshop.name,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: context.appColors.textPrimary,
               fontSize: 16,
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           if (workshop.ownerName != null)
             Text(
               'Owner: ${workshop.ownerName}',
-              style: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
+              style: TextStyle(fontSize: 13, color: context.appColors.textMuted),
             ),
-          if ((workshop.phoneNumbers ?? const []).isNotEmpty) ...[
-            const SizedBox(height: 4),
+          if ((workshop.phoneNumbers ?? []).isNotEmpty) ...[
+            SizedBox(height: 4),
             Text(
               'Phone: ${workshop.phoneNumbers!.first.number}',
-              style: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
+              style: TextStyle(fontSize: 13, color: context.appColors.textMuted),
             ),
           ],
           if (workshop.displayAddress != null) ...[
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             LocationLink(
               address: workshop.displayAddress!,
               latitude: workshop.latitude,
@@ -167,21 +167,21 @@ class _ApprovalCard extends StatelessWidget {
             ),
           ],
           if (workshop.description != null) ...[
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
               workshop.description!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
-                color: Color(0xFF6B7280),
+                color: context.appColors.textTertiary,
                 height: 1.4,
               ),
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
             ),
           ],
-          const SizedBox(height: 14),
-          Divider(height: 1, color: AppColors.darkBorder.withValues(alpha: 0.5)),
-          const SizedBox(height: 12),
+          SizedBox(height: 14),
+          Divider(height: 1, color: context.appColors.border.withValues(alpha: 0.5)),
+          SizedBox(height: 12),
           Row(
             children: [
               Expanded(
@@ -190,17 +190,17 @@ class _ApprovalCard extends StatelessWidget {
                   child: Container(
                     height: 40,
                     decoration: BoxDecoration(
-                      color: AppColors.error.withValues(alpha: 0.1),
+                      color: context.appColors.error.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: AppColors.error.withValues(alpha: 0.4),
+                        color: context.appColors.error.withValues(alpha: 0.4),
                       ),
                     ),
                     alignment: Alignment.center,
                     child: Text(
                       l10n.reject,
-                      style: const TextStyle(
-                        color: AppColors.error,
+                      style: TextStyle(
+                        color: context.appColors.error,
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
@@ -208,24 +208,24 @@ class _ApprovalCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(
                 child: GestureDetector(
                   onTap: onApprove,
                   child: Container(
                     height: 40,
                     decoration: BoxDecoration(
-                      color: AppColors.success.withValues(alpha: 0.13),
+                      color: context.appColors.success.withValues(alpha: 0.13),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: AppColors.success.withValues(alpha: 0.4),
+                        color: context.appColors.success.withValues(alpha: 0.4),
                       ),
                     ),
                     alignment: Alignment.center,
                     child: Text(
                       l10n.approve,
-                      style: const TextStyle(
-                        color: AppColors.success,
+                      style: TextStyle(
+                        color: context.appColors.success,
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),

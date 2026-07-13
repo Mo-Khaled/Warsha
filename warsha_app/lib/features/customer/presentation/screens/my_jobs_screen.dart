@@ -64,7 +64,7 @@ class MyJobsScreen extends StatelessWidget {
                 },
               );
             }
-            return const SizedBox.shrink();
+            return SizedBox.shrink();
           },
         ),
       ),
@@ -91,21 +91,21 @@ class _JobCard extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: AppColors.glowBlue.withValues(alpha: 0.13),
+                  color: context.appColors.glowBlue.withValues(alpha: 0.13),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.build_rounded,
-                  color: AppColors.glowBlue,
+                  color: context.appColors.glowBlue,
                   size: 18,
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(
                 child: Text(
                   job.vehicleInfo ?? 'Vehicle',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
@@ -117,27 +117,27 @@ class _JobCard extends StatelessWidget {
             ],
           ),
           if (job.customerName != null) ...[
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
               job.customerName!,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+              style: TextStyle(color: context.appColors.textMuted, fontSize: 13),
             ),
           ],
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.access_time_rounded,
                 size: 13,
-                color: AppColors.textTertiary,
+                color: context.appColors.textTertiary,
               ),
-              const SizedBox(width: 4),
+              SizedBox(width: 4),
               Text(
                 job.startedAt?.toString().split('.').first ??
                     S.of(context)!.pending,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
-                  color: AppColors.textMuted,
+                  color: context.appColors.textMuted,
                 ),
               ),
             ],

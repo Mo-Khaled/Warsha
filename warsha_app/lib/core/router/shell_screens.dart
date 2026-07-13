@@ -7,7 +7,7 @@ import 'package:warsha_app/core/utils/haptics.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 
-// The five root tab paths — nav bar is ONLY visible on these exact routes.
+// The five root tab paths ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â nav bar is ONLY visible on these exact routes.
 const _customerMainRoutes = {
   '/customer/home',
   '/customer/vehicles',
@@ -141,12 +141,12 @@ class _PremiumNavBar extends StatelessWidget {
         bottomInset + 8,
       ),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
+        duration: Duration(milliseconds: 220),
         curve: Curves.easeOut,
         height: height,
         // Stack (not ClipRRect around everything) so the glass background can
-        // be clipped to the rounded rect while the Row on top — including the
-        // AI button that floats above the bar via Transform.translate — stays
+        // be clipped to the rounded rect while the Row on top ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â including the
+        // AI button that floats above the bar via Transform.translate ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â stays
         // unclipped and doesn't get its top sliced off.
         child: Stack(
           alignment: Alignment.center,
@@ -162,14 +162,14 @@ class _PremiumNavBar extends StatelessWidget {
                   ),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: AppColors.darkCard.withValues(alpha: cardOpacity),
+                      color: context.appColors.card.withValues(alpha: cardOpacity),
                       borderRadius: BorderRadius.circular(32),
                       border: Border.all(
-                        color: AppColors.darkBorder.withValues(alpha: 0.72),
+                        color: context.appColors.border.withValues(alpha: 0.72),
                       ),
-                      boxShadow: const [
+                      boxShadow: [
                         BoxShadow(
-                          color: AppColors.glowBlueDim,
+                          color: context.appColors.glowBlueDim,
                           blurRadius: 28,
                           spreadRadius: -2,
                           offset: Offset(0, 12),
@@ -207,7 +207,7 @@ class _PremiumNavBar extends StatelessWidget {
                 ),
               ),
             ),
-            // Floating center button — only present when a center item exists.
+            // Floating center button ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â only present when a center item exists.
             if (items.any((i) => i.isCenter))
               _PremiumNavButton(
                 item: items.firstWhere((i) => i.isCenter),
@@ -278,7 +278,7 @@ class _PremiumNavButtonState extends State<_PremiumNavButton>
   Widget build(BuildContext context) {
     if (widget.item.isCenter) {
       // Rendered directly in the Stack (not inside the clipped Row) so it
-      // can float above the navbar without being clipped — no `Expanded`
+      // can float above the navbar without being clipped ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â no `Expanded`
       // here since that requires a Flex ancestor, not a Stack.
       return Semantics(
         label: widget.item.label,
@@ -287,7 +287,7 @@ class _PremiumNavButtonState extends State<_PremiumNavButton>
         child: Tooltip(
           message: widget.item.label,
           child: Transform.translate(
-            offset: const Offset(0, -14),
+            offset: Offset(0, -14),
             child: AnimatedBuilder(
               animation: _breatheController,
               builder: (context, child) {
@@ -301,24 +301,24 @@ class _PremiumNavButtonState extends State<_PremiumNavButton>
                   width: 60,
                   height: 60,
                   decoration: BoxDecoration(
-                    color: AppColors.glowBlue,
+                    color: context.appColors.glowBlue,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.glowBlue.withValues(alpha: 0.55),
+                        color: context.appColors.glowBlue.withValues(alpha: 0.55),
                         blurRadius: 28,
-                        offset: const Offset(0, 10),
+                        offset: Offset(0, 10),
                       ),
                     ],
                     border: Border.all(
                       color: widget.isActive
-                          ? Colors.white24
+                          ? context.appColors.textPrimary.withValues(alpha: 0.24)
                           : Colors.transparent,
                     ),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.smart_toy_rounded,
-                    color: Colors.white,
+                    color: context.appColors.textPrimary,
                     size: 28,
                   ),
                 ),
@@ -330,8 +330,8 @@ class _PremiumNavButtonState extends State<_PremiumNavButton>
     }
 
     final iconColor = widget.isActive
-        ? AppColors.glowBlue
-        : const Color(0xFF6B7280);
+        ? context.appColors.glowBlue
+        : context.appColors.textTertiary;
 
     return Expanded(
       child: Semantics(
@@ -345,11 +345,11 @@ class _PremiumNavButtonState extends State<_PremiumNavButton>
           scaleTo: 0.94,
           child: TweenAnimationBuilder<double>(
             tween: Tween(end: widget.isActive ? 1.0 : 0.0),
-            duration: const Duration(milliseconds: 350),
+            duration: Duration(milliseconds: 350),
             curve: Curves.easeOutBack,
             builder: (context, t, _) {
               // `t` intentionally overshoots past 1.0 mid-bounce (that's what
-              // Curves.easeOutBack does) — fine for the transform below, but
+              // Curves.easeOutBack does) ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â fine for the transform below, but
               // Opacity/withValues(alpha:) assert their input stays in
               // [0, 1], so anything derived from `t` for color/opacity must
               // use the clamped value instead.
@@ -373,18 +373,18 @@ class _PremiumNavButtonState extends State<_PremiumNavButton>
                             DecoratedBox(
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: AppColors.glowBlue.withValues(
+                                color: context.appColors.glowBlue.withValues(
                                   alpha: 0.14 * visualT,
                                 ),
                                 border: Border.all(
-                                  color: AppColors.glowBlue.withValues(
+                                  color: context.appColors.glowBlue.withValues(
                                     alpha: 0.22 * visualT,
                                   ),
                                 ),
                                 boxShadow: visualT > 0.02
                                     ? [
                                         BoxShadow(
-                                          color: AppColors.glowBlue.withValues(
+                                          color: context.appColors.glowBlue.withValues(
                                             alpha: 0.42 * visualT,
                                           ),
                                           blurRadius: 18 * visualT,
@@ -393,7 +393,7 @@ class _PremiumNavButtonState extends State<_PremiumNavButton>
                                       ]
                                     : null,
                               ),
-                              child: const SizedBox.expand(),
+                              child: SizedBox.expand(),
                             ),
                             Icon(widget.item.icon, color: iconColor, size: 24),
                           ],
@@ -406,8 +406,8 @@ class _PremiumNavButtonState extends State<_PremiumNavButton>
                             widget.item.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.glowBlue,
+                            style: TextStyle(
+                              color: context.appColors.glowBlue,
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
                             ),

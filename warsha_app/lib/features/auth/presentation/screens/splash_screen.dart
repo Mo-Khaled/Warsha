@@ -38,12 +38,12 @@ class _SplashScreenState extends State<SplashScreen>
     _progress = CurvedAnimation(parent: _controller, curve: Curves.easeInOut);
     _intro = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.0, 0.45, curve: Curves.easeOut),
+      curve: Interval(0.0, 0.45, curve: Curves.easeOut),
     );
     _logoScale = Tween<double>(begin: 0.8, end: 1).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0, 1, curve: Curves.elasticOut),
+        curve: Interval(0, 1, curve: Curves.elasticOut),
       ),
     );
 
@@ -66,25 +66,25 @@ class _SplashScreenState extends State<SplashScreen>
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) => _navigateWhenReady(state),
       child: Scaffold(
-        backgroundColor: AppColors.darkBg,
+        backgroundColor: context.appColors.background,
         body: Container(
           width: double.infinity,
           height: double.infinity,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                AppColors.gradientTop,
-                AppColors.gradientMid,
-                AppColors.gradientBottom,
+                context.appColors.gradientTop,
+                context.appColors.gradientMid,
+                context.appColors.gradientBottom,
               ],
             ),
           ),
           child: SafeArea(
             child: Column(
               children: [
-                const Spacer(flex: 3),
+                Spacer(flex: 3),
                 FadeTransition(
                   opacity: _intro,
                   child: AnimatedBuilder(
@@ -99,46 +99,46 @@ class _SplashScreenState extends State<SplashScreen>
                         ScaleTransition(
                           scale: _logoScale,
                           child: Container(
-                            padding: const EdgeInsets.all(8),
+                            padding: EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.glowBlue
+                                  color: context.appColors.glowBlue
                                       .withValues(alpha: 0.45),
                                   blurRadius: 40,
                                   spreadRadius: 2,
                                 ),
                               ],
                             ),
-                            child: const WarshaLogo(size: 112),
+                            child: WarshaLogo(size: 112),
                           ),
                         ),
-                        const SizedBox(height: 28),
-                        const Text(
+                        SizedBox(height: 28),
+                        Text(
                           'Warsha',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: context.appColors.textPrimary,
                             fontSize: 32,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -1,
                           ),
                         ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'ورشة',
+                        SizedBox(height: 6),
+                        Text(
+                          'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¹ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â¹Ãƒâ€¦Ã¢â‚¬Å“ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â±ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â¹Ãƒâ€¦Ã¢â‚¬Å“ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â´ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â¹Ãƒâ€¦Ã¢â‚¬Å“ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â©',
                           style: TextStyle(
-                            color: Color(0xFF9CA3AF),
+                            color: context.appColors.textMuted,
                             fontSize: 18,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        const SizedBox(height: 20),
-                        const Text(
+                        SizedBox(height: 20),
+                        Text(
                           'Your trusted workshop, one tap away.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Color(0xFF9CA3AF),
+                            color: context.appColors.textMuted,
                             fontSize: 14,
                           ),
                         ),
@@ -146,7 +146,7 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                   ),
                 ),
-                const Spacer(flex: 4),
+                Spacer(flex: 4),
                 AnimatedBuilder(
                   animation: _progress,
                   builder: (context, _) => SizedBox(
@@ -156,24 +156,24 @@ class _SplashScreenState extends State<SplashScreen>
                       borderRadius: BorderRadius.circular(20),
                       child: Stack(
                         children: [
-                          const Positioned.fill(
+                          Positioned.fill(
                             child: ColoredBox(color: Color(0x22FFFFFF)),
                           ),
                           FractionallySizedBox(
                             alignment: AlignmentDirectional.centerStart,
                             widthFactor: _progress.value.clamp(0.0, 1.0),
-                            child: const ColoredBox(color: Color(0xFF2563EB)),
+                            child: ColoredBox(color: context.appColors.glowBlue),
                           ),
                         ],
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: 14),
                 Text(
                   S.of(context)?.loadingYourGarage ?? 'Loading your garage...',
-                  style: const TextStyle(
-                    color: Color(0xFF6B7280),
+                  style: TextStyle(
+                    color: context.appColors.textTertiary,
                     fontSize: 12,
                   ),
                 ),

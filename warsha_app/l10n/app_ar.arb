@@ -325,5 +325,10 @@
   "vehicle": "السيارة",
   "date": "التاريخ",
   "time": "الوقت",
-  "jobNotes": "ملاحظات المهمة"
+  "jobNotes": "ملاحظات المهمة",
+  "theme": "السمة",
+  "selectTheme": "اختر السمة",
+  "lightTheme": "فاتح",
+  "darkTheme": "داكن",
+  "systemTheme": "إعداد الجهاز"
 }

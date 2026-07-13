@@ -16,19 +16,19 @@ class WorkshopsManagementScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
     return Scaffold(
-      backgroundColor: AppColors.darkBg,
+      backgroundColor: context.appColors.background,
       body: Stack(
         children: [
-          const Positioned.fill(
+          Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    AppColors.gradientTop,
-                    AppColors.gradientMid,
-                    AppColors.gradientBottom,
+                    context.appColors.gradientTop,
+                    context.appColors.gradientMid,
+                    context.appColors.gradientBottom,
                   ],
                 ),
               ),
@@ -38,12 +38,12 @@ class WorkshopsManagementScreen extends StatelessWidget {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(top: 20, bottom: 8),
+                  padding: EdgeInsets.only(top: 20, bottom: 8),
                   child: Text(
                     l10n.workshops,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: context.appColors.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                     ),
@@ -53,13 +53,13 @@ class WorkshopsManagementScreen extends StatelessWidget {
                   child: BlocBuilder<AdminWorkshopsCubit, AdminWorkshopsState>(
                     builder: (context, state) {
                       if (state is AdminWorkshopsLoading) {
-                        return const LoadingIndicator();
+                        return LoadingIndicator();
                       }
                       if (state is AdminWorkshopsError) {
                         return Center(
                           child: Text(
                             state.message,
-                            style: const TextStyle(color: AppColors.error),
+                            style: TextStyle(color: context.appColors.error),
                           ),
                         );
                       }
@@ -126,21 +126,21 @@ class _WorkshopTile extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: AppColors.glowBlue.withValues(alpha: 0.13),
+                  color: context.appColors.glowBlue.withValues(alpha: 0.13),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.store_rounded,
                   size: 18,
-                  color: AppColors.glowBlue,
+                  color: context.appColors.glowBlue,
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(
                 child: Text(
                   workshop.name,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
@@ -152,53 +152,53 @@ class _WorkshopTile extends StatelessWidget {
             ],
           ),
           if (workshop.displayAddress != null) ...[
-            const SizedBox(height: 6),
+            SizedBox(height: 6),
             Text(
               workshop.displayAddress!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
-                color: Color(0xFF6B7280),
+                color: context.appColors.textTertiary,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           ],
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.star_rounded,
                 size: 12,
-                color: Color(0xFFF59E0B),
+                color: context.appColors.amber,
               ),
-              const SizedBox(width: 4),
+              SizedBox(width: 4),
               Text(
                 '${workshop.ratingAverage.toStringAsFixed(1)} (${workshop.reviewCount})',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
-                  color: Color(0xFF6B7280),
+                  color: context.appColors.textTertiary,
                 ),
               ),
-              const Spacer(),
+              Spacer(),
               if (workshop.approvalStatus == 'APPROVED' && workshop.isActive)
                 GestureDetector(
                   onTap: onSuspend,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
+                    padding: EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.error.withValues(alpha: 0.1),
+                      color: context.appColors.error.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: AppColors.error.withValues(alpha: 0.3),
+                        color: context.appColors.error.withValues(alpha: 0.3),
                       ),
                     ),
                     child: Text(
                       l10n.suspend,
-                      style: const TextStyle(
-                        color: AppColors.error,
+                      style: TextStyle(
+                        color: context.appColors.error,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
@@ -209,21 +209,21 @@ class _WorkshopTile extends StatelessWidget {
                 GestureDetector(
                   onTap: onRestore,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
+                    padding: EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.success.withValues(alpha: 0.1),
+                      color: context.appColors.success.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: AppColors.success.withValues(alpha: 0.3),
+                        color: context.appColors.success.withValues(alpha: 0.3),
                       ),
                     ),
                     child: Text(
                       l10n.restore,
-                      style: const TextStyle(
-                        color: AppColors.success,
+                      style: TextStyle(
+                        color: context.appColors.success,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),

@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 /// Usage:
 ///   WarshaLogo(size: 120)
 ///
-/// Setup (add to pubspec.yaml → flutter → assets):
+/// Setup (add to pubspec.yaml â†’ flutter â†’ assets):
 ///   - assets/images/
 /// Then drop the PNG as assets/images/warsha_logo.png
 class WarshaLogo extends StatelessWidget {
@@ -31,7 +31,7 @@ class WarshaLogo extends StatelessWidget {
   }
 }
 
-/// Painted fallback — a "W" with a wrench accent, matching the real logo's
+/// Painted fallback â€” a "W" with a wrench accent, matching the real logo's
 /// colour palette (#2563EB blue on white).
 class _FallbackLogo extends StatelessWidget {
   final double size;
@@ -66,7 +66,7 @@ class _WarshaLogoPainter extends CustomPainter {
       ..color = _blue
       ..style = PaintingStyle.fill;
 
-    // ── Draw "W" shape ────────────────────────────────────────────────
+    // â”€â”€ Draw "W" shape â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     final wPath = Path();
     final left = w * 0.08;
     final right = w * 0.82;
@@ -103,7 +103,7 @@ class _WarshaLogoPainter extends CustomPainter {
       strokePaint,
     );
 
-    // ── Draw wrench (overlaid on right arm of W) ──────────────────────
+    // â”€â”€ Draw wrench (overlaid on right arm of W) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     final wrenchCx = w * 0.67;
     final wrenchCy = h * 0.38;
     final headR = w * 0.09;
@@ -138,7 +138,7 @@ class _WarshaLogoPainter extends CustomPainter {
         ..style = PaintingStyle.fill,
     );
 
-    // ── Speed lines (right side) ──────────────────────────────────────
+    // â”€â”€ Speed lines (right side) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     final lines = [
       [w * 0.86, h * 0.48, w * 0.12],
       [w * 0.89, h * 0.56, w * 0.09],
@@ -152,7 +152,7 @@ class _WarshaLogoPainter extends CustomPainter {
       canvas.drawRRect(lineRect, speedLinePaint);
     }
 
-    // ── Cloud bumps (bottom right) ────────────────────────────────────
+    // â”€â”€ Cloud bumps (bottom right) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     final cloudPaint = Paint()
       ..color = _blue
       ..style = PaintingStyle.fill;

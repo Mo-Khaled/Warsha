@@ -23,9 +23,9 @@ class AiConversationsScreen extends StatelessWidget {
       title: l10n.aiAssistant,
       actions: [
         IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.add_rounded,
-            color: AppColors.glowBlue,
+            color: context.appColors.glowBlue,
             size: 24,
           ),
           tooltip: 'New conversation',
@@ -34,12 +34,12 @@ class AiConversationsScreen extends StatelessWidget {
       ],
       body: BlocBuilder<AiConversationsCubit, AiConversationsState>(
         builder: (context, state) {
-          if (state is AiConversationsLoading) return const LoadingIndicator();
+          if (state is AiConversationsLoading) return LoadingIndicator();
           if (state is AiConversationsError) {
             return Center(
               child: Text(
                 state.message,
-                style: const TextStyle(color: AppColors.error),
+                style: TextStyle(color: context.appColors.error),
               ),
             );
           }
@@ -66,7 +66,7 @@ class AiConversationsScreen extends StatelessWidget {
               },
             );
           }
-          return const SizedBox.shrink();
+          return SizedBox.shrink();
         },
       ),
     );
@@ -93,9 +93,9 @@ class _ConversationCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         child: Container(
           alignment: Alignment.centerRight,
-          padding: const EdgeInsets.only(right: 20),
-          color: AppColors.error,
-          child: const Icon(Icons.delete_rounded, color: Colors.white),
+          padding: EdgeInsets.only(right: 20),
+          color: context.appColors.error,
+          child: Icon(Icons.delete_rounded, color: context.appColors.textPrimary),
         ),
       ),
       onDismissed: (_) => onDelete(),
@@ -107,16 +107,16 @@ class _ConversationCard extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: AppColors.glowBlue.withValues(alpha: 0.13),
+                color: context.appColors.glowBlue.withValues(alpha: 0.13),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.smart_toy_rounded,
                 size: 22,
-                color: AppColors.glowBlue,
+                color: context.appColors.glowBlue,
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,19 +124,19 @@ class _ConversationCard extends StatelessWidget {
                   Text(
                     conversation.vehicleInfo ??
                         S.of(context)!.generalQuestion,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: context.appColors.textPrimary,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
                   Text(
                     conversation.lastMessage ?? '',
-                    style: const TextStyle(
-                      color: Color(0xFF9CA3AF),
+                    style: TextStyle(
+                      color: context.appColors.textMuted,
                       fontSize: 13,
                     ),
                     maxLines: 1,
@@ -145,21 +145,21 @@ class _ConversationCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
                   timeago.format(conversation.createdAt),
-                  style: const TextStyle(
-                    color: Color(0xFF6B7280),
+                  style: TextStyle(
+                    color: context.appColors.textTertiary,
                     fontSize: 11,
                   ),
                 ),
-                const SizedBox(height: 4),
-                const Icon(
+                SizedBox(height: 4),
+                Icon(
                   Icons.chevron_right_rounded,
-                  color: Color(0xFF4B5563),
+                  color: context.appColors.textDisabled,
                   size: 18,
                 ),
               ],

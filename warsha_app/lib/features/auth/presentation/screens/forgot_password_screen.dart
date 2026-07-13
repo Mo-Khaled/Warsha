@@ -43,7 +43,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             setState(() => _emailError = msg);
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(msg), backgroundColor: AppColors.error),
+              SnackBar(content: Text(msg), backgroundColor: context.appColors.error),
             );
           }
         }
@@ -51,7 +51,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       child: DarkScaffold(
         title: l10n.forgotPassword,
         body: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+          padding: EdgeInsets.fromLTRB(24, 24, 24, 32),
           child: Form(
             key: _formKey,
             child: Column(
@@ -62,35 +62,35 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     width: 64,
                     height: 64,
                     decoration: BoxDecoration(
-                      color: AppColors.glowBlue.withValues(alpha: 0.13),
+                      color: context.appColors.glowBlue.withValues(alpha: 0.13),
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppColors.glowBlue.withValues(alpha: 0.25),
+                        color: context.appColors.glowBlue.withValues(alpha: 0.25),
                       ),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.lock_reset_rounded,
-                      color: AppColors.glowBlue,
+                      color: context.appColors.glowBlue,
                       size: 28,
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: 20),
                 Text(
                   l10n.forgotPasswordTitle,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 Text(
                   l10n.forgotPasswordDescription,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Color(0xFF9CA3AF),
+                  style: TextStyle(
+                    color: context.appColors.textMuted,
                     fontSize: 14,
                     height: 1.5,
                   ),

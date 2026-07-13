@@ -33,11 +33,11 @@ class _AiChatScreenState extends State<AiChatScreen> {
       body: BlocConsumer<AiChatCubit, AiChatState>(
         listener: (context, state) {
           if (state is AiChatLoaded) {
-            Future.delayed(const Duration(milliseconds: 100), () {
+            Future.delayed(Duration(milliseconds: 100), () {
               if (_scrollController.hasClients) {
                 _scrollController.animateTo(
                   _scrollController.position.maxScrollExtent,
-                  duration: const Duration(milliseconds: 300),
+                  duration: Duration(milliseconds: 300),
                   curve: Curves.easeOut,
                 );
               }
@@ -45,12 +45,12 @@ class _AiChatScreenState extends State<AiChatScreen> {
           }
         },
         builder: (context, state) {
-          if (state is AiChatLoading) return const LoadingIndicator();
+          if (state is AiChatLoading) return LoadingIndicator();
           if (state is AiChatError) {
             return Center(
               child: Text(
                 state.message,
-                style: const TextStyle(color: AppColors.error),
+                style: TextStyle(color: context.appColors.error),
               ),
             );
           }
@@ -60,7 +60,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 Expanded(
                   child: ListView.builder(
                     controller: _scrollController,
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                    padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
                     itemCount: state.conversation.messages.length,
                     itemBuilder: (context, index) => _MessageBubble(
                       message: state.conversation.messages[index],
@@ -69,7 +69,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 ),
                 if (state.isSending)
                   Padding(
-                    padding: const EdgeInsets.symmetric(
+                    padding: EdgeInsets.symmetric(
                       horizontal: 20,
                       vertical: 8,
                     ),
@@ -79,13 +79,13 @@ class _AiChatScreenState extends State<AiChatScreen> {
                           width: 32,
                           height: 32,
                           decoration: BoxDecoration(
-                            color: AppColors.glowBlue.withValues(alpha: 0.13),
+                            color: context.appColors.glowBlue.withValues(alpha: 0.13),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.smart_toy_rounded,
                             size: 16,
-                            color: AppColors.glowBlue,
+                            color: context.appColors.glowBlue,
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -134,41 +134,41 @@ class _MessageBubble extends StatelessWidget {
             Container(
               width: 28,
               height: 28,
-              margin: const EdgeInsets.only(right: 6, bottom: 4),
+              margin: EdgeInsets.only(right: 6, bottom: 4),
               decoration: BoxDecoration(
-                color: AppColors.glowBlue.withValues(alpha: 0.13),
+                color: context.appColors.glowBlue.withValues(alpha: 0.13),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.smart_toy_rounded,
                 size: 14,
-                color: AppColors.glowBlue,
+                color: context.appColors.glowBlue,
               ),
             ),
           ],
           Container(
-            margin: const EdgeInsets.symmetric(vertical: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            margin: EdgeInsets.symmetric(vertical: 4),
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             constraints: BoxConstraints(
               maxWidth: MediaQuery.of(context).size.width * 0.72,
             ),
             decoration: BoxDecoration(
-              color: _isUser ? AppColors.glowBlue : AppColors.darkCard,
+              color: _isUser ? context.appColors.glowBlue : context.appColors.card,
               borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(18),
-                topRight: const Radius.circular(18),
+                topLeft: Radius.circular(18),
+                topRight: Radius.circular(18),
                 bottomLeft: Radius.circular(_isUser ? 18 : 4),
                 bottomRight: Radius.circular(_isUser ? 4 : 18),
               ),
               border: _isUser
                   ? null
-                  : Border.all(color: AppColors.darkBorder),
+                  : Border.all(color: context.appColors.border),
             ),
             child: Text(
               message.message,
               style: TextStyle(
                 fontSize: 14,
-                color: _isUser ? Colors.white : const Color(0xFFE5E7EB),
+                color: _isUser ? context.appColors.textPrimary : Color(0xFFE5E7EB),
                 height: 1.5,
               ),
             ),
@@ -195,7 +195,7 @@ class _TypingIndicatorState extends State<_TypingIndicator>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
+      duration: Duration(milliseconds: 900),
     )..repeat();
   }
 
@@ -217,11 +217,11 @@ class _TypingIndicatorState extends State<_TypingIndicator>
             final t = (_controller.value - delay).clamp(0.0, 1.0);
             final opacity = (t < 0.5 ? t * 2 : (1 - t) * 2).clamp(0.3, 1.0);
             return Container(
-              margin: const EdgeInsets.symmetric(horizontal: 2),
+              margin: EdgeInsets.symmetric(horizontal: 2),
               width: 6,
               height: 6,
               decoration: BoxDecoration(
-                color: AppColors.glowBlue.withValues(alpha: opacity),
+                color: context.appColors.glowBlue.withValues(alpha: opacity),
                 shape: BoxShape.circle,
               ),
             );
@@ -248,11 +248,11 @@ class _ChatInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.darkCard,
+        color: context.appColors.card,
         border: Border(
-          top: BorderSide(color: AppColors.darkBorder.withValues(alpha: 0.7)),
+          top: BorderSide(color: context.appColors.border.withValues(alpha: 0.7)),
         ),
       ),
       child: SafeArea(
@@ -263,13 +263,13 @@ class _ChatInput extends StatelessWidget {
               child: TextField(
                 controller: controller,
                 enabled: enabled,
-                style: const TextStyle(color: Colors.white, fontSize: 14),
+                style: TextStyle(color: context.appColors.textPrimary, fontSize: 14),
                 decoration: InputDecoration(
                   hintText: l10n.askAboutYourVehicle,
-                  hintStyle: const TextStyle(color: Color(0xFF4B5563)),
+                  hintStyle: TextStyle(color: context.appColors.textDisabled),
                   filled: true,
-                  fillColor: AppColors.darkBg,
-                  contentPadding: const EdgeInsets.symmetric(
+                  fillColor: context.appColors.background,
+                  contentPadding: EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 10,
                   ),
@@ -281,20 +281,20 @@ class _ChatInput extends StatelessWidget {
                 onSubmitted: (_) => onSend(),
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
             GestureDetector(
               onTap: enabled ? onSend : null,
               child: Container(
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: enabled ? AppColors.glowBlue : AppColors.darkBorder,
+                  color: enabled ? context.appColors.glowBlue : context.appColors.border,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.send_rounded,
                   size: 20,
-                  color: Colors.white,
+                  color: context.appColors.textPrimary,
                 ),
               ),
             ),

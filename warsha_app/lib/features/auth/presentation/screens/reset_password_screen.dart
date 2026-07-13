@@ -58,7 +58,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(l10n.passwordResetSuccess),
-              backgroundColor: AppColors.success,
+              backgroundColor: context.appColors.success,
             ),
           );
           context.go('/login');
@@ -76,7 +76,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             setState(() => _emailError = msg);
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(msg), backgroundColor: AppColors.error),
+              SnackBar(content: Text(msg), backgroundColor: context.appColors.error),
             );
           }
         }
@@ -94,36 +94,36 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   controller: _emailController,
                   label: l10n.email,
                   keyboardType: TextInputType.emailAddress,
-                  prefixIcon: const Icon(Icons.email_outlined),
+                  prefixIcon: Icon(Icons.email_outlined),
                   errorText: _emailError,
                   validator: (v) =>
                       v == null || v.trim().isEmpty ? l10n.required : null,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16),
                 AppTextField(
                   controller: _codeController,
                   label: l10n.verificationCode,
                   keyboardType: TextInputType.number,
-                  prefixIcon: const Icon(Icons.pin_outlined),
+                  prefixIcon: Icon(Icons.pin_outlined),
                   errorText: _codeError,
                   validator: (v) => v == null || v.trim().length != 6
                       ? l10n.otpMustBeSixDigits
                       : null,
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: 20),
                 Row(
                   children: [
                     Expanded(
                       child: Divider(
-                        color: AppColors.darkBorder.withValues(alpha: 0.5),
+                        color: context.appColors.border.withValues(alpha: 0.5),
                       ),
                     ),
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(horizontal: 12),
                       child: Text(
                         'New password',
                         style: TextStyle(
-                          color: Color(0xFF6B7280),
+                          color: context.appColors.textTertiary,
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
@@ -131,17 +131,17 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     ),
                     Expanded(
                       child: Divider(
-                        color: AppColors.darkBorder.withValues(alpha: 0.5),
+                        color: context.appColors.border.withValues(alpha: 0.5),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: 20),
                 AppTextField(
                   controller: _passwordController,
                   label: l10n.newPassword,
                   obscureText: _obscurePassword,
-                  prefixIcon: const Icon(Icons.lock_outline_rounded),
+                  prefixIcon: Icon(Icons.lock_outline_rounded),
                   focusNode: _passwordFocusNode,
                   errorText: _passwordError,
                   suffixIcon: IconButton(
@@ -149,7 +149,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       _obscurePassword
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined,
-                      color: const Color(0xFF6B7280),
+                      color: context.appColors.textTertiary,
                     ),
                     onPressed: () =>
                         setState(() => _obscurePassword = !_obscurePassword),
@@ -160,18 +160,18 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   controller: _passwordController,
                   focusNode: _passwordFocusNode,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16),
                 AppTextField(
                   controller: _confirmController,
                   label: l10n.confirmPassword,
                   obscureText: _obscureConfirm,
-                  prefixIcon: const Icon(Icons.lock_outline_rounded),
+                  prefixIcon: Icon(Icons.lock_outline_rounded),
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscureConfirm
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined,
-                      color: const Color(0xFF6B7280),
+                      color: context.appColors.textTertiary,
                     ),
                     onPressed: () =>
                         setState(() => _obscureConfirm = !_obscureConfirm),

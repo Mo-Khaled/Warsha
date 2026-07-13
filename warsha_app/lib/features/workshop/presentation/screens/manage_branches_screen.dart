@@ -29,7 +29,7 @@ class _ManageBranchesScreenState extends State<ManageBranchesScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.message),
-                backgroundColor: AppColors.error,
+                backgroundColor: context.appColors.error,
               ),
             );
           }
@@ -71,7 +71,7 @@ class _ManageBranchesScreenState extends State<ManageBranchesScreen> {
                               ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                        padding: EdgeInsets.fromLTRB(20, 0, 20, 24),
                         child: AppButton(
                           text: 'Add Branch',
                           onPressed: () => _openForm(context, workshopId: workshop.id),
@@ -94,8 +94,8 @@ class _ManageBranchesScreenState extends State<ManageBranchesScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.darkCard,
-      shape: const RoundedRectangleBorder(
+      backgroundColor: context.appColors.card,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) => BlocProvider.value(
@@ -113,7 +113,7 @@ class _EmptyBranches extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -121,29 +121,29 @@ class _EmptyBranches extends StatelessWidget {
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                color: AppColors.glowBlue.withValues(alpha: 0.13),
+                color: context.appColors.glowBlue.withValues(alpha: 0.13),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.storefront_outlined,
                 size: 34,
-                color: AppColors.glowBlue,
+                color: context.appColors.glowBlue,
               ),
             ),
-            const SizedBox(height: 16),
-            const Text(
+            SizedBox(height: 16),
+            Text(
               'No branches yet',
               style: TextStyle(
-                color: Colors.white,
+                color: context.appColors.textPrimary,
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: 6),
-            const Text(
+            SizedBox(height: 6),
+            Text(
               'Add extra locations so nearby customers can find the closest one.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+              style: TextStyle(color: context.appColors.textMuted, fontSize: 13),
             ),
           ],
         ),
@@ -178,8 +178,8 @@ class _BranchTile extends StatelessWidget {
                     Expanded(
                       child: Text(
                         branch.name,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: context.appColors.textPrimary,
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                         ),
@@ -187,15 +187,15 @@ class _BranchTile extends StatelessWidget {
                     ),
                     if (!branch.isActive)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: AppColors.error.withValues(alpha: 0.15),
+                          color: context.appColors.error.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Inactive',
                           style: TextStyle(
-                            color: AppColors.error,
+                            color: context.appColors.error,
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
                           ),
@@ -203,27 +203,27 @@ class _BranchTile extends StatelessWidget {
                       ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Text(
                   branch.displayAddress ?? 'No address set',
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+                  style: TextStyle(color: context.appColors.textMuted, fontSize: 13),
                 ),
                 if (branch.phoneNumber != null) ...[
-                  const SizedBox(height: 2),
+                  SizedBox(height: 2),
                   Text(
                     branch.phoneNumber!,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+                    style: TextStyle(color: context.appColors.textMuted, fontSize: 13),
                   ),
                 ],
               ],
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.glowBlue),
+            icon: Icon(Icons.edit_outlined, size: 18, color: context.appColors.glowBlue),
             onPressed: onEdit,
           ),
           IconButton(
-            icon: const Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.error),
+            icon: Icon(Icons.delete_outline_rounded, size: 18, color: context.appColors.error),
             onPressed: () => _confirmDelete(context),
           ),
         ],
@@ -235,29 +235,29 @@ class _BranchTile extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.darkCard,
+        backgroundColor: context.appColors.card,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text(
+        title: Text(
           'Delete branch',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+          style: TextStyle(color: context.appColors.textPrimary, fontWeight: FontWeight.w800),
         ),
         content: Text(
           'Remove "${branch.name}" from your workshop?',
-          style: const TextStyle(color: Color(0xFF9CA3AF), height: 1.5),
+          style: TextStyle(color: context.appColors.textMuted, height: 1.5),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white)),
+            child: Text('Cancel', style: TextStyle(color: context.appColors.textPrimary)),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
               onDelete();
             },
-            child: const Text(
+            child: Text(
               'Delete',
-              style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w700),
+              style: TextStyle(color: context.appColors.error, fontWeight: FontWeight.w700),
             ),
           ),
         ],
@@ -387,8 +387,8 @@ class _BranchFormSheetState extends State<_BranchFormSheet> {
             children: [
               Text(
                 widget.branch == null ? 'Add Branch' : 'Edit Branch',
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: context.appColors.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                 ),
@@ -410,44 +410,44 @@ class _BranchFormSheetState extends State<_BranchFormSheet> {
               AppTextField(
                 controller: _streetController,
                 label: 'Street',
-                prefixIcon: const Icon(Icons.location_on_outlined),
+                prefixIcon: Icon(Icons.location_on_outlined),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               AppTextField(
                 controller: _mapsUrlController,
                 label: 'Google Maps link (optional)',
-                prefixIcon: const Icon(Icons.map_outlined),
+                prefixIcon: Icon(Icons.map_outlined),
                 keyboardType: TextInputType.url,
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               AppTextField(
                 controller: _phoneController,
                 label: 'Phone (optional)',
-                prefixIcon: const Icon(Icons.call_outlined),
+                prefixIcon: Icon(Icons.call_outlined),
                 keyboardType: TextInputType.phone,
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
                   onPressed: _locating ? null : _useCurrentLocation,
                   icon: _locating
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 14,
                           height: 14,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(
+                      : Icon(
                           Icons.my_location_rounded,
                           size: 18,
-                          color: AppColors.glowBlue,
+                          color: context.appColors.glowBlue,
                         ),
                   label: Text(
                     _latitude != null && _longitude != null
                         ? '${_latitude!.toStringAsFixed(5)}, ${_longitude!.toStringAsFixed(5)}'
                         : 'Use my current location',
-                    style: const TextStyle(
-                      color: AppColors.glowBlue,
+                    style: TextStyle(
+                      color: context.appColors.glowBlue,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -455,10 +455,10 @@ class _BranchFormSheetState extends State<_BranchFormSheet> {
               ),
               if (_locationError != null)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: EdgeInsets.only(bottom: 8),
                   child: Text(
                     _locationError!,
-                    style: const TextStyle(color: AppColors.error, fontSize: 12),
+                    style: TextStyle(color: context.appColors.error, fontSize: 12),
                   ),
                 ),
               const SizedBox(height: 8),

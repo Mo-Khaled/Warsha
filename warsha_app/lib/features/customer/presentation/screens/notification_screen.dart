@@ -24,8 +24,8 @@ class NotificationScreen extends StatelessWidget {
           onPressed: () => context.read<NotificationCubit>().markAllRead(),
           child: Text(
             l10n.readAll,
-            style: const TextStyle(
-              color: AppColors.glowBlue,
+            style: TextStyle(
+              color: context.appColors.glowBlue,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -34,12 +34,12 @@ class NotificationScreen extends StatelessWidget {
       ],
       body: BlocBuilder<NotificationCubit, NotificationState>(
         builder: (context, state) {
-          if (state is NotificationLoading) return const LoadingIndicator();
+          if (state is NotificationLoading) return LoadingIndicator();
           if (state is NotificationError) {
             return Center(
               child: Text(
                 state.message,
-                style: const TextStyle(color: AppColors.error),
+                style: TextStyle(color: context.appColors.error),
               ),
             );
           }
@@ -92,29 +92,30 @@ class _NotificationTile extends StatelessWidget {
     }
   }
 
-  Color get _iconColor {
+  Color _iconColor(BuildContext context) {
     switch (notification.type) {
       case 'BOOKING':
-        return AppColors.glowBlue;
+        return context.appColors.glowBlue;
       case 'REVIEW':
-        return AppColors.warning;
+        return context.appColors.warning;
       case 'REMINDER':
-        return AppColors.secondary;
+        return context.appColors.secondary;
       case 'PAYMENT':
-        return AppColors.success;
+        return context.appColors.success;
       default:
-        return AppColors.glowBlue;
+        return context.appColors.glowBlue;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final unread = !notification.isRead;
+    final iconColor = _iconColor(context);
 
     return GestureDetector(
       onTap: onTap,
       child: GlassCard(
-        padding: const EdgeInsets.all(14),
+        padding: EdgeInsets.all(14),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -122,12 +123,12 @@ class _NotificationTile extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: _iconColor.withValues(alpha: 0.13),
+                color: iconColor.withValues(alpha: 0.13),
                 shape: BoxShape.circle,
               ),
-              child: Icon(_icon, size: 18, color: _iconColor),
+              child: Icon(_icon, size: 18, color: iconColor),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,27 +136,27 @@ class _NotificationTile extends StatelessWidget {
                   Text(
                     notification.title,
                     style: TextStyle(
-                      color: Colors.white,
+                      color: context.appColors.textPrimary,
                       fontSize: 14,
                       fontWeight: unread ? FontWeight.w700 : FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
                   Text(
                     notification.message,
-                    style: const TextStyle(
-                      color: Color(0xFF9CA3AF),
+                    style: TextStyle(
+                      color: context.appColors.textMuted,
                       fontSize: 13,
                       height: 1.4,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 6),
+                  SizedBox(height: 6),
                   Text(
                     timeago.format(notification.createdAt),
-                    style: const TextStyle(
-                      color: Color(0xFF6B7280),
+                    style: TextStyle(
+                      color: context.appColors.textTertiary,
                       fontSize: 11,
                     ),
                   ),
@@ -166,9 +167,9 @@ class _NotificationTile extends StatelessWidget {
               Container(
                 width: 8,
                 height: 8,
-                margin: const EdgeInsets.only(top: 4),
-                decoration: const BoxDecoration(
-                  color: AppColors.glowBlue,
+                margin: EdgeInsets.only(top: 4),
+                decoration: BoxDecoration(
+                  color: context.appColors.glowBlue,
                   shape: BoxShape.circle,
                 ),
               ),

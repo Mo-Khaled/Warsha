@@ -60,14 +60,14 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
             _messageController.clear();
             setState(() => _category = _categories.first.$1);
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
+              SnackBar(
                 content: Text('Your ticket has been submitted.'),
-                backgroundColor: AppColors.success,
+                backgroundColor: context.appColors.success,
               ),
             );
           } else if (state is SupportTicketError) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message), backgroundColor: AppColors.error),
+              SnackBar(content: Text(state.message), backgroundColor: context.appColors.error),
             );
           }
         },
@@ -75,7 +75,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
           final isSubmitting = state is SupportTicketLoading;
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+            padding: EdgeInsets.fromLTRB(20, 8, 20, 100),
             children: [
               GlassCard(
                 child: Form(
@@ -83,15 +83,15 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text(
+                      Text(
                         'How can we help?',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: context.appColors.textPrimary,
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
@@ -102,14 +102,14 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                             avatar: Icon(
                               c.$3,
                               size: 16,
-                              color: selected ? Colors.white : AppColors.textMuted,
+                              color: selected ? context.appColors.textPrimary : context.appColors.textMuted,
                             ),
                             selected: selected,
                             onSelected: (_) => setState(() => _category = c.$1),
-                            selectedColor: AppColors.glowBlue,
-                            backgroundColor: AppColors.darkCardHighlight,
+                            selectedColor: context.appColors.glowBlue,
+                            backgroundColor: context.appColors.cardHighlight,
                             labelStyle: TextStyle(
-                              color: selected ? Colors.white : AppColors.textMuted,
+                              color: selected ? context.appColors.textPrimary : context.appColors.textMuted,
                               fontWeight: FontWeight.w600,
                             ),
                           );

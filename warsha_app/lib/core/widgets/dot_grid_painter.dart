@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
-/// A CustomPainter that renders a subtle dot-grid texture for dark backgrounds.
-/// Used by DarkScaffold and any screen that manually paints its own background.
+/// A CustomPainter that renders a subtle dot-grid texture for themed backgrounds.
 class DotGridPainter extends CustomPainter {
-  const DotGridPainter();
+  const DotGridPainter(this.color);
+
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = Colors.white.withValues(alpha: 0.03);
+    final paint = Paint()..color = color;
     const spacing = 24.0;
     for (double y = 0; y < size.height; y += spacing) {
       for (double x = 0; x < size.width; x += spacing) {
@@ -17,5 +18,5 @@ class DotGridPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant DotGridPainter oldDelegate) => color != oldDelegate.color;
 }

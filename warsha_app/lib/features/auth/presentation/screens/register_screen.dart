@@ -93,7 +93,7 @@ class _RegisterScreenState extends State<RegisterScreen>
             setState(() => _emailError = msg);
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(msg), backgroundColor: AppColors.error),
+              SnackBar(content: Text(msg), backgroundColor: context.appColors.error),
             );
           }
         }
@@ -139,7 +139,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                   validator: (v) =>
                       v == null || v.isEmpty ? l10n.email : null,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16),
                 AppTextField(
                   controller: _phoneController,
                   focusNode: _phoneFocusNode,
@@ -147,12 +147,12 @@ class _RegisterScreenState extends State<RegisterScreen>
                   keyboardType: TextInputType.phone,
                   textInputAction: TextInputAction.next,
                   onFieldSubmitted: (_) => _passwordFocusNode.requestFocus(),
-                  prefixIcon: const Icon(Icons.phone_outlined),
+                  prefixIcon: Icon(Icons.phone_outlined),
                   errorText: _phoneError,
                   onChanged: (_) => _clearRejectedPhoneIfChanged(),
                   validator: _validatePhone,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16),
                 AppTextField(
                   controller: _passwordController,
                   focusNode: _passwordFocusNode,
@@ -161,13 +161,13 @@ class _RegisterScreenState extends State<RegisterScreen>
                   textInputAction: TextInputAction.next,
                   onFieldSubmitted: (_) =>
                       _confirmPasswordFocusNode.requestFocus(),
-                  prefixIcon: const Icon(Icons.lock_outline_rounded),
+                  prefixIcon: Icon(Icons.lock_outline_rounded),
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscurePassword
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined,
-                      color: const Color(0xFF6B7280),
+                      color: context.appColors.textTertiary,
                     ),
                     onPressed: () =>
                         setState(() => _obscurePassword = !_obscurePassword),
@@ -178,7 +178,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                   controller: _passwordController,
                   focusNode: _passwordFocusNode,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16),
                 AppTextField(
                   controller: _confirmPasswordController,
                   focusNode: _confirmPasswordFocusNode,
@@ -186,13 +186,13 @@ class _RegisterScreenState extends State<RegisterScreen>
                   obscureText: _obscureConfirmPassword,
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _onRegister(),
-                  prefixIcon: const Icon(Icons.lock_outline_rounded),
+                  prefixIcon: Icon(Icons.lock_outline_rounded),
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscureConfirmPassword
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined,
-                      color: const Color(0xFF6B7280),
+                      color: context.appColors.textTertiary,
                     ),
                     onPressed: () => setState(
                       () => _obscureConfirmPassword = !_obscureConfirmPassword,
@@ -206,11 +206,11 @@ class _RegisterScreenState extends State<RegisterScreen>
                     return null;
                   },
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24),
                 Text(
                   l10n.registerAs,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
@@ -226,7 +226,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                         onTap: () => setState(() => _selectedRole = 'CUSTOMER'),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12),
                     Expanded(
                       child: _RoleCard(
                         icon: Icons.build_rounded,
@@ -239,7 +239,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24),
                 BlocSelector<AuthBloc, AuthState, bool>(
                   selector: (state) => state is AuthLoading,
                   builder: (context, isLoading) => AppButton(
@@ -250,20 +250,20 @@ class _RegisterScreenState extends State<RegisterScreen>
                         : _onRegister,
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       l10n.alreadyHaveAccount,
-                      style: const TextStyle(color: Color(0xFF9CA3AF)),
+                      style: TextStyle(color: context.appColors.textMuted),
                     ),
                     TextButton(
                       onPressed: () => context.go('/login'),
                       child: Text(
                         l10n.login,
-                        style: const TextStyle(
-                          color: AppColors.glowBlue,
+                        style: TextStyle(
+                          color: context.appColors.glowBlue,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -365,18 +365,18 @@ class _RoleCard extends StatelessWidget {
     return PressScale(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+        duration: Duration(milliseconds: 180),
         curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(vertical: 18),
+        padding: EdgeInsets.symmetric(vertical: 18),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.glowBlue.withValues(alpha: 0.15)
-              : AppColors.darkCard,
+              ? context.appColors.glowBlue.withValues(alpha: 0.15)
+              : context.appColors.card,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected
-                ? AppColors.glowBlue
-                : AppColors.darkBorder,
+                ? context.appColors.glowBlue
+                : context.appColors.border,
             width: isSelected ? 1.5 : 1,
           ),
         ),
@@ -385,15 +385,15 @@ class _RoleCard extends StatelessWidget {
             Icon(
               icon,
               size: 28,
-              color: isSelected ? AppColors.glowBlue : const Color(0xFF6B7280),
+              color: isSelected ? context.appColors.glowBlue : context.appColors.textTertiary,
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
               label,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? Colors.white : const Color(0xFF9CA3AF),
+                color: isSelected ? context.appColors.textPrimary : context.appColors.textMuted,
               ),
             ),
           ],

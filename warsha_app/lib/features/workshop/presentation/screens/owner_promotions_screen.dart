@@ -30,8 +30,8 @@ class _OwnerPromotionsScreenState extends State<OwnerPromotionsScreen> {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.darkCard,
-      shape: const RoundedRectangleBorder(
+      backgroundColor: context.appColors.card,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) => _PromotionForm(
@@ -53,7 +53,7 @@ class _OwnerPromotionsScreenState extends State<OwnerPromotionsScreen> {
       title: 'Promotions & Offers',
       actions: [
         IconButton(
-          icon: const Icon(Icons.add_rounded, color: Colors.white),
+          icon: Icon(Icons.add_rounded, color: context.appColors.textPrimary),
           onPressed: () => _openForm(),
         ),
       ],
@@ -119,8 +119,8 @@ class _PromotionCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   promotion.title,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                   ),
@@ -128,16 +128,16 @@ class _PromotionCard extends StatelessWidget {
               ),
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: (promotion.isActive ? AppColors.success : AppColors.textMuted)
+                  color: (promotion.isActive ? context.appColors.success : context.appColors.textMuted)
                       .withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
                   promotion.isActive ? 'Active' : 'Hidden',
                   style: TextStyle(
-                    color: promotion.isActive ? AppColors.success : AppColors.textMuted,
+                    color: promotion.isActive ? context.appColors.success : context.appColors.textMuted,
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
                   ),
@@ -145,29 +145,29 @@ class _PromotionCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Text(
             promotion.body,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.4),
+            style: TextStyle(color: context.appColors.textMuted, fontSize: 13, height: 1.4),
           ),
           if (promotion.validUntil != null) ...[
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
               'Valid until ${DateFormat.yMMMd().format(promotion.validUntil!)}',
-              style: const TextStyle(color: AppColors.textTertiary, fontSize: 12),
+              style: TextStyle(color: context.appColors.textTertiary, fontSize: 12),
             ),
           ],
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               TextButton(
                 onPressed: onEdit,
-                child: const Text('Edit', style: TextStyle(color: AppColors.glowBlue)),
+                child: Text('Edit', style: TextStyle(color: context.appColors.glowBlue)),
               ),
               TextButton(
                 onPressed: onDelete,
-                child: const Text('Delete', style: TextStyle(color: AppColors.error)),
+                child: Text('Delete', style: TextStyle(color: context.appColors.error)),
               ),
             ],
           ),
@@ -242,32 +242,32 @@ class _PromotionFormState extends State<_PromotionForm> {
           children: [
             Text(
               widget.existing == null ? 'New Promotion' : 'Edit Promotion',
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: context.appColors.textPrimary,
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             AppTextField(
               controller: _titleController,
               label: 'Title',
               validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             AppTextField(
               controller: _bodyController,
               label: 'Details',
               maxLines: 3,
               validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: _pickValidUntil,
-                    icon: const Icon(Icons.event_outlined),
+                    icon: Icon(Icons.event_outlined),
                     label: Text(
                       _validUntil == null
                           ? 'No expiry'
@@ -275,20 +275,20 @@ class _PromotionFormState extends State<_PromotionForm> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
                 Switch(
                   value: _isActive,
-                  activeTrackColor: AppColors.glowBlue.withValues(alpha: 0.5),
-                  activeThumbColor: AppColors.glowBlue,
+                  activeTrackColor: context.appColors.glowBlue.withValues(alpha: 0.5),
+                  activeThumbColor: context.appColors.glowBlue,
                   onChanged: (v) => setState(() => _isActive = v),
                 ),
               ],
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24),
             ElevatedButton(
               onPressed: _submit,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.glowBlue,
+                backgroundColor: context.appColors.glowBlue,
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),

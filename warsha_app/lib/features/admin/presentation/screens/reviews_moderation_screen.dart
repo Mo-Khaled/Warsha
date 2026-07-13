@@ -20,12 +20,12 @@ class ReviewsModerationScreen extends StatelessWidget {
       title: l10n.reviewModeration,
       body: BlocBuilder<AdminReviewsCubit, AdminReviewsState>(
         builder: (context, state) {
-          if (state is AdminReviewsLoading) return const LoadingIndicator();
+          if (state is AdminReviewsLoading) return LoadingIndicator();
           if (state is AdminReviewsError) {
             return Center(
               child: Text(
                 state.message,
-                style: const TextStyle(color: AppColors.error),
+                style: TextStyle(color: context.appColors.error),
               ),
             );
           }
@@ -51,7 +51,7 @@ class ReviewsModerationScreen extends StatelessWidget {
               },
             );
           }
-          return const SizedBox.shrink();
+          return SizedBox.shrink();
         },
       ),
     );
@@ -77,21 +77,21 @@ class _ReviewCard extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: AppColors.glowBlue.withValues(alpha: 0.13),
+                  color: context.appColors.glowBlue.withValues(alpha: 0.13),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.person_rounded,
                   size: 18,
-                  color: AppColors.glowBlue,
+                  color: context.appColors.glowBlue,
                 ),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: 10),
               Expanded(
                 child: Text(
                   review.customerName ?? 'Customer',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
@@ -101,48 +101,48 @@ class _ReviewCard extends StatelessWidget {
             ],
           ),
           if (review.comment != null) ...[
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             Text(
               review.comment!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
-                color: Color(0xFF9CA3AF),
+                color: context.appColors.textMuted,
                 height: 1.5,
               ),
             ),
           ],
-          const SizedBox(height: 12),
-          Divider(height: 1, color: AppColors.darkBorder.withValues(alpha: 0.5)),
-          const SizedBox(height: 8),
+          SizedBox(height: 12),
+          Divider(height: 1, color: context.appColors.border.withValues(alpha: 0.5)),
+          SizedBox(height: 8),
           Align(
             alignment: Alignment.centerRight,
             child: GestureDetector(
               onTap: onDelete,
               child: Container(
-                padding: const EdgeInsets.symmetric(
+                padding: EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.error.withValues(alpha: 0.1),
+                  color: context.appColors.error.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: AppColors.error.withValues(alpha: 0.3),
+                    color: context.appColors.error.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.delete_outline_rounded,
                       size: 14,
-                      color: AppColors.error,
+                      color: context.appColors.error,
                     ),
-                    const SizedBox(width: 4),
+                    SizedBox(width: 4),
                     Text(
                       l10n.delete,
-                      style: const TextStyle(
-                        color: AppColors.error,
+                      style: TextStyle(
+                        color: context.appColors.error,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),

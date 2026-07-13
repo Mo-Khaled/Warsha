@@ -1,6 +1,6 @@
 class AppConstants {
   static const String appName = 'Warsha';
-  static const String appNameAr = 'ورشة';
+  static const String appNameAr = 'ÃƒÆ’Ã¢â€žÂ¢Ãƒâ€¹Ã¢â‚¬Â ÃƒÆ’Ã‹Å“Ãƒâ€šÃ‚Â±ÃƒÆ’Ã‹Å“Ãƒâ€šÃ‚Â´ÃƒÆ’Ã‹Å“Ãƒâ€šÃ‚Â©';
   static const String accessTokenKey = 'access_token';
   static const String refreshTokenKey = 'refresh_token';
   static const String userRoleKey = 'user_role';
@@ -8,6 +8,7 @@ class AppConstants {
       'pending_verification_email';
   static const String userInfoKey = 'user_info';
   static const String localeKey = 'locale';
+  static const String themeModeKey = 'theme_mode';
   static const String languageSelectedKey = 'language_selected';
   static const String onboardingKey = 'onboarding_completed';
   static const String rememberedEmailKey = 'remembered_email';

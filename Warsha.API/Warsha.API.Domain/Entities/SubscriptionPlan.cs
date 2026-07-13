@@ -23,5 +23,15 @@ public class SubscriptionPlan : BaseEntity
     public bool AllowFeaturedBadge { get; set; }
     public bool IsActive { get; set; } = true;
 
+    // Store product identifiers this plan maps to. Each billing cycle needs
+    // its own SKU (Apple requires a distinct product per subscription
+    // duration; Google Play equivalently uses a distinct base plan). Null
+    // until the matching product is created in App Store Connect / Play
+    // Console — see the subscription setup docs for what to create.
+    public string? AppleMonthlyProductId { get; set; }
+    public string? AppleYearlyProductId { get; set; }
+    public string? GoogleMonthlyProductId { get; set; }
+    public string? GoogleYearlyProductId { get; set; }
+
     public ICollection<UserSubscription> Subscriptions { get; set; } = new List<UserSubscription>();
 }

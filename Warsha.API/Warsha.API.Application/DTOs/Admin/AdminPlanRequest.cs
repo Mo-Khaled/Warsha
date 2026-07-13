@@ -43,4 +43,9 @@ public class AdminPlanRequest
 
     public bool AllowDataExport { get; set; }
     public bool AllowFeaturedBadge { get; set; }
+
+    public string? AppleMonthlyProductId { get; set; }
+    public string? AppleYearlyProductId { get; set; }
+    public string? GoogleMonthlyProductId { get; set; }
+    public string? GoogleYearlyProductId { get; set; }
 }

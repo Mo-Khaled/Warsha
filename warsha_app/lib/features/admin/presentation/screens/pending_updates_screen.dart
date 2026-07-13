@@ -19,12 +19,12 @@ class PendingUpdatesScreen extends StatelessWidget {
       title: l10n.pendingUpdates,
       body: BlocBuilder<AdminPendingUpdatesCubit, AdminPendingUpdatesState>(
         builder: (context, state) {
-          if (state is AdminPendingUpdatesLoading) return const LoadingIndicator();
+          if (state is AdminPendingUpdatesLoading) return LoadingIndicator();
           if (state is AdminPendingUpdatesError) {
             return Center(
               child: Text(
                 state.message,
-                style: const TextStyle(color: AppColors.error),
+                style: TextStyle(color: context.appColors.error),
               ),
             );
           }
@@ -53,7 +53,7 @@ class PendingUpdatesScreen extends StatelessWidget {
               },
             );
           }
-          return const SizedBox.shrink();
+          return SizedBox.shrink();
         },
       ),
     );
@@ -80,64 +80,64 @@ class _UpdateCard extends StatelessWidget {
         children: [
           Text(
             'Field: ${update.fieldName}',
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: context.appColors.textPrimary,
               fontSize: 14,
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(
+              SizedBox(
                 width: 36,
                 child: Text(
                   'Old',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                  style: TextStyle(fontSize: 12, color: context.appColors.textTertiary),
                 ),
               ),
               Expanded(
                 child: Text(
-                  update.oldValue ?? '—',
-                  style: const TextStyle(
+                  update.oldValue ?? 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â',
+                  style: TextStyle(
                     fontSize: 13,
-                    color: Color(0xFF9CA3AF),
+                    color: context.appColors.textMuted,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(
+              SizedBox(
                 width: 36,
                 child: Text(
                   'New',
                   style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.glowBlue,
+                    color: context.appColors.glowBlue,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
               Expanded(
                 child: Text(
-                  update.newValue ?? '—',
-                  style: const TextStyle(
+                  update.newValue ?? 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â',
+                  style: TextStyle(
                     fontSize: 13,
-                    color: Colors.white,
+                    color: context.appColors.textPrimary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          Divider(height: 1, color: AppColors.darkBorder.withValues(alpha: 0.5)),
-          const SizedBox(height: 12),
+          SizedBox(height: 14),
+          Divider(height: 1, color: context.appColors.border.withValues(alpha: 0.5)),
+          SizedBox(height: 12),
           Row(
             children: [
               Expanded(
@@ -146,17 +146,17 @@ class _UpdateCard extends StatelessWidget {
                   child: Container(
                     height: 38,
                     decoration: BoxDecoration(
-                      color: AppColors.error.withValues(alpha: 0.1),
+                      color: context.appColors.error.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: AppColors.error.withValues(alpha: 0.4),
+                        color: context.appColors.error.withValues(alpha: 0.4),
                       ),
                     ),
                     alignment: Alignment.center,
                     child: Text(
                       l10n.reject,
-                      style: const TextStyle(
-                        color: AppColors.error,
+                      style: TextStyle(
+                        color: context.appColors.error,
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
@@ -164,24 +164,24 @@ class _UpdateCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(
                 child: GestureDetector(
                   onTap: onApprove,
                   child: Container(
                     height: 38,
                     decoration: BoxDecoration(
-                      color: AppColors.success.withValues(alpha: 0.13),
+                      color: context.appColors.success.withValues(alpha: 0.13),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: AppColors.success.withValues(alpha: 0.4),
+                        color: context.appColors.success.withValues(alpha: 0.4),
                       ),
                     ),
                     alignment: Alignment.center,
                     child: Text(
                       l10n.approve,
-                      style: const TextStyle(
-                        color: AppColors.success,
+                      style: TextStyle(
+                        color: context.appColors.success,
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),

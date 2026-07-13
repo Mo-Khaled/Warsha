@@ -6,7 +6,7 @@ class NotificationBell extends StatelessWidget {
   final int unreadCount;
   final VoidCallback onTap;
 
-  const NotificationBell({
+  NotificationBell({
     super.key,
     required this.unreadCount,
     required this.onTap,
@@ -24,13 +24,13 @@ class NotificationBell extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: AppColors.darkCard.withValues(alpha: 0.78),
+              color: context.appColors.card.withValues(alpha: 0.78),
               shape: BoxShape.circle,
-              border: Border.all(color: AppColors.darkBorder),
+              border: Border.all(color: context.appColors.border),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.notifications_outlined,
-              color: Colors.white,
+              color: context.appColors.textPrimary,
               size: 21,
             ),
           ),
@@ -39,16 +39,16 @@ class NotificationBell extends StatelessWidget {
               right: -2,
               top: -2,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                padding: EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                 decoration: BoxDecoration(
-                  color: AppColors.error,
+                  color: context.appColors.error,
                   borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: AppColors.darkBg, width: 1.5),
+                  border: Border.all(color: context.appColors.background, width: 1.5),
                 ),
                 child: Text(
                   unreadCount > 9 ? '9+' : '$unreadCount',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
                   ),

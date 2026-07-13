@@ -119,7 +119,7 @@ class AuthInterceptor extends Interceptor {
     } on DioException catch (refreshError) {
       if (refreshError.response?.statusCode == 401 ||
           refreshError.response?.statusCode == 403) {
-        // Session is definitively invalid — clear credentials and notify the
+        // Session is definitively invalid â€” clear credentials and notify the
         // app so the AuthBloc can redirect the user to the login screen.
         await secureStorage.clearAllAndNotify();
       }

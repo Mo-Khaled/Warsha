@@ -6,14 +6,14 @@ import 'package:warsha_app/core/theme/app_colors.dart';
 class SectionHeader extends StatelessWidget {
   final String label;
 
-  const SectionHeader({super.key, required this.label});
+  SectionHeader({super.key, required this.label});
 
   @override
   Widget build(BuildContext context) {
     return Text(
       label.toUpperCase(),
-      style: const TextStyle(
-        color: AppColors.textTertiary,
+      style: TextStyle(
+        color: context.appColors.textTertiary,
         fontSize: 11,
         fontWeight: FontWeight.w700,
         letterSpacing: 1.0,

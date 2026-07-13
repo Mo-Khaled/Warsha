@@ -325,5 +325,10 @@
   "vehicle": "Vehicle",
   "date": "Date",
   "time": "Time",
-  "jobNotes": "Job Notes"
+  "jobNotes": "Job Notes",
+  "theme": "Theme",
+  "selectTheme": "Select theme",
+  "lightTheme": "Light",
+  "darkTheme": "Dark",
+  "systemTheme": "System default"
 }

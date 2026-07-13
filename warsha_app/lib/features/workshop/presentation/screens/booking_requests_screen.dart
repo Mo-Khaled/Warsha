@@ -102,21 +102,21 @@ class _RequestCard extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: AppColors.glowBlue.withValues(alpha: 0.13),
+                  color: context.appColors.glowBlue.withValues(alpha: 0.13),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.person_rounded,
-                  color: AppColors.glowBlue,
+                  color: context.appColors.glowBlue,
                   size: 18,
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(
                 child: Text(
                   booking.customerName ?? 'Customer',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
@@ -127,59 +127,59 @@ class _RequestCard extends StatelessWidget {
               StatusBadge(status: booking.status),
             ],
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           Text(
             booking.serviceName ?? 'Service',
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+            style: TextStyle(color: context.appColors.textMuted, fontSize: 13),
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: 4),
           if (booking.vehicleInfo != null && booking.vehicleInfo!.isNotEmpty)
             Text(
               booking.vehicleInfo!,
-              style: const TextStyle(
-                color: AppColors.textTertiary,
+              style: TextStyle(
+                color: context.appColors.textTertiary,
                 fontSize: 13,
               ),
             ),
-          const SizedBox(height: 4),
+          SizedBox(height: 4),
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.calendar_today_rounded,
                 size: 13,
-                color: AppColors.textTertiary,
+                color: context.appColors.textTertiary,
               ),
-              const SizedBox(width: 4),
+              SizedBox(width: 4),
               Text(
                 '${booking.bookingDate} ${booking.bookingTime ?? ''}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
-                  color: AppColors.textMuted,
+                  color: context.appColors.textMuted,
                 ),
               ),
             ],
           ),
           if (booking.status == 'PENDING') ...[
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
             Divider(
               height: 1,
-              color: AppColors.darkBorder.withValues(alpha: 0.5),
+              color: context.appColors.border.withValues(alpha: 0.5),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             Row(
               children: [
                 Expanded(
                   child: ActionButton(
                     label: l10n.reject,
-                    color: AppColors.error,
+                    color: context.appColors.error,
                     onTap: onReject,
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
                 Expanded(
                   child: ActionButton(
                     label: l10n.confirm,
-                    color: AppColors.success,
+                    color: context.appColors.success,
                     onTap: onConfirm,
                   ),
                 ),

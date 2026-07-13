@@ -52,7 +52,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
           if (state is BookingDetailLoaded) {
             return _BookingContent(booking: state.booking, l10n: l10n);
           }
-          return const SizedBox.shrink();
+          return SizedBox.shrink();
         },
       ),
     );
@@ -68,82 +68,82 @@ class _BookingContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+      padding: EdgeInsets.fromLTRB(20, 8, 20, 40),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           GlassCard(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 28),
             child: Column(
               children: [
                 Container(
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(
-                    color: AppColors.success.withValues(alpha: 0.13),
+                    color: context.appColors.success.withValues(alpha: 0.13),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.check_rounded,
                     size: 34,
-                    color: AppColors.success,
+                    color: context.appColors.success,
                   ),
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: 14),
                 Text(
                   l10n.bookingConfirmedTitle,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
                 StatusBadge(status: booking.status),
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           GlassCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   l10n.bookingDetails.toUpperCase(),
-                  style: const TextStyle(
-                    color: AppColors.textTertiary,
+                  style: TextStyle(
+                    color: context.appColors.textTertiary,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.0,
                   ),
                 ),
-                const SizedBox(height: 14),
-                _DetailRow(label: l10n.workshop, value: booking.workshopName ?? '—'),
-                _divider(),
-                _DetailRow(label: l10n.service, value: booking.serviceName ?? '—'),
-                _divider(),
-                _DetailRow(label: l10n.vehicle, value: booking.vehicleInfo ?? '—'),
-                _divider(),
+                SizedBox(height: 14),
+                _DetailRow(label: l10n.workshop, value: booking.workshopName ?? 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â'),
+                _divider(context),
+                _DetailRow(label: l10n.service, value: booking.serviceName ?? 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â'),
+                _divider(context),
+                _DetailRow(label: l10n.vehicle, value: booking.vehicleInfo ?? 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â'),
+                _divider(context),
                 _DetailRow(label: l10n.date, value: booking.bookingDate),
                 if (booking.bookingTime != null) ...[
-                  _divider(),
+                  _divider(context),
                   _DetailRow(label: l10n.time, value: booking.bookingTime!),
                 ],
                 if (booking.notes != null) ...[
-                  _divider(),
+                  _divider(context),
                   _DetailRow(label: l10n.notes, value: booking.notes!),
                 ],
               ],
             ),
           ),
-          const SizedBox(height: 28),
+          SizedBox(height: 28),
           SizedBox(
             width: double.infinity,
             height: 52,
             child: ElevatedButton(
               onPressed: () => context.go('/customer/home'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.glowBlue,
+                backgroundColor: context.appColors.glowBlue,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -151,10 +151,10 @@ class _BookingContent extends StatelessWidget {
               ),
               child: Text(
                 l10n.backToHome,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white,
+                  color: context.appColors.textPrimary,
                 ),
               ),
             ),
@@ -164,9 +164,9 @@ class _BookingContent extends StatelessWidget {
     );
   }
 
-  Widget _divider() => Divider(
+  Widget _divider(BuildContext context) => Divider(
         height: 1,
-        color: AppColors.darkBorder.withValues(alpha: 0.5),
+        color: context.appColors.border.withValues(alpha: 0.5),
         indent: 0,
       );
 }
@@ -179,7 +179,7 @@ class _DetailRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: EdgeInsets.symmetric(vertical: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -187,18 +187,18 @@ class _DetailRow extends StatelessWidget {
             width: 80,
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
-                color: AppColors.textTertiary,
+                color: context.appColors.textTertiary,
               ),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
-                color: Colors.white,
+                color: context.appColors.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
             ),

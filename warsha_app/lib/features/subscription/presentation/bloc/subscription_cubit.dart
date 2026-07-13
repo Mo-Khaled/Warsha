@@ -1,12 +1,14 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:warsha_app/features/subscription/data/models/cancel_subscription_request_model.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:warsha_app/features/subscription/data/models/feature_access_model.dart';
 import 'package:warsha_app/features/subscription/data/models/my_subscription_model.dart';
-import 'package:warsha_app/features/subscription/data/models/subscribe_request_model.dart';
-import 'package:warsha_app/features/subscription/data/models/subscription_checkout_response_model.dart';
 import 'package:warsha_app/features/subscription/data/models/subscription_plan_model.dart';
+import 'package:warsha_app/features/subscription/data/models/verify_purchase_request_model.dart';
 import 'package:warsha_app/features/subscription/data/repositories/subscription_repository.dart';
+import 'package:warsha_app/features/subscription/data/services/iap_service.dart';
 
 abstract class SubscriptionState extends Equatable {
   const SubscriptionState();
@@ -23,24 +25,39 @@ class SubscriptionLoaded extends SubscriptionState {
   final MySubscriptionModel mySubscription;
   final FeatureAccessModel features;
 
+  /// Live, store-localized product details keyed by product id â€” the price
+  /// actually charged; the plan model's stored EGP/USD prices are a fallback
+  /// display value only, used when a product hasn't loaded yet.
+  final Map<String, ProductDetails> storeProducts;
+
+  /// True while a purchase is in flight (from tapping "Choose Plan" until the
+  /// backend verification + reload completes) â€” kept separate from
+  /// [SubscriptionLoading] so the plan list stays visible during purchase.
+  final bool isPurchasing;
+
   const SubscriptionLoaded({
     required this.plans,
     required this.mySubscription,
     required this.features,
+    this.storeProducts = const {},
+    this.isPurchasing = false,
   });
 
-  @override
-  List<Object?> get props => [plans, mySubscription, features];
-}
+  SubscriptionLoaded copyWith({
+    Map<String, ProductDetails>? storeProducts,
+    bool? isPurchasing,
+  }) {
+    return SubscriptionLoaded(
+      plans: plans,
+      mySubscription: mySubscription,
+      features: features,
+      storeProducts: storeProducts ?? this.storeProducts,
+      isPurchasing: isPurchasing ?? this.isPurchasing,
+    );
+  }
 
-/// Emitted right after a successful subscribe() call so the screen can push
-/// the checkout WebView — distinct from SubscriptionLoaded so the UI doesn't
-/// need to guess intent from a loaded-state side effect.
-class SubscriptionCheckoutReady extends SubscriptionState {
-  final SubscriptionCheckoutResponseModel checkout;
-  const SubscriptionCheckoutReady(this.checkout);
   @override
-  List<Object?> get props => [checkout];
+  List<Object?> get props => [plans, mySubscription, features, storeProducts, isPurchasing];
 }
 
 class SubscriptionError extends SubscriptionState {
@@ -52,11 +69,18 @@ class SubscriptionError extends SubscriptionState {
 
 class SubscriptionCubit extends Cubit<SubscriptionState> {
   final SubscriptionRepository _subscriptionRepository;
+  final IapService _iapService;
+  StreamSubscription<List<PurchaseDetails>>? _purchaseSubscription;
   String? _role;
 
-  SubscriptionCubit({required SubscriptionRepository subscriptionRepository})
-    : _subscriptionRepository = subscriptionRepository,
-      super(SubscriptionInitial());
+  SubscriptionCubit({
+    required SubscriptionRepository subscriptionRepository,
+    required IapService iapService,
+  }) : _subscriptionRepository = subscriptionRepository,
+       _iapService = iapService,
+       super(SubscriptionInitial()) {
+    _purchaseSubscription = _iapService.purchaseStream.listen(_onPurchaseUpdate);
+  }
 
   Future<void> loadAll(String role) async {
     _role = role;
@@ -84,9 +108,12 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
       return;
     }
 
+    final plans = plansResult.getOrElse(() => const []);
+    final storeProducts = await _queryStoreProducts(plans);
+
     emit(
       SubscriptionLoaded(
-        plans: plansResult.getOrElse(() => const []),
+        plans: plans,
         mySubscription: mySubscriptionResult.getOrElse(
           () => const MySubscriptionModel(tier: 'FREE'),
         ),
@@ -106,22 +133,86 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
             hasFeaturedBadge: false,
           ),
         ),
+        storeProducts: storeProducts,
       ),
     );
   }
 
-  Future<void> subscribe(SubscribeRequestModel request) async {
-    emit(SubscriptionLoading());
-    final result = await _subscriptionRepository.subscribe(request);
-    result.fold(
-      (failure) => emit(SubscriptionError(failure.message)),
-      (checkout) => emit(SubscriptionCheckoutReady(checkout)),
-    );
+  Future<Map<String, ProductDetails>> _queryStoreProducts(List<SubscriptionPlanModel> plans) async {
+    final productIds = <String>{};
+    for (final plan in plans) {
+      if (plan.isFree) continue;
+      final monthly = plan.productId(isApple: _iapService.isApple, isMonthly: true);
+      final yearly = plan.productId(isApple: _iapService.isApple, isMonthly: false);
+      if (monthly != null) productIds.add(monthly);
+      if (yearly != null) productIds.add(yearly);
+    }
+    if (productIds.isEmpty) return const {};
+
+    if (!await _iapService.isAvailable()) return const {};
+    final response = await _iapService.queryProducts(productIds);
+    return {for (final product in response.productDetails) product.id: product};
   }
 
-  Future<void> cancel(CancelSubscriptionRequestModel request) async {
-    emit(SubscriptionLoading());
-    final result = await _subscriptionRepository.cancelSubscription(request);
+  /// Starts a native purchase for [plan]'s monthly/yearly product. The actual
+  /// entitlement update happens asynchronously via the purchase stream once
+  /// the store confirms and the backend verifies it.
+  Future<void> buy(SubscriptionPlanModel plan, {required bool isMonthly}) async {
+    final state = this.state;
+    if (state is! SubscriptionLoaded) return;
+
+    final productId = plan.productId(isApple: _iapService.isApple, isMonthly: isMonthly);
+    final product = productId != null ? state.storeProducts[productId] : null;
+    if (product == null) {
+      emit(const SubscriptionError('This plan is not available for purchase yet.'));
+      return;
+    }
+
+    emit(state.copyWith(isPurchasing: true));
+    await _iapService.buy(product);
+  }
+
+  Future<void> restorePurchases() async {
+    final state = this.state;
+    if (state is SubscriptionLoaded) emit(state.copyWith(isPurchasing: true));
+    await _iapService.restorePurchases();
+  }
+
+  Future<void> refresh() async {
+    if (_role != null) await loadAll(_role!);
+  }
+
+  Future<void> _onPurchaseUpdate(List<PurchaseDetails> purchases) async {
+    for (final purchase in purchases) {
+      switch (purchase.status) {
+        case PurchaseStatus.pending:
+          break;
+        case PurchaseStatus.purchased:
+        case PurchaseStatus.restored:
+          await _verifyAndComplete(purchase);
+          break;
+        case PurchaseStatus.error:
+          await _iapService.completePurchase(purchase);
+          emit(SubscriptionError(purchase.error?.message ?? 'Purchase failed.'));
+          break;
+        case PurchaseStatus.canceled:
+          if (state is SubscriptionLoaded) {
+            emit((state as SubscriptionLoaded).copyWith(isPurchasing: false));
+          }
+          break;
+      }
+    }
+  }
+
+  Future<void> _verifyAndComplete(PurchaseDetails purchase) async {
+    final result = await _subscriptionRepository.verifyPurchase(
+      VerifyPurchaseRequestModel(
+        platform: _iapService.isApple ? 'APPLE' : 'GOOGLE',
+        purchaseToken: purchase.verificationData.serverVerificationData,
+      ),
+    );
+    await _iapService.completePurchase(purchase);
+
     await result.fold(
       (failure) async => emit(SubscriptionError(failure.message)),
       (_) async {
@@ -130,7 +221,9 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
     );
   }
 
-  Future<void> refresh() async {
-    if (_role != null) await loadAll(_role!);
+  @override
+  Future<void> close() {
+    _purchaseSubscription?.cancel();
+    return super.close();
   }
 }

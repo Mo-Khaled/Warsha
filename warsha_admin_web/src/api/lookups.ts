@@ -52,11 +52,16 @@ export async function getModelsCount(): Promise<number> {
 export async function uploadModelPhoto(id: string, file: File): Promise<ModelItem> {
   const formData = new FormData();
   formData.append('file', file);
-  // Deliberately no explicit Content-Type: axios strips the instance default
-  // and lets the browser set "multipart/form-data; boundary=..." itself when
-  // the body is a FormData — setting it manually here would omit the
-  // boundary and the server would fail to parse the request.
-  const res = await apiClient.post<ModelItem>(`/Admin/models/${id}/photo`, formData);
+  // apiClient has a default "Content-Type: application/json" header baked in
+  // (see client.ts), which axios does NOT auto-strip for FormData bodies —
+  // it only auto-detects and sets the multipart boundary header when no
+  // Content-Type is already present. Overriding it to undefined here removes
+  // the JSON default for this request so the browser can set the correct
+  // "multipart/form-data; boundary=..." header itself; without this the
+  // server rejects the request with 415 Unsupported Media Type.
+  const res = await apiClient.post<ModelItem>(`/Admin/models/${id}/photo`, formData, {
+    headers: { 'Content-Type': undefined },
+  });
   return res.data;
 }
 

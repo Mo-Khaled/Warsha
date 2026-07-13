@@ -4,7 +4,7 @@ import 'package:warsha_app/core/models/user_model.dart';
 import 'package:warsha_app/features/user/data/models/update_profile_request_model.dart';
 import 'package:warsha_app/features/user/data/repositories/user_repository_impl.dart';
 
-// ── States ──
+// â”€â”€ States â”€â”€
 
 abstract class UserState extends Equatable {
   const UserState();
@@ -30,7 +30,7 @@ class UserError extends UserState {
   List<Object?> get props => [message];
 }
 
-// ── Cubit ──
+// â”€â”€ Cubit â”€â”€
 
 class UserCubit extends Cubit<UserState> {
   final UserRepository _userRepository;
