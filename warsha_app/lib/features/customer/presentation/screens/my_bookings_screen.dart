@@ -92,18 +92,18 @@ class MyBookingsScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
         ),
         title: Text(
-          'Cancel Booking',
+          l10n.cancelBookingTitle,
           style: TextStyle(color: context.appColors.textPrimary, fontWeight: FontWeight.w800),
         ),
         content: Text(
-          'Are you sure you want to cancel this booking?',
+          l10n.cancelBookingSimpleWarning,
           style: TextStyle(color: context.appColors.textMuted, height: 1.5),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
-              'Keep',
+              l10n.keepLabel,
               style: TextStyle(
                 color: context.appColors.textPrimary,
                 fontWeight: FontWeight.w600,
@@ -169,7 +169,7 @@ class _BookingCard extends StatelessWidget {
               SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  booking.workshopName ?? 'Workshop',
+                  booking.workshopName ?? l10n.workshopFallbackTitle,
                   style: TextStyle(
                     color: context.appColors.textPrimary,
                     fontSize: 15,
@@ -184,7 +184,7 @@ class _BookingCard extends StatelessWidget {
           ),
           SizedBox(height: 10),
           Text(
-            booking.serviceName ?? 'Service',
+            booking.serviceName ?? l10n.workshopServiceFallback,
             style: TextStyle(color: context.appColors.textMuted, fontSize: 13),
           ),
           SizedBox(height: 6),

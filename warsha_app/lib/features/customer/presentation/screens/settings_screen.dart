@@ -100,6 +100,13 @@ class SettingsScreen extends StatelessWidget {
                                 ),
                                 _divider(context),
                                 _SettingsTile(
+                                  icon: Icons.build_rounded,
+                                  color: context.appColors.secondary,
+                                  label: 'My Jobs',
+                                  onTap: () => context.push('/customer/jobs'),
+                                ),
+                                _divider(context),
+                                _SettingsTile(
                                   icon: Icons.notifications_rounded,
                                   color: context.appColors.glowBlue,
                                   label: 'Notifications',

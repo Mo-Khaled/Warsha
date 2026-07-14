@@ -18,6 +18,7 @@ import 'package:warsha_app/core/widgets/vehicle_image_fallback.dart';
 import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
 import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_list_cubit.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
 import 'package:warsha_app/injection_container.dart';
 
 class MyVehiclesScreen extends StatefulWidget {
@@ -67,6 +68,7 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
     return Scaffold(
       backgroundColor: context.appColors.background,
       body: Stack(
@@ -97,7 +99,7 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
                         PageBackButton(),
                         Expanded(
                           child: Text(
-                            'My Vehicles',
+                            l10n.myVehicles,
                             style: TextStyle(
                               color: context.appColors.textPrimary,
                               fontSize: 28,
@@ -137,7 +139,7 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
                                 ),
                                 SizedBox(width: 6),
                                 Text(
-                                  'Add Vehicle',
+                                  l10n.addVehicle,
                                   style: TextStyle(
                                     color: context.appColors.textPrimary,
                                     fontSize: 13,
@@ -182,7 +184,7 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
                                         .read<VehicleListCubit>()
                                         .loadVehicles(),
                                     child: Text(
-                                      'Retry',
+                                      l10n.retry,
                                       style: TextStyle(
                                         color: context.appColors.glowBlue,
                                       ),
@@ -196,11 +198,8 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
                             if (state.vehicles.isEmpty) {
                               return EmptyState(
                                 icon: Icons.directions_car_outlined,
-                                message:
-                                    'No vehicles added yet.\n'
-                                    'Add your first vehicle to start tracking '
-                                    'maintenance.',
-                                actionLabel: 'Add Vehicle',
+                                message: l10n.noVehiclesAddedYet,
+                                actionLabel: l10n.addVehicle,
                                 onAction: () => _openAddVehicle(context),
                               );
                             }
@@ -348,6 +347,7 @@ class _VehicleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
     final name = '${vehicle.brandName ?? ''} ${vehicle.modelName ?? ''}'.trim();
 
     return PressScale(
@@ -417,7 +417,7 @@ class _VehicleCard extends StatelessWidget {
                         ],
                         Expanded(
                           child: Text(
-                            name.isEmpty ? 'Your vehicle' : name,
+                            name.isEmpty ? l10n.yourVehicleFallback : name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -511,7 +511,7 @@ class _VehicleCard extends StatelessWidget {
                               ),
                               SizedBox(width: 6),
                               Text(
-                                'Set as Primary',
+                                l10n.setAsPrimary,
                                 style: TextStyle(
                                   color: context.appColors.textMuted,
                                   fontSize: 12,
@@ -561,7 +561,7 @@ class _PrimaryBadge extends StatelessWidget {
           ),
           SizedBox(width: 4),
           Text(
-            'Primary',
+            S.of(context)!.primaryBadge,
             style: TextStyle(
               color: context.appColors.textPrimary,
               fontSize: 11,

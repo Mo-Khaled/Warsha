@@ -5,6 +5,7 @@ import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
 import 'package:warsha_app/features/user/presentation/bloc/user_cubit.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -27,12 +28,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
     return BlocConsumer<UserCubit, UserState>(
       listener: (context, state) {
         if (state is UserLoaded && _initialized) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Profile updated successfully'),
+              content: Text(l10n.profileUpdatedSuccessfully),
               backgroundColor: context.appColors.success,
             ),
           );
@@ -104,7 +106,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             ),
                             Expanded(
                               child: Text(
-                                'Edit Profile',
+                                l10n.editProfile,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: context.appColors.textPrimary,
@@ -165,7 +167,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                       ),
                                       SizedBox(height: 8),
                                       Text(
-                                        'Profile Photo',
+                                        l10n.profilePhotoLabel,
                                         style: TextStyle(
                                           color: context.appColors.glowBlue,
                                           fontSize: 13,
@@ -180,13 +182,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 // ── Name field ───────────────────────────
                                 AppTextField(
                                   controller: _nameController,
-                                  label: 'Full Name',
+                                  label: l10n.fullName,
                                   prefixIcon: Icon(
                                     Icons.person_outline_rounded,
                                   ),
                                   errorText: _nameError,
                                   validator: (v) => v == null || v.isEmpty
-                                      ? 'Name is required'
+                                      ? l10n.nameRequired
                                       : null,
                                 ),
                                 SizedBox(height: 16),
@@ -196,7 +198,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   controller: TextEditingController(
                                     text: email,
                                   ),
-                                  label: 'Email',
+                                  label: l10n.email,
                                   prefixIcon: Icon(Icons.email_outlined),
                                   readOnly: true,
                                 ),
@@ -204,7 +206,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 Padding(
                                   padding: EdgeInsets.only(left: 4),
                                   child: Text(
-                                    "Email address cannot be changed.",
+                                    l10n.emailCannotBeChanged,
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: context.appColors.textTertiary,
@@ -218,7 +220,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     controller: TextEditingController(
                                       text: phone,
                                     ),
-                                    label: 'Phone',
+                                    label: l10n.phone,
                                     prefixIcon: Icon(Icons.phone_outlined),
                                     readOnly: true,
                                   ),
@@ -226,7 +228,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   Padding(
                                     padding: EdgeInsets.only(left: 4),
                                     child: Text(
-                                      "Phone number cannot be changed.",
+                                      l10n.phoneCannotBeChanged,
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: context.appColors.textTertiary,
@@ -237,7 +239,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
                                 const SizedBox(height: 36),
                                 AppButton(
-                                  text: 'Save Changes',
+                                  text: l10n.saveChanges,
                                   isLoading: state is UserLoading,
                                   onPressed: state is UserLoading
                                       ? null

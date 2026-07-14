@@ -158,7 +158,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                     children: [
                       TextButton(
                         onPressed: () => Navigator.pop(context, selected),
-                        child: const Text('Done'),
+                        child: Text(S.of(context)!.done),
                       ),
                     ],
                   ),
@@ -222,7 +222,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                             minute: selected.minute,
                           ),
                         ),
-                        child: const Text('Done'),
+                        child: Text(S.of(context)!.done),
                       ),
                     ],
                   ),
@@ -264,8 +264,8 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
         title: l10n.bookAService,
         body: EmptyState(
           icon: Icons.directions_car_outlined,
-          message: 'Add a vehicle first to book a service.',
-          actionLabel: 'Add Vehicle',
+          message: l10n.addVehicleFirstToBook,
+          actionLabel: l10n.addVehicle,
           onAction: () => context.push('/customer/vehicles/add'),
         ),
       );
@@ -299,7 +299,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // ── Vehicle & service ────────────────────────────────
-                  SectionHeader(label: 'Vehicle & Service'),
+                  SectionHeader(label: l10n.sectionVehicleService),
                   const SizedBox(height: 10),
                   GlassCard(
                     child: Column(
@@ -333,7 +333,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                           },
                         ),
                         if (_formSubmitted && _vehicleId == null)
-                          const _FieldError('Please select a vehicle.'),
+                          _FieldError(l10n.pleaseSelectVehicle),
                         const SizedBox(height: 16),
 
                         DarkDropdownMenu<String>(
@@ -369,22 +369,20 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                           },
                         ),
                         if (_formSubmitted && _categoryId == null)
-                          const _FieldError('Please select a service.'),
+                          _FieldError(l10n.pleaseSelectService),
 
                         if (_serviceRequiresMileage) ...[
                           const SizedBox(height: 16),
                           AppTextField(
                             controller: _mileageController,
-                            label: 'Current Mileage',
-                            hint: 'e.g. 45000',
+                            label: l10n.currentMileageLabel,
+                            hint: l10n.currentMileageHint,
                             keyboardType: TextInputType.number,
                           ),
                           if (_formSubmitted &&
                               int.tryParse(_mileageController.text.trim()) ==
                                   null)
-                            const _FieldError(
-                              'Please enter the vehicle\'s current mileage.',
-                            ),
+                            _FieldError(l10n.pleaseEnterCurrentMileage),
                         ],
                       ],
                     ),
@@ -395,7 +393,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                   // workshop's own page, so the customer can see and confirm
                   // which workshop they're booking with).
                   if (!needsWorkshopPicker) ...[
-                    SectionHeader(label: 'Workshop'),
+                    SectionHeader(label: l10n.sectionWorkshop),
                     const SizedBox(height: 10),
                     _SelectedWorkshopBanner(
                       loading: _loadingPassedWorkshop,
@@ -406,7 +404,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
 
                   // Workshop picker (shown only when arriving without a preset workshopId)
                   if (needsWorkshopPicker && _categoryId != null) ...[
-                    SectionHeader(label: 'Workshop'),
+                    SectionHeader(label: l10n.sectionWorkshop),
                     const SizedBox(height: 10),
                     _WorkshopPickerSection(
                       loading: _loadingWorkshops,
@@ -419,12 +417,12 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                     if (_formSubmitted &&
                         passedWorkshopId == null &&
                         _selectedWorkshopId == null)
-                      const _FieldError('Please choose a workshop.'),
+                      _FieldError(l10n.pleaseChooseWorkshop),
                     const SizedBox(height: 24),
                   ],
 
                   // ── Schedule ─────────────────────────────────────────
-                  SectionHeader(label: 'Schedule'),
+                  SectionHeader(label: l10n.sectionSchedule),
                   const SizedBox(height: 10),
                   GlassCard(
                     child: Column(
@@ -457,7 +455,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                   const SizedBox(height: 24),
 
                   // ── Notes ────────────────────────────────────────────
-                  SectionHeader(label: 'Notes'),
+                  SectionHeader(label: l10n.sectionNotes),
                   const SizedBox(height: 10),
                   GlassCard(
                     child: AppTextField(
@@ -516,7 +514,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
     if (_serviceRequiresMileage && mileage == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Please enter the vehicle\'s current mileage.'),
+          content: Text(l10n.pleaseEnterCurrentMileage),
           backgroundColor: context.appColors.amber,
         ),
       );
@@ -530,7 +528,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
       if (failed) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to update vehicle mileage. Please try again.'),
+            content: Text(l10n.failedToUpdateMileage),
             backgroundColor: context.appColors.error,
           ),
         );
@@ -561,11 +559,11 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
 
 // ── Booking-confirmation loading overlay ────────────────────────────────────
 
-const _bookingProgressCaptions = [
-  'Preparing your booking',
-  'Contacting the workshop',
-  'Scheduling your appointment',
-  'Confirming your booking',
+List<String> _bookingProgressCaptions(S l10n) => [
+  l10n.preparingYourBooking,
+  l10n.contactingTheWorkshop,
+  l10n.schedulingYourAppointment,
+  l10n.confirmingYourBooking,
 ];
 
 class _BookingProgressOverlay extends StatefulWidget {
@@ -585,7 +583,8 @@ class _BookingProgressOverlayState extends State<_BookingProgressOverlay> {
     super.initState();
     _timer = Timer.periodic(Duration(milliseconds: 900), (_) {
       setState(() {
-        _captionIndex = (_captionIndex + 1) % _bookingProgressCaptions.length;
+        _captionIndex =
+            (_captionIndex + 1) % _bookingProgressCaptions(S.of(context)!).length;
       });
     });
   }
@@ -598,6 +597,7 @@ class _BookingProgressOverlayState extends State<_BookingProgressOverlay> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
     return Positioned.fill(
       child: ColoredBox(
         color: Color(0xCC0A0F1A),
@@ -610,7 +610,7 @@ class _BookingProgressOverlayState extends State<_BookingProgressOverlay> {
               AnimatedSwitcher(
                 duration: Duration(milliseconds: 250),
                 child: Text(
-                  _bookingProgressCaptions[_captionIndex],
+                  _bookingProgressCaptions(l10n)[_captionIndex],
                   key: ValueKey(_captionIndex),
                   style: TextStyle(
                     color: context.appColors.textPrimary,
@@ -803,6 +803,7 @@ class _WorkshopOptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -860,7 +861,7 @@ class _WorkshopOptionCard extends StatelessWidget {
                       ),
                       SizedBox(width: 4),
                       Text(
-                        workshop.isOpen ? 'Open' : 'Closed',
+                        workshop.isOpen ? l10n.open : l10n.closed,
                         style: TextStyle(
                           color: workshop.isOpen
                               ? context.appColors.success

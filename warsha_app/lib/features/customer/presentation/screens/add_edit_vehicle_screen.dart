@@ -19,6 +19,7 @@ import 'package:warsha_app/features/vehicle/data/models/create_vehicle_request_m
 import 'package:warsha_app/features/vehicle/data/models/update_vehicle_request_model.dart';
 import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_form_cubit.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
 
 // Regex: any Arabic letter and spaces (Arabic Unicode block, U+0621–U+064A)
 final _letterInputRegex = RegExp(r'[\sء-ي]');
@@ -27,24 +28,24 @@ final _digitInputRegex = RegExp(r'[\s\d٠١٢٣٤٥٦٧٨٩]');
 
 // Returns null if valid, an error message otherwise.
 // Both fields empty → null (plate is optional).
-String? _validatePlate(String letters, String numbers) {
+String? _validatePlate(S l10n, String letters, String numbers) {
   final l = letters.replaceAll(RegExp(r'\s'), '');
   final n = numbers.replaceAll(RegExp(r'\s'), '');
 
   if (l.isEmpty && n.isEmpty) return null;
 
-  if (l.isEmpty) return 'Enter at least 1 Arabic letter for the plate';
-  if (n.isEmpty) return 'Enter the plate number digits (e.g. 2594)';
+  if (l.isEmpty) return l10n.plateLetterRequired;
+  if (n.isEmpty) return l10n.plateNumberRequired;
 
   if (l.length > 3) {
-    return 'Too many letters — max 3\n(Cairo: 3 letters, Giza: 2 letters, etc.)';
+    return l10n.plateTooManyLetters;
   }
   if (n.length > 4) {
-    return 'Too many digits — max 4\n(e.g. 2594 or ٢٥٩٤)';
+    return l10n.plateTooManyDigits;
   }
 
   if (!RegExp(r'^[\d٠١٢٣٤٥٦٧٨٩]+$').hasMatch(n)) {
-    return 'Numbers must be digits only (0–9 or ٠–٩)';
+    return l10n.plateDigitsOnly;
   }
 
   return null;
@@ -59,7 +60,6 @@ class AddEditVehicleScreen extends StatefulWidget {
 
 class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   final _yearController = TextEditingController();
-  final _mileageController = TextEditingController();
   final _plateLettersController = TextEditingController();
   final _plateNumbersController = TextEditingController();
 
@@ -102,7 +102,6 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
       _colorName = extra.colorName;
       _transmissionTypeId = extra.transmissionTypeId;
       _transmissionTypeName = extra.transmissionTypeName;
-      _mileageController.text = '${extra.mileage}';
     }
     _prefilled = true;
   }
@@ -110,7 +109,6 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   @override
   void dispose() {
     _yearController.dispose();
-    _mileageController.dispose();
     _plateLettersController.dispose();
     _plateNumbersController.dispose();
     super.dispose();
@@ -118,6 +116,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
 
   String? get _plateError => _plateTouched
       ? _validatePlate(
+          S.of(context)!,
           _plateLettersController.text,
           _plateNumbersController.text,
         )
@@ -125,6 +124,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
     final lookupState = context.watch<LookupCubit>().state;
     final selectedModels = _brandId == null
         ? const <VehicleModelLookup>[]
@@ -154,7 +154,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
         }
       },
       child: DarkScaffold(
-        title: _isEditMode ? 'Edit Vehicle' : 'Add Vehicle',
+        title: _isEditMode ? l10n.editVehicle : l10n.addVehicle,
         body: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
             24,
@@ -175,27 +175,27 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
               const SizedBox(height: 20),
               if (!_isEditMode) ...[
                 _PickerField(
-                  label: 'Brand',
+                  label: l10n.brand,
                   value: _brandName,
                   icon: Icons.directions_car_filled_outlined,
                   onTap: () => _pickBrand(lookupState.brands),
                 ),
                 const SizedBox(height: 16),
                 _PickerField(
-                  label: 'Model',
+                  label: l10n.model,
                   value: _modelName,
                   icon: Icons.directions_car_outlined,
                   enabled: selectedModels.isNotEmpty,
                   placeholder: _brandId == null
-                      ? 'Select a brand first'
-                      : 'Select model',
+                      ? l10n.selectBrandFirst
+                      : l10n.selectItem(l10n.model),
                   onTap: selectedModels.isEmpty
                       ? null
                       : () => _pickModel(selectedModels),
                 ),
                 const SizedBox(height: 16),
                 _PickerField(
-                  label: 'Year',
+                  label: l10n.year,
                   value: _yearController.text.isEmpty
                       ? null
                       : _yearController.text,
@@ -205,40 +205,38 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
                 const SizedBox(height: 16),
               ],
               _PickerField(
-                label: 'Color',
+                label: l10n.color,
                 value: _colorName,
                 icon: Icons.palette_outlined,
                 onTap: () => _pickColor(lookupState.colors),
               ),
               const SizedBox(height: 16),
               _PickerField(
-                label: 'Transmission',
+                label: l10n.transmissionType,
                 value: _transmissionTypeName,
                 icon: Icons.settings_outlined,
                 enabled: lookupState.transmissionTypes.isNotEmpty,
                 placeholder: lookupState.transmissionTypes.isEmpty
-                    ? 'Loading...'
-                    : 'Select transmission',
+                    ? l10n.loading
+                    : l10n.selectItem(l10n.transmissionType),
                 onTap: lookupState.transmissionTypes.isEmpty
                     ? null
                     : () =>
                           _pickTransmissionType(lookupState.transmissionTypes),
-              ),
-              const SizedBox(height: 16),
-              AppTextField(
-                controller: _mileageController,
-                label: 'Mileage (km)',
-                keyboardType: TextInputType.number,
-                prefixIcon: const Icon(Icons.speed_outlined),
               ),
               const SizedBox(height: 24),
 
               if (!_isEditMode) ...[
                 // ── Plate Type dropdown ─────────────────────────────
                 DarkDropdownMenu<EgyptianPlateType>(
-                  label: 'Plate Type',
+                  label: l10n.plateTypeLabel,
                   items: EgyptianPlateType.values
-                      .map((t) => DropdownMenuEntry(value: t, label: t.label))
+                      .map(
+                        (t) => DropdownMenuEntry(
+                          value: t,
+                          label: t.label(l10n),
+                        ),
+                      )
                       .toList(),
                   initialValue: _plateType,
                   onSelected: (t) {
@@ -262,7 +260,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
               BlocBuilder<VehicleFormCubit, VehicleFormState>(
                 builder: (context, state) {
                   return _GlowSaveButton(
-                    text: _isEditMode ? 'Save Changes' : 'Save Vehicle',
+                    text: _isEditMode ? l10n.saveChanges : l10n.saveVehicle,
                     isLoading: state is VehicleFormSubmitting,
                     isSuccess: _saveSucceeded,
                     onTap: state is VehicleFormSubmitting || _saveSucceeded
@@ -279,9 +277,10 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   }
 
   Future<void> _pickBrand(List<LookupModel> brands) async {
+    final l10n = S.of(context)!;
     final selected = await _showSearchablePicker<LookupModel>(
       context,
-      title: 'Select Brand',
+      title: l10n.selectItem(l10n.brand),
       items: brands,
       labelOf: (b) => b.name,
     );
@@ -296,9 +295,10 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   }
 
   Future<void> _pickModel(List<VehicleModelLookup> models) async {
+    final l10n = S.of(context)!;
     final selected = await _showSearchablePicker<VehicleModelLookup>(
       context,
-      title: 'Select Model',
+      title: l10n.selectItem(l10n.model),
       items: models,
       labelOf: (m) => m.name,
     );
@@ -310,9 +310,10 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   }
 
   Future<void> _pickColor(List<LookupModel> colors) async {
+    final l10n = S.of(context)!;
     final selected = await _showSearchablePicker<LookupModel>(
       context,
-      title: 'Select Color',
+      title: l10n.selectItem(l10n.color),
       items: colors,
       labelOf: (c) => c.name,
       leadingOf: (c) {
@@ -341,9 +342,10 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   Future<void> _pickTransmissionType(
     List<LookupModel> transmissionTypes,
   ) async {
+    final l10n = S.of(context)!;
     final selected = await _showSearchablePicker<LookupModel>(
       context,
-      title: 'Select Transmission',
+      title: l10n.selectItem(l10n.transmissionType),
       items: transmissionTypes,
       labelOf: (t) => t.name,
     );
@@ -385,7 +387,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
                       TextButton(
                         onPressed: () =>
                             Navigator.pop(context, years[tempIndex]),
-                        child: Text('Done'),
+                        child: Text(S.of(context)!.done),
                       ),
                     ],
                   ),
@@ -430,37 +432,24 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   }
 
   void _onSaveEdit() {
-    if (_mileageController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Please fill in the mileage'),
-          backgroundColor: context.appColors.amber,
-        ),
-      );
-      return;
-    }
-
     context.read<VehicleFormCubit>().updateVehicle(
       _editingVehicle!.id,
       UpdateVehicleRequestModel(
         colorId: _colorId,
         transmissionTypeId: _transmissionTypeId,
-        mileage: int.tryParse(_mileageController.text.trim()),
       ),
     );
   }
 
   void _onSaveCreate() {
+    final l10n = S.of(context)!;
     if (_yearController.text.trim().isEmpty ||
-        _mileageController.text.trim().isEmpty ||
         _brandId == null ||
         _modelId == null ||
         _transmissionTypeId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Please fill brand, model, year, transmission and mileage',
-          ),
+          content: Text(l10n.fillVehicleRequiredFields),
           backgroundColor: context.appColors.amber,
         ),
       );
@@ -469,7 +458,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
 
     final letters = _plateLettersController.text;
     final numbers = _plateNumbersController.text;
-    final plateValidationError = _validatePlate(letters, numbers);
+    final plateValidationError = _validatePlate(l10n, letters, numbers);
     if (plateValidationError != null) {
       setState(() => _plateTouched = true);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -495,7 +484,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
         plateType: hasPlate ? _plateType.apiKey : null,
         colorId: _colorId,
         transmissionTypeId: _transmissionTypeId!,
-        mileage: int.tryParse(_mileageController.text.trim()) ?? 0,
+        mileage: 0,
       ),
     );
   }
@@ -531,7 +520,7 @@ class _VehiclePhotoPreview extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Vehicle photo',
+                  S.of(context)!.vehiclePhotoLabel,
                   style: TextStyle(
                     color: context.appColors.textPrimary,
                     fontSize: 15,
@@ -540,7 +529,7 @@ class _VehiclePhotoPreview extends StatelessWidget {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'Set automatically based on the car model — standardized by Warsha.',
+                  S.of(context)!.vehiclePhotoHint,
                   style: TextStyle(color: context.appColors.textMuted, fontSize: 12),
                 ),
               ],
@@ -691,7 +680,7 @@ class _PickerField extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    value ?? placeholder ?? 'Select $label',
+                    value ?? placeholder ?? S.of(context)!.selectItem(label),
                     style: TextStyle(
                       color: value == null
                           ? context.appColors.textTertiary
@@ -793,7 +782,7 @@ class _SearchablePickerSheetState<T> extends State<_SearchablePickerSheet<T>> {
               padding: EdgeInsets.symmetric(horizontal: 20),
               child: AppTextField(
                 autofocus: true,
-                hint: 'Search...',
+                hint: S.of(context)!.search,
                 prefixIcon: Icon(Icons.search_rounded),
                 onChanged: (v) => setState(() => _query = v),
               ),
@@ -803,7 +792,7 @@ class _SearchablePickerSheetState<T> extends State<_SearchablePickerSheet<T>> {
               child: _filtered.isEmpty
                   ? Center(
                       child: Text(
-                        'No matches',
+                        S.of(context)!.noMatches,
                         style: TextStyle(color: context.appColors.textMuted),
                       ),
                     )
@@ -861,7 +850,7 @@ class _ImmutableVehicleSummary extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  name.isEmpty ? 'Vehicle' : name,
+                  name.isEmpty ? S.of(context)!.vehicle : name,
                   style: TextStyle(
                     color: context.appColors.textPrimary,
                     fontSize: 16,
@@ -882,9 +871,7 @@ class _ImmutableVehicleSummary extends StatelessWidget {
             ),
           ),
           Tooltip(
-            message:
-                "Brand, model, year and plate can't be changed "
-                'after a vehicle is added.',
+            message: S.of(context)!.immutableVehicleFieldsTooltip,
             child: Icon(
               Icons.lock_outline_rounded,
               color: context.appColors.textTertiary,
@@ -931,7 +918,7 @@ class _PlateSection extends StatelessWidget {
         Row(
           children: [
             Text(
-              'License Plate',
+              S.of(context)!.licensePlateLabel,
               style: TextStyle(
                 color: context.appColors.textPrimary,
                 fontSize: 15,
@@ -947,7 +934,7 @@ class _PlateSection extends StatelessWidget {
                 border: Border.all(color: context.appColors.border),
               ),
               child: Text(
-                'Optional',
+                S.of(context)!.optionalLabel,
                 style: TextStyle(color: context.appColors.textMuted, fontSize: 11),
               ),
             ),
@@ -955,7 +942,7 @@ class _PlateSection extends StatelessWidget {
         ),
         SizedBox(height: 4),
         Text(
-          'Formats: 1–3 letters + 1–4 digits  (e.g. سجط ١٢٣٤)',
+          S.of(context)!.plateFormatHint,
           style: TextStyle(color: context.appColors.textTertiary, fontSize: 11),
         ),
         SizedBox(height: 12),
@@ -968,7 +955,7 @@ class _PlateSection extends StatelessWidget {
               child: _PlateField(
                 controller: numbersController,
                 hintLine1: '1234',
-                hintLine2: 'Numbers',
+                hintLine2: S.of(context)!.plateNumbersHintWord,
                 inputFormatters: [
                   FilteringTextInputFormatter.allow(_digitInputRegex),
                   _ArabicIndicDigitsFormatter(),
@@ -991,7 +978,7 @@ class _PlateSection extends StatelessWidget {
               child: _PlateField(
                 controller: lettersController,
                 hintLine1: 'سجط',
-                hintLine2: 'Letters',
+                hintLine2: S.of(context)!.plateLettersHintWord,
                 textDirection: TextDirection.rtl,
                 inputFormatters: [
                   FilteringTextInputFormatter.allow(_letterInputRegex),
@@ -1012,7 +999,7 @@ class _PlateSection extends StatelessWidget {
           const _PlateValid()
         else
           Text(
-            'Leave both fields blank to skip adding a plate.',
+            S.of(context)!.plateSkipHint,
             style: TextStyle(color: context.appColors.textTertiary, fontSize: 12),
           ),
 
@@ -1181,7 +1168,7 @@ class _PlateValid extends StatelessWidget {
         ),
         SizedBox(width: 6),
         Text(
-          'Valid plate format',
+          S.of(context)!.validPlateFormat,
           style: TextStyle(
             color: context.appColors.success,
             fontSize: 12,

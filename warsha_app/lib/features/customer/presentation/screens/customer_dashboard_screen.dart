@@ -6,11 +6,9 @@ import 'package:intl/intl.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/color_swatch.dart';
 import 'package:warsha_app/core/utils/plate_format.dart';
-import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/brand_logo.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
-import 'package:warsha_app/core/widgets/duotone_icon_badge.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/monogram_avatar.dart';
 import 'package:warsha_app/core/widgets/notification_bell.dart';
@@ -23,7 +21,6 @@ import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:warsha_app/features/booking/data/models/booking_model.dart';
 import 'package:warsha_app/features/booking/presentation/bloc/booking_list_cubit.dart';
 import 'package:warsha_app/features/customer/presentation/widgets/dashboard_extra_sections.dart';
-import 'package:warsha_app/features/dashboard/data/models/dashboard_model.dart';
 import 'package:warsha_app/features/dashboard/presentation/bloc/customer_dashboard_cubit.dart';
 import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
 import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
@@ -62,6 +59,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
     final authState = context.watch<AuthBloc>().state;
     final user = authState is Authenticated ? authState.user : null;
 
@@ -84,23 +82,19 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                       const SizedBox(height: 20),
                       const WarshaNewsSection(),
                       const SizedBox(height: 24),
-                      const _SectionLabel(label: 'Your Fleet'),
+                      _SectionLabel(label: l10n.yourFleetLabel),
                       const SizedBox(height: 12),
                       const _VehicleHeroSection(),
                       const SizedBox(height: 24),
-                      const _SectionLabel(label: 'Upcoming'),
+                      _SectionLabel(label: l10n.upcomingLabel),
                       const SizedBox(height: 12),
                       const _UpcomingBookingSection(),
                       const SizedBox(height: 24),
-                      const _SectionLabel(label: 'Quick Access'),
-                      const SizedBox(height: 12),
-                      const _DashboardStatsRail(),
-                      const SizedBox(height: 24),
-                      const _SectionLabel(label: 'Promotions & Offers'),
+                      _SectionLabel(label: l10n.dashboardPromotionsLabel),
                       const SizedBox(height: 12),
                       const PromotionsSection(),
                       SizedBox(height: 24),
-                      const _SectionLabel(label: 'Featured Workshop'),
+                      _SectionLabel(label: l10n.featuredWorkshopLabel),
                       SizedBox(height: 12),
                       FeaturedWorkshopSection(),
                     ],
@@ -171,8 +165,9 @@ class _DashboardHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
     final initials = _initials(user?.fullName ?? 'W');
-    final greeting = _greeting();
+    final greeting = _greeting(l10n);
 
     return Row(
       children: [
@@ -261,11 +256,11 @@ class _DashboardHeader extends StatelessWidget {
     );
   }
 
-  String _greeting() {
+  String _greeting(S l10n) {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning,';
-    if (hour < 17) return 'Good afternoon,';
-    return 'Good evening,';
+    if (hour < 12) return l10n.greetingMorning;
+    if (hour < 17) return l10n.greetingAfternoon;
+    return l10n.greetingEvening;
   }
 
   String _initials(String name) {
@@ -324,6 +319,7 @@ class _HeroVehicleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
     final name = _vehicleName(vehicle);
 
     return ClipRRect(
@@ -386,7 +382,7 @@ class _HeroVehicleCard extends StatelessWidget {
                       ],
                       Expanded(
                         child: Text(
-                          name.isEmpty ? 'Your vehicle' : name,
+                          name.isEmpty ? l10n.yourVehicleFallback : name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -511,7 +507,7 @@ class _HeroVehicleCard extends StatelessWidget {
                             ),
                             alignment: Alignment.center,
                             child: Text(
-                              'Find a Workshop',
+                              l10n.findAWorkshop,
                               style: TextStyle(
                                 color: context.appColors.textPrimary,
                                 fontWeight: FontWeight.w700,
@@ -536,7 +532,7 @@ class _HeroVehicleCard extends StatelessWidget {
                             border: Border.all(color: context.appColors.border),
                           ),
                           child: Text(
-                            'Details',
+                            l10n.detailsLabel,
                             style: TextStyle(
                               color: context.appColors.textPrimary,
                               fontWeight: FontWeight.w600,
@@ -620,7 +616,7 @@ class _AddFirstVehicleCardState extends State<_AddFirstVehicleCard>
           ),
           SizedBox(height: 18),
           Text(
-            'Add Your First Vehicle',
+            S.of(context)!.addFirstVehicleTitle,
             style: TextStyle(
               color: context.appColors.textPrimary,
               fontSize: 20,
@@ -629,7 +625,7 @@ class _AddFirstVehicleCardState extends State<_AddFirstVehicleCard>
           ),
           SizedBox(height: 6),
           Text(
-            'Keep service history, bookings, and reminders in one place.',
+            S.of(context)!.addFirstVehicleSubtitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: context.appColors.textMuted,
@@ -650,7 +646,7 @@ class _AddFirstVehicleCardState extends State<_AddFirstVehicleCard>
                 Icon(Icons.add, color: context.appColors.textPrimary, size: 16),
                 SizedBox(width: 6),
                 Text(
-                  'Add Vehicle',
+                  S.of(context)!.addVehicle,
                   style: TextStyle(
                     color: context.appColors.textPrimary,
                     fontWeight: FontWeight.w700,
@@ -714,7 +710,7 @@ class _VehicleGallery extends StatelessWidget {
                             Text(
                               vehicle.modelName ??
                                   vehicle.brandName ??
-                                  'Vehicle',
+                                  S.of(context)!.vehicle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -789,7 +785,8 @@ class _UpcomingBookingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final workshopName = booking.workshopName ?? 'Workshop';
+    final l10n = S.of(context)!;
+    final workshopName = booking.workshopName ?? l10n.workshopFallbackTitle;
 
     return GlassCard(
       onTap: () => context.push('/customer/bookings/${booking.id}'),
@@ -809,7 +806,7 @@ class _UpcomingBookingCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      booking.serviceName ?? 'Workshop service',
+                      booking.serviceName ?? l10n.workshopServiceFallback,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -830,7 +827,7 @@ class _UpcomingBookingCard extends StatelessWidget {
                   ],
                 ),
               ),
-              StatusBadge(status: _statusLabel(booking.status)),
+              StatusBadge(status: _statusLabel(l10n, booking.status)),
             ],
           ),
           SizedBox(height: 14),
@@ -849,7 +846,7 @@ class _UpcomingBookingCard extends StatelessWidget {
               SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  _formatBookingDate(booking),
+                  _formatBookingDate(l10n, booking),
                   style: TextStyle(
                     color: context.appColors.textPrimary,
                     fontWeight: FontWeight.w600,
@@ -869,7 +866,7 @@ class _UpcomingBookingCard extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    'Cancel',
+                    l10n.cancel,
                     style: TextStyle(
                       color: context.appColors.error,
                       fontSize: 12,
@@ -900,27 +897,28 @@ class _UpcomingBookingCard extends StatelessWidget {
   }
 
   void _confirmCancel(BuildContext context) {
+    final l10n = S.of(context)!;
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: context.appColors.card,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
-          'Cancel Booking',
+          l10n.cancelBookingTitle,
           style: TextStyle(
             color: context.appColors.textPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         content: Text(
-          'Are you sure you want to cancel this booking? This action cannot be undone.',
+          l10n.cancelBookingWarning,
           style: TextStyle(color: context.appColors.textMuted, height: 1.5),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
-              'Keep',
+              l10n.keepLabel,
               style: TextStyle(
                 color: context.appColors.textPrimary,
                 fontWeight: FontWeight.w600,
@@ -936,7 +934,7 @@ class _UpcomingBookingCard extends StatelessWidget {
               }
             },
             child: Text(
-              'Cancel Booking',
+              l10n.cancelBookingTitle,
               style: TextStyle(
                 color: context.appColors.error,
                 fontWeight: FontWeight.w700,
@@ -948,27 +946,27 @@ class _UpcomingBookingCard extends StatelessWidget {
     );
   }
 
-  String _statusLabel(String status) {
+  String _statusLabel(S l10n, String status) {
     switch (status.toLowerCase()) {
       case 'confirmed':
-        return 'Confirmed';
+        return l10n.confirmed;
       case 'pending':
-        return 'Pending';
+        return l10n.pending;
       case 'in_progress':
-        return 'In Progress';
+        return l10n.inProgress;
       default:
         return status;
     }
   }
 
-  String _formatBookingDate(BookingModel booking) {
+  String _formatBookingDate(S l10n, BookingModel booking) {
     final parsed = DateTime.tryParse(booking.bookingDate);
     final date = parsed == null
         ? booking.bookingDate
         : DateFormat('EEE, MMM d').format(parsed);
     return booking.bookingTime == null
         ? date
-        : '$date at ${booking.bookingTime}';
+        : l10n.dateAtTime(date, booking.bookingTime!);
   }
 }
 
@@ -977,6 +975,7 @@ class _ScheduleServiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
     return GlassCard(
       onTap: () => context.go('/customer/workshops'),
       child: Row(
@@ -1003,7 +1002,7 @@ class _ScheduleServiceCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'No Upcoming Bookings',
+                  l10n.noUpcomingBookingsTitle,
                   style: TextStyle(
                     color: context.appColors.textPrimary,
                     fontSize: 17,
@@ -1012,7 +1011,7 @@ class _ScheduleServiceCard extends StatelessWidget {
                 ),
                 SizedBox(height: 3),
                 Text(
-                  'Find a workshop to get started.',
+                  l10n.findWorkshopToGetStarted,
                   style: TextStyle(
                     color: context.appColors.textMuted,
                     fontSize: 12,
@@ -1037,177 +1036,6 @@ class _ScheduleServiceCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-// ── Stats grid ───────────────────────────────────────────────────────────────
-
-/// A horizontally-scrolling rail of compact stat pills, replacing the
-/// symmetric 2-column grid — breaks the "grid of square tiles" silhouette
-/// that's the most recognizable generic-template signature.
-class _DashboardStatsRail extends StatelessWidget {
-  const _DashboardStatsRail();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = S.of(context)!;
-
-    return BlocBuilder<CustomerDashboardCubit, CustomerDashboardState>(
-      builder: (context, state) {
-        if (state is CustomerDashboardLoading ||
-            state is CustomerDashboardInitial) {
-          return SizedBox(
-            height: 88,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: 4,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (_, _) => const SkeletonBox(width: 132, height: 88, radius: 20),
-            ),
-          );
-        }
-        if (state is CustomerDashboardError) {
-          return GlassCard(
-            child: Text(
-              state.message,
-              style: TextStyle(color: context.appColors.error),
-            ),
-          );
-        }
-
-        final stats = state is CustomerDashboardLoaded
-            ? state.stats
-            : CustomerDashboardModel(
-                vehiclesCount: 0,
-                upcomingBookings: 0,
-                unreadNotifications: 0,
-                serviceReminders: 0,
-              );
-
-        final pills = [
-          (
-            icon: Icons.directions_car_rounded,
-            accentColor: context.appColors.glowBlue,
-            value: stats.vehiclesCount,
-            label: l10n.myVehicles,
-            onTap: () => context.push('/customer/vehicles'),
-          ),
-          (
-            icon: Icons.calendar_today_rounded,
-            accentColor: const Color(0xFF059669),
-            value: stats.upcomingBookings,
-            label: l10n.upcomingBookings,
-            onTap: () => context.push('/customer/bookings'),
-          ),
-          (
-            icon: Icons.build_rounded,
-            accentColor: context.appColors.secondary,
-            value: stats.serviceReminders,
-            label: 'My Jobs',
-            onTap: () => context.push('/customer/jobs'),
-          ),
-          (
-            icon: Icons.store_rounded,
-            accentColor: context.appColors.purple,
-            value: -1,
-            label: 'Find Workshop',
-            onTap: () => context.push('/customer/workshops'),
-          ),
-        ];
-
-        return SizedBox(
-          height: 88,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: pills.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 12),
-            itemBuilder: (context, i) {
-              final pill = pills[i];
-              return EntranceFadeSlide(
-                delay: Duration(milliseconds: 70 * i),
-                child: _StatPill(
-                  icon: pill.icon,
-                  accentColor: pill.accentColor,
-                  numericValue: pill.value,
-                  label: pill.label,
-                  onTap: pill.onTap,
-                ),
-              );
-            },
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _StatPill extends StatelessWidget {
-  final IconData icon;
-  final Color accentColor;
-  final int numericValue;
-  final String label;
-  final VoidCallback onTap;
-
-  const _StatPill({
-    required this.icon,
-    required this.accentColor,
-    required this.numericValue,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isNav = numericValue < 0;
-    return PressScale(
-      onTap: onTap,
-      profile: PressProfile.card,
-      child: GlassCard(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        borderRadius: BorderRadius.circular(20),
-        child: SizedBox(
-          width: 132,
-          child: Row(
-            children: [
-              DuotoneIconBadge(icon: icon, color: accentColor, size: 40),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (isNav)
-                      Icon(Icons.arrow_forward_rounded, color: accentColor, size: 20)
-                    else
-                      TweenAnimationBuilder<int>(
-                        tween: IntTween(begin: 0, end: numericValue),
-                        duration: const Duration(milliseconds: 800),
-                        curve: Curves.easeOut,
-                        builder: (context, value, _) => Text(
-                          '$value',
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                color: context.appColors.textPrimary,
-                                height: 1,
-                              ),
-                        ),
-                      ),
-                    Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: context.appColors.textMuted,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

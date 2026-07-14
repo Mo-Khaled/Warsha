@@ -14,7 +14,6 @@ import 'package:warsha_app/core/widgets/go_pro_banner.dart';
 import 'package:warsha_app/core/widgets/page_back_button.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:warsha_app/features/user/presentation/bloc/user_cubit.dart';
-import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_list_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 import 'package:warsha_app/injection_container.dart';
 
@@ -109,7 +108,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                                     PageBackButton(),
                                     Expanded(
                                       child: Text(
-                                        isCustomer ? 'Account' : 'Profile',
+                                        isCustomer
+                                            ? l10n.accountLabel
+                                            : l10n.profile,
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           color: context.appColors.textPrimary,
@@ -128,31 +129,27 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 ],
                                 _AvatarHero(user: user),
                                 SizedBox(height: 24),
-                                if (isCustomer) ...[
-                                  const _GarageSummaryCard(),
-                                  SizedBox(height: 20),
-                                ],
                                 _ProfileSection(
-                                  label: 'Account',
+                                  label: l10n.accountLabel,
                                   accentColor: context.appColors.glowBlue,
                                   items: [
                                     _ProfileItem(
                                       icon: Icons.edit_rounded,
-                                      label: 'Edit Profile',
+                                      label: l10n.editProfile,
                                       onTap: () => context.push(
                                         '/customer/profile/edit',
                                       ),
                                     ),
                                     _ProfileItem(
                                       icon: Icons.lock_rounded,
-                                      label: 'Change Password',
+                                      label: l10n.changePassword,
                                       onTap: () => context.push(
                                         '/customer/profile/change-password',
                                       ),
                                     ),
                                     _ProfileItem(
                                       icon: Icons.delete_forever_rounded,
-                                      label: 'Delete Account',
+                                      label: l10n.deleteAccount,
                                       onTap: () => context.push(
                                         '/customer/profile/delete-account',
                                       ),
@@ -167,12 +164,12 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 if (!isCustomer) ...[
                                   SizedBox(height: 20),
                                   _ProfileSection(
-                                    label: 'Billing',
+                                    label: l10n.billingLabel,
                                     accentColor: context.appColors.purple,
                                     items: [
                                       _ProfileItem(
                                         icon: Icons.workspace_premium_outlined,
-                                        label: 'My Subscription',
+                                        label: l10n.mySubscription,
                                         onTap: () =>
                                             context.push('/subscription/my'),
                                       ),
@@ -180,12 +177,12 @@ class _ProfileScreenState extends State<ProfileScreen>
                                   ),
                                   SizedBox(height: 20),
                                   _ProfileSection(
-                                    label: 'Notifications',
+                                    label: l10n.notifications,
                                     accentColor: context.appColors.warning,
                                     items: [
                                       _ProfileItem(
                                         icon: Icons.notifications_rounded,
-                                        label: 'Notifications',
+                                        label: l10n.notifications,
                                         onTap: () => context.push(
                                           '/customer/notifications',
                                         ),
@@ -194,7 +191,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                   ),
                                   SizedBox(height: 20),
                                   _ProfileSection(
-                                    label: 'Preferences',
+                                    label: l10n.preferencesLabel,
                                     accentColor: context.appColors.secondary,
                                     items: [
                                       _ProfileItem(
@@ -219,19 +216,19 @@ class _ProfileScreenState extends State<ProfileScreen>
                                   ),
                                   SizedBox(height: 20),
                                   _ProfileSection(
-                                    label: 'Support',
+                                    label: l10n.supportLabel,
                                     accentColor: context.appColors.success,
                                     items: [
                                       _ProfileItem(
                                         icon: Icons.support_agent_rounded,
-                                        label: 'Contact Us',
+                                        label: l10n.contactUs,
                                         onTap: () =>
                                             context.push('/support/contact'),
                                       ),
                                       _ProfileItem(
                                         icon:
                                             Icons.confirmation_number_rounded,
-                                        label: 'My Tickets',
+                                        label: l10n.myTickets,
                                         onTap: () =>
                                             context.push('/support/tickets'),
                                       ),
@@ -239,7 +236,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                   ),
                                   SizedBox(height: 20),
                                   _ProfileSection(
-                                    label: 'Legal',
+                                    label: l10n.legalLabel,
                                     accentColor: context.appColors.textMuted,
                                     items: [
                                       _ProfileItem(
@@ -271,7 +268,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                   ),
                                   SizedBox(height: 32),
                                   Text(
-                                    'Warsha v1.0.0',
+                                    l10n.appVersionLabel,
                                     style: TextStyle(
                                       color: context.appColors.textDisabled,
                                       fontSize: 12,
@@ -413,21 +410,21 @@ class _ProfileScreenState extends State<ProfileScreen>
         backgroundColor: context.appColors.card,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
-          'Sign Out',
+          l10n.signOutTitle,
           style: TextStyle(
             color: context.appColors.textPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         content: Text(
-          'Are you sure you want to sign out of your account?',
+          l10n.signOutConfirm,
           style: TextStyle(color: context.appColors.textMuted, height: 1.5),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
-              'Cancel',
+              l10n.cancel,
               style: TextStyle(
                 color: context.appColors.textPrimary,
                 fontWeight: FontWeight.w600,
@@ -588,74 +585,6 @@ class _AvatarHeroState extends State<_AvatarHero>
   }
 }
 
-// ── Garage summary card ──────────────────────────────────────────────────────
-
-class _GarageSummaryCard extends StatelessWidget {
-  const _GarageSummaryCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocProvider<VehicleListCubit>(
-      create: (_) => sl<VehicleListCubit>()..loadVehicles(),
-      child: Builder(
-        builder: (context) {
-          final state = context.watch<VehicleListCubit>().state;
-          final count = state is VehicleListLoaded ? state.vehicles.length : 0;
-
-          return GlassCard(
-            onTap: () => context.go('/customer/vehicles'),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: context.appColors.secondary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.garage_rounded,
-                    color: context.appColors.secondary,
-                    size: 20,
-                  ),
-                ),
-                SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'My Garage',
-                        style: TextStyle(
-                          color: context.appColors.textPrimary,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(
-                        count == 0
-                            ? 'No vehicles yet'
-                            : '$count vehicle${count == 1 ? '' : 's'}',
-                        style: TextStyle(
-                          color: context.appColors.textMuted,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: context.appColors.textTertiary,
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
 
 // ── Section with label ───────────────────────────────────────────────────────
 

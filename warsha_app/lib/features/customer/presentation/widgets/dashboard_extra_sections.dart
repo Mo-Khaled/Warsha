@@ -12,6 +12,7 @@ import 'package:warsha_app/features/announcement/data/models/announcement_model.
 import 'package:warsha_app/features/announcement/presentation/bloc/announcement_cubit.dart';
 import 'package:warsha_app/features/workshop/data/models/workshop_model.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/workshop_search_cubit.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
 import 'package:warsha_app/injection_container.dart';
 
 /// Featured workshop card for the Home dashboard, backed by real
@@ -59,6 +60,7 @@ class _FeaturedWorkshopCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
     return GlassCard(
       onTap: () => context.push('/customer/workshops/${workshop.id}'),
       padding: EdgeInsets.all(14),
@@ -125,7 +127,7 @@ class _FeaturedWorkshopCard extends StatelessWidget {
                     ),
                     SizedBox(width: 4),
                     Text(
-                      workshop.isOpen ? 'Open' : 'Closed',
+                      workshop.isOpen ? l10n.open : l10n.closed,
                       style: TextStyle(
                         color: workshop.isOpen
                             ? context.appColors.success
@@ -160,7 +162,7 @@ class PromotionsSection extends StatelessWidget {
     return BlocBuilder<AnnouncementCubit, AnnouncementState>(
       builder: (context, state) {
         if (state is AnnouncementLoading || state is AnnouncementInitial) {
-          return const SkeletonCard(height: 128);
+          return const SkeletonCard(height: 132);
         }
         if (state is! AnnouncementLoaded || state.promotions.isEmpty) {
           return SizedBox.shrink();
@@ -168,16 +170,17 @@ class PromotionsSection extends StatelessWidget {
 
         final promotions = state.promotions;
         return SizedBox(
-          height: 168,
+          height: 132,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: promotions.length,
             separatorBuilder: (_, _) => SizedBox(width: 10),
             itemBuilder: (context, index) {
+              final l10n = S.of(context)!;
               final promo = promotions[index];
               final accent = _promoAccent(context, promo);
               return SizedBox(
-                width: 240,
+                width: 200,
                 child: GlassCard(
                   onTap: () => _showPromoDetails(context, promo),
                   borderColor: accent.withValues(alpha: 0.35),
@@ -185,10 +188,10 @@ class PromotionsSection extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(height: 4, color: accent),
+                      Container(height: 3, color: accent),
                       Expanded(
                         child: Padding(
-                          padding: EdgeInsets.all(14),
+                          padding: EdgeInsets.all(12),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -197,10 +200,10 @@ class PromotionsSection extends StatelessWidget {
                                   if (promo.workshopName != null) ...[
                                     WorkshopAvatar(
                                       name: promo.workshopName!,
-                                      size: 26,
-                                      borderRadius: BorderRadius.circular(8),
+                                      size: 22,
+                                      borderRadius: BorderRadius.circular(7),
                                     ),
-                                    SizedBox(width: 8),
+                                    SizedBox(width: 7),
                                     Expanded(
                                       child: Text(
                                         promo.workshopName!,
@@ -208,7 +211,7 @@ class PromotionsSection extends StatelessWidget {
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           color: context.appColors.textPrimary,
-                                          fontSize: 13,
+                                          fontSize: 12,
                                           fontWeight: FontWeight.w800,
                                         ),
                                       ),
@@ -216,18 +219,18 @@ class PromotionsSection extends StatelessWidget {
                                   ] else
                                     Container(
                                       padding: EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 3,
+                                        horizontal: 7,
+                                        vertical: 2,
                                       ),
                                       decoration: BoxDecoration(
                                         color: accent.withValues(alpha: 0.15),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
-                                        'OFFER',
+                                        l10n.offerLabel,
                                         style: TextStyle(
                                           color: accent,
-                                          fontSize: 10,
+                                          fontSize: 9,
                                           fontWeight: FontWeight.w800,
                                           letterSpacing: 0.4,
                                         ),
@@ -235,27 +238,27 @@ class PromotionsSection extends StatelessWidget {
                                     ),
                                 ],
                               ),
-                              SizedBox(height: 8),
+                              SizedBox(height: 6),
                               Text(
                                 promo.title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   color: context.appColors.textPrimary,
-                                  fontSize: 15,
+                                  fontSize: 13,
                                   fontWeight: FontWeight.w800,
                                   height: 1.2,
                                 ),
                               ),
                               if (promo.body.trim().isNotEmpty) ...[
-                                SizedBox(height: 4),
+                                SizedBox(height: 3),
                                 Text(
                                   promo.body,
-                                  maxLines: 2,
+                                  maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     color: context.appColors.textMuted,
-                                    fontSize: 12,
+                                    fontSize: 11,
                                     height: 1.3,
                                   ),
                                 ),
@@ -263,10 +266,10 @@ class PromotionsSection extends StatelessWidget {
                               Spacer(),
                               if (promo.validUntil != null)
                                 Text(
-                                  'Valid until ${DateFormat.yMMMd().format(promo.validUntil!)}',
+                                  DateFormat.yMMMd().format(promo.validUntil!),
                                   style: TextStyle(
                                     color: context.appColors.textTertiary,
-                                    fontSize: 11,
+                                    fontSize: 10,
                                   ),
                                 ),
                             ],
@@ -286,13 +289,15 @@ class PromotionsSection extends StatelessWidget {
 
   // Rotates through the palette so the row reads as lively/colorful rather
   // than every card sharing one flat accent — keyed off the promo's own id
-  // so a given promo's color stays stable across rebuilds.
+  // so a given promo's color stays stable across rebuilds. Drawn only from
+  // the app's own teal/orange brand family (no purple/amber, which have no
+  // other role in the customer UI and read as off-brand here).
   Color _promoAccent(BuildContext context, AnnouncementModel promo) {
     final palette = [
-      context.appColors.amber,
-      context.appColors.purple,
-      context.appColors.glowBlue,
+      context.appColors.primary,
       context.appColors.secondary,
+      context.appColors.glowBlue,
+      context.appColors.primaryLight,
     ];
     return palette[promo.id.hashCode.abs() % palette.length];
   }
@@ -304,7 +309,9 @@ class PromotionsSection extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (sheetContext) => SafeArea(
+      builder: (sheetContext) {
+        final l10n = S.of(sheetContext)!;
+        return SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(20, 20, 20, 20),
           child: Column(
@@ -355,7 +362,9 @@ class PromotionsSection extends StatelessWidget {
               if (promo.validUntil != null) ...[
                 SizedBox(height: 10),
                 Text(
-                  'Valid until ${DateFormat.yMMMd().format(promo.validUntil!)}',
+                  l10n.validUntilDate(
+                    DateFormat.yMMMd().format(promo.validUntil!),
+                  ),
                   style: TextStyle(
                     color: sheetContext.appColors.textTertiary,
                     fontSize: 12,
@@ -365,7 +374,7 @@ class PromotionsSection extends StatelessWidget {
               SizedBox(height: 24),
               if (promo.workshopId != null)
                 AppButton(
-                  text: 'Go to Workshop',
+                  text: l10n.goToWorkshop,
                   onPressed: () {
                     Navigator.pop(sheetContext);
                     context.push('/customer/workshops/${promo.workshopId}');
@@ -374,7 +383,8 @@ class PromotionsSection extends StatelessWidget {
             ],
           ),
         ),
-      ),
+        );
+      },
     );
   }
 }
@@ -398,6 +408,7 @@ class WarshaNewsSection extends StatelessWidget {
           return SizedBox.shrink();
         }
 
+        final l10n = S.of(context)!;
         final news = state.news;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -407,7 +418,7 @@ class WarshaNewsSection extends StatelessWidget {
                 Icon(Icons.campaign_rounded, color: context.appColors.glowBlue, size: 18),
                 SizedBox(width: 8),
                 Text(
-                  'Warsha News',
+                  l10n.warshaNewsLabel,
                   style: TextStyle(
                     color: context.appColors.textPrimary,
                     fontSize: 16,

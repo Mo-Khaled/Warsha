@@ -10,6 +10,7 @@ import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/features/export/data/repositories/export_repository.dart';
 import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_detail_cubit.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
 import 'package:warsha_app/injection_container.dart';
 
 class VehicleDetailScreen extends StatefulWidget {
@@ -38,12 +39,13 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
     return BlocBuilder<VehicleDetailCubit, VehicleDetailState>(
       builder: (context, state) {
         final title = state is VehicleDetailLoaded
             ? '${state.vehicle.brandName ?? ''} ${state.vehicle.modelName ?? ''}'
                   .trim()
-            : 'Vehicle Details';
+            : l10n.vehicleDetailsTitle;
 
         return DarkScaffold(
           title: title,
@@ -101,25 +103,25 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
   }
 
   Future<void> _confirmDelete(String vehicleId) async {
+    final l10n = S.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: context.appColors.card,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
-          'Delete Vehicle',
+          l10n.deleteVehicleTitle,
           style: TextStyle(color: context.appColors.textPrimary, fontWeight: FontWeight.w800),
         ),
         content: Text(
-          'This will permanently delete this vehicle and its history. '
-          'This action cannot be undone.',
+          l10n.deleteVehiclePermanentWarning,
           style: TextStyle(color: context.appColors.textMuted, height: 1.5),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
-              'Cancel',
+              l10n.cancel,
               style: TextStyle(
                 color: context.appColors.textPrimary,
                 fontWeight: FontWeight.w600,
@@ -129,7 +131,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
-              'Delete',
+              l10n.delete,
               style: TextStyle(
                 color: context.appColors.error,
                 fontWeight: FontWeight.w700,
@@ -214,7 +216,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'SPECIFICATIONS',
+                    S.of(context)!.specifications,
                     style: TextStyle(
                       color: context.appColors.textTertiary,
                       fontSize: 11,
@@ -225,18 +227,13 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                   const SizedBox(height: 12),
                   _DetailRow(
                     icon: Icons.palette_outlined,
-                    label: 'Color',
+                    label: S.of(context)!.color,
                     value: v.colorName ?? '—',
                   ),
                   _DetailRow(
                     icon: Icons.settings_outlined,
-                    label: 'Transmission',
+                    label: S.of(context)!.transmissionType,
                     value: v.transmissionTypeName ?? '—',
-                  ),
-                  _DetailRow(
-                    icon: Icons.speed_outlined,
-                    label: 'Mileage',
-                    value: '${v.mileage} km',
                     isLast: true,
                   ),
                 ],

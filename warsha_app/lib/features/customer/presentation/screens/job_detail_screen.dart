@@ -47,7 +47,7 @@ class JobDetailScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    job.vehicleInfo ?? 'Vehicle',
+                    job.vehicleInfo ?? l10n.vehicle,
                     style: TextStyle(
                       color: context.appColors.textPrimary,
                       fontSize: 22,
@@ -66,7 +66,7 @@ class JobDetailScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'JOB INFO',
+                    l10n.jobInfoLabel,
                     style: TextStyle(
                       color: context.appColors.textTertiary,
                       fontSize: 11,
@@ -84,7 +84,7 @@ class JobDetailScreen extends StatelessWidget {
                     color: context.appColors.border.withValues(alpha: 0.5),
                   ),
                   _InfoRow(
-                    label: 'Started',
+                    label: l10n.startedLabel,
                     value: job.startedAt?.toString().split('.').first ??
                         l10n.pending,
                   ),
@@ -104,7 +104,7 @@ class JobDetailScreen extends StatelessWidget {
             if (job.notes != null && job.notes!.isNotEmpty) ...[
               SizedBox(height: 16),
               Text(
-                'NOTES',
+                l10n.notesLabel,
                 style: TextStyle(
                   color: context.appColors.textTertiary,
                   fontSize: 11,

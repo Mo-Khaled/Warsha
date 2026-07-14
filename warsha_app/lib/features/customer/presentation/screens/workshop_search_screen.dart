@@ -20,6 +20,7 @@ import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_list_cubit
 import 'package:warsha_app/features/workshop/data/models/workshop_model.dart';
 import 'package:warsha_app/features/workshop/data/repositories/workshop_repository.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/workshop_search_cubit.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
 import 'package:warsha_app/injection_container.dart';
 
 /// Below this many typed characters we don't bother hitting the backend or
@@ -198,30 +199,31 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
   /// user agreed AND the OS granted the permission.
   Future<bool> _requestLocationViaPrompt() async {
     if (!mounted) return false;
+    final l10n = S.of(context)!;
     final shouldRequest = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: context.appColors.card,
         title: Text(
-          'Allow location access?',
+          l10n.allowLocationAccessTitle,
           style: TextStyle(color: context.appColors.textPrimary),
         ),
         content: Text(
-          'Allow location access to see workshops near you, sorted by distance.',
+          l10n.allowLocationAccessBody,
           style: TextStyle(color: context.appColors.textMuted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
             child: Text(
-              'Not now',
+              l10n.notNow,
               style: TextStyle(color: context.appColors.textMuted),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(
-              'Enable Location',
+              l10n.enableLocationAction,
               style: TextStyle(color: context.appColors.glowBlue),
             ),
           ),
@@ -289,8 +291,8 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
           requested == LocationPermission.deniedForever) {
         if (!mounted) return false;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Location permission is required for this'),
+          SnackBar(
+            content: Text(S.of(context)!.locationPermissionRequiredForThis),
           ),
         );
         return false;
@@ -298,8 +300,8 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
     } else if (permission == LocationPermission.deniedForever) {
       if (!mounted) return false;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Location permission is required for this'),
+        SnackBar(
+          content: Text(S.of(context)!.locationPermissionRequiredForThis),
         ),
       );
       return false;
@@ -307,7 +309,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
     if (!await Geolocator.isLocationServiceEnabled()) {
       if (!mounted) return false;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enable location services')),
+        SnackBar(content: Text(S.of(context)!.enableLocationServices)),
       );
       return false;
     }
@@ -413,6 +415,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
     final vehicleState = context.watch<VehicleListCubit>().state;
     if (vehicleState is VehicleListLoaded && vehicleState.vehicles.isEmpty) {
       return Scaffold(
@@ -427,8 +430,8 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
               Expanded(
                 child: EmptyState(
                   icon: Icons.directions_car_outlined,
-                  message: 'Add a vehicle first to search for workshops.',
-                  actionLabel: 'Add Vehicle',
+                  message: S.of(context)!.addVehicleFirstToSearch,
+                  actionLabel: S.of(context)!.addVehicle,
                   onAction: () => context.push('/customer/vehicles/add'),
                 ),
               ),
@@ -493,7 +496,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Find a Workshop',
+                                  l10n.findAWorkshop,
                                   style: TextStyle(
                                     color: context.appColors.textPrimary,
                                     fontSize: 24,
@@ -502,7 +505,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                                   ),
                                 ),
                                 Text(
-                                  'Find trusted workshops near you',
+                                  l10n.findTrustedWorkshopsNearYou,
                                   style: TextStyle(
                                     color: context.appColors.textMuted,
                                     fontSize: 13,
@@ -609,12 +612,9 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                                   categoryServiceIds,
                                 );
                                 if (results.isEmpty) {
-                                  return const EmptyState(
+                                  return EmptyState(
                                     icon: Icons.store_outlined,
-                                    message:
-                                        "No results found.\n"
-                                        'Try changing your filters or increasing '
-                                        'your search radius.',
+                                    message: l10n.noWorkshopResultsFound,
                                   );
                                 }
                                 return ListView.separated(
@@ -739,7 +739,7 @@ class _SearchBar extends StatelessWidget {
                       ),
                       cursorColor: context.appColors.glowBlue,
                       decoration: InputDecoration(
-                        hintText: 'Search workshops by name...',
+                        hintText: S.of(context)!.searchWorkshopsByName,
                         hintStyle: TextStyle(
                           color: context.appColors.textTertiary,
                           fontSize: 14,
@@ -1041,6 +1041,7 @@ class _FiltersSheetState extends State<_FiltersSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(20, 16, 20, 20),
@@ -1051,7 +1052,7 @@ class _FiltersSheetState extends State<_FiltersSheet> {
             Row(
               children: [
                 Text(
-                  'Filters',
+                  l10n.filtersTitle,
                   style: TextStyle(
                     color: context.appColors.textPrimary,
                     fontSize: 18,
@@ -1062,7 +1063,7 @@ class _FiltersSheetState extends State<_FiltersSheet> {
                 TextButton(
                   onPressed: () => _update(_clearedFilters),
                   child: Text(
-                    'Clear all',
+                    l10n.clearAll,
                     style: TextStyle(color: context.appColors.glowBlue),
                   ),
                 ),
@@ -1071,7 +1072,7 @@ class _FiltersSheetState extends State<_FiltersSheet> {
             const SizedBox(height: 8),
             _FilterSwitchRow(
               icon: Icons.star_rounded,
-              label: 'Rating 4.5+',
+              label: l10n.filterRatingHigh,
               value: _local.minRating,
               onChanged: (v) => _update((
                 minRating: v,
@@ -1083,7 +1084,7 @@ class _FiltersSheetState extends State<_FiltersSheet> {
             ),
             _FilterSwitchRow(
               icon: Icons.schedule_rounded,
-              label: 'Open Now',
+              label: l10n.filterOpenNow,
               value: _local.openNow,
               onChanged: (v) => _update((
                 minRating: _local.minRating,
@@ -1095,7 +1096,7 @@ class _FiltersSheetState extends State<_FiltersSheet> {
             ),
             _FilterSwitchRow(
               icon: Icons.verified_rounded,
-              label: 'Premium',
+              label: l10n.premiumLabel,
               value: _local.premium,
               onChanged: (v) => _update((
                 minRating: _local.minRating,
@@ -1107,7 +1108,7 @@ class _FiltersSheetState extends State<_FiltersSheet> {
             ),
             _FilterSwitchRow(
               icon: Icons.near_me_rounded,
-              label: 'Within 5 km',
+              label: l10n.filterWithin5km,
               value: _local.nearby,
               onChanged: (v) async {
                 final changed = await widget.onNearbyToggle(v);
@@ -1123,7 +1124,7 @@ class _FiltersSheetState extends State<_FiltersSheet> {
             ),
             _FilterSwitchRow(
               icon: Icons.favorite_rounded,
-              label: 'Favorites Only',
+              label: l10n.filterFavoritesOnly,
               value: _local.favoritesOnly,
               onChanged: (v) => _update((
                 minRating: _local.minRating,
@@ -1146,8 +1147,8 @@ class _FiltersSheetState extends State<_FiltersSheet> {
                   ),
                   elevation: 0,
                 ),
-                child: const Text(
-                  'Done',
+                child: Text(
+                  l10n.done,
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
@@ -1227,6 +1228,7 @@ class _WorkshopCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
     return PressScale(
       onTap: onTap,
       scaleTo: 0.97,
@@ -1305,7 +1307,7 @@ class _WorkshopCard extends StatelessWidget {
                   Row(
                     children: [
                       Text(
-                        '${workshop.reviewCount} reviews',
+                        l10n.reviewsCount(workshop.reviewCount),
                         style: TextStyle(
                           fontSize: 12,
                           color: context.appColors.textTertiary,
@@ -1317,7 +1319,7 @@ class _WorkshopCard extends StatelessWidget {
                       if (distanceKm != null) ...[
                         SizedBox(width: 10),
                         Text(
-                          '${distanceKm!.toStringAsFixed(1)} km',
+                          '${distanceKm!.toStringAsFixed(1)} ${l10n.km}',
                           style: TextStyle(
                             fontSize: 12,
                             color: context.appColors.textMuted,
@@ -1340,7 +1342,7 @@ class _WorkshopCard extends StatelessWidget {
                           SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              '$matchedBranchName branch',
+                              l10n.branchSuffix(matchedBranchName!),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -1398,7 +1400,7 @@ class _WorkshopCard extends StatelessWidget {
                       ),
                       alignment: Alignment.center,
                       child: Text(
-                        'Quick Book',
+                        l10n.quickBook,
                         style: TextStyle(
                           color: context.appColors.textPrimary,
                           fontWeight: FontWeight.w700,
@@ -1438,7 +1440,7 @@ class _PremiumBadge extends StatelessWidget {
           ),
           SizedBox(width: 4),
           Text(
-            'Premium',
+            S.of(context)!.premiumLabel,
             style: TextStyle(
               color: context.appColors.textPrimary,
               fontSize: 10,
@@ -1530,7 +1532,7 @@ class _StatusDot extends StatelessWidget {
         ),
         SizedBox(width: 5),
         Text(
-          isOpen ? 'Open' : 'Closed',
+          isOpen ? S.of(context)!.open : S.of(context)!.closed,
           style: TextStyle(
             color: color,
             fontSize: 12,

@@ -95,7 +95,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
                     Text(
                       _rating == 0
                           ? l10n.tapToRate
-                          : _ratingLabel(_rating),
+                          : _ratingLabel(l10n, _rating),
                       style: TextStyle(
                         fontSize: 14,
                         color: _rating == 0
@@ -164,18 +164,18 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
     );
   }
 
-  String _ratingLabel(int rating) {
+  String _ratingLabel(S l10n, int rating) {
     switch (rating) {
       case 1:
-        return 'Poor';
+        return l10n.ratingPoor;
       case 2:
-        return 'Fair';
+        return l10n.ratingFair;
       case 3:
-        return 'Good';
+        return l10n.ratingGood;
       case 4:
-        return 'Very Good';
+        return l10n.ratingVeryGood;
       case 5:
-        return 'Excellent!';
+        return l10n.ratingExcellent;
       default:
         return '$rating / 5';
     }

@@ -126,7 +126,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                             SizedBox(height: 8),
                             Center(
                               child: Text(
-                                'Keep your account secure',
+                                l10n.keepAccountSecure,
                                 style: TextStyle(
                                   color: context.appColors.textTertiary,
                                   fontSize: 13,
@@ -170,7 +170,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                                 Padding(
                                   padding: EdgeInsets.symmetric(horizontal: 12),
                                   child: Text(
-                                    'New password',
+                                    l10n.newPasswordDividerLabel,
                                     style: TextStyle(
                                       color: context.appColors.textTertiary,
                                       fontSize: 12,
@@ -213,7 +213,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                                 );
                                 if (ruleError != null) return ruleError;
                                 if (v == _currentController.text) {
-                                  return 'New password must be different from your current password.';
+                                  return l10n.newPasswordMustDiffer;
                                 }
                                 return null;
                               },

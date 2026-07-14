@@ -42,9 +42,37 @@ class DeleteAccountScreen extends StatelessWidget {
                 child: Icon(Icons.warning_amber_rounded, color: context.appColors.error, size: 32),
               ),
               const SizedBox(height: 20),
-              Text(
-                l10n.deleteAccountReviewNotice,
-                style: TextStyle(color: context.appColors.textMuted, fontSize: 15, height: 1.5),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: context.appColors.error.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: context.appColors.error.withValues(alpha: 0.3),
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.error_outline_rounded,
+                      color: context.appColors.error,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        l10n.deleteAccountReviewNotice,
+                        style: TextStyle(
+                          color: context.appColors.textPrimary,
+                          fontSize: 14,
+                          height: 1.6,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const Spacer(),
               BlocBuilder<UserCubit, UserState>(

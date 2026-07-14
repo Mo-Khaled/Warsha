@@ -975,4 +975,444 @@ class SAr extends S {
 
   @override
   String get systemTheme => 'إعداد الجهاز';
+
+  @override
+  String get plateLetterRequired => 'أدخل حرفًا عربيًا واحدًا على الأقل للوحة';
+
+  @override
+  String get plateNumberRequired => 'أدخل أرقام اللوحة (مثال: 2594)';
+
+  @override
+  String get plateTooManyLetters =>
+      'عدد الأحرف كبير جدًا — 3 كحد أقصى\n(القاهرة: 3 أحرف، الجيزة: حرفان، وهكذا)';
+
+  @override
+  String get plateTooManyDigits =>
+      'عدد الأرقام كبير جدًا — 4 كحد أقصى\n(مثال: 2594 أو ٢٥٩٤)';
+
+  @override
+  String get plateDigitsOnly => 'يجب أن تكون الأرقام خانات فقط (0–9 أو ٠–٩)';
+
+  @override
+  String get vehiclePhotoLabel => 'صورة السيارة';
+
+  @override
+  String get vehiclePhotoHint =>
+      'تُحدَّد تلقائيًا حسب موديل السيارة — بمعيار وارشة.';
+
+  @override
+  String get selectBrandFirst => 'اختر الماركة أولًا';
+
+  @override
+  String get loading => 'جارٍ التحميل...';
+
+  @override
+  String selectItem(Object item) {
+    return 'اختر $item';
+  }
+
+  @override
+  String get plateTypeLabel => 'نوع اللوحة';
+
+  @override
+  String get plateTypePrivate => 'ملاكي';
+
+  @override
+  String get plateTypeTaxi => 'أجرة';
+
+  @override
+  String get plateTypeCommercial => 'نقل تجاري';
+
+  @override
+  String get plateTypeBus => 'أتوبيس / حكومي';
+
+  @override
+  String get plateTypeTourist => 'سياحي / ليموزين';
+
+  @override
+  String get plateTypeDiplomatic => 'دبلوماسي';
+
+  @override
+  String get plateTypeCustoms => 'جمركي / مؤقت';
+
+  @override
+  String get plateTypePolice => 'شرطة';
+
+  @override
+  String get done => 'تم';
+
+  @override
+  String get fillVehicleRequiredFields =>
+      'يرجى إدخال الماركة والموديل والسنة وناقل الحركة';
+
+  @override
+  String get immutableVehicleFieldsTooltip =>
+      'لا يمكن تغيير الماركة والموديل والسنة ورقم اللوحة بعد إضافة المركبة.';
+
+  @override
+  String get licensePlateLabel => 'لوحة السيارة';
+
+  @override
+  String get optionalLabel => 'اختياري';
+
+  @override
+  String get plateFormatHint =>
+      'الصيغة: 1–3 أحرف + 1–4 أرقام  (مثال: سجط ١٢٣٤)';
+
+  @override
+  String get plateSkipHint => 'اترك الحقلين فارغين لتخطي إضافة لوحة.';
+
+  @override
+  String get validPlateFormat => 'صيغة لوحة صحيحة';
+
+  @override
+  String get noMatches => 'لا توجد نتائج';
+
+  @override
+  String get plateNumbersHintWord => 'أرقام';
+
+  @override
+  String get plateLettersHintWord => 'حروف';
+
+  @override
+  String get yourVehicleFallback => 'سيارتك';
+
+  @override
+  String get noVehiclesAddedYet =>
+      'لا توجد سيارات مضافة بعد.\nأضف سيارتك الأولى لبدء تتبع الصيانة.';
+
+  @override
+  String get setAsPrimary => 'تعيين كأساسية';
+
+  @override
+  String get primaryBadge => 'أساسية';
+
+  @override
+  String get vehicleDetailsTitle => 'تفاصيل السيارة';
+
+  @override
+  String get deleteVehicleTitle => 'حذف السيارة';
+
+  @override
+  String get deleteVehiclePermanentWarning =>
+      'سيؤدي هذا إلى حذف هذه السيارة وسجلها نهائيًا. لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get specifications => 'المواصفات';
+
+  @override
+  String get addVehicleFirstToSearch => 'أضف سيارة أولًا للبحث عن ورش.';
+
+  @override
+  String get allowLocationAccessTitle => 'السماح بالوصول إلى الموقع؟';
+
+  @override
+  String get allowLocationAccessBody =>
+      'اسمح بالوصول إلى الموقع لرؤية الورش القريبة منك، مرتبة حسب المسافة.';
+
+  @override
+  String get notNow => 'ليس الآن';
+
+  @override
+  String get enableLocationAction => 'تفعيل الموقع';
+
+  @override
+  String get locationPermissionRequiredForThis => 'إذن الموقع مطلوب لهذا';
+
+  @override
+  String get findTrustedWorkshopsNearYou => 'ابحث عن ورش موثوقة بالقرب منك';
+
+  @override
+  String get noWorkshopResultsFound =>
+      'لا توجد نتائج.\nجرّب تغيير الفلاتر أو زيادة نطاق البحث.';
+
+  @override
+  String get quickBook => 'حجز سريع';
+
+  @override
+  String get premiumLabel => 'مميز';
+
+  @override
+  String branchSuffix(String branch) {
+    return 'فرع $branch';
+  }
+
+  @override
+  String reviewsCount(int count) {
+    return '$count تقييم';
+  }
+
+  @override
+  String get filtersTitle => 'الفلاتر';
+
+  @override
+  String get clearAll => 'مسح الكل';
+
+  @override
+  String get filterRatingHigh => 'تقييم 4.5+';
+
+  @override
+  String get filterOpenNow => 'مفتوح الآن';
+
+  @override
+  String get filterWithin5km => 'خلال 5 كم';
+
+  @override
+  String get filterFavoritesOnly => 'المفضلة فقط';
+
+  @override
+  String get workshopFallbackTitle => 'الورشة';
+
+  @override
+  String get workingHoursLabel => 'ساعات العمل';
+
+  @override
+  String get reviewsLabel => 'التقييمات';
+
+  @override
+  String get promotionsOffersLabel => 'العروض والخصومات';
+
+  @override
+  String validUntilDate(String date) {
+    return 'صالح حتى $date';
+  }
+
+  @override
+  String get callLabel => 'اتصال';
+
+  @override
+  String get directionsLabel => 'الاتجاهات';
+
+  @override
+  String get unableToPlaceCall => 'تعذر إجراء مكالمة من هذا الجهاز.';
+
+  @override
+  String get aboutLabel => 'نبذة';
+
+  @override
+  String get noReviewsYet =>
+      'لا توجد تقييمات بعد. كن أول من يحجز ويقيّم هذه الورشة.';
+
+  @override
+  String andMoreReviews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'و$count تقييمات أخرى',
+      one: 'وتقييم واحد آخر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customerFallback => 'عميل';
+
+  @override
+  String ratingReviewsSummary(String rating, int count) {
+    return '$rating ($count تقييم)';
+  }
+
+  @override
+  String dayPrefix(int day) {
+    return 'يوم $day';
+  }
+
+  @override
+  String get yourFleetLabel => 'أسطولك';
+
+  @override
+  String get upcomingLabel => 'القادمة';
+
+  @override
+  String get dashboardPromotionsLabel => 'العروض والخصومات';
+
+  @override
+  String get featuredWorkshopLabel => 'ورشة مميزة';
+
+  @override
+  String get greetingMorning => 'صباح الخير،';
+
+  @override
+  String get greetingAfternoon => 'مساء الخير،';
+
+  @override
+  String get greetingEvening => 'مساء الخير،';
+
+  @override
+  String get detailsLabel => 'التفاصيل';
+
+  @override
+  String get addFirstVehicleTitle => 'أضف سيارتك الأولى';
+
+  @override
+  String get addFirstVehicleSubtitle =>
+      'احتفظ بسجل الصيانة والحجوزات والتذكيرات في مكان واحد.';
+
+  @override
+  String get workshopServiceFallback => 'خدمة الورشة';
+
+  @override
+  String get cancelBookingTitle => 'إلغاء الحجز';
+
+  @override
+  String get cancelBookingWarning =>
+      'هل أنت متأكد من إلغاء هذا الحجز؟ لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get keepLabel => 'احتفظ به';
+
+  @override
+  String dateAtTime(String date, String time) {
+    return '$date الساعة $time';
+  }
+
+  @override
+  String get noUpcomingBookingsTitle => 'لا توجد حجوزات قادمة';
+
+  @override
+  String get findWorkshopToGetStarted => 'ابحث عن ورشة للبدء.';
+
+  @override
+  String get offerLabel => 'عرض';
+
+  @override
+  String get goToWorkshop => 'الذهاب إلى الورشة';
+
+  @override
+  String get warshaNewsLabel => 'أخبار ورشة';
+
+  @override
+  String get accountLabel => 'الحساب';
+
+  @override
+  String get billingLabel => 'الفواتير';
+
+  @override
+  String get mySubscription => 'اشتراكي';
+
+  @override
+  String get preferencesLabel => 'التفضيلات';
+
+  @override
+  String get supportLabel => 'الدعم';
+
+  @override
+  String get contactUs => 'تواصل معنا';
+
+  @override
+  String get myTickets => 'تذاكري';
+
+  @override
+  String get legalLabel => 'قانوني';
+
+  @override
+  String get appVersionLabel => 'ورشة v1.0.0';
+
+  @override
+  String get signOutTitle => 'تسجيل الخروج';
+
+  @override
+  String get signOutConfirm => 'هل أنت متأكد من تسجيل الخروج من حسابك؟';
+
+  @override
+  String get profileUpdatedSuccessfully => 'تم تحديث الملف الشخصي بنجاح';
+
+  @override
+  String get profilePhotoLabel => 'صورة الملف الشخصي';
+
+  @override
+  String get nameRequired => 'الاسم مطلوب';
+
+  @override
+  String get emailCannotBeChanged => 'لا يمكن تغيير البريد الإلكتروني.';
+
+  @override
+  String get phoneCannotBeChanged => 'لا يمكن تغيير رقم الهاتف.';
+
+  @override
+  String get keepAccountSecure => 'حافظ على أمان حسابك';
+
+  @override
+  String get newPasswordDividerLabel => 'كلمة مرور جديدة';
+
+  @override
+  String get newPasswordMustDiffer =>
+      'يجب أن تكون كلمة المرور الجديدة مختلفة عن كلمة المرور الحالية.';
+
+  @override
+  String get cancelBookingSimpleWarning => 'هل أنت متأكد من إلغاء هذا الحجز؟';
+
+  @override
+  String get ratingPoor => 'ضعيف';
+
+  @override
+  String get ratingFair => 'مقبول';
+
+  @override
+  String get ratingGood => 'جيد';
+
+  @override
+  String get ratingVeryGood => 'جيد جدًا';
+
+  @override
+  String get ratingExcellent => 'ممتاز!';
+
+  @override
+  String get jobInfoLabel => 'معلومات العمل';
+
+  @override
+  String get startedLabel => 'بدأ في';
+
+  @override
+  String get notesLabel => 'ملاحظات';
+
+  @override
+  String get addVehicleFirstToBook => 'أضف مركبة أولاً لحجز خدمة.';
+
+  @override
+  String get currentMileageLabel => 'المسافة المقطوعة الحالية';
+
+  @override
+  String get currentMileageHint => 'مثال: 45000';
+
+  @override
+  String get pleaseSelectVehicle => 'الرجاء اختيار مركبة.';
+
+  @override
+  String get pleaseSelectService => 'الرجاء اختيار خدمة.';
+
+  @override
+  String get pleaseEnterCurrentMileage =>
+      'الرجاء إدخال المسافة المقطوعة الحالية للمركبة.';
+
+  @override
+  String get pleaseChooseWorkshop => 'الرجاء اختيار ورشة.';
+
+  @override
+  String get sectionVehicleService => 'المركبة والخدمة';
+
+  @override
+  String get sectionWorkshop => 'الورشة';
+
+  @override
+  String get sectionSchedule => 'الموعد';
+
+  @override
+  String get sectionNotes => 'ملاحظات';
+
+  @override
+  String get preparingYourBooking => 'جارٍ تجهيز حجزك';
+
+  @override
+  String get contactingTheWorkshop => 'جارٍ التواصل مع الورشة';
+
+  @override
+  String get schedulingYourAppointment => 'جارٍ جدولة موعدك';
+
+  @override
+  String get confirmingYourBooking => 'جارٍ تأكيد حجزك';
+
+  @override
+  String get failedToUpdateMileage =>
+      'فشل تحديث المسافة المقطوعة للمركبة. حاول مرة أخرى.';
 }

@@ -984,4 +984,449 @@ class SEn extends S {
 
   @override
   String get systemTheme => 'System default';
+
+  @override
+  String get plateLetterRequired =>
+      'Enter at least 1 Arabic letter for the plate';
+
+  @override
+  String get plateNumberRequired => 'Enter the plate number digits (e.g. 2594)';
+
+  @override
+  String get plateTooManyLetters =>
+      'Too many letters — max 3\n(Cairo: 3 letters, Giza: 2 letters, etc.)';
+
+  @override
+  String get plateTooManyDigits =>
+      'Too many digits — max 4\n(e.g. 2594 or ٢٥٩٤)';
+
+  @override
+  String get plateDigitsOnly => 'Numbers must be digits only (0–9 or ٠–٩)';
+
+  @override
+  String get vehiclePhotoLabel => 'Vehicle photo';
+
+  @override
+  String get vehiclePhotoHint =>
+      'Set automatically based on the car model — standardized by Warsha.';
+
+  @override
+  String get selectBrandFirst => 'Select a brand first';
+
+  @override
+  String get loading => 'Loading...';
+
+  @override
+  String selectItem(Object item) {
+    return 'Select $item';
+  }
+
+  @override
+  String get plateTypeLabel => 'Plate Type';
+
+  @override
+  String get plateTypePrivate => 'Private (Malaky)';
+
+  @override
+  String get plateTypeTaxi => 'Taxi';
+
+  @override
+  String get plateTypeCommercial => 'Commercial Truck';
+
+  @override
+  String get plateTypeBus => 'Bus / Government';
+
+  @override
+  String get plateTypeTourist => 'Tourist / Limousine';
+
+  @override
+  String get plateTypeDiplomatic => 'Diplomatic';
+
+  @override
+  String get plateTypeCustoms => 'Customs / Temporary';
+
+  @override
+  String get plateTypePolice => 'Police';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get fillVehicleRequiredFields =>
+      'Please fill brand, model, year and transmission';
+
+  @override
+  String get immutableVehicleFieldsTooltip =>
+      'Brand, model, year and plate can\'t be changed after a vehicle is added.';
+
+  @override
+  String get licensePlateLabel => 'License Plate';
+
+  @override
+  String get optionalLabel => 'Optional';
+
+  @override
+  String get plateFormatHint =>
+      'Formats: 1–3 letters + 1–4 digits  (e.g. سجط ١٢٣٤)';
+
+  @override
+  String get plateSkipHint => 'Leave both fields blank to skip adding a plate.';
+
+  @override
+  String get validPlateFormat => 'Valid plate format';
+
+  @override
+  String get noMatches => 'No matches';
+
+  @override
+  String get plateNumbersHintWord => 'Numbers';
+
+  @override
+  String get plateLettersHintWord => 'Letters';
+
+  @override
+  String get yourVehicleFallback => 'Your vehicle';
+
+  @override
+  String get noVehiclesAddedYet =>
+      'No vehicles added yet.\nAdd your first vehicle to start tracking maintenance.';
+
+  @override
+  String get setAsPrimary => 'Set as Primary';
+
+  @override
+  String get primaryBadge => 'Primary';
+
+  @override
+  String get vehicleDetailsTitle => 'Vehicle Details';
+
+  @override
+  String get deleteVehicleTitle => 'Delete Vehicle';
+
+  @override
+  String get deleteVehiclePermanentWarning =>
+      'This will permanently delete this vehicle and its history. This action cannot be undone.';
+
+  @override
+  String get specifications => 'SPECIFICATIONS';
+
+  @override
+  String get addVehicleFirstToSearch =>
+      'Add a vehicle first to search for workshops.';
+
+  @override
+  String get allowLocationAccessTitle => 'Allow location access?';
+
+  @override
+  String get allowLocationAccessBody =>
+      'Allow location access to see workshops near you, sorted by distance.';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get enableLocationAction => 'Enable Location';
+
+  @override
+  String get locationPermissionRequiredForThis =>
+      'Location permission is required for this';
+
+  @override
+  String get findTrustedWorkshopsNearYou => 'Find trusted workshops near you';
+
+  @override
+  String get noWorkshopResultsFound =>
+      'No results found.\nTry changing your filters or increasing your search radius.';
+
+  @override
+  String get quickBook => 'Quick Book';
+
+  @override
+  String get premiumLabel => 'Premium';
+
+  @override
+  String branchSuffix(String branch) {
+    return '$branch branch';
+  }
+
+  @override
+  String reviewsCount(int count) {
+    return '$count reviews';
+  }
+
+  @override
+  String get filtersTitle => 'Filters';
+
+  @override
+  String get clearAll => 'Clear all';
+
+  @override
+  String get filterRatingHigh => 'Rating 4.5+';
+
+  @override
+  String get filterOpenNow => 'Open Now';
+
+  @override
+  String get filterWithin5km => 'Within 5 km';
+
+  @override
+  String get filterFavoritesOnly => 'Favorites Only';
+
+  @override
+  String get workshopFallbackTitle => 'Workshop';
+
+  @override
+  String get workingHoursLabel => 'WORKING HOURS';
+
+  @override
+  String get reviewsLabel => 'REVIEWS';
+
+  @override
+  String get promotionsOffersLabel => 'PROMOTIONS & OFFERS';
+
+  @override
+  String validUntilDate(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String get callLabel => 'Call';
+
+  @override
+  String get directionsLabel => 'Directions';
+
+  @override
+  String get unableToPlaceCall => 'Unable to place a call from this device.';
+
+  @override
+  String get aboutLabel => 'ABOUT';
+
+  @override
+  String get noReviewsYet =>
+      'No reviews yet. Be the first to book and review this workshop.';
+
+  @override
+  String andMoreReviews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count more reviews',
+      one: 'and 1 more review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customerFallback => 'Customer';
+
+  @override
+  String ratingReviewsSummary(String rating, int count) {
+    return '$rating ($count reviews)';
+  }
+
+  @override
+  String dayPrefix(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get yourFleetLabel => 'Your Fleet';
+
+  @override
+  String get upcomingLabel => 'Upcoming';
+
+  @override
+  String get dashboardPromotionsLabel => 'Promotions & Offers';
+
+  @override
+  String get featuredWorkshopLabel => 'Featured Workshop';
+
+  @override
+  String get greetingMorning => 'Good morning,';
+
+  @override
+  String get greetingAfternoon => 'Good afternoon,';
+
+  @override
+  String get greetingEvening => 'Good evening,';
+
+  @override
+  String get detailsLabel => 'Details';
+
+  @override
+  String get addFirstVehicleTitle => 'Add Your First Vehicle';
+
+  @override
+  String get addFirstVehicleSubtitle =>
+      'Keep service history, bookings, and reminders in one place.';
+
+  @override
+  String get workshopServiceFallback => 'Workshop service';
+
+  @override
+  String get cancelBookingTitle => 'Cancel Booking';
+
+  @override
+  String get cancelBookingWarning =>
+      'Are you sure you want to cancel this booking? This action cannot be undone.';
+
+  @override
+  String get keepLabel => 'Keep';
+
+  @override
+  String dateAtTime(String date, String time) {
+    return '$date at $time';
+  }
+
+  @override
+  String get noUpcomingBookingsTitle => 'No Upcoming Bookings';
+
+  @override
+  String get findWorkshopToGetStarted => 'Find a workshop to get started.';
+
+  @override
+  String get offerLabel => 'OFFER';
+
+  @override
+  String get goToWorkshop => 'Go to Workshop';
+
+  @override
+  String get warshaNewsLabel => 'Warsha News';
+
+  @override
+  String get accountLabel => 'Account';
+
+  @override
+  String get billingLabel => 'Billing';
+
+  @override
+  String get mySubscription => 'My Subscription';
+
+  @override
+  String get preferencesLabel => 'Preferences';
+
+  @override
+  String get supportLabel => 'Support';
+
+  @override
+  String get contactUs => 'Contact Us';
+
+  @override
+  String get myTickets => 'My Tickets';
+
+  @override
+  String get legalLabel => 'Legal';
+
+  @override
+  String get appVersionLabel => 'Warsha v1.0.0';
+
+  @override
+  String get signOutTitle => 'Sign Out';
+
+  @override
+  String get signOutConfirm =>
+      'Are you sure you want to sign out of your account?';
+
+  @override
+  String get profileUpdatedSuccessfully => 'Profile updated successfully';
+
+  @override
+  String get profilePhotoLabel => 'Profile Photo';
+
+  @override
+  String get nameRequired => 'Name is required';
+
+  @override
+  String get emailCannotBeChanged => 'Email address cannot be changed.';
+
+  @override
+  String get phoneCannotBeChanged => 'Phone number cannot be changed.';
+
+  @override
+  String get keepAccountSecure => 'Keep your account secure';
+
+  @override
+  String get newPasswordDividerLabel => 'New password';
+
+  @override
+  String get newPasswordMustDiffer =>
+      'New password must be different from your current password.';
+
+  @override
+  String get cancelBookingSimpleWarning =>
+      'Are you sure you want to cancel this booking?';
+
+  @override
+  String get ratingPoor => 'Poor';
+
+  @override
+  String get ratingFair => 'Fair';
+
+  @override
+  String get ratingGood => 'Good';
+
+  @override
+  String get ratingVeryGood => 'Very Good';
+
+  @override
+  String get ratingExcellent => 'Excellent!';
+
+  @override
+  String get jobInfoLabel => 'JOB INFO';
+
+  @override
+  String get startedLabel => 'Started';
+
+  @override
+  String get notesLabel => 'NOTES';
+
+  @override
+  String get addVehicleFirstToBook => 'Add a vehicle first to book a service.';
+
+  @override
+  String get currentMileageLabel => 'Current Mileage';
+
+  @override
+  String get currentMileageHint => 'e.g. 45000';
+
+  @override
+  String get pleaseSelectVehicle => 'Please select a vehicle.';
+
+  @override
+  String get pleaseSelectService => 'Please select a service.';
+
+  @override
+  String get pleaseEnterCurrentMileage =>
+      'Please enter the vehicle\'s current mileage.';
+
+  @override
+  String get pleaseChooseWorkshop => 'Please choose a workshop.';
+
+  @override
+  String get sectionVehicleService => 'Vehicle & Service';
+
+  @override
+  String get sectionWorkshop => 'Workshop';
+
+  @override
+  String get sectionSchedule => 'Schedule';
+
+  @override
+  String get sectionNotes => 'Notes';
+
+  @override
+  String get preparingYourBooking => 'Preparing your booking';
+
+  @override
+  String get contactingTheWorkshop => 'Contacting the workshop';
+
+  @override
+  String get schedulingYourAppointment => 'Scheduling your appointment';
+
+  @override
+  String get confirmingYourBooking => 'Confirming your booking';
+
+  @override
+  String get failedToUpdateMileage =>
+      'Failed to update vehicle mileage. Please try again.';
 }

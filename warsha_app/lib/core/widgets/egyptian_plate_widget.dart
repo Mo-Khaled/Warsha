@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
 
 enum EgyptianPlateType {
   private,
@@ -12,15 +13,15 @@ enum EgyptianPlateType {
 }
 
 extension EgyptianPlateTypeX on EgyptianPlateType {
-  String get label => switch (this) {
-        EgyptianPlateType.private => 'Private (Malaky)',
-        EgyptianPlateType.taxi => 'Taxi',
-        EgyptianPlateType.commercial => 'Commercial Truck',
-        EgyptianPlateType.bus => 'Bus / Government',
-        EgyptianPlateType.tourist => 'Tourist / Limousine',
-        EgyptianPlateType.diplomatic => 'Diplomatic',
-        EgyptianPlateType.customs => 'Customs / Temporary',
-        EgyptianPlateType.police => 'Police',
+  String label(S l10n) => switch (this) {
+        EgyptianPlateType.private => l10n.plateTypePrivate,
+        EgyptianPlateType.taxi => l10n.plateTypeTaxi,
+        EgyptianPlateType.commercial => l10n.plateTypeCommercial,
+        EgyptianPlateType.bus => l10n.plateTypeBus,
+        EgyptianPlateType.tourist => l10n.plateTypeTourist,
+        EgyptianPlateType.diplomatic => l10n.plateTypeDiplomatic,
+        EgyptianPlateType.customs => l10n.plateTypeCustoms,
+        EgyptianPlateType.police => l10n.plateTypePolice,
       };
 
   String get apiKey => name.toUpperCase();
@@ -53,7 +54,7 @@ extension EgyptianPlateTypeX on EgyptianPlateType {
 }
 
 /// Renders an Egyptian vehicle license plate with the standard layout:
-/// colored top band (with flag + EGYPT/Ù…ØµØ±) and split lower section
+/// colored top band (with flag + EGYPT/مصر) and split lower section
 /// (letters right | numbers left).
 class EgyptianPlateWidget extends StatelessWidget {
   final String letters;
@@ -89,7 +90,7 @@ class EgyptianPlateWidget extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // â”€â”€ Top band â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+          // ── Top band ──────────────────────────────────────────────────
           Container(
             height: bandHeight,
             decoration: BoxDecoration(
@@ -108,7 +109,7 @@ class EgyptianPlateWidget extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       Text(
-                        'Ù…ØµØ±',
+                        'مصر',
                         style: TextStyle(
                           fontSize: bandHeight * 0.38,
                           fontWeight: FontWeight.w900,
@@ -131,7 +132,7 @@ class EgyptianPlateWidget extends StatelessWidget {
               ],
             ),
           ),
-          // â”€â”€ Number section â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+          // ── Number section ────────────────────────────────────────────
           IntrinsicHeight(
             child: Row(
               children: [
@@ -187,15 +188,8 @@ class _EgyptianFlag extends StatelessWidget {
     return SizedBox(
       width: height * 1.5,
       height: height,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(1),
-        child: Column(
-          children: [
-            Expanded(child: Container(color: const Color(0xFFCE1126))),
-            Expanded(child: Container(color: Colors.white)),
-            Expanded(child: Container(color: Colors.black)),
-          ],
-        ),
+      child: Center(
+        child: Text('🇪🇬', style: TextStyle(fontSize: height)),
       ),
     );
   }

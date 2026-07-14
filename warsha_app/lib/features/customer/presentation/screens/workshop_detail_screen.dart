@@ -22,6 +22,7 @@ import 'package:warsha_app/features/workshop/data/models/working_hours_model.dar
 import 'package:warsha_app/features/workshop/data/models/workshop_model.dart';
 import 'package:warsha_app/features/workshop/data/repositories/workshop_repository.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/workshop_detail_cubit.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
 import 'package:warsha_app/injection_container.dart';
 
 class WorkshopDetailScreen extends StatefulWidget {
@@ -80,7 +81,7 @@ class _WorkshopDetailScreenState extends State<WorkshopDetailScreen> {
       builder: (context, state) {
         final title = state is WorkshopDetailLoaded
             ? state.workshop.name
-            : 'Workshop';
+            : S.of(context)!.workshopFallbackTitle;
 
         return DarkScaffold(title: title, body: _buildBody(state));
       },
@@ -144,7 +145,7 @@ class _WorkshopDetailScreenState extends State<WorkshopDetailScreen> {
               delay: const Duration(milliseconds: 180),
               child: _SectionCard(
                 icon: Icons.schedule_rounded,
-                label: 'WORKING HOURS',
+                label: S.of(context)!.workingHoursLabel,
                 child: Column(
                   children: w.workingHours!
                       .map(
@@ -163,7 +164,7 @@ class _WorkshopDetailScreenState extends State<WorkshopDetailScreen> {
             delay: const Duration(milliseconds: 220),
             child: _SectionCard(
               icon: Icons.star_rounded,
-              label: 'REVIEWS',
+              label: S.of(context)!.reviewsLabel,
               child: _ReviewsSection(
                 reviewsFuture: _reviewsFuture,
                 ratingAverage: w.ratingAverage,
@@ -204,7 +205,7 @@ class _WorkshopPromotionsSection extends StatelessWidget {
 
         return _SectionCard(
           icon: Icons.campaign_rounded,
-          label: 'PROMOTIONS & OFFERS',
+          label: S.of(context)!.promotionsOffersLabel,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: state.promotions
@@ -249,7 +250,9 @@ class _PromotionTile extends StatelessWidget {
           if (promotion.validUntil != null) ...[
             SizedBox(height: 4),
             Text(
-              'Valid until ${DateFormat.yMMMd().format(promotion.validUntil!)}',
+              S.of(context)!.validUntilDate(
+                DateFormat.yMMMd().format(promotion.validUntil!),
+              ),
               style: TextStyle(color: context.appColors.textTertiary, fontSize: 11),
             ),
           ],
@@ -411,7 +414,7 @@ class _PremiumBadge extends StatelessWidget {
           Icon(Icons.verified_rounded, size: 14, color: context.appColors.textPrimary),
           SizedBox(width: 4),
           Text(
-            'Premium',
+            S.of(context)!.premiumLabel,
             style: TextStyle(
               color: context.appColors.textPrimary,
               fontSize: 11,
@@ -461,7 +464,7 @@ class _Header extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
-                w.isOpen ? 'Open' : 'Closed',
+                w.isOpen ? S.of(context)!.open : S.of(context)!.closed,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -477,7 +480,10 @@ class _Header extends StatelessWidget {
             RatingStars(rating: w.ratingAverage, size: 16),
             SizedBox(width: 6),
             Text(
-              '${w.ratingAverage.toStringAsFixed(1)} (${w.reviewCount} reviews)',
+              S.of(context)!.ratingReviewsSummary(
+                w.ratingAverage.toStringAsFixed(1),
+                w.reviewCount,
+              ),
               style: TextStyle(fontSize: 14, color: context.appColors.textMuted),
             ),
           ],
@@ -508,7 +514,7 @@ class _QuickActions extends StatelessWidget {
           Expanded(
             child: _QuickActionButton(
               icon: Icons.call_rounded,
-              label: 'Call',
+              label: S.of(context)!.callLabel,
               onTap: () =>
                   _callPhone(context, workshop.phoneNumbers!.first.number),
             ),
@@ -518,7 +524,7 @@ class _QuickActions extends StatelessWidget {
           Expanded(
             child: _QuickActionButton(
               icon: Icons.directions_rounded,
-              label: 'Directions',
+              label: S.of(context)!.directionsLabel,
               onTap: () => _openDirections(workshop),
             ),
           ),
@@ -534,7 +540,7 @@ class _QuickActions extends StatelessWidget {
     }
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Unable to place a call from this device.')),
+      SnackBar(content: Text(S.of(context)!.unableToPlaceCall)),
     );
   }
 
@@ -692,7 +698,7 @@ class _AboutServicesCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (hasDescription) ...[
-                const _SectionLabel(icon: Icons.info_outline_rounded, label: 'ABOUT'),
+                _SectionLabel(icon: Icons.info_outline_rounded, label: S.of(context)!.aboutLabel),
                 SizedBox(height: 10),
                 Text(
                   description!,
@@ -709,7 +715,7 @@ class _AboutServicesCard extends StatelessWidget {
                 SizedBox(height: 18),
               ],
               if (hasServices) ...[
-                const _SectionLabel(icon: Icons.build_rounded, label: 'SERVICES'),
+                _SectionLabel(icon: Icons.build_rounded, label: S.of(context)!.services.toUpperCase()),
                 SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
@@ -789,7 +795,7 @@ class _WorkingHoursRow extends StatelessWidget {
                   ),
                   SizedBox(width: 8),
                   Text(
-                    hours.dayName ?? 'Day ${hours.dayOfWeek}',
+                    hours.dayName ?? S.of(context)!.dayPrefix(hours.dayOfWeek),
                     style: TextStyle(
                       color: context.appColors.textPrimary,
                       fontSize: 14,
@@ -800,7 +806,7 @@ class _WorkingHoursRow extends StatelessWidget {
               ),
               Text(
                 hours.isClosed
-                    ? 'Closed'
+                    ? S.of(context)!.closed
                     : '${hours.openTime ?? ''} – ${hours.closeTime ?? ''}',
                 style: TextStyle(
                   fontSize: 14,
@@ -849,7 +855,7 @@ class _ReviewsSection extends StatelessWidget {
         final reviews = snapshot.data ?? [];
         if (reviews.isEmpty) {
           return Text(
-            'No reviews yet. Be the first to book and review this workshop.',
+            S.of(context)!.noReviewsYet,
             style: TextStyle(color: context.appColors.textMuted, fontSize: 13),
           );
         }
@@ -865,7 +871,7 @@ class _ReviewsSection extends StatelessWidget {
             if (reviewCount > shown.length) ...[
               SizedBox(height: 10),
               Text(
-                'and ${reviewCount - shown.length} more review${reviewCount - shown.length == 1 ? '' : 's'}',
+                S.of(context)!.andMoreReviews(reviewCount - shown.length),
                 style: TextStyle(
                   color: context.appColors.textTertiary,
                   fontSize: 12,
@@ -889,7 +895,7 @@ class _ReviewTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = review.customerName?.trim().isNotEmpty == true
         ? review.customerName!
-        : 'Customer';
+        : S.of(context)!.customerFallback;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -984,7 +990,7 @@ class _BookServiceButton extends StatelessWidget {
           ],
         ),
         child: Text(
-          'Book a Service',
+          S.of(context)!.bookAService,
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,

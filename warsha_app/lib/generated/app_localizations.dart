@@ -2004,6 +2004,810 @@ abstract class S {
   /// In ar, this message translates to:
   /// **'إعداد الجهاز'**
   String get systemTheme;
+
+  /// No description provided for @plateLetterRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل حرفًا عربيًا واحدًا على الأقل للوحة'**
+  String get plateLetterRequired;
+
+  /// No description provided for @plateNumberRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل أرقام اللوحة (مثال: 2594)'**
+  String get plateNumberRequired;
+
+  /// No description provided for @plateTooManyLetters.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الأحرف كبير جدًا — 3 كحد أقصى\n(القاهرة: 3 أحرف، الجيزة: حرفان، وهكذا)'**
+  String get plateTooManyLetters;
+
+  /// No description provided for @plateTooManyDigits.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الأرقام كبير جدًا — 4 كحد أقصى\n(مثال: 2594 أو ٢٥٩٤)'**
+  String get plateTooManyDigits;
+
+  /// No description provided for @plateDigitsOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن تكون الأرقام خانات فقط (0–9 أو ٠–٩)'**
+  String get plateDigitsOnly;
+
+  /// No description provided for @vehiclePhotoLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة السيارة'**
+  String get vehiclePhotoLabel;
+
+  /// No description provided for @vehiclePhotoHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحدَّد تلقائيًا حسب موديل السيارة — بمعيار وارشة.'**
+  String get vehiclePhotoHint;
+
+  /// No description provided for @selectBrandFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الماركة أولًا'**
+  String get selectBrandFirst;
+
+  /// No description provided for @loading.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التحميل...'**
+  String get loading;
+
+  /// No description provided for @selectItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر {item}'**
+  String selectItem(Object item);
+
+  /// No description provided for @plateTypeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع اللوحة'**
+  String get plateTypeLabel;
+
+  /// No description provided for @plateTypePrivate.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاكي'**
+  String get plateTypePrivate;
+
+  /// No description provided for @plateTypeTaxi.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجرة'**
+  String get plateTypeTaxi;
+
+  /// No description provided for @plateTypeCommercial.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقل تجاري'**
+  String get plateTypeCommercial;
+
+  /// No description provided for @plateTypeBus.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتوبيس / حكومي'**
+  String get plateTypeBus;
+
+  /// No description provided for @plateTypeTourist.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياحي / ليموزين'**
+  String get plateTypeTourist;
+
+  /// No description provided for @plateTypeDiplomatic.
+  ///
+  /// In ar, this message translates to:
+  /// **'دبلوماسي'**
+  String get plateTypeDiplomatic;
+
+  /// No description provided for @plateTypeCustoms.
+  ///
+  /// In ar, this message translates to:
+  /// **'جمركي / مؤقت'**
+  String get plateTypeCustoms;
+
+  /// No description provided for @plateTypePolice.
+  ///
+  /// In ar, this message translates to:
+  /// **'شرطة'**
+  String get plateTypePolice;
+
+  /// No description provided for @done.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get done;
+
+  /// No description provided for @fillVehicleRequiredFields.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال الماركة والموديل والسنة وناقل الحركة'**
+  String get fillVehicleRequiredFields;
+
+  /// No description provided for @immutableVehicleFieldsTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن تغيير الماركة والموديل والسنة ورقم اللوحة بعد إضافة المركبة.'**
+  String get immutableVehicleFieldsTooltip;
+
+  /// No description provided for @licensePlateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحة السيارة'**
+  String get licensePlateLabel;
+
+  /// No description provided for @optionalLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري'**
+  String get optionalLabel;
+
+  /// No description provided for @plateFormatHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصيغة: 1–3 أحرف + 1–4 أرقام  (مثال: سجط ١٢٣٤)'**
+  String get plateFormatHint;
+
+  /// No description provided for @plateSkipHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اترك الحقلين فارغين لتخطي إضافة لوحة.'**
+  String get plateSkipHint;
+
+  /// No description provided for @validPlateFormat.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيغة لوحة صحيحة'**
+  String get validPlateFormat;
+
+  /// No description provided for @noMatches.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد نتائج'**
+  String get noMatches;
+
+  /// No description provided for @plateNumbersHintWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرقام'**
+  String get plateNumbersHintWord;
+
+  /// No description provided for @plateLettersHintWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'حروف'**
+  String get plateLettersHintWord;
+
+  /// No description provided for @yourVehicleFallback.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيارتك'**
+  String get yourVehicleFallback;
+
+  /// No description provided for @noVehiclesAddedYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد سيارات مضافة بعد.\nأضف سيارتك الأولى لبدء تتبع الصيانة.'**
+  String get noVehiclesAddedYet;
+
+  /// No description provided for @setAsPrimary.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعيين كأساسية'**
+  String get setAsPrimary;
+
+  /// No description provided for @primaryBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'أساسية'**
+  String get primaryBadge;
+
+  /// No description provided for @vehicleDetailsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل السيارة'**
+  String get vehicleDetailsTitle;
+
+  /// No description provided for @deleteVehicleTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف السيارة'**
+  String get deleteVehicleTitle;
+
+  /// No description provided for @deleteVehiclePermanentWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيؤدي هذا إلى حذف هذه السيارة وسجلها نهائيًا. لا يمكن التراجع عن هذا الإجراء.'**
+  String get deleteVehiclePermanentWarning;
+
+  /// No description provided for @specifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'المواصفات'**
+  String get specifications;
+
+  /// No description provided for @addVehicleFirstToSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف سيارة أولًا للبحث عن ورش.'**
+  String get addVehicleFirstToSearch;
+
+  /// No description provided for @allowLocationAccessTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح بالوصول إلى الموقع؟'**
+  String get allowLocationAccessTitle;
+
+  /// No description provided for @allowLocationAccessBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح بالوصول إلى الموقع لرؤية الورش القريبة منك، مرتبة حسب المسافة.'**
+  String get allowLocationAccessBody;
+
+  /// No description provided for @notNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس الآن'**
+  String get notNow;
+
+  /// No description provided for @enableLocationAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل الموقع'**
+  String get enableLocationAction;
+
+  /// No description provided for @locationPermissionRequiredForThis.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذن الموقع مطلوب لهذا'**
+  String get locationPermissionRequiredForThis;
+
+  /// No description provided for @findTrustedWorkshopsNearYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن ورش موثوقة بالقرب منك'**
+  String get findTrustedWorkshopsNearYou;
+
+  /// No description provided for @noWorkshopResultsFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد نتائج.\nجرّب تغيير الفلاتر أو زيادة نطاق البحث.'**
+  String get noWorkshopResultsFound;
+
+  /// No description provided for @quickBook.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجز سريع'**
+  String get quickBook;
+
+  /// No description provided for @premiumLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مميز'**
+  String get premiumLabel;
+
+  /// No description provided for @branchSuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرع {branch}'**
+  String branchSuffix(String branch);
+
+  /// No description provided for @reviewsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} تقييم'**
+  String reviewsCount(int count);
+
+  /// No description provided for @filtersTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلاتر'**
+  String get filtersTitle;
+
+  /// No description provided for @clearAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الكل'**
+  String get clearAll;
+
+  /// No description provided for @filterRatingHigh.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقييم 4.5+'**
+  String get filterRatingHigh;
+
+  /// No description provided for @filterOpenNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتوح الآن'**
+  String get filterOpenNow;
+
+  /// No description provided for @filterWithin5km.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلال 5 كم'**
+  String get filterWithin5km;
+
+  /// No description provided for @filterFavoritesOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفضلة فقط'**
+  String get filterFavoritesOnly;
+
+  /// No description provided for @workshopFallbackTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورشة'**
+  String get workshopFallbackTitle;
+
+  /// No description provided for @workingHoursLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساعات العمل'**
+  String get workingHoursLabel;
+
+  /// No description provided for @reviewsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقييمات'**
+  String get reviewsLabel;
+
+  /// No description provided for @promotionsOffersLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'العروض والخصومات'**
+  String get promotionsOffersLabel;
+
+  /// No description provided for @validUntilDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'صالح حتى {date}'**
+  String validUntilDate(String date);
+
+  /// No description provided for @callLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصال'**
+  String get callLabel;
+
+  /// No description provided for @directionsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاتجاهات'**
+  String get directionsLabel;
+
+  /// No description provided for @unableToPlaceCall.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر إجراء مكالمة من هذا الجهاز.'**
+  String get unableToPlaceCall;
+
+  /// No description provided for @aboutLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نبذة'**
+  String get aboutLabel;
+
+  /// No description provided for @noReviewsYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تقييمات بعد. كن أول من يحجز ويقيّم هذه الورشة.'**
+  String get noReviewsYet;
+
+  /// No description provided for @andMoreReviews.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{وتقييم واحد آخر} other{و{count} تقييمات أخرى}}'**
+  String andMoreReviews(int count);
+
+  /// No description provided for @customerFallback.
+  ///
+  /// In ar, this message translates to:
+  /// **'عميل'**
+  String get customerFallback;
+
+  /// No description provided for @ratingReviewsSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'{rating} ({count} تقييم)'**
+  String ratingReviewsSummary(String rating, int count);
+
+  /// No description provided for @dayPrefix.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم {day}'**
+  String dayPrefix(int day);
+
+  /// No description provided for @yourFleetLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسطولك'**
+  String get yourFleetLabel;
+
+  /// No description provided for @upcomingLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'القادمة'**
+  String get upcomingLabel;
+
+  /// No description provided for @dashboardPromotionsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'العروض والخصومات'**
+  String get dashboardPromotionsLabel;
+
+  /// No description provided for @featuredWorkshopLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورشة مميزة'**
+  String get featuredWorkshopLabel;
+
+  /// No description provided for @greetingMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباح الخير،'**
+  String get greetingMorning;
+
+  /// No description provided for @greetingAfternoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساء الخير،'**
+  String get greetingAfternoon;
+
+  /// No description provided for @greetingEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساء الخير،'**
+  String get greetingEvening;
+
+  /// No description provided for @detailsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفاصيل'**
+  String get detailsLabel;
+
+  /// No description provided for @addFirstVehicleTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف سيارتك الأولى'**
+  String get addFirstVehicleTitle;
+
+  /// No description provided for @addFirstVehicleSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'احتفظ بسجل الصيانة والحجوزات والتذكيرات في مكان واحد.'**
+  String get addFirstVehicleSubtitle;
+
+  /// No description provided for @workshopServiceFallback.
+  ///
+  /// In ar, this message translates to:
+  /// **'خدمة الورشة'**
+  String get workshopServiceFallback;
+
+  /// No description provided for @cancelBookingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الحجز'**
+  String get cancelBookingTitle;
+
+  /// No description provided for @cancelBookingWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من إلغاء هذا الحجز؟ لا يمكن التراجع عن هذا الإجراء.'**
+  String get cancelBookingWarning;
+
+  /// No description provided for @keepLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'احتفظ به'**
+  String get keepLabel;
+
+  /// No description provided for @dateAtTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'{date} الساعة {time}'**
+  String dateAtTime(String date, String time);
+
+  /// No description provided for @noUpcomingBookingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد حجوزات قادمة'**
+  String get noUpcomingBookingsTitle;
+
+  /// No description provided for @findWorkshopToGetStarted.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن ورشة للبدء.'**
+  String get findWorkshopToGetStarted;
+
+  /// No description provided for @offerLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض'**
+  String get offerLabel;
+
+  /// No description provided for @goToWorkshop.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذهاب إلى الورشة'**
+  String get goToWorkshop;
+
+  /// No description provided for @warshaNewsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخبار ورشة'**
+  String get warshaNewsLabel;
+
+  /// No description provided for @accountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
+  String get accountLabel;
+
+  /// No description provided for @billingLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير'**
+  String get billingLabel;
+
+  /// No description provided for @mySubscription.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشتراكي'**
+  String get mySubscription;
+
+  /// No description provided for @preferencesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفضيلات'**
+  String get preferencesLabel;
+
+  /// No description provided for @supportLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعم'**
+  String get supportLabel;
+
+  /// No description provided for @contactUs.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل معنا'**
+  String get contactUs;
+
+  /// No description provided for @myTickets.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذاكري'**
+  String get myTickets;
+
+  /// No description provided for @legalLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'قانوني'**
+  String get legalLabel;
+
+  /// No description provided for @appVersionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورشة v1.0.0'**
+  String get appVersionLabel;
+
+  /// No description provided for @signOutTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
+  String get signOutTitle;
+
+  /// No description provided for @signOutConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من تسجيل الخروج من حسابك؟'**
+  String get signOutConfirm;
+
+  /// No description provided for @profileUpdatedSuccessfully.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث الملف الشخصي بنجاح'**
+  String get profileUpdatedSuccessfully;
+
+  /// No description provided for @profilePhotoLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الملف الشخصي'**
+  String get profilePhotoLabel;
+
+  /// No description provided for @nameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم مطلوب'**
+  String get nameRequired;
+
+  /// No description provided for @emailCannotBeChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن تغيير البريد الإلكتروني.'**
+  String get emailCannotBeChanged;
+
+  /// No description provided for @phoneCannotBeChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن تغيير رقم الهاتف.'**
+  String get phoneCannotBeChanged;
+
+  /// No description provided for @keepAccountSecure.
+  ///
+  /// In ar, this message translates to:
+  /// **'حافظ على أمان حسابك'**
+  String get keepAccountSecure;
+
+  /// No description provided for @newPasswordDividerLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة مرور جديدة'**
+  String get newPasswordDividerLabel;
+
+  /// No description provided for @newPasswordMustDiffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن تكون كلمة المرور الجديدة مختلفة عن كلمة المرور الحالية.'**
+  String get newPasswordMustDiffer;
+
+  /// No description provided for @cancelBookingSimpleWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من إلغاء هذا الحجز؟'**
+  String get cancelBookingSimpleWarning;
+
+  /// No description provided for @ratingPoor.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضعيف'**
+  String get ratingPoor;
+
+  /// No description provided for @ratingFair.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقبول'**
+  String get ratingFair;
+
+  /// No description provided for @ratingGood.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيد'**
+  String get ratingGood;
+
+  /// No description provided for @ratingVeryGood.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيد جدًا'**
+  String get ratingVeryGood;
+
+  /// No description provided for @ratingExcellent.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممتاز!'**
+  String get ratingExcellent;
+
+  /// No description provided for @jobInfoLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلومات العمل'**
+  String get jobInfoLabel;
+
+  /// No description provided for @startedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدأ في'**
+  String get startedLabel;
+
+  /// No description provided for @notesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات'**
+  String get notesLabel;
+
+  /// No description provided for @addVehicleFirstToBook.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف مركبة أولاً لحجز خدمة.'**
+  String get addVehicleFirstToBook;
+
+  /// No description provided for @currentMileageLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسافة المقطوعة الحالية'**
+  String get currentMileageLabel;
+
+  /// No description provided for @currentMileageHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: 45000'**
+  String get currentMileageHint;
+
+  /// No description provided for @pleaseSelectVehicle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرجاء اختيار مركبة.'**
+  String get pleaseSelectVehicle;
+
+  /// No description provided for @pleaseSelectService.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرجاء اختيار خدمة.'**
+  String get pleaseSelectService;
+
+  /// No description provided for @pleaseEnterCurrentMileage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرجاء إدخال المسافة المقطوعة الحالية للمركبة.'**
+  String get pleaseEnterCurrentMileage;
+
+  /// No description provided for @pleaseChooseWorkshop.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرجاء اختيار ورشة.'**
+  String get pleaseChooseWorkshop;
+
+  /// No description provided for @sectionVehicleService.
+  ///
+  /// In ar, this message translates to:
+  /// **'المركبة والخدمة'**
+  String get sectionVehicleService;
+
+  /// No description provided for @sectionWorkshop.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورشة'**
+  String get sectionWorkshop;
+
+  /// No description provided for @sectionSchedule.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموعد'**
+  String get sectionSchedule;
+
+  /// No description provided for @sectionNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات'**
+  String get sectionNotes;
+
+  /// No description provided for @preparingYourBooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تجهيز حجزك'**
+  String get preparingYourBooking;
+
+  /// No description provided for @contactingTheWorkshop.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التواصل مع الورشة'**
+  String get contactingTheWorkshop;
+
+  /// No description provided for @schedulingYourAppointment.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ جدولة موعدك'**
+  String get schedulingYourAppointment;
+
+  /// No description provided for @confirmingYourBooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تأكيد حجزك'**
+  String get confirmingYourBooking;
+
+  /// No description provided for @failedToUpdateMileage.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل تحديث المسافة المقطوعة للمركبة. حاول مرة أخرى.'**
+  String get failedToUpdateMileage;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

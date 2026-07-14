@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:warsha_app/core/theme/app_colors.dart';
 
 class AppTextField extends StatelessWidget {
   final TextEditingController? controller;
@@ -44,6 +45,13 @@ class AppTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A read-only field represents data the user can't change here (e.g.
+    // email/phone on Edit Profile) — style it visibly muted so it doesn't
+    // read as an ordinary editable field the user might tap expecting to
+    // type into.
+    final muted = readOnly;
+    final disabledColor = context.appColors.textDisabled;
+
     return TextFormField(
       controller: controller,
       focusNode: focusNode,
@@ -58,6 +66,8 @@ class AppTextField extends StatelessWidget {
       textInputAction: textInputAction,
       onFieldSubmitted: onFieldSubmitted,
       autofocus: autofocus,
+      style: muted ? TextStyle(color: disabledColor) : null,
+      cursorColor: muted ? Colors.transparent : null,
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
@@ -65,6 +75,9 @@ class AppTextField extends StatelessWidget {
         errorMaxLines: 4,
         prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,
+        filled: muted ? true : null,
+        fillColor: muted ? context.appColors.background : null,
+        labelStyle: muted ? TextStyle(color: disabledColor) : null,
       ),
     );
   }
