@@ -36,10 +36,11 @@ interface TypeConfig {
   bg:         string;
   queryKey:   string;
   queryFn:    () => Promise<LookupItem[]>;
-  createFn:   (name: string) => Promise<LookupItem>;
-  updateFn:   (id: string, name: string) => Promise<void>;
+  createFn:   (name: string, hexValue?: string) => Promise<LookupItem>;
+  updateFn:   (id: string, name: string, hexValue?: string) => Promise<void>;
   deleteFn:   (id: string) => Promise<void>;
   seedPlaceholder: string;
+  hasHexField?: boolean;
 }
 
 const TYPE_CONFIG: Record<string, TypeConfig> = {
@@ -56,6 +57,7 @@ const TYPE_CONFIG: Record<string, TypeConfig> = {
     updateFn:   updateColor,
     deleteFn:   deleteColor,
     seedPlaceholder: 'e.g. White',
+    hasHexField: true,
   },
   transmission: {
     title:      'Transmission Types',
@@ -108,6 +110,32 @@ type ModalState =
   | { kind: 'edit';   item: LookupItem }
   | { kind: 'delete'; item: LookupItem };
 
+// ─── Color hex field (colors config only) ─────────────────────────────────────
+
+function ColorHexField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="mt-4 flex flex-col gap-1.5">
+      <label style={{ color: C.text, fontSize: 14, fontWeight: 600 }}>Swatch Color</label>
+      <div className="flex items-center gap-2.5">
+        <input
+          type="color"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border p-1"
+          style={{ borderColor: C.border }}
+        />
+        <input
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="#94A3B8"
+          className="w-full rounded-lg border px-3 outline-none"
+          style={{ height: 40, borderColor: C.border, fontSize: 14, color: C.text }}
+        />
+      </div>
+    </div>
+  );
+}
+
 // ─── Unsupported type ─────────────────────────────────────────────────────────
 
 function UnsupportedType({ typeName }: { typeName: string }) {
@@ -140,10 +168,13 @@ export function LookupDetailPage() {
   return <LookupDetailInner config={config} />;
 }
 
+const DEFAULT_SWATCH_HEX = '#94A3B8';
+
 function LookupDetailInner({ config }: { config: TypeConfig }) {
   const qc = useQueryClient();
   const [modal, setModal]        = useState<ModalState | null>(null);
   const [formVal, setFormVal]    = useState('');
+  const [hexVal, setHexVal]      = useState(DEFAULT_SWATCH_HEX);
   const [toasts, toast, dismiss] = useToast();
 
   const { data: items = [], isLoading, isError, refetch } = useQuery({
@@ -152,11 +183,13 @@ function LookupDetailInner({ config }: { config: TypeConfig }) {
   });
 
   const createMut = useMutation({
-    mutationFn: (name: string) => config.createFn(name),
+    mutationFn: ({ name, hexValue }: { name: string; hexValue?: string }) =>
+      config.createFn(name, hexValue),
     onSuccess:  () => void qc.invalidateQueries({ queryKey: [config.queryKey] }),
   });
   const updateMut = useMutation({
-    mutationFn: ({ id, name }: { id: string; name: string }) => config.updateFn(id, name),
+    mutationFn: ({ id, name, hexValue }: { id: string; name: string; hexValue?: string }) =>
+      config.updateFn(id, name, hexValue),
     onSuccess:  () => void qc.invalidateQueries({ queryKey: [config.queryKey] }),
   });
   const deleteMut = useMutation({
@@ -167,8 +200,16 @@ function LookupDetailInner({ config }: { config: TypeConfig }) {
   const Icon          = config.icon;
   const singularLabel = config.addLabel.replace('Add ', '');
 
-  function openAdd()                    { setFormVal('');         setModal({ kind: 'add' });           }
-  function openEdit(item: LookupItem)   { setFormVal(item.name); setModal({ kind: 'edit',   item }); }
+  function openAdd() {
+    setFormVal('');
+    setHexVal(DEFAULT_SWATCH_HEX);
+    setModal({ kind: 'add' });
+  }
+  function openEdit(item: LookupItem) {
+    setFormVal(item.name);
+    setHexVal(item.hexValue ?? DEFAULT_SWATCH_HEX);
+    setModal({ kind: 'edit', item });
+  }
   function openDelete(item: LookupItem) { setFormVal('');         setModal({ kind: 'delete', item }); }
   function closeModal()                 { setModal(null); setFormVal(''); }
 
@@ -176,7 +217,7 @@ function LookupDetailInner({ config }: { config: TypeConfig }) {
     const name = formVal.trim();
     if (!name) return;
     try {
-      await createMut.mutateAsync(name);
+      await createMut.mutateAsync({ name, hexValue: config.hasHexField ? hexVal : undefined });
       toast('success', `"${name}" added.`);
       closeModal();
     } catch { toast('error', 'Failed to add. Please try again.'); }
@@ -187,7 +228,11 @@ function LookupDetailInner({ config }: { config: TypeConfig }) {
     const name = formVal.trim();
     if (!name) return;
     try {
-      await updateMut.mutateAsync({ id: modal.item.id, name });
+      await updateMut.mutateAsync({
+        id: modal.item.id,
+        name,
+        hexValue: config.hasHexField ? hexVal : undefined,
+      });
       toast('success', `Renamed to "${name}".`);
       closeModal();
     } catch { toast('error', 'Failed to update. Please try again.'); }
@@ -265,12 +310,19 @@ function LookupDetailInner({ config }: { config: TypeConfig }) {
                     >
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-3">
-                          <span
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
-                            style={{ backgroundColor: config.bg }}
-                          >
-                            <Icon size={15} color={config.tint} strokeWidth={2} />
-                          </span>
+                          {config.hasHexField && item.hexValue ? (
+                            <span
+                              className="h-8 w-8 shrink-0 rounded-lg"
+                              style={{ backgroundColor: item.hexValue, border: `1px solid ${C.border}` }}
+                            />
+                          ) : (
+                            <span
+                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                              style={{ backgroundColor: config.bg }}
+                            >
+                              <Icon size={15} color={config.tint} strokeWidth={2} />
+                            </span>
+                          )}
                           <span style={{ color: C.text, fontSize: 14, fontWeight: 500 }}>{item.name}</span>
                         </div>
                       </td>
@@ -316,6 +368,7 @@ function LookupDetailInner({ config }: { config: TypeConfig }) {
           }
         >
           <NameField label="Name" value={formVal} onChange={setFormVal} placeholder={config.seedPlaceholder} />
+          {config.hasHexField && <ColorHexField value={hexVal} onChange={setHexVal} />}
         </FormModal>
       )}
 
@@ -332,6 +385,7 @@ function LookupDetailInner({ config }: { config: TypeConfig }) {
           }
         >
           <NameField label="Name" value={formVal} onChange={setFormVal} placeholder={config.seedPlaceholder} />
+          {config.hasHexField && <ColorHexField value={hexVal} onChange={setHexVal} />}
         </FormModal>
       )}
 

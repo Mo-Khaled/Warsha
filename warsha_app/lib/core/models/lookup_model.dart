@@ -7,7 +7,17 @@ class LookupModel {
   final String id;
   final String name;
 
-  const LookupModel({required this.id, required this.name});
+  // Populated only for brands (logo) and colors (swatch hex); null for
+  // every other lookup type.
+  final String? logoUrl;
+  final String? hexValue;
+
+  const LookupModel({
+    required this.id,
+    required this.name,
+    this.logoUrl,
+    this.hexValue,
+  });
 
   factory LookupModel.fromJson(Map<String, dynamic> json) =>
       _$LookupModelFromJson(json);

@@ -3,9 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/rating_stars.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
+import 'package:warsha_app/core/widgets/workshop_avatar.dart';
+import 'package:warsha_app/features/announcement/data/models/announcement_model.dart';
 import 'package:warsha_app/features/announcement/presentation/bloc/announcement_cubit.dart';
 import 'package:warsha_app/features/workshop/data/models/workshop_model.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/workshop_search_cubit.dart';
@@ -61,19 +64,11 @@ class _FeaturedWorkshopCard extends StatelessWidget {
       padding: EdgeInsets.all(14),
       child: Row(
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: context.appColors.glowBlue.withValues(alpha: 0.13),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            alignment: Alignment.center,
-            child: Icon(
-              Icons.storefront_rounded,
-              color: context.appColors.glowBlue,
-              size: 26,
-            ),
+          WorkshopAvatar(
+            name: workshop.name,
+            photos: workshop.photos,
+            size: 56,
+            borderRadius: BorderRadius.circular(14),
           ),
           SizedBox(width: 14),
           Expanded(
@@ -173,73 +168,111 @@ class PromotionsSection extends StatelessWidget {
 
         final promotions = state.promotions;
         return SizedBox(
-          height: 128,
+          height: 168,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: promotions.length,
             separatorBuilder: (_, _) => SizedBox(width: 10),
             itemBuilder: (context, index) {
               final promo = promotions[index];
+              final accent = _promoAccent(context, promo);
               return SizedBox(
-                width: 220,
+                width: 240,
                 child: GlassCard(
-                  onTap: promo.workshopId != null
-                      ? () => context.push('/customer/workshops/${promo.workshopId}')
-                      : null,
-                  padding: EdgeInsets.all(14),
+                  onTap: () => _showPromoDetails(context, promo),
+                  borderColor: accent.withValues(alpha: 0.35),
+                  padding: EdgeInsets.zero,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: context.appColors.secondary.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          'OFFER',
-                          style: TextStyle(
-                            color: context.appColors.secondary,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.4,
+                      Container(height: 4, color: accent),
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  if (promo.workshopName != null) ...[
+                                    WorkshopAvatar(
+                                      name: promo.workshopName!,
+                                      size: 26,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        promo.workshopName!,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: context.appColors.textPrimary,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                  ] else
+                                    Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: accent.withValues(alpha: 0.15),
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Text(
+                                        'OFFER',
+                                        style: TextStyle(
+                                          color: accent,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: 0.4,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              SizedBox(height: 8),
+                              Text(
+                                promo.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: context.appColors.textPrimary,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.2,
+                                ),
+                              ),
+                              if (promo.body.trim().isNotEmpty) ...[
+                                SizedBox(height: 4),
+                                Text(
+                                  promo.body,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: context.appColors.textMuted,
+                                    fontSize: 12,
+                                    height: 1.3,
+                                  ),
+                                ),
+                              ],
+                              Spacer(),
+                              if (promo.validUntil != null)
+                                Text(
+                                  'Valid until ${DateFormat.yMMMd().format(promo.validUntil!)}',
+                                  style: TextStyle(
+                                    color: context.appColors.textTertiary,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                       ),
-                      SizedBox(height: 8),
-                      Text(
-                        promo.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: context.appColors.textPrimary,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          height: 1.2,
-                        ),
-                      ),
-                      Spacer(),
-                      if (promo.workshopName != null)
-                        Text(
-                          promo.workshopName!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: context.appColors.textMuted,
-                            fontSize: 12,
-                          ),
-                        ),
-                      if (promo.validUntil != null)
-                        Text(
-                          'Valid until ${DateFormat.yMMMd().format(promo.validUntil!)}',
-                          style: TextStyle(
-                            color: context.appColors.textTertiary,
-                            fontSize: 11,
-                          ),
-                        ),
                     ],
                   ),
                 ),
@@ -248,6 +281,100 @@ class PromotionsSection extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  // Rotates through the palette so the row reads as lively/colorful rather
+  // than every card sharing one flat accent — keyed off the promo's own id
+  // so a given promo's color stays stable across rebuilds.
+  Color _promoAccent(BuildContext context, AnnouncementModel promo) {
+    final palette = [
+      context.appColors.amber,
+      context.appColors.purple,
+      context.appColors.glowBlue,
+      context.appColors.secondary,
+    ];
+    return palette[promo.id.hashCode.abs() % palette.length];
+  }
+
+  void _showPromoDetails(BuildContext context, AnnouncementModel promo) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: context.appColors.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(20, 20, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (promo.workshopName != null)
+                Row(
+                  children: [
+                    WorkshopAvatar(
+                      name: promo.workshopName!,
+                      size: 36,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        promo.workshopName!,
+                        style: TextStyle(
+                          color: sheetContext.appColors.textPrimary,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              SizedBox(height: 16),
+              Text(
+                promo.title,
+                style: TextStyle(
+                  color: sheetContext.appColors.textPrimary,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              if (promo.body.trim().isNotEmpty) ...[
+                SizedBox(height: 10),
+                Text(
+                  promo.body,
+                  style: TextStyle(
+                    color: sheetContext.appColors.textMuted,
+                    fontSize: 14,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+              if (promo.validUntil != null) ...[
+                SizedBox(height: 10),
+                Text(
+                  'Valid until ${DateFormat.yMMMd().format(promo.validUntil!)}',
+                  style: TextStyle(
+                    color: sheetContext.appColors.textTertiary,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+              SizedBox(height: 24),
+              if (promo.workshopId != null)
+                AppButton(
+                  text: 'Go to Workshop',
+                  onPressed: () {
+                    Navigator.pop(sheetContext);
+                    context.push('/customer/workshops/${promo.workshopId}');
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

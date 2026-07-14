@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
+import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
@@ -1367,13 +1368,22 @@ class _WorkshopCard extends StatelessWidget {
                     ),
                   if ((workshop.services ?? []).isNotEmpty) ...[
                     SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: workshop.services!
-                          .take(3)
-                          .map((service) => _ServiceChip(label: service))
-                          .toList(),
+                    Builder(
+                      builder: (context) {
+                        final lookup = context.watch<LookupCubit>().state;
+                        final labels = _categoryLabelsFor(
+                          workshop.services!,
+                          lookup,
+                        );
+                        return Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: labels
+                              .take(3)
+                              .map((label) => _ServiceChip(label: label))
+                              .toList(),
+                        );
+                      },
                     ),
                   ],
                   SizedBox(height: 12),
@@ -1530,6 +1540,22 @@ class _StatusDot extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Collapses a workshop's granular selected services down to their broad
+/// categories (AC, Brakes, etc.) for customer-facing display — the workshop
+/// owner picks whole categories, so customers shouldn't see the individual
+/// service names underneath.
+List<String> _categoryLabelsFor(List<String> serviceNames, LookupState lookup) {
+  if (lookup.services.isEmpty) return serviceNames;
+  final labels = <String>{};
+  for (final name in serviceNames) {
+    final match = lookup.services
+        .cast<ServiceModel?>()
+        .firstWhere((s) => s?.name == name, orElse: () => null);
+    labels.add(match?.categoryName ?? name);
+  }
+  return labels.toList();
 }
 
 class _ServiceChip extends StatelessWidget {

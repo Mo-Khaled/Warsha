@@ -1,17 +1,22 @@
 import 'dart:async';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
+import 'package:warsha_app/core/widgets/dark_dropdown_menu.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/empty_state.dart';
+import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loaders/wrench_gear_loading_indicator.dart';
+import 'package:warsha_app/core/widgets/section_header.dart';
 import 'package:warsha_app/core/widgets/success_overlay.dart';
 import 'package:warsha_app/core/widgets/rating_stars.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
+import 'package:warsha_app/core/widgets/workshop_avatar.dart';
 import 'package:warsha_app/features/booking/data/models/create_booking_request_model.dart';
 import 'package:warsha_app/features/booking/presentation/bloc/create_booking_cubit.dart';
 import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
@@ -35,6 +40,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
   String? _vehicleId;
   String? _serviceId;
   String? _serviceName;
+  String? _categoryId;
   bool _serviceRequiresMileage = false;
   DateTime? _selectedDate;
   TimeOfDay? _selectedTime;
@@ -44,12 +50,29 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
   String? _selectedWorkshopId;
   List<WorkshopModel> _recommendedWorkshops = [];
   bool _loadingWorkshops = false;
+  bool _formSubmitted = false;
+
+  WorkshopModel? _passedWorkshop;
+  bool _loadingPassedWorkshop = false;
 
   @override
   void initState() {
     super.initState();
     context.read<LookupCubit>().loadAll();
     _loadVehicles();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadPassedWorkshop());
+  }
+
+  Future<void> _loadPassedWorkshop() async {
+    final passedWorkshopId = GoRouterState.of(context).extra as String?;
+    if (passedWorkshopId == null) return;
+    setState(() => _loadingPassedWorkshop = true);
+    final result = await sl<WorkshopRepository>().getWorkshop(passedWorkshopId);
+    if (!mounted) return;
+    setState(() {
+      _passedWorkshop = result.fold((_) => null, (w) => w);
+      _loadingPassedWorkshop = false;
+    });
   }
 
   Future<void> _loadVehicles() async {
@@ -74,7 +97,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
     );
   }
 
-  Future<void> _loadRecommendedWorkshops(String serviceName) async {
+  Future<void> _loadRecommendedWorkshops(String categoryName) async {
     setState(() {
       _loadingWorkshops = true;
       _recommendedWorkshops = [];
@@ -89,8 +112,8 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
         if (svcs == null || svcs.isEmpty) return true;
         return svcs.any(
           (s) =>
-              s.toLowerCase().contains(serviceName.toLowerCase()) ||
-              serviceName.toLowerCase().contains(s.toLowerCase()),
+              s.toLowerCase().contains(categoryName.toLowerCase()) ||
+              categoryName.toLowerCase().contains(s.toLowerCase()),
         );
       }).toList()..sort((a, b) => b.ratingAverage.compareTo(a.ratingAverage));
       setState(() {
@@ -105,6 +128,131 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
     _notesController.dispose();
     _mileageController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final firstDate = now;
+    final lastDate = now.add(const Duration(days: 90));
+    var initial = _selectedDate ?? now.add(const Duration(days: 1));
+    if (initial.isBefore(firstDate)) initial = firstDate;
+    if (initial.isAfter(lastDate)) initial = lastDate;
+
+    final picked = await showModalBottomSheet<DateTime>(
+      context: context,
+      backgroundColor: context.appColors.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        var selected = initial;
+        return SafeArea(
+          child: SizedBox(
+            height: 300,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context, selected),
+                        child: const Text('Done'),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: CupertinoTheme(
+                    data: CupertinoThemeData(
+                      brightness: Theme.of(context).brightness,
+                      textTheme: CupertinoTextThemeData(
+                        dateTimePickerTextStyle: TextStyle(
+                          color: context.appColors.textPrimary,
+                          fontSize: 18,
+                        ),
+                      ),
+                    ),
+                    child: CupertinoDatePicker(
+                      mode: CupertinoDatePickerMode.date,
+                      initialDateTime: initial,
+                      minimumDate: firstDate,
+                      maximumDate: lastDate,
+                      onDateTimeChanged: (d) => selected = d,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (picked != null) setState(() => _selectedDate = picked);
+  }
+
+  Future<void> _pickTime() async {
+    final initialTime = _selectedTime ?? TimeOfDay.now();
+    final initial = DateTime(2000, 1, 1, initialTime.hour, initialTime.minute);
+
+    final picked = await showModalBottomSheet<TimeOfDay>(
+      context: context,
+      backgroundColor: context.appColors.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        var selected = initial;
+        return SafeArea(
+          child: SizedBox(
+            height: 300,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(
+                          context,
+                          TimeOfDay(
+                            hour: selected.hour,
+                            minute: selected.minute,
+                          ),
+                        ),
+                        child: const Text('Done'),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: CupertinoTheme(
+                    data: CupertinoThemeData(
+                      brightness: Theme.of(context).brightness,
+                      textTheme: CupertinoTextThemeData(
+                        dateTimePickerTextStyle: TextStyle(
+                          color: context.appColors.textPrimary,
+                          fontSize: 18,
+                        ),
+                      ),
+                    ),
+                    child: CupertinoDatePicker(
+                      mode: CupertinoDatePickerMode.time,
+                      initialDateTime: initial,
+                      use24hFormat: false,
+                      onDateTimeChanged: (d) => selected = d,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (picked != null) setState(() => _selectedTime = picked);
   }
 
   @override
@@ -150,69 +298,116 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Vehicle picker
-                  _DarkDropdownMenu<String>(
-                    label: l10n.selectVehicle,
-                    items: _vehicles
-                        .map(
-                          (v) => DropdownMenuEntry(
-                            value: v.id,
-                            label:
-                                '${v.brandName ?? ''} ${v.modelName ?? ''} (${v.year})',
+                  // ── Vehicle & service ────────────────────────────────
+                  SectionHeader(label: 'Vehicle & Service'),
+                  const SizedBox(height: 10),
+                  GlassCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        DarkDropdownMenu<String>(
+                          label: l10n.selectVehicle,
+                          items: _vehicles
+                              .map(
+                                (v) => DropdownMenuEntry(
+                                  value: v.id,
+                                  label:
+                                      '${v.brandName ?? ''} ${v.modelName ?? ''} (${v.year})',
+                                ),
+                              )
+                              .toList(),
+                          onSelected: (id) {
+                            setState(() {
+                              _vehicleId = id;
+                              final vehicle = _vehicles
+                                  .cast<VehicleModel?>()
+                                  .firstWhere(
+                                    (v) => v?.id == id,
+                                    orElse: () => null,
+                                  );
+                              if (vehicle != null) {
+                                _mileageController.text = vehicle.mileage
+                                    .toString();
+                              }
+                            });
+                          },
+                        ),
+                        if (_formSubmitted && _vehicleId == null)
+                          const _FieldError('Please select a vehicle.'),
+                        const SizedBox(height: 16),
+
+                        DarkDropdownMenu<String>(
+                          label: l10n.selectService,
+                          items: lookupState.serviceCategories
+                              .map(
+                                (c) =>
+                                    DropdownMenuEntry(value: c.id, label: c.name),
+                              )
+                              .toList(),
+                          onSelected: (categoryId) {
+                            if (categoryId == null) return;
+                            final servicesInCategory = lookupState.services
+                                .where((s) => s.categoryId == categoryId)
+                                .toList();
+                            final category = lookupState.serviceCategories
+                                .firstWhere((c) => c.id == categoryId);
+                            setState(() {
+                              _categoryId = categoryId;
+                              _serviceName = category.name;
+                              // Category booking still needs a concrete
+                              // serviceId under the hood — pick the first
+                              // service in the category as a stand-in until
+                              // the backend exposes category-level booking.
+                              _serviceId = servicesInCategory.firstOrNull?.id;
+                              _serviceRequiresMileage = servicesInCategory.any(
+                                (s) => s.requiresMileage,
+                              );
+                            });
+                            if (needsWorkshopPicker) {
+                              _loadRecommendedWorkshops(category.name);
+                            }
+                          },
+                        ),
+                        if (_formSubmitted && _categoryId == null)
+                          const _FieldError('Please select a service.'),
+
+                        if (_serviceRequiresMileage) ...[
+                          const SizedBox(height: 16),
+                          AppTextField(
+                            controller: _mileageController,
+                            label: 'Current Mileage',
+                            hint: 'e.g. 45000',
+                            keyboardType: TextInputType.number,
                           ),
-                        )
-                        .toList(),
-                    onSelected: (id) {
-                      setState(() {
-                        _vehicleId = id;
-                        final vehicle = _vehicles
-                            .cast<VehicleModel?>()
-                            .firstWhere((v) => v?.id == id, orElse: () => null);
-                        if (vehicle != null) {
-                          _mileageController.text = vehicle.mileage.toString();
-                        }
-                      });
-                    },
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Service picker
-                  _DarkDropdownMenu<String>(
-                    label: l10n.selectService,
-                    items: lookupState.services
-                        .map(
-                          (s) => DropdownMenuEntry(value: s.id, label: s.name),
-                        )
-                        .toList(),
-                    onSelected: (id) {
-                      if (id == null) return;
-                      final service = lookupState.services.firstWhere(
-                        (s) => s.id == id,
-                      );
-                      setState(() {
-                        _serviceId = id;
-                        _serviceName = service.name;
-                        _serviceRequiresMileage = service.requiresMileage;
-                      });
-                      if (needsWorkshopPicker) {
-                        _loadRecommendedWorkshops(service.name);
-                      }
-                    },
-                  ),
-                  const SizedBox(height: 16),
-
-                  if (_serviceRequiresMileage) ...[
-                    AppTextField(
-                      controller: _mileageController,
-                      label: 'Current Mileage',
-                      hint: 'e.g. 45000',
-                      keyboardType: TextInputType.number,
+                          if (_formSubmitted &&
+                              int.tryParse(_mileageController.text.trim()) ==
+                                  null)
+                            const _FieldError(
+                              'Please enter the vehicle\'s current mileage.',
+                            ),
+                        ],
+                      ],
                     ),
-                    const SizedBox(height: 16),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Selected-workshop banner (shown when arriving from a
+                  // workshop's own page, so the customer can see and confirm
+                  // which workshop they're booking with).
+                  if (!needsWorkshopPicker) ...[
+                    SectionHeader(label: 'Workshop'),
+                    const SizedBox(height: 10),
+                    _SelectedWorkshopBanner(
+                      loading: _loadingPassedWorkshop,
+                      workshop: _passedWorkshop,
+                    ),
+                    const SizedBox(height: 24),
                   ],
 
                   // Workshop picker (shown only when arriving without a preset workshopId)
-                  if (needsWorkshopPicker && _serviceId != null)
+                  if (needsWorkshopPicker && _categoryId != null) ...[
+                    SectionHeader(label: 'Workshop'),
+                    const SizedBox(height: 10),
                     _WorkshopPickerSection(
                       loading: _loadingWorkshops,
                       workshops: _recommendedWorkshops,
@@ -221,78 +416,56 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                       onSelect: (id, _) =>
                           setState(() => _selectedWorkshopId = id),
                     ),
+                    if (_formSubmitted &&
+                        passedWorkshopId == null &&
+                        _selectedWorkshopId == null)
+                      const _FieldError('Please choose a workshop.'),
+                    const SizedBox(height: 24),
+                  ],
 
-                  // Date picker
-                  _PickerTile(
-                    icon: Icons.calendar_today,
-                    label: _selectedDate != null
-                        ? '${_selectedDate!.year}-'
-                              '${_selectedDate!.month.toString().padLeft(2, '0')}-'
-                              '${_selectedDate!.day.toString().padLeft(2, '0')}'
-                        : l10n.selectDate,
-                    placeholder: _selectedDate == null,
-                    onTap: () async {
-                      final date = await showDatePicker(
-                        context: context,
-                        initialDate: DateTime.now().add(
-                          Duration(days: 1),
+                  // ── Schedule ─────────────────────────────────────────
+                  SectionHeader(label: 'Schedule'),
+                  const SizedBox(height: 10),
+                  GlassCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _PickerTile(
+                          icon: Icons.calendar_today,
+                          label: _selectedDate != null
+                              ? '${_selectedDate!.year}-'
+                                    '${_selectedDate!.month.toString().padLeft(2, '0')}-'
+                                    '${_selectedDate!.day.toString().padLeft(2, '0')}'
+                              : l10n.selectDate,
+                          placeholder: _selectedDate == null,
+                          hasError: _formSubmitted && _selectedDate == null,
+                          onTap: _pickDate,
                         ),
-                        firstDate: DateTime.now(),
-                        lastDate: DateTime.now().add(Duration(days: 90)),
-                        builder: (context, child) => Theme(
-                          data: Theme.of(context).copyWith(
-                            colorScheme:
-                                (Theme.of(context).brightness == Brightness.dark
-                                        ? ColorScheme.dark
-                                        : ColorScheme.light)(
-                              primary: context.appColors.glowBlue,
-                              surface: context.appColors.card,
-                              onSurface: context.appColors.textPrimary,
-                            ),
-                          ),
-                          child: child!,
+                        const SizedBox(height: 12),
+                        _PickerTile(
+                          icon: Icons.access_time,
+                          label: _selectedTime != null
+                              ? _selectedTime!.format(context)
+                              : l10n.selectTime,
+                          placeholder: _selectedTime == null,
+                          hasError: _formSubmitted && _selectedTime == null,
+                          onTap: _pickTime,
                         ),
-                      );
-                      if (date != null) setState(() => _selectedDate = date);
-                    },
+                      ],
+                    ),
                   ),
-                  SizedBox(height: 12),
+                  const SizedBox(height: 24),
 
-                  // Time picker
-                  _PickerTile(
-                    icon: Icons.access_time,
-                    label: _selectedTime != null
-                        ? _selectedTime!.format(context)
-                        : l10n.selectTime,
-                    placeholder: _selectedTime == null,
-                    onTap: () async {
-                      final time = await showTimePicker(
-                        context: context,
-                        initialTime: TimeOfDay.now(),
-                        builder: (context, child) => Theme(
-                          data: Theme.of(context).copyWith(
-                            colorScheme:
-                                (Theme.of(context).brightness == Brightness.dark
-                                        ? ColorScheme.dark
-                                        : ColorScheme.light)(
-                              primary: context.appColors.glowBlue,
-                              surface: context.appColors.card,
-                              onSurface: context.appColors.textPrimary,
-                            ),
-                          ),
-                          child: child!,
-                        ),
-                      );
-                      if (time != null) setState(() => _selectedTime = time);
-                    },
-                  ),
-                  const SizedBox(height: 16),
-
-                  AppTextField(
-                    controller: _notesController,
-                    label: l10n.notesOptional,
-                    hint: l10n.anySpecialRequests,
-                    maxLines: 3,
+                  // ── Notes ────────────────────────────────────────────
+                  SectionHeader(label: 'Notes'),
+                  const SizedBox(height: 10),
+                  GlassCard(
+                    child: AppTextField(
+                      controller: _notesController,
+                      label: l10n.notesOptional,
+                      hint: l10n.anySpecialRequests,
+                      maxLines: 3,
+                    ),
                   ),
                   const SizedBox(height: 32),
 
@@ -323,6 +496,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
 
   Future<void> _onSubmit(String? passedWorkshopId) async {
     final l10n = S.of(context)!;
+    setState(() => _formSubmitted = true);
     final workshopId = passedWorkshopId ?? _selectedWorkshopId;
     if (_vehicleId == null ||
         _serviceId == null ||
@@ -453,55 +627,93 @@ class _BookingProgressOverlayState extends State<_BookingProgressOverlay> {
   }
 }
 
-// ── Dark-themed DropdownMenu wrapper ────────────────────────────────────────
+class _SelectedWorkshopBanner extends StatelessWidget {
+  final bool loading;
+  final WorkshopModel? workshop;
 
-class _DarkDropdownMenu<T> extends StatelessWidget {
-  final String label;
-  final List<DropdownMenuEntry<T>> items;
-  final T? initialValue;
-  final bool enabled;
-  final ValueChanged<T?> onSelected;
-
-  const _DarkDropdownMenu({
-    required this.label,
-    required this.items,
-    required this.onSelected,
-    this.initialValue,
-    this.enabled = true,
+  const _SelectedWorkshopBanner({
+    required this.loading,
+    required this.workshop,
   });
 
   @override
   Widget build(BuildContext context) {
-    return DropdownMenu<T>(
-      expandedInsets: EdgeInsets.zero,
-      enabled: enabled,
-      label: Text(label),
-      initialSelection: initialValue,
-      menuStyle: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(context.appColors.card),
-        surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
-        elevation: WidgetStatePropertyAll(8),
+    if (loading) return SkeletonCard(height: 76);
+    final workshop = this.workshop;
+    if (workshop == null) {
+      return Container(
+        padding: EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: context.appColors.card,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: context.appColors.border),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.info_outline,
+              color: context.appColors.textTertiary,
+              size: 18,
+            ),
+            SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Couldn\'t load this workshop\'s details.',
+                style: TextStyle(
+                  color: context.appColors.textMuted,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      padding: EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: context.appColors.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: context.appColors.glowBlue, width: 2),
       ),
-      inputDecorationTheme: InputDecorationTheme(
-        fillColor: context.appColors.card,
-        filled: true,
-        labelStyle: TextStyle(color: context.appColors.textMuted),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: context.appColors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: context.appColors.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: context.appColors.glowBlue, width: 1.5),
-        ),
+      child: Row(
+        children: [
+          WorkshopAvatar(name: workshop.name, photos: workshop.photos, size: 44),
+          SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  workshop.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
+                ),
+                SizedBox(height: 4),
+                Row(
+                  children: [
+                    RatingStars(rating: workshop.ratingAverage, size: 12),
+                    SizedBox(width: 6),
+                    Text(
+                      '${workshop.reviewCount} reviews',
+                      style: TextStyle(
+                        color: context.appColors.textMuted,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
-      textStyle: TextStyle(color: context.appColors.textPrimary, fontSize: 15),
-      dropdownMenuEntries: items,
-      onSelected: onSelected,
     );
   }
 }
@@ -607,19 +819,7 @@ class _WorkshopOptionCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: context.appColors.glowBlue.withValues(alpha: 0.13),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                Icons.store_rounded,
-                color: context.appColors.glowBlue,
-                size: 20,
-              ),
-            ),
+            WorkshopAvatar(name: workshop.name, photos: workshop.photos, size: 40),
             SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -691,6 +891,7 @@ class _PickerTile extends StatelessWidget {
   final IconData icon;
   final String label;
   final bool placeholder;
+  final bool hasError;
   final VoidCallback onTap;
 
   const _PickerTile({
@@ -698,6 +899,7 @@ class _PickerTile extends StatelessWidget {
     required this.label,
     required this.placeholder,
     required this.onTap,
+    this.hasError = false,
   });
 
   @override
@@ -709,11 +911,17 @@ class _PickerTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: context.appColors.card,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: context.appColors.border),
+          border: Border.all(
+            color: hasError ? context.appColors.error : context.appColors.border,
+          ),
         ),
         child: Row(
           children: [
-            Icon(icon, color: context.appColors.glowBlue, size: 20),
+            Icon(
+              icon,
+              color: hasError ? context.appColors.error : context.appColors.glowBlue,
+              size: 20,
+            ),
             SizedBox(width: 12),
             Text(
               label,
@@ -724,6 +932,23 @@ class _PickerTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _FieldError extends StatelessWidget {
+  final String message;
+
+  const _FieldError(this.message);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Text(
+        message,
+        style: TextStyle(color: context.appColors.error, fontSize: 12),
       ),
     );
   }

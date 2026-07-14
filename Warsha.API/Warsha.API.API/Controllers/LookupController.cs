@@ -28,7 +28,7 @@ public class LookupController : ControllerBase
     {
         var result = await _cache.GetOrSetAsync("lookup:brands",
             () => _context.VehicleBrands.OrderBy(b => b.Name == "Other" ? 1 : 0).ThenBy(b => b.Name)
-                .Select(b => new LookupDto { Id = b.Id, Name = b.Name }).ToListAsync(),
+                .Select(b => new LookupDto { Id = b.Id, Name = b.Name, LogoUrl = b.LogoUrl }).ToListAsync(),
             LookupCacheDuration);
         return Ok(result);
     }
@@ -59,7 +59,7 @@ public class LookupController : ControllerBase
     {
         var result = await _cache.GetOrSetAsync("lookup:colors",
             () => _context.VehicleColors.OrderBy(c => c.Name == "Other" ? 1 : 0).ThenBy(c => c.Name)
-                .Select(c => new LookupDto { Id = c.Id, Name = c.Name }).ToListAsync(),
+                .Select(c => new LookupDto { Id = c.Id, Name = c.Name, HexValue = c.HexValue }).ToListAsync(),
             LookupCacheDuration);
         return Ok(result);
     }

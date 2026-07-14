@@ -1,11 +1,34 @@
 import 'dart:ui';
 
+import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/haptics.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
+
+/// Shared Android system-back handling for the bottom-nav shells: pop a
+/// pushed screen if there is one, otherwise jump to the home tab, otherwise
+/// let the system handle it (exits the app) — instead of the default
+/// behavior of exiting immediately from any tab or any pushed screen.
+void _handleShellBack(
+  BuildContext context,
+  bool didPop,
+  int activeIndex,
+  VoidCallback goHome,
+) {
+  if (didPop) return;
+  final router = GoRouter.of(context);
+  if (router.canPop()) {
+    router.pop();
+  } else if (activeIndex > 0) {
+    goHome();
+  } else {
+    SystemNavigator.pop();
+  }
+}
 
 // The five root tab paths — nav bar is ONLY visible on these exact routes.
 const _customerMainRoutes = {
@@ -13,10 +36,10 @@ const _customerMainRoutes = {
   '/customer/vehicles',
   '/customer/ai',
   '/customer/workshops',
-  '/customer/profile',
+  '/customer/bookings',
 };
 
-class CustomerShellScreen extends StatefulWidget {
+class CustomerShellScreen extends StatelessWidget {
   final String location;
   final Widget child;
   const CustomerShellScreen({
@@ -26,66 +49,68 @@ class CustomerShellScreen extends StatefulWidget {
   });
 
   @override
-  State<CustomerShellScreen> createState() => _CustomerShellScreenState();
-}
-
-class _CustomerShellScreenState extends State<CustomerShellScreen> {
-  // 0 = top of page (nav bar fully expanded), 1 = scrolled down (shrunk).
-  double _scrollShrink = 0;
-
-  bool _onScrollNotification(ScrollNotification notification) {
-    final shrink = (notification.metrics.pixels / 80).clamp(0.0, 1.0);
-    if (shrink != _scrollShrink) setState(() => _scrollShrink = shrink);
-    return false; // let the notification keep bubbling.
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
-    final normalizedLocation = _normalizeLocation(widget.location);
+    final normalizedLocation = _normalizeLocation(location);
     final showNav = _customerMainRoutes.contains(normalizedLocation);
+    final activeIndex = _tabIndex(normalizedLocation);
 
-    return Scaffold(
-      extendBody: showNav,
-      body: NotificationListener<ScrollNotification>(
-        onNotification: _onScrollNotification,
-        child: widget.child,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) => _handleShellBack(
+        context,
+        didPop,
+        activeIndex,
+        () => _onTap(context, 0),
       ),
-      bottomNavigationBar: showNav
-          ? _PremiumNavBar(
-              currentIndex: _currentIndex(normalizedLocation),
-              scrollShrink: _scrollShrink,
-              onTap: (index) => _onTap(context, index),
-              items: [
-                _PremiumNavItem(icon: Icons.home_rounded, label: l10n.home),
-                const _PremiumNavItem(
-                  icon: Icons.directions_car_rounded,
-                  label: 'Vehicles',
+      child: Scaffold(
+        extendBody: showNav,
+        body: child,
+        bottomNavigationBar: showNav
+            ? _FloatingGlassBar(
+                navBar: AnimatedBottomNavigationBar.builder(
+                  itemCount: 4,
+                  tabBuilder: (index, isActive) => _NavTab(
+                    icon: switch (index) {
+                      0 => Icons.home_rounded,
+                      1 => Icons.directions_car_rounded,
+                      2 => Icons.store_rounded,
+                      _ => Icons.calendar_month_rounded,
+                    },
+                    label: switch (index) {
+                      0 => l10n.home,
+                      1 => 'Vehicles',
+                      2 => 'Workshops',
+                      _ => 'Bookings',
+                    },
+                    isActive: isActive,
+                  ),
+                  activeIndex: activeIndex,
+                  onTap: (index) => _onTap(context, index),
+                  gapLocation: GapLocation.center,
+                  backgroundColor: Colors.transparent,
+                  elevation: 0,
+                  height: _FloatingGlassBar.barHeight,
+                  safeAreaValues: const SafeAreaValues(bottom: false),
+                  leftCornerRadius: 0,
+                  rightCornerRadius: 0,
                 ),
-                _PremiumNavItem(
-                  icon: Icons.smart_toy_rounded,
+                centerFab: _AiFab(
+                  isActive: normalizedLocation == '/customer/ai',
                   label: l10n.aiAssistant,
-                  isCenter: true,
+                  onTap: () => context.go('/customer/ai'),
                 ),
-                const _PremiumNavItem(
-                  icon: Icons.store_rounded,
-                  label: 'Workshops',
-                ),
-                _PremiumNavItem(
-                  icon: Icons.person_rounded,
-                  label: l10n.profile,
-                ),
-              ],
-            )
-          : null,
+              )
+            : null,
+      ),
     );
   }
 
-  int _currentIndex(String location) {
+  int _tabIndex(String location) {
     if (location == '/customer/vehicles') return 1;
-    if (location == '/customer/ai') return 2;
-    if (location == '/customer/workshops') return 3;
-    if (location == '/customer/profile') return 4;
+    if (location == '/customer/workshops') return 2;
+    if (location == '/customer/bookings') return 3;
+    if (location == '/customer/ai') return -1; // AI opens via the floating button, not a tab.
     return 0;
   }
 
@@ -103,118 +128,92 @@ class _CustomerShellScreenState extends State<CustomerShellScreen> {
       case 1:
         context.go('/customer/vehicles');
       case 2:
-        context.go('/customer/ai');
-      case 3:
         context.go('/customer/workshops');
-      case 4:
-        context.go('/customer/profile');
+      case 3:
+        context.go('/customer/bookings');
     }
   }
 }
 
-class _PremiumNavBar extends StatelessWidget {
-  final int currentIndex;
-  final double scrollShrink;
-  final ValueChanged<int> onTap;
-  final List<_PremiumNavItem> items;
+/// Wraps a nav bar (with a transparent background) in an inset, fully
+/// rounded "liquid glass" pill: a strong frosted blur, a soft diagonal tint,
+/// a thin light-catching rim, and a top sheen highlight layered on top —
+/// non-interactive, so it never steals taps from the bar underneath.
+class _FloatingGlassBar extends StatelessWidget {
+  final Widget navBar;
+  final Widget? centerFab;
 
-  const _PremiumNavBar({
-    required this.currentIndex,
-    required this.scrollShrink,
-    required this.onTap,
-    required this.items,
-  });
+  const _FloatingGlassBar({required this.navBar, this.centerFab});
+
+  static const _radius = 32.0;
+  static const barHeight = 64.0;
 
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    final height = lerpDouble(72, 60, scrollShrink)!;
-    final horizontalMargin = lerpDouble(16, 24, scrollShrink)!;
-    final cardOpacity = lerpDouble(0.85, 0.55, scrollShrink)!;
-    final blurSigma = lerpDouble(20, 8, scrollShrink)!;
-
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        horizontalMargin,
-        0,
-        horizontalMargin,
-        bottomInset + 8,
-      ),
-      child: AnimatedContainer(
-        duration: Duration(milliseconds: 220),
-        curve: Curves.easeOut,
-        height: height,
-        // Stack (not ClipRRect around everything) so the glass background can
-        // be clipped to the rounded rect while the Row on top — including the
-        // AI button that floats above the bar via Transform.translate — stays
-        // unclipped and doesn't get its top sliced off.
+      padding: EdgeInsets.fromLTRB(20, 0, 20, bottomInset > 0 ? bottomInset : 16),
+      child: SizedBox(
+        height: barHeight,
         child: Stack(
-          alignment: Alignment.center,
           clipBehavior: Clip.none,
+          alignment: Alignment.center,
           children: [
+            // A single clip around the glass background AND the nav bar
+            // together — two independent ClipRRects at the same radius left
+            // a visible seam at the shared edge, since the nav bar package
+            // never actually rounds its own bottom corners internally and
+            // correctness depended entirely on the outer clip lining up
+            // pixel-for-pixel with a second, separate one.
             Positioned.fill(
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(32),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(
-                    sigmaX: blurSigma,
-                    sigmaY: blurSigma,
-                  ),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: context.appColors.card.withValues(alpha: cardOpacity),
-                      borderRadius: BorderRadius.circular(32),
-                      border: Border.all(
-                        color: context.appColors.border.withValues(alpha: 0.72),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: context.appColors.glowBlueDim,
-                          blurRadius: 28,
-                          spreadRadius: -2,
-                          offset: Offset(0, 12),
+                borderRadius: BorderRadius.circular(_radius),
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                context.appColors.card.withValues(alpha: 0.5),
+                                context.appColors.card.withValues(alpha: 0.72),
+                              ],
+                            ),
+                            border: Border.all(
+                              color: context.appColors.textPrimary.withValues(alpha: 0.14),
+                              width: 1,
+                            ),
+                          ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                    // Liquid sheen: a soft highlight sweeping the top half,
+                    // like light glancing off curved glass.
+                    IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            stops: const [0.0, 0.55],
+                            colors: [
+                              Colors.white.withValues(alpha: 0.16),
+                              Colors.white.withValues(alpha: 0.0),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned.fill(child: navBar),
+                  ],
                 ),
               ),
             ),
-            // Side tabs are clipped to the bar's rounded rect so their
-            // active-state scale/glow can never poke outside it.
-            // `Positioned.fill` forces tight constraints down through the
-            // ClipRRect to the Row, so the clip matches the full bar height
-            // (not just the Row's shrink-wrapped content height) while
-            // normal content stays centered and unclipped inside it.
-            // The center AI button is deliberately excluded from this clip
-            // (rendered separately below) since it's meant to float above
-            // the bar.
-            Positioned.fill(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(32),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: List.generate(items.length, (index) {
-                    if (items[index].isCenter) {
-                      return const Expanded(child: SizedBox());
-                    }
-                    return _PremiumNavButton(
-                      item: items[index],
-                      isActive: currentIndex == index,
-                      onTap: () => onTap(index),
-                    );
-                  }),
-                ),
-              ),
-            ),
-            // Floating center button — only present when a center item exists.
-            if (items.any((i) => i.isCenter))
-              _PremiumNavButton(
-                item: items.firstWhere((i) => i.isCenter),
-                isActive:
-                    currentIndex == items.indexWhere((i) => i.isCenter),
-                onTap: () => onTap(items.indexWhere((i) => i.isCenter)),
-              ),
+            if (centerFab != null) Positioned(top: -14, child: centerFab!),
           ],
         ),
       ),
@@ -222,36 +221,50 @@ class _PremiumNavBar extends StatelessWidget {
   }
 }
 
-class _PremiumNavItem {
+/// Icon + (label shown only while active) tab content, matching the app's
+/// existing nav-icon styling across both customer and workshop shells.
+class _NavTab extends StatelessWidget {
   final IconData icon;
   final String label;
-  final bool isCenter;
-
-  const _PremiumNavItem({
-    required this.icon,
-    required this.label,
-    this.isCenter = false,
-  });
-}
-
-class _PremiumNavButton extends StatefulWidget {
-  final _PremiumNavItem item;
   final bool isActive;
-  final VoidCallback onTap;
 
-  const _PremiumNavButton({
-    required this.item,
-    required this.isActive,
-    required this.onTap,
-  });
+  const _NavTab({required this.icon, required this.label, required this.isActive});
 
   @override
-  State<_PremiumNavButton> createState() => _PremiumNavButtonState();
+  Widget build(BuildContext context) {
+    final color = isActive ? context.appColors.glowBlue : context.appColors.textTertiary;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 24, color: color),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w700),
+        ),
+      ],
+    );
+  }
 }
 
-class _PremiumNavButtonState extends State<_PremiumNavButton>
-    with TickerProviderStateMixin {
-  // Slow idle "breathing" pulse for the center AI button.
+/// The floating "AI Assistant" center button, rendered above the glass bar's
+/// top edge. Keeps the slow idle "breathing" pulse from the previous bespoke
+/// nav bar as a small polish touch.
+class _AiFab extends StatefulWidget {
+  final bool isActive;
+  final String label;
+  final VoidCallback onTap;
+
+  const _AiFab({required this.isActive, required this.label, required this.onTap});
+
+  @override
+  State<_AiFab> createState() => _AiFabState();
+}
+
+class _AiFabState extends State<_AiFab> with SingleTickerProviderStateMixin {
   late final AnimationController _breatheController;
 
   @override
@@ -259,7 +272,7 @@ class _PremiumNavButtonState extends State<_PremiumNavButton>
     super.initState();
     _breatheController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1800),
+      duration: const Duration(milliseconds: 3200),
     )..repeat(reverse: true);
   }
 
@@ -276,171 +289,112 @@ class _PremiumNavButtonState extends State<_PremiumNavButton>
 
   @override
   Widget build(BuildContext context) {
-    if (widget.item.isCenter) {
-      // Rendered directly in the Stack (not inside the clipped Row) so it
-      // can float above the navbar without being clipped — no `Expanded`
-      // here since that requires a Flex ancestor, not a Stack.
-      return Semantics(
-        label: widget.item.label,
-        button: true,
-        selected: widget.isActive,
-        child: Tooltip(
-          message: widget.item.label,
-          child: Transform.translate(
-            offset: Offset(0, -14),
-            child: AnimatedBuilder(
-              animation: _breatheController,
-              builder: (context, child) {
-                final breathe = 1.0 + _breatheController.value * 0.05;
-                return Transform.scale(scale: breathe, child: child);
-              },
-              child: PressScale(
-                onTap: _handleTap,
-                scaleTo: 0.9,
-                child: Container(
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    color: context.appColors.glowBlue,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: context.appColors.glowBlue.withValues(alpha: 0.55),
-                        blurRadius: 28,
-                        offset: Offset(0, 10),
-                      ),
-                    ],
-                    border: Border.all(
-                      color: widget.isActive
-                          ? context.appColors.textPrimary.withValues(alpha: 0.24)
-                          : Colors.transparent,
-                    ),
-                  ),
-                  child: Icon(
-                    Icons.smart_toy_rounded,
-                    color: context.appColors.textPrimary,
-                    size: 28,
-                  ),
+    return Semantics(
+      label: widget.label,
+      button: true,
+      selected: widget.isActive,
+      child: Tooltip(
+        message: widget.label,
+        child: AnimatedBuilder(
+          animation: _breatheController,
+          builder: (context, child) {
+            final breathe = 1.0 + _breatheController.value * 0.05;
+            return Transform.scale(scale: breathe, child: child);
+          },
+          child: PressScale(
+            onTap: _handleTap,
+            scaleTo: 0.9,
+            child: Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    context.appColors.glowBlue,
+                    context.appColors.glowBlue.withValues(alpha: 0.75),
+                  ],
                 ),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: context.appColors.glowBlue.withValues(alpha: 0.55),
+                    blurRadius: 28,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+                border: Border.all(
+                  color: widget.isActive
+                      ? context.appColors.textPrimary.withValues(alpha: 0.24)
+                      : Colors.white.withValues(alpha: 0.3),
+                  width: widget.isActive ? 1 : 1.5,
+                ),
+              ),
+              child: Icon(
+                Icons.smart_toy_rounded,
+                color: context.appColors.textPrimary,
+                size: 28,
               ),
             ),
           ),
         ),
-      );
-    }
-
-    final iconColor = widget.isActive
-        ? context.appColors.glowBlue
-        : context.appColors.textTertiary;
-
-    return Expanded(
-      child: Semantics(
-        label: widget.item.label,
-        button: true,
-        selected: widget.isActive,
-        child: Tooltip(
-          message: widget.item.label,
-          child: PressScale(
-          onTap: _handleTap,
-          scaleTo: 0.94,
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(end: widget.isActive ? 1.0 : 0.0),
-            duration: Duration(milliseconds: 350),
-            curve: Curves.easeOutBack,
-            builder: (context, t, _) {
-              // `t` intentionally overshoots past 1.0 mid-bounce (that's what
-              // Curves.easeOutBack does) — fine for the transform below, but
-              // Opacity/withValues(alpha:) assert their input stays in
-              // [0, 1], so anything derived from `t` for color/opacity must
-              // use the clamped value instead.
-              final visualT = t.clamp(0.0, 1.0);
-              final scale = 1.0 + 0.04 * t;
-              return Transform.scale(
-                scale: scale,
-                child: SizedBox(
-                  height: 58,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(
-                        width: 42,
-                        height: 42,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          clipBehavior: Clip.none,
-                          children: [
-                            DecoratedBox(
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: context.appColors.glowBlue.withValues(
-                                  alpha: 0.14 * visualT,
-                                ),
-                                border: Border.all(
-                                  color: context.appColors.glowBlue.withValues(
-                                    alpha: 0.22 * visualT,
-                                  ),
-                                ),
-                                boxShadow: visualT > 0.02
-                                    ? [
-                                        BoxShadow(
-                                          color: context.appColors.glowBlue.withValues(
-                                            alpha: 0.42 * visualT,
-                                          ),
-                                          blurRadius: 18 * visualT,
-                                          spreadRadius: 2 * visualT,
-                                        ),
-                                      ]
-                                    : null,
-                              ),
-                              child: SizedBox.expand(),
-                            ),
-                            Icon(widget.item.icon, color: iconColor, size: 24),
-                          ],
-                        ),
-                      ),
-                      if (visualT > 0.5)
-                        Opacity(
-                          opacity: (visualT - 0.5) * 2,
-                          child: Text(
-                            widget.item.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: context.appColors.glowBlue,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
       ),
-    ),
-  );
+    );
   }
 }
 
-class WorkshopShellScreen extends StatefulWidget {
+class WorkshopShellScreen extends StatelessWidget {
   final Widget child;
   const WorkshopShellScreen({super.key, required this.child});
 
   @override
-  State<WorkshopShellScreen> createState() => _WorkshopShellScreenState();
-}
+  Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
+    final currentIndex = _currentIndex(context);
 
-class _WorkshopShellScreenState extends State<WorkshopShellScreen> {
-  double _scrollShrink = 0;
-
-  bool _onScrollNotification(ScrollNotification notification) {
-    final shrink = (notification.metrics.pixels / 80).clamp(0.0, 1.0);
-    if (shrink != _scrollShrink) setState(() => _scrollShrink = shrink);
-    return false;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) => _handleShellBack(
+        context,
+        didPop,
+        currentIndex,
+        () => _onTap(context, 0),
+      ),
+      child: Scaffold(
+        extendBody: true,
+        body: child,
+        bottomNavigationBar: _FloatingGlassBar(
+          navBar: AnimatedBottomNavigationBar.builder(
+            itemCount: 4,
+            tabBuilder: (index, isActive) => _NavTab(
+              icon: switch (index) {
+                0 => Icons.home_rounded,
+                1 => Icons.calendar_today_rounded,
+                2 => Icons.build_rounded,
+                _ => Icons.person_rounded,
+              },
+              label: switch (index) {
+                0 => l10n.home,
+                1 => l10n.bookingRequests,
+                2 => l10n.jobs,
+                _ => l10n.profile,
+              },
+              isActive: isActive,
+            ),
+            activeIndex: currentIndex,
+            onTap: (index) => _onTap(context, index),
+            gapLocation: GapLocation.none,
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            height: _FloatingGlassBar.barHeight,
+            safeAreaValues: const SafeAreaValues(bottom: false),
+            leftCornerRadius: 0,
+            rightCornerRadius: 0,
+          ),
+        ),
+      ),
+    );
   }
 
   int _currentIndex(BuildContext context) {
@@ -463,34 +417,6 @@ class _WorkshopShellScreenState extends State<WorkshopShellScreen> {
         context.go('/workshop/profile');
     }
   }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = S.of(context)!;
-    final currentIndex = _currentIndex(context);
-
-    return Scaffold(
-      extendBody: true,
-      body: NotificationListener<ScrollNotification>(
-        onNotification: _onScrollNotification,
-        child: widget.child,
-      ),
-      bottomNavigationBar: _PremiumNavBar(
-        currentIndex: currentIndex,
-        scrollShrink: _scrollShrink,
-        onTap: (i) => _onTap(context, i),
-        items: [
-          _PremiumNavItem(icon: Icons.home_rounded, label: l10n.home),
-          _PremiumNavItem(
-            icon: Icons.calendar_today_rounded,
-            label: l10n.bookingRequests,
-          ),
-          _PremiumNavItem(icon: Icons.build_rounded, label: l10n.jobs),
-          _PremiumNavItem(icon: Icons.person_rounded, label: l10n.profile),
-        ],
-      ),
-    );
-  }
 }
 
 class AdminShellScreen extends StatelessWidget {
@@ -499,34 +425,44 @@ class AdminShellScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: child,
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex(context),
-        onTap: (i) => _onTap(context, i),
-        type: BottomNavigationBarType.fixed,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.dashboard_outlined),
-            activeIcon: Icon(Icons.dashboard),
-            label: 'Dashboard',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.people_outline),
-            activeIcon: Icon(Icons.people),
-            label: 'Users',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.store_outlined),
-            activeIcon: Icon(Icons.store),
-            label: 'Workshops',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.tune_outlined),
-            activeIcon: Icon(Icons.tune),
-            label: 'Lookups',
-          ),
-        ],
+    final currentIndex = _currentIndex(context);
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) => _handleShellBack(
+        context,
+        didPop,
+        currentIndex,
+        () => _onTap(context, 0),
+      ),
+      child: Scaffold(
+        body: child,
+        bottomNavigationBar: BottomNavigationBar(
+          currentIndex: currentIndex,
+          onTap: (i) => _onTap(context, i),
+          type: BottomNavigationBarType.fixed,
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.dashboard_outlined),
+              activeIcon: Icon(Icons.dashboard),
+              label: 'Dashboard',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.people_outline),
+              activeIcon: Icon(Icons.people),
+              label: 'Users',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.store_outlined),
+              activeIcon: Icon(Icons.store),
+              label: 'Workshops',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.tune_outlined),
+              activeIcon: Icon(Icons.tune),
+              label: 'Lookups',
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -48,6 +48,7 @@ import 'package:warsha_app/features/customer/presentation/screens/vehicle_detail
 import 'package:warsha_app/features/customer/presentation/screens/ai_conversations_screen.dart';
 import 'package:warsha_app/features/customer/presentation/screens/ai_chat_screen.dart';
 import 'package:warsha_app/features/customer/presentation/screens/profile_screen.dart';
+import 'package:warsha_app/features/customer/presentation/screens/settings_screen.dart';
 import 'package:warsha_app/features/customer/presentation/screens/edit_profile_screen.dart';
 import 'package:warsha_app/features/customer/presentation/screens/change_password_screen.dart';
 import 'package:warsha_app/features/customer/presentation/screens/delete_account_screen.dart';
@@ -250,10 +251,10 @@ class AppRouter {
             ],
           ),
           GoRoute(
-            path: '/customer/profile',
+            path: '/customer/bookings',
             builder: (_, _) => BlocProvider(
-              create: (_) => sl<UserCubit>()..loadUser(),
-              child: const ProfileScreen(),
+              create: (_) => sl<BookingListCubit>()..loadMyBookings(),
+              child: const MyBookingsScreen(),
             ),
           ),
           GoRoute(
@@ -270,6 +271,21 @@ class AppRouter {
       ),
 
       // â”€â”€ Customer non-shell routes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      GoRoute(
+        path: '/customer/settings',
+        pageBuilder: (_, state) =>
+            _slideFadePage(state, const SettingsScreen()),
+      ),
+      GoRoute(
+        path: '/customer/profile',
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<UserCubit>()..loadUser(),
+            child: const ProfileScreen(),
+          ),
+        ),
+      ),
       GoRoute(
         path: '/customer/profile/edit',
         pageBuilder: (_, state) => _slideFadePage(
@@ -319,16 +335,6 @@ class AppRouter {
             ),
           );
         },
-      ),
-      GoRoute(
-        path: '/customer/bookings',
-        pageBuilder: (_, state) => _slideFadePage(
-          state,
-          BlocProvider(
-            create: (_) => sl<BookingListCubit>()..loadMyBookings(),
-            child: const MyBookingsScreen(),
-          ),
-        ),
       ),
       GoRoute(
         path: '/customer/bookings/create',

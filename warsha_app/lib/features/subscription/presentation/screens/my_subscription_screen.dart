@@ -99,23 +99,13 @@ class _MySubscriptionScreenState extends State<MySubscriptionScreen> {
           EntranceFadeSlide(
             delay: Duration(milliseconds: 160),
             child: AppButton(
-              text: mySubscription.hasActiveSubscription ? 'Manage Subscription' : 'Upgrade Plan',
+              text: 'Manage Plan',
               isLoading: state.isPurchasing,
               onPressed: state.isPurchasing
                   ? null
                   : () => mySubscription.hasActiveSubscription
                       ? _openSubscriptionManagement(context)
                       : context.push('/subscription/plans'),
-            ),
-          ),
-          SizedBox(height: 10),
-          EntranceFadeSlide(
-            delay: Duration(milliseconds: 200),
-            child: Center(
-              child: TextButton(
-                onPressed: state.isPurchasing ? null : () => context.read<SubscriptionCubit>().restorePurchases(),
-                child: Text('Restore Purchases', style: TextStyle(color: context.appColors.glowBlue)),
-              ),
             ),
           ),
         ],
@@ -162,26 +152,9 @@ class _PlanSummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  mySubscription.planName ?? '${mySubscription.tier} Plan',
-                  style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  mySubscription.status ?? 'FREE',
-                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
-                ),
-              ),
-            ],
+          Text(
+            mySubscription.planName ?? '${mySubscription.tier} Plan',
+            style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
           ),
           if (priceLabel != null) ...[
             SizedBox(height: 6),

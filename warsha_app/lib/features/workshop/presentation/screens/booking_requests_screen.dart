@@ -102,12 +102,12 @@ class _RequestCard extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: context.appColors.glowBlue.withValues(alpha: 0.13),
+                  color: context.appColors.secondary.withValues(alpha: 0.13),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   Icons.person_rounded,
-                  color: context.appColors.glowBlue,
+                  color: context.appColors.secondary,
                   size: 18,
                 ),
               ),

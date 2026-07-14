@@ -93,13 +93,13 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: context.appColors.glowBlue.withValues(alpha: 0.13),
+                color: context.appColors.secondary.withValues(alpha: 0.13),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.store_outlined,
                 size: 40,
-                color: context.appColors.glowBlue,
+                color: context.appColors.secondary,
               ),
             ),
             SizedBox(height: 20),
@@ -115,7 +115,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
             ElevatedButton(
               onPressed: () => context.push('/workshop/setup'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: context.appColors.glowBlue,
+                backgroundColor: context.appColors.secondary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -165,8 +165,8 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                   SizedBox(width: 6),
                   Switch(
                     value: w.isOpen,
-                    activeTrackColor: context.appColors.glowBlue.withValues(alpha: 0.5),
-                    activeThumbColor: context.appColors.glowBlue,
+                    activeTrackColor: context.appColors.secondary.withValues(alpha: 0.5),
+                    activeThumbColor: context.appColors.secondary,
                     inactiveTrackColor: context.appColors.border,
                     onChanged: (_) =>
                         context.read<MyWorkshopCubit>().toggleOpen(w.id),
@@ -245,7 +245,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                       value: '${w.reviewCount}',
                       label: l10n.reviews,
                       icon: Icons.chat_bubble_outline_rounded,
-                      color: context.appColors.glowBlue,
+                      color: context.appColors.secondary,
                     ),
                   ),
                 ],
@@ -262,7 +262,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
               (
                 Icons.edit_outlined,
                 l10n.editWorkshop,
-                context.appColors.glowBlue,
+                context.appColors.secondary,
                 '/workshop/setup',
               ),
               (
@@ -274,7 +274,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
               (
                 Icons.storefront_outlined,
                 'Manage Branches',
-                context.appColors.glowBlue,
+                context.appColors.secondary,
                 '/workshop/branches',
               ),
               (
@@ -332,7 +332,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: Icon(Icons.calendar_today_rounded, color: context.appColors.glowBlue),
+              leading: Icon(Icons.calendar_today_rounded, color: context.appColors.secondary),
               title: Text('Bookings CSV', style: TextStyle(color: context.appColors.textPrimary)),
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -340,7 +340,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
               },
             ),
             ListTile(
-              leading: Icon(Icons.build_rounded, color: context.appColors.glowBlue),
+              leading: Icon(Icons.build_rounded, color: context.appColors.secondary),
               title: Text('Jobs CSV', style: TextStyle(color: context.appColors.textPrimary)),
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -348,7 +348,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
               },
             ),
             ListTile(
-              leading: Icon(Icons.star_outline_rounded, color: context.appColors.glowBlue),
+              leading: Icon(Icons.star_outline_rounded, color: context.appColors.secondary),
               title: Text('Reviews CSV', style: TextStyle(color: context.appColors.textPrimary)),
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -477,7 +477,7 @@ class _EditAndResubmitButtons extends StatelessWidget {
           child: ElevatedButton.icon(
             onPressed: onEdit,
             style: ElevatedButton.styleFrom(
-              backgroundColor: context.appColors.glowBlue,
+              backgroundColor: context.appColors.secondary,
               padding: EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -530,12 +530,12 @@ class _ContactUsGlowButton extends StatelessWidget {
           width: double.infinity,
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: context.appColors.glowBlue.withValues(alpha: 0.12),
-            border: Border.all(color: context.appColors.glowBlue.withValues(alpha: 0.5)),
+            color: context.appColors.secondary.withValues(alpha: 0.12),
+            border: Border.all(color: context.appColors.secondary.withValues(alpha: 0.5)),
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: context.appColors.glowBlue.withValues(alpha: 0.35),
+                color: context.appColors.secondary.withValues(alpha: 0.35),
                 blurRadius: 16,
                 spreadRadius: 1,
               ),
@@ -544,14 +544,14 @@ class _ContactUsGlowButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.support_agent_rounded, size: 18, color: context.appColors.glowBlue),
+              Icon(Icons.support_agent_rounded, size: 18, color: context.appColors.secondary),
               SizedBox(width: 8),
               Text(
                 'Contact Us',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: context.appColors.glowBlue,
+                  color: context.appColors.secondary,
                 ),
               ),
             ],

@@ -1,7 +1,8 @@
 import { apiClient } from './client';
 
-export interface LookupItem { id: string; name: string; }
-export interface BrandItem  { id: string; name: string; }
+export interface LookupItem { id: string; name: string; hexValue?: string | null; }
+export interface BrandItem  { id: string; name: string; logoUrl: string | null; }
+export type ColorItem = LookupItem;
 export interface ModelItem  { id: string; brandId: string; name: string; imageUrl: string | null; }
 
 // ── Brands ────────────────────────────────────────────────────────────────────
@@ -22,6 +23,16 @@ export async function updateBrand(id: string, name: string): Promise<void> {
 
 export async function deleteBrand(id: string): Promise<void> {
   await apiClient.delete(`/Admin/brands/${id}`);
+}
+
+export async function uploadBrandLogo(id: string, file: File): Promise<BrandItem> {
+  const formData = new FormData();
+  formData.append('file', file);
+  // See uploadModelPhoto below for why Content-Type must be cleared here.
+  const res = await apiClient.post<BrandItem>(`/Admin/brands/${id}/logo`, formData, {
+    headers: { 'Content-Type': undefined },
+  });
+  return res.data;
 }
 
 // ── Models ────────────────────────────────────────────────────────────────────
@@ -67,18 +78,18 @@ export async function uploadModelPhoto(id: string, file: File): Promise<ModelIte
 
 // ── Colors ────────────────────────────────────────────────────────────────────
 
-export async function getAdminColors(): Promise<LookupItem[]> {
-  const res = await apiClient.get<LookupItem[]>('/Lookup/colors');
+export async function getAdminColors(): Promise<ColorItem[]> {
+  const res = await apiClient.get<ColorItem[]>('/Lookup/colors');
   return res.data;
 }
 
-export async function createColor(name: string): Promise<LookupItem> {
-  const res = await apiClient.post<LookupItem>('/Admin/colors', { name });
+export async function createColor(name: string, hexValue?: string): Promise<ColorItem> {
+  const res = await apiClient.post<ColorItem>('/Admin/colors', { name, hexValue });
   return res.data;
 }
 
-export async function updateColor(id: string, name: string): Promise<void> {
-  await apiClient.put(`/Admin/colors/${id}`, { name });
+export async function updateColor(id: string, name: string, hexValue?: string): Promise<void> {
+  await apiClient.put(`/Admin/colors/${id}`, { name, hexValue });
 }
 
 export async function deleteColor(id: string): Promise<void> {

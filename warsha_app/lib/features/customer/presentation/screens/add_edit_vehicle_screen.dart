@@ -6,8 +6,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/utils/color_swatch.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
+import 'package:warsha_app/core/widgets/dark_dropdown_menu.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/egyptian_plate_widget.dart';
 import 'package:warsha_app/core/widgets/loaders/tire_loading_indicator.dart';
@@ -233,7 +235,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
 
               if (!_isEditMode) ...[
                 // ── Plate Type dropdown ─────────────────────────────
-                _DarkDropdownMenu<EgyptianPlateType>(
+                DarkDropdownMenu<EgyptianPlateType>(
                   label: 'Plate Type',
                   items: EgyptianPlateType.values
                       .map((t) => DropdownMenuEntry(value: t, label: t.label))
@@ -313,6 +315,21 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
       title: 'Select Color',
       items: colors,
       labelOf: (c) => c.name,
+      leadingOf: (c) {
+        final swatch = parseHexColor(c.hexValue);
+        if (swatch == null) return null;
+        return Container(
+          width: 18,
+          height: 18,
+          decoration: BoxDecoration(
+            color: swatch,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: context.appColors.textPrimary.withValues(alpha: 0.15),
+            ),
+          ),
+        );
+      },
     );
     if (selected == null) return;
     setState(() {
@@ -706,6 +723,7 @@ Future<T?> _showSearchablePicker<T>(
   required String title,
   required List<T> items,
   required String Function(T) labelOf,
+  Widget? Function(T)? leadingOf,
 }) {
   return showModalBottomSheet<T>(
     context: context,
@@ -714,8 +732,12 @@ Future<T?> _showSearchablePicker<T>(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
-    builder: (context) =>
-        _SearchablePickerSheet<T>(title: title, items: items, labelOf: labelOf),
+    builder: (context) => _SearchablePickerSheet<T>(
+      title: title,
+      items: items,
+      labelOf: labelOf,
+      leadingOf: leadingOf,
+    ),
   );
 }
 
@@ -723,11 +745,13 @@ class _SearchablePickerSheet<T> extends StatefulWidget {
   final String title;
   final List<T> items;
   final String Function(T) labelOf;
+  final Widget? Function(T)? leadingOf;
 
   const _SearchablePickerSheet({
     required this.title,
     required this.items,
     required this.labelOf,
+    this.leadingOf,
   });
 
   @override
@@ -793,6 +817,7 @@ class _SearchablePickerSheetState<T> extends State<_SearchablePickerSheet<T>> {
                       itemBuilder: (context, index) {
                         final item = _filtered[index];
                         return ListTile(
+                          leading: widget.leadingOf?.call(item),
                           title: Text(
                             widget.labelOf(item),
                             style: TextStyle(color: context.appColors.textPrimary),
@@ -868,63 +893,6 @@ class _ImmutableVehicleSummary extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _DarkDropdownMenu<T> extends StatelessWidget {
-  final String label;
-  final List<DropdownMenuEntry<T>> items;
-  final T? initialValue;
-  final bool enabled;
-  final ValueChanged<T?> onSelected;
-
-  const _DarkDropdownMenu({
-    required this.label,
-    required this.items,
-    required this.onSelected,
-    this.initialValue,
-    this.enabled = true,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return DropdownMenu<T>(
-      expandedInsets: EdgeInsets.zero,
-      enabled: enabled,
-      label: Text(label),
-      initialSelection: initialValue,
-      menuStyle: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(context.appColors.card),
-        surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
-        elevation: WidgetStatePropertyAll(8),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        fillColor: context.appColors.card,
-        filled: true,
-        labelStyle: TextStyle(color: context.appColors.textMuted),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: context.appColors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: context.appColors.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: context.appColors.glowBlue, width: 1.5),
-        ),
-        disabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(
-            color: context.appColors.border.withValues(alpha: 0.4),
-          ),
-        ),
-      ),
-      textStyle: TextStyle(color: context.appColors.textPrimary, fontSize: 15),
-      dropdownMenuEntries: items,
-      onSelected: onSelected,
     );
   }
 }

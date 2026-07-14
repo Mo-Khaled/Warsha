@@ -1,0 +1,501 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:warsha_app/app.dart';
+import 'package:warsha_app/core/constants/app_constants.dart';
+import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/widgets/animations/press_scale.dart';
+import 'package:warsha_app/core/widgets/duotone_icon_badge.dart';
+import 'package:warsha_app/core/widgets/glass_card.dart';
+import 'package:warsha_app/core/widgets/go_pro_banner.dart';
+import 'package:warsha_app/core/widgets/page_back_button.dart';
+import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:warsha_app/features/user/presentation/bloc/user_cubit.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
+import 'package:warsha_app/injection_container.dart';
+import 'package:app_settings/app_settings.dart';
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
+
+    return BlocProvider<UserCubit>(
+      create: (_) => sl<UserCubit>()..loadUser(),
+      child: Scaffold(
+        backgroundColor: context.appColors.background,
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      context.appColors.gradientTop,
+                      context.appColors.gradientMid,
+                      context.appColors.gradientBottom,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: SafeArea(
+                child: Builder(
+                  builder: (context) {
+                    final bottomInset = MediaQuery.paddingOf(context).bottom;
+                    return SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(
+                        20,
+                        12,
+                        20,
+                        bottomInset + 100,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              PageBackButton(),
+                              SizedBox(width: 4),
+                              Text(
+                                'Settings',
+                                style: TextStyle(
+                                  color: context.appColors.textPrimary,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 20),
+                          BlocBuilder<UserCubit, UserState>(
+                            builder: (context, state) {
+                              final user = state is UserLoaded
+                                  ? state.user
+                                  : null;
+                              return GoProBanner(role: user?.role ?? 'CUSTOMER');
+                            },
+                          ),
+                          SizedBox(height: 20),
+                          _AccountRow(
+                            onTap: () => context.push('/customer/profile'),
+                          ),
+                          SizedBox(height: 20),
+                          GlassCard(
+                            padding: EdgeInsets.zero,
+                            child: Column(
+                              children: [
+                                _SettingsTile(
+                                  icon: Icons.workspace_premium_rounded,
+                                  color: context.appColors.purple,
+                                  label: 'My Subscription',
+                                  onTap: () =>
+                                      context.push('/subscription/my'),
+                                ),
+                                _divider(context),
+                                _SettingsTile(
+                                  icon: Icons.notifications_rounded,
+                                  color: context.appColors.glowBlue,
+                                  label: 'Notifications',
+                                  subtitle: 'Manage in system settings',
+                                  onTap: () => AppSettings.openAppSettings(
+                                    type: AppSettingsType.notification,
+                                  ),
+                                ),
+                                _divider(context),
+                                _SettingsTile(
+                                  icon: Icons.language_rounded,
+                                  color: context.appColors.amber,
+                                  label: l10n.language,
+                                  onTap: () =>
+                                      _showLanguagePicker(context, l10n),
+                                ),
+                                _divider(context),
+                                _SettingsTile(
+                                  icon: Icons.brightness_6_rounded,
+                                  color: context.appColors.secondary,
+                                  label: l10n.theme,
+                                  subtitle: _themeModeLabel(
+                                    l10n,
+                                    WarshaThemeScope.of(context).themeMode,
+                                  ),
+                                  onTap: () => _showThemePicker(context, l10n),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: 20),
+                          GlassCard(
+                            padding: EdgeInsets.zero,
+                            child: Column(
+                              children: [
+                                _SettingsTile(
+                                  icon: Icons.support_agent_rounded,
+                                  color: context.appColors.success,
+                                  label: 'Contact Us',
+                                  onTap: () =>
+                                      context.push('/support/contact'),
+                                ),
+                                _divider(context),
+                                _SettingsTile(
+                                  icon: Icons.confirmation_number_rounded,
+                                  color: context.appColors.glowBlue,
+                                  label: 'My Tickets',
+                                  onTap: () =>
+                                      context.push('/support/tickets'),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: 20),
+                          GlassCard(
+                            padding: EdgeInsets.zero,
+                            child: Column(
+                              children: [
+                                _SettingsTile(
+                                  icon: Icons.description_rounded,
+                                  color: context.appColors.textMuted,
+                                  label: l10n.termsAndConditions,
+                                  onTap: () => context.push('/legal/terms'),
+                                ),
+                                _divider(context),
+                                _SettingsTile(
+                                  icon: Icons.privacy_tip_rounded,
+                                  color: context.appColors.textMuted,
+                                  label: l10n.privacyPolicy,
+                                  onTap: () => context.push('/legal/privacy'),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: 20),
+                          GlassCard(
+                            padding: EdgeInsets.zero,
+                            child: _SettingsTile(
+                              icon: Icons.logout_rounded,
+                              color: context.appColors.error,
+                              label: l10n.logout,
+                              textColor: context.appColors.error,
+                              showChevron: false,
+                              onTap: () => _confirmLogout(context, l10n),
+                            ),
+                          ),
+                          SizedBox(height: 32),
+                          Center(
+                            child: Text(
+                              'Warsha v1.0.0',
+                              style: TextStyle(
+                                color: context.appColors.textDisabled,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _divider(BuildContext context) => Divider(
+    height: 1,
+    thickness: 1,
+    color: context.appColors.border.withValues(alpha: 0.5),
+    indent: 68,
+  );
+
+  void _showLanguagePicker(BuildContext context, S l10n) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: context.appColors.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.selectLanguage,
+                style: TextStyle(
+                  color: context.appColors.textPrimary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              SizedBox(height: 12),
+              ListTile(
+                leading: Text('🇬🇧', style: TextStyle(fontSize: 22)),
+                title: Text(
+                  l10n.english,
+                  style: TextStyle(color: context.appColors.textPrimary),
+                ),
+                onTap: () => _selectLanguage(sheetContext, 'en'),
+              ),
+              ListTile(
+                leading: Text('🇪🇬', style: TextStyle(fontSize: 22)),
+                title: Text(
+                  l10n.arabic,
+                  style: TextStyle(color: context.appColors.textPrimary),
+                ),
+                onTap: () => _selectLanguage(sheetContext, 'ar'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _selectLanguage(BuildContext sheetContext, String code) async {
+    final prefs = sl<SharedPreferences>();
+    await prefs.setString(AppConstants.localeKey, code);
+    await prefs.setBool(AppConstants.languageSelectedKey, true);
+    if (!sheetContext.mounted) return;
+    WarshaLocaleScope.of(sheetContext).setLocale(Locale(code));
+    Navigator.pop(sheetContext);
+  }
+
+  void _showThemePicker(BuildContext context, S l10n) {
+    final selectedThemeMode = WarshaThemeScope.of(context).themeMode;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: context.appColors.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.selectTheme,
+                style: TextStyle(
+                  color: sheetContext.appColors.textPrimary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              SizedBox(height: 8),
+              ...ThemeMode.values.map(
+                (themeMode) => RadioListTile<ThemeMode>(
+                  value: themeMode,
+                  groupValue: selectedThemeMode,
+                  activeColor: sheetContext.appColors.primary,
+                  title: Text(
+                    _themeModeLabel(l10n, themeMode),
+                    style: TextStyle(color: sheetContext.appColors.textPrimary),
+                  ),
+                  onChanged: (value) {
+                    if (value != null) _selectThemeMode(sheetContext, value);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _selectThemeMode(
+    BuildContext sheetContext,
+    ThemeMode themeMode,
+  ) async {
+    await WarshaThemeScope.of(sheetContext).setThemeMode(themeMode);
+    if (sheetContext.mounted) Navigator.pop(sheetContext);
+  }
+
+  String _themeModeLabel(S l10n, ThemeMode themeMode) => switch (themeMode) {
+    ThemeMode.light => l10n.lightTheme,
+    ThemeMode.dark => l10n.darkTheme,
+    ThemeMode.system => l10n.systemTheme,
+  };
+
+  void _confirmLogout(BuildContext context, S l10n) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.appColors.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          'Sign Out',
+          style: TextStyle(
+            color: context.appColors.textPrimary,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        content: Text(
+          'Are you sure you want to sign out of your account?',
+          style: TextStyle(color: context.appColors.textMuted, height: 1.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              'Cancel',
+              style: TextStyle(
+                color: context.appColors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              context.read<AuthBloc>().add(LogoutRequested());
+            },
+            child: Text(
+              l10n.logout,
+              style: TextStyle(
+                color: context.appColors.error,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccountRow extends StatelessWidget {
+  final VoidCallback onTap;
+  const _AccountRow({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<UserCubit, UserState>(
+      builder: (context, state) {
+        final user = state is UserLoaded ? state.user : null;
+        return GlassCard(
+          onTap: onTap,
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              DuotoneIconBadge(
+                icon: Icons.person_rounded,
+                color: context.appColors.glowBlue,
+                size: 40,
+              ),
+              SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      user?.fullName ?? 'Account',
+                      style: TextStyle(
+                        color: context.appColors.textPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (user?.email != null) ...[
+                      SizedBox(height: 2),
+                      Text(
+                        user!.email,
+                        style: TextStyle(
+                          color: context.appColors.textMuted,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: context.appColors.textDisabled,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _SettingsTile extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String label;
+  final String? subtitle;
+  final Color? textColor;
+  final bool showChevron;
+  final VoidCallback onTap;
+
+  const _SettingsTile({
+    required this.icon,
+    required this.color,
+    required this.label,
+    this.subtitle,
+    this.textColor,
+    this.showChevron = true,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return PressScale(
+      onTap: onTap,
+      scaleTo: 0.98,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            DuotoneIconBadge(icon: icon, color: color, size: 40),
+            SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: textColor ?? context.appColors.textPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    SizedBox(height: 2),
+                    Text(
+                      subtitle!,
+                      style: TextStyle(
+                        color: context.appColors.textSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (showChevron)
+              Icon(
+                Icons.chevron_right_rounded,
+                color: context.appColors.textDisabled,
+                size: 20,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

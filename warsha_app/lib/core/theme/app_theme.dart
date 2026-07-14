@@ -21,9 +21,24 @@ class AppTheme {
     required Brightness brightness,
   }) {
     final isDark = brightness == Brightness.dark;
-    final textTheme = locale == 'ar'
+    final baseTextTheme = locale == 'ar'
         ? GoogleFonts.cairoTextTheme(isDark ? ThemeData.dark().textTheme : null)
         : GoogleFonts.interTextTheme(isDark ? ThemeData.dark().textTheme : null);
+    // A real type scale: display/headline/title/body/label roles get
+    // distinct sizes and weights so feature code has somewhere deliberate
+    // to reach for instead of every heading defaulting to the same bold
+    // ad-hoc inline TextStyle. `.copyWith` on the existing per-role style
+    // (rather than a bare TextStyle) keeps the Cairo/Inter font family.
+    final textTheme = baseTextTheme.copyWith(
+      displaySmall: baseTextTheme.displaySmall?.copyWith(fontSize: 28, fontWeight: FontWeight.w700),
+      headlineSmall: baseTextTheme.headlineSmall?.copyWith(fontSize: 22, fontWeight: FontWeight.w700),
+      titleLarge: baseTextTheme.titleLarge?.copyWith(fontSize: 18, fontWeight: FontWeight.w600),
+      titleMedium: baseTextTheme.titleMedium?.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
+      bodyLarge: baseTextTheme.bodyLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w400),
+      bodyMedium: baseTextTheme.bodyMedium?.copyWith(fontSize: 14, fontWeight: FontWeight.w400),
+      labelLarge: baseTextTheme.labelLarge?.copyWith(fontSize: 13, fontWeight: FontWeight.w600),
+      labelSmall: baseTextTheme.labelSmall?.copyWith(fontSize: 11, fontWeight: FontWeight.w500, letterSpacing: 0.2),
+    );
     final colorScheme = ColorScheme.fromSeed(
       seedColor: colors.primary,
       brightness: brightness,

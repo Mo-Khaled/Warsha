@@ -157,13 +157,13 @@ class _ReviewCardState extends State<_ReviewCard> {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: context.appColors.glowBlue.withValues(alpha: 0.13),
+                  color: context.appColors.secondary.withValues(alpha: 0.13),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.person_rounded,
                   size: 18,
-                  color: context.appColors.glowBlue,
+                  color: context.appColors.secondary,
                 ),
               ),
               SizedBox(width: 10),
@@ -213,10 +213,10 @@ class _ReviewCardState extends State<_ReviewCard> {
             Container(
               padding: EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: context.appColors.glowBlue.withValues(alpha: 0.07),
+                color: context.appColors.secondary.withValues(alpha: 0.07),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: context.appColors.glowBlue.withValues(alpha: 0.2),
+                  color: context.appColors.secondary.withValues(alpha: 0.2),
                 ),
               ),
               child: Column(
@@ -227,7 +227,7 @@ class _ReviewCardState extends State<_ReviewCard> {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: context.appColors.glowBlue,
+                      color: context.appColors.secondary,
                       letterSpacing: 0.5,
                     ),
                   ),
@@ -251,7 +251,7 @@ class _ReviewCardState extends State<_ReviewCard> {
                 alignment: Alignment.centerRight,
                 child: ActionButton(
                   label: l10n.reply,
-                  color: context.appColors.glowBlue,
+                  color: context.appColors.secondary,
                   onTap: () => setState(() => _showReplyField = true),
                 ),
               )
@@ -283,7 +283,7 @@ class _ReviewCardState extends State<_ReviewCard> {
                     width: 80,
                     child: ActionButton(
                       label: l10n.send,
-                      color: context.appColors.glowBlue,
+                      color: context.appColors.secondary,
                       onTap: _submitReply,
                     ),
                   ),

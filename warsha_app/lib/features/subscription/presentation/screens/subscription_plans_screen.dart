@@ -154,13 +154,6 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
                   : () => context.read<SubscriptionCubit>().buy(premiumPlan, isMonthly: _isMonthly),
             ),
           ),
-          SizedBox(height: 12),
-          Center(
-            child: TextButton(
-              onPressed: state.isPurchasing ? null : () => context.read<SubscriptionCubit>().restorePurchases(),
-              child: Text('Restore Purchases', style: TextStyle(color: context.appColors.glowBlue)),
-            ),
-          ),
         ],
       ),
     );

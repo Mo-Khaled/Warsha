@@ -24,6 +24,7 @@ class MyBookingsScreen extends StatelessWidget {
     final l10n = S.of(context)!;
     return DarkScaffold(
       title: l10n.myBookings,
+      showBack: false,
       body: TirePullToRefresh(
         onRefresh: () => context.read<BookingListCubit>().loadMyBookings(),
         child: BlocBuilder<BookingListCubit, BookingListState>(

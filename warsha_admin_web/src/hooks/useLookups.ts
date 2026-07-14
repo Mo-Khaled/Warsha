@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  getAdminBrands, createBrand, updateBrand, deleteBrand,
+  getAdminBrands, createBrand, updateBrand, deleteBrand, uploadBrandLogo,
   getAdminModels, createModel, updateModel, deleteModel, getModelsCount, uploadModelPhoto,
   getAdminColors, createColor, updateColor, deleteColor,
   getAdminTransmissionTypes, createTransmissionType, updateTransmissionType, deleteTransmissionType,
@@ -38,6 +38,13 @@ export function useUpdateBrand() {
 export function useDeleteBrand() {
   const qc = useQueryClient();
   return useMutation({ mutationFn: deleteBrand, onSuccess: () => invalidateLookups(qc) });
+}
+export function useUploadBrandLogo() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, file }: { id: string; file: File }) => uploadBrandLogo(id, file),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['admin-brands'] }),
+  });
 }
 export function useCreateModel() {
   const qc = useQueryClient();
@@ -80,12 +87,16 @@ export function useAdminColors() {
 }
 export function useCreateColor() {
   const qc = useQueryClient();
-  return useMutation({ mutationFn: createColor, onSuccess: () => void qc.invalidateQueries({ queryKey: ['admin-colors'] }) });
+  return useMutation({
+    mutationFn: ({ name, hexValue }: { name: string; hexValue?: string }) => createColor(name, hexValue),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['admin-colors'] }),
+  });
 }
 export function useUpdateColor() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, name }: { id: string; name: string }) => updateColor(id, name),
+    mutationFn: ({ id, name, hexValue }: { id: string; name: string; hexValue?: string }) =>
+      updateColor(id, name, hexValue),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['admin-colors'] }),
   });
 }

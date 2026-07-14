@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { ToastStack } from '@/components/ui/ToastStack';
 import { useToast, type ToastKind } from '@/hooks/useToast';
 import {
-  useAdminBrands, useCreateBrand, useUpdateBrand, useDeleteBrand,
+  useAdminBrands, useCreateBrand, useUpdateBrand, useDeleteBrand, useUploadBrandLogo,
   useAdminModels, useCreateModel, useUpdateModel, useDeleteModel, useUploadModelPhoto,
 } from '@/hooks/useLookups';
 import type { BrandItem, ModelItem } from '@/api/lookups';
@@ -69,6 +69,48 @@ function ModelPhotoButton({
         style={{ color: C.accent, fontSize: 12 }}
       >
         <Camera size={12} strokeWidth={2} /> {uploadPhoto.isPending ? 'Uploading…' : model.imageUrl ? 'Replace photo' : 'Add photo'}
+      </button>
+    </>
+  );
+}
+
+function BrandLogoButton({
+  brand, toast,
+}: {
+  brand: BrandItem;
+  toast: (kind: ToastKind, msg: string) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const uploadLogo = useUploadBrandLogo();
+
+  function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    uploadLogo.mutate(
+      { id: brand.id, file },
+      {
+        onError: (error) => {
+          const detail = axios.isAxiosError(error)
+            ? (error.response?.data as { message?: string } | undefined)?.message
+            : undefined;
+          toast('error', detail ?? `Failed to upload logo for "${brand.name}".`);
+        },
+      },
+    );
+  }
+
+  return (
+    <>
+      <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={handleFileChange} />
+      <button
+        aria-label={`Upload logo for ${brand.name}`}
+        onClick={() => inputRef.current?.click()}
+        disabled={uploadLogo.isPending}
+        className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 hover:bg-[#EFF4FF]"
+        style={{ color: C.accent, fontSize: 13, fontWeight: 600 }}
+      >
+        <Camera size={13} strokeWidth={2} /> {uploadLogo.isPending ? 'Uploading…' : brand.logoUrl ? 'Replace Logo' : 'Add Logo'}
       </button>
     </>
   );
@@ -333,12 +375,21 @@ export function LookupBrandsPage() {
                               aria-expanded={isExpanded}
                               onClick={() => setExpanded(isExpanded ? null : brand.id)}
                             >
-                              <span
-                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
-                                style={{ backgroundColor: C.accentBg }}
-                              >
-                                <Car size={16} color={C.accent} strokeWidth={2} />
-                              </span>
+                              {brand.logoUrl ? (
+                                <img
+                                  src={brand.logoUrl}
+                                  alt={brand.name}
+                                  className="h-8 w-8 shrink-0 rounded-lg object-cover"
+                                  style={{ border: `1px solid ${C.border}` }}
+                                />
+                              ) : (
+                                <span
+                                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                                  style={{ backgroundColor: C.accentBg }}
+                                >
+                                  <Car size={16} color={C.accent} strokeWidth={2} />
+                                </span>
+                              )}
                               <span style={{ color: C.text, fontSize: 14, fontWeight: 600 }}>{brand.name}</span>
                               {isExpanded
                                 ? <ChevronDown size={15} color={C.textMuted} strokeWidth={2} />
@@ -351,6 +402,7 @@ export function LookupBrandsPage() {
                           </td>
                           <td className="px-5 py-3 text-right">
                             <div className="flex items-center justify-end gap-2">
+                              <BrandLogoButton brand={brand} toast={toast} />
                               <button
                                 aria-label={`Edit ${brand.name}`}
                                 onClick={() => openModal({ type: 'editBrand', brand })}

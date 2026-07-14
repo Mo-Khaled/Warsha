@@ -252,12 +252,15 @@ class _PromotionFormState extends State<_PromotionForm> {
             AppTextField(
               controller: _titleController,
               label: 'Title',
+              hint: 'e.g. "20% Off Brake Service This Week"',
               validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
             ),
             SizedBox(height: 16),
             AppTextField(
               controller: _bodyController,
               label: 'Details',
+              hint:
+                  'Mention the discount, deadline, and any conditions customers should know.',
               maxLines: 3,
               validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
             ),

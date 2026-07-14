@@ -5,14 +5,17 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warsha_app/core/constants/app_constants.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/utils/color_swatch.dart';
+import 'package:warsha_app/core/utils/plate_format.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
+import 'package:warsha_app/core/widgets/brand_logo.dart';
 import 'package:warsha_app/core/widgets/empty_state.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
-import 'package:warsha_app/core/widgets/monogram_avatar.dart';
 import 'package:warsha_app/core/widgets/page_back_button.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
 import 'package:warsha_app/core/widgets/vehicle_image_fallback.dart';
+import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
 import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_list_cubit.dart';
 import 'package:warsha_app/injection_container.dart';
@@ -404,8 +407,9 @@ class _VehicleCard extends StatelessWidget {
                     Row(
                       children: [
                         if (vehicle.brandName != null) ...[
-                          MonogramAvatar(
-                            name: vehicle.brandName!,
+                          BrandLogo(
+                            brandName: vehicle.brandName!,
+                            brandId: vehicle.brandId,
                             size: 28,
                             borderRadius: BorderRadius.circular(999),
                           ),
@@ -423,32 +427,62 @@ class _VehicleCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                    SizedBox(height: 6),
-                    Text(
-                      vehicle.plateNumber != null
-                          ? '${vehicle.year} — ${vehicle.plateNumber}'
-                          : '${vehicle.year}',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: context.appColors.textMuted,
-                      ),
-                    ),
-                    SizedBox(height: 14),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        _Tag(
-                          icon: Icons.speed_rounded,
-                          label: '${vehicle.mileage} km',
+                        SizedBox(width: 8),
+                        Text(
+                          '${vehicle.year}',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: context.appColors.textMuted,
+                          ),
                         ),
-                        if (vehicle.colorName != null)
-                          _Tag(label: vehicle.colorName!),
-                        if (vehicle.transmissionTypeName != null)
-                          _Tag(label: vehicle.transmissionTypeName!),
                       ],
+                    ),
+                    SizedBox(height: 10),
+                    Builder(
+                      builder: (context) {
+                        final swatch = resolveColorSwatch(
+                          vehicle.colorId,
+                          context.watch<LookupCubit>().state,
+                        );
+                        return Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
+                            if (vehicle.plateNumber != null)
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: context.appColors.glowBlue.withValues(
+                                    alpha: 0.15,
+                                  ),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
+                                    color: context.appColors.glowBlue
+                                        .withValues(alpha: 0.3),
+                                  ),
+                                ),
+                                child: Text(
+                                  formatPlateNumber(vehicle.plateNumber),
+                                  style: TextStyle(
+                                    color: context.appColors.glowBlue,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            if (vehicle.colorName != null)
+                              _Tag(
+                                label: vehicle.colorName!,
+                                swatchColor: swatch,
+                              ),
+                          ],
+                        );
+                      },
                     ),
                     if (showPrimaryBadge &&
                         !isPrimary &&
@@ -541,9 +575,9 @@ class _PrimaryBadge extends StatelessWidget {
 }
 
 class _Tag extends StatelessWidget {
-  final IconData? icon;
   final String label;
-  const _Tag({this.icon, required this.label});
+  final Color? swatchColor;
+  const _Tag({required this.label, this.swatchColor});
 
   @override
   Widget build(BuildContext context) {
@@ -559,15 +593,25 @@ class _Tag extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[
-            Icon(icon, size: 13, color: context.appColors.textMuted),
-            const SizedBox(width: 5),
+          if (swatchColor != null) ...[
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: swatchColor,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: context.appColors.textPrimary.withValues(alpha: 0.15),
+                ),
+              ),
+            ),
+            SizedBox(width: 6),
           ],
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: Color(0xFFD1D5DB),
+              color: context.appColors.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           ),

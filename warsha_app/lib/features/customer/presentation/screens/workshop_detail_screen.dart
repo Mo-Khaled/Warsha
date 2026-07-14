@@ -12,8 +12,10 @@ import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/core/widgets/rating_stars.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
+import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/features/announcement/data/models/announcement_model.dart';
 import 'package:warsha_app/features/announcement/presentation/bloc/announcement_cubit.dart';
+import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
 import 'package:warsha_app/features/review/data/models/review_model.dart';
 import 'package:warsha_app/features/review/data/repositories/review_repository.dart';
 import 'package:warsha_app/features/workshop/data/models/working_hours_model.dart';
@@ -39,6 +41,7 @@ class _WorkshopDetailScreenState extends State<WorkshopDetailScreen> {
   void initState() {
     super.initState();
     _loadFavoriteStatus();
+    sl<LookupCubit>().loadAll();
     _reviewsFuture = sl<ReviewRepository>()
         .getWorkshopReviews(widget.workshopId)
         .then((result) => result.fold((_) => const [], (reviews) => reviews));
@@ -657,43 +660,67 @@ class _AboutServicesCard extends StatelessWidget {
 
   const _AboutServicesCard({required this.description, required this.services});
 
+  /// Collapses the workshop's granular selected services down to their
+  /// broad categories (AC, Brakes, etc.) for customer-facing display — the
+  /// workshop owner picks whole categories, so customers shouldn't see the
+  /// individual service names underneath.
+  List<String> _categoryLabels(LookupState lookup) {
+    final names = services ?? const [];
+    if (lookup.services.isEmpty) return names;
+
+    final labels = <String>{};
+    for (final name in names) {
+      final match = lookup.services
+          .cast<ServiceModel?>()
+          .firstWhere((s) => s?.name == name, orElse: () => null);
+      labels.add(match?.categoryName ?? name);
+    }
+    return labels.toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final hasDescription = description?.trim().isNotEmpty ?? false;
     final hasServices = services?.isNotEmpty ?? false;
 
-    return GlassCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (hasDescription) ...[
-            const _SectionLabel(icon: Icons.info_outline_rounded, label: 'ABOUT'),
-            SizedBox(height: 10),
-            Text(
-              description!,
-              style: TextStyle(
-                color: context.appColors.textMuted,
-                fontSize: 14,
-                height: 1.6,
-              ),
-            ),
-          ],
-          if (hasDescription && hasServices) ...[
-            SizedBox(height: 18),
-            Divider(height: 1, color: context.appColors.border.withValues(alpha: 0.5)),
-            SizedBox(height: 18),
-          ],
-          if (hasServices) ...[
-            const _SectionLabel(icon: Icons.build_rounded, label: 'SERVICES'),
-            SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: services!.map((s) => _ServiceChip(label: s)).toList(),
-            ),
-          ],
-        ],
-      ),
+    return BlocBuilder<LookupCubit, LookupState>(
+      bloc: sl<LookupCubit>(),
+      builder: (context, lookup) {
+        final categoryLabels = _categoryLabels(lookup);
+        return GlassCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (hasDescription) ...[
+                const _SectionLabel(icon: Icons.info_outline_rounded, label: 'ABOUT'),
+                SizedBox(height: 10),
+                Text(
+                  description!,
+                  style: TextStyle(
+                    color: context.appColors.textMuted,
+                    fontSize: 14,
+                    height: 1.6,
+                  ),
+                ),
+              ],
+              if (hasDescription && hasServices) ...[
+                SizedBox(height: 18),
+                Divider(height: 1, color: context.appColors.border.withValues(alpha: 0.5)),
+                SizedBox(height: 18),
+              ],
+              if (hasServices) ...[
+                const _SectionLabel(icon: Icons.build_rounded, label: 'SERVICES'),
+                SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: categoryLabels.map((s) => _ServiceChip(label: s)).toList(),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }

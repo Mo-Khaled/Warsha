@@ -8,9 +8,11 @@ import 'package:warsha_app/core/models/user_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/haptics.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
+import 'package:warsha_app/core/widgets/duotone_icon_badge.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
+import 'package:warsha_app/core/widgets/go_pro_banner.dart';
+import 'package:warsha_app/core/widgets/page_back_button.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:warsha_app/features/subscription/presentation/bloc/subscription_cubit.dart';
 import 'package:warsha_app/features/user/presentation/bloc/user_cubit.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_list_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
@@ -56,6 +58,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     return BlocBuilder<UserCubit, UserState>(
       builder: (context, state) {
         final user = state is UserLoaded ? state.user : null;
+        final isCustomer = user?.role == 'CUSTOMER';
 
         return Scaffold(
           backgroundColor: context.appColors.background,
@@ -101,23 +104,32 @@ class _ProfileScreenState extends State<ProfileScreen>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                Text(
-                                  'Profile',
-                                  style: TextStyle(
-                                    color: context.appColors.textPrimary,
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                                Row(
+                                  children: [
+                                    PageBackButton(),
+                                    Expanded(
+                                      child: Text(
+                                        isCustomer ? 'Account' : 'Profile',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: context.appColors.textPrimary,
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(width: 48),
+                                  ],
                                 ),
                                 SizedBox(height: 32),
-                                _AvatarHero(user: user),
-                                SizedBox(height: 24),
-                                if (user?.role == 'CUSTOMER') ...[
-                                  const _GarageSummaryCard(),
+                                if (!isCustomer && user != null) ...[
+                                  GoProBanner(role: user.role),
                                   SizedBox(height: 20),
                                 ],
-                                if (user != null) ...[
-                                  _GoProBanner(role: user.role),
+                                _AvatarHero(user: user),
+                                SizedBox(height: 24),
+                                if (isCustomer) ...[
+                                  const _GarageSummaryCard(),
                                   SizedBox(height: 20),
                                 ],
                                 _ProfileSection(
@@ -147,113 +159,125 @@ class _ProfileScreenState extends State<ProfileScreen>
                                     ),
                                   ],
                                 ),
-                                SizedBox(height: 20),
-                                _ProfileSection(
-                                  label: 'Billing',
-                                  accentColor: context.appColors.glowBlue,
-                                  items: [
-                                    _ProfileItem(
-                                      icon: Icons.workspace_premium_outlined,
-                                      label: 'My Subscription',
-                                      onTap: () =>
-                                          context.push('/subscription/my'),
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(height: 20),
-                                _ProfileSection(
-                                  label: 'Notifications',
-                                  accentColor: context.appColors.warning,
-                                  items: [
-                                    _ProfileItem(
-                                      icon: Icons.notifications_rounded,
-                                      label: 'Notifications',
-                                      onTap: () => context.push(
-                                        '/customer/notifications',
+                                // Billing/Notifications/Preferences/Support/
+                                // Legal/Logout live in the Settings screen for
+                                // customers now; workshop/admin still see the
+                                // full profile page since they have no
+                                // separate Settings entry point yet.
+                                if (!isCustomer) ...[
+                                  SizedBox(height: 20),
+                                  _ProfileSection(
+                                    label: 'Billing',
+                                    accentColor: context.appColors.purple,
+                                    items: [
+                                      _ProfileItem(
+                                        icon: Icons.workspace_premium_outlined,
+                                        label: 'My Subscription',
+                                        onTap: () =>
+                                            context.push('/subscription/my'),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(height: 20),
-                                _ProfileSection(
-                                  label: 'Preferences',
-                                  accentColor: context.appColors.glowBlue,
-                                  items: [
-                                    _ProfileItem(
-                                      icon: Icons.language_rounded,
-                                      label: l10n.language,
-                                      onTap: () =>
-                                          _showLanguagePicker(context, l10n),
-                                    ),
-                                    _ProfileItem(
-                                      icon: Icons.brightness_6_rounded,
-                                      label: l10n.theme,
-                                      subtitle: _themeModeLabel(
-                                        l10n,
-                                        WarshaThemeScope.of(context).themeMode,
+                                    ],
+                                  ),
+                                  SizedBox(height: 20),
+                                  _ProfileSection(
+                                    label: 'Notifications',
+                                    accentColor: context.appColors.warning,
+                                    items: [
+                                      _ProfileItem(
+                                        icon: Icons.notifications_rounded,
+                                        label: 'Notifications',
+                                        onTap: () => context.push(
+                                          '/customer/notifications',
+                                        ),
                                       ),
-                                      onTap: () =>
-                                          _showThemePicker(context, l10n),
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(height: 20),
-                                _ProfileSection(
-                                  label: 'Support',
-                                  accentColor: context.appColors.glowBlue,
-                                  items: [
-                                    _ProfileItem(
-                                      icon: Icons.support_agent_rounded,
-                                      label: 'Contact Us',
-                                      onTap: () =>
-                                          context.push('/support/contact'),
-                                    ),
-                                    _ProfileItem(
-                                      icon: Icons.confirmation_number_rounded,
-                                      label: 'My Tickets',
-                                      onTap: () =>
-                                          context.push('/support/tickets'),
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(height: 20),
-                                _ProfileSection(
-                                  label: 'Legal',
-                                  accentColor: context.appColors.textMuted,
-                                  items: [
-                                    _ProfileItem(
-                                      icon: Icons.description_rounded,
-                                      label: l10n.termsAndConditions,
-                                      onTap: () => context.push('/legal/terms'),
-                                    ),
-                                    _ProfileItem(
-                                      icon: Icons.privacy_tip_rounded,
-                                      label: l10n.privacyPolicy,
-                                      onTap: () =>
-                                          context.push('/legal/privacy'),
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(height: 20),
-                                GlassCard(
-                                  padding: EdgeInsets.zero,
-                                  child: _ProfileTile(
-                                    icon: Icons.logout_rounded,
-                                    iconColor: context.appColors.error,
-                                    label: l10n.logout,
-                                    textColor: context.appColors.error,
-                                    showChevron: false,
-                                    onTap: () => _confirmLogout(context, l10n),
+                                    ],
                                   ),
-                                ),
-                                SizedBox(height: 32),
-                                Text(
-                                  'Warsha v1.0.0',
-                                  style: TextStyle(
-                                    color: context.appColors.textDisabled,
-                                    fontSize: 12,
+                                  SizedBox(height: 20),
+                                  _ProfileSection(
+                                    label: 'Preferences',
+                                    accentColor: context.appColors.secondary,
+                                    items: [
+                                      _ProfileItem(
+                                        icon: Icons.language_rounded,
+                                        label: l10n.language,
+                                        onTap: () =>
+                                            _showLanguagePicker(context, l10n),
+                                      ),
+                                      _ProfileItem(
+                                        icon: Icons.brightness_6_rounded,
+                                        label: l10n.theme,
+                                        subtitle: _themeModeLabel(
+                                          l10n,
+                                          WarshaThemeScope.of(
+                                            context,
+                                          ).themeMode,
+                                        ),
+                                        onTap: () =>
+                                            _showThemePicker(context, l10n),
+                                      ),
+                                    ],
                                   ),
-                                ),
+                                  SizedBox(height: 20),
+                                  _ProfileSection(
+                                    label: 'Support',
+                                    accentColor: context.appColors.success,
+                                    items: [
+                                      _ProfileItem(
+                                        icon: Icons.support_agent_rounded,
+                                        label: 'Contact Us',
+                                        onTap: () =>
+                                            context.push('/support/contact'),
+                                      ),
+                                      _ProfileItem(
+                                        icon:
+                                            Icons.confirmation_number_rounded,
+                                        label: 'My Tickets',
+                                        onTap: () =>
+                                            context.push('/support/tickets'),
+                                      ),
+                                    ],
+                                  ),
+                                  SizedBox(height: 20),
+                                  _ProfileSection(
+                                    label: 'Legal',
+                                    accentColor: context.appColors.textMuted,
+                                    items: [
+                                      _ProfileItem(
+                                        icon: Icons.description_rounded,
+                                        label: l10n.termsAndConditions,
+                                        onTap: () =>
+                                            context.push('/legal/terms'),
+                                      ),
+                                      _ProfileItem(
+                                        icon: Icons.privacy_tip_rounded,
+                                        label: l10n.privacyPolicy,
+                                        onTap: () =>
+                                            context.push('/legal/privacy'),
+                                      ),
+                                    ],
+                                  ),
+                                  SizedBox(height: 20),
+                                  GlassCard(
+                                    padding: EdgeInsets.zero,
+                                    child: _ProfileTile(
+                                      icon: Icons.logout_rounded,
+                                      iconColor: context.appColors.error,
+                                      label: l10n.logout,
+                                      textColor: context.appColors.error,
+                                      showChevron: false,
+                                      onTap: () =>
+                                          _confirmLogout(context, l10n),
+                                    ),
+                                  ),
+                                  SizedBox(height: 32),
+                                  Text(
+                                    'Warsha v1.0.0',
+                                    style: TextStyle(
+                                      color: context.appColors.textDisabled,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),
@@ -517,7 +541,7 @@ class _AvatarHeroState extends State<_AvatarHero>
                         child: Text(
                           initials,
                           style: TextStyle(
-                            color: context.appColors.textPrimary,
+                            color: Colors.white,
                             fontSize: 32,
                             fontWeight: FontWeight.w900,
                           ),
@@ -635,90 +659,6 @@ class _GarageSummaryCard extends StatelessWidget {
 
 // ── Section with label ───────────────────────────────────────────────────────
 
-/// Shown above the Account section for Free-tier users only — a paywall
-/// entry point matching the reference app's "Go Pro" banner. Hidden once
-/// the user has an active subscription, or if the subscription state
-/// hasn't resolved yet (avoids a layout flash before the first load).
-class _GoProBanner extends StatelessWidget {
-  final String role;
-  const _GoProBanner({required this.role});
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocProvider<SubscriptionCubit>(
-      create: (_) => sl<SubscriptionCubit>()..loadAll(role),
-      child: Builder(
-        builder: (context) {
-          final state = context.watch<SubscriptionCubit>().state;
-          if (state is! SubscriptionLoaded ||
-              state.mySubscription.hasActiveSubscription) {
-            return SizedBox.shrink();
-          }
-
-          return PressScale(
-            onTap: () => context.push('/subscription/plans'),
-            child: Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [context.appColors.glowBlue, Color(0xFF1E1B4B)],
-                ),
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.workspace_premium_rounded,
-                      color: Colors.white,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Go Pro',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        Text(
-                          'Unlock unlimited access to everything',
-                          style: TextStyle(
-                            color: Color(0xFFDBEAFE),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(Icons.chevron_right_rounded, color: Colors.white),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
 class _ProfileSection extends StatelessWidget {
   final String label;
   final Color accentColor;
@@ -822,15 +762,7 @@ class _ProfileTile extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.13),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, color: accent, size: 18),
-            ),
+            DuotoneIconBadge(icon: icon, color: accent, size: 36),
             SizedBox(width: 14),
             Expanded(
               child: Column(

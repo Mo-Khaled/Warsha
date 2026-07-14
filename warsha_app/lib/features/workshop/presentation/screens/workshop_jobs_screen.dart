@@ -90,13 +90,13 @@ class _JobCard extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: context.appColors.glowBlue.withValues(alpha: 0.13),
+              color: context.appColors.secondary.withValues(alpha: 0.13),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
               Icons.build_rounded,
               size: 20,
-              color: context.appColors.glowBlue,
+              color: context.appColors.secondary,
             ),
           ),
           SizedBox(width: 12),

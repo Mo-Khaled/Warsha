@@ -8,6 +8,7 @@ import 'package:warsha_app/core/constants/app_constants.dart';
 import 'package:warsha_app/core/network/dio_client.dart';
 import 'package:warsha_app/core/realtime/lookup_realtime_sync_service.dart';
 import 'package:warsha_app/core/router/app_router.dart';
+import 'package:warsha_app/core/services/push_notification_service.dart';
 import 'package:warsha_app/core/theme/app_theme.dart';
 import 'package:warsha_app/core/theme/theme_mode_preference.dart';
 import 'package:warsha_app/core/widgets/maintenance_screen.dart';
@@ -46,6 +47,7 @@ class _WarshaAppState extends State<WarshaApp> {
     _authBloc.add(AuthCheckRequested());
     unawaited(_lookupRealtimeSyncService.start());
     unawaited(_checkPlatformStatus());
+    unawaited(PushNotificationService.instance.initialize(_appRouter.router));
   }
 
   Future<void> _checkPlatformStatus() async {

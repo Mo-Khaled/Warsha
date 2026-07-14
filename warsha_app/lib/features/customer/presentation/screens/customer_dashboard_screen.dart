@@ -4,8 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/utils/color_swatch.dart';
+import 'package:warsha_app/core/utils/plate_format.dart';
+import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
-import 'package:warsha_app/core/widgets/dot_grid_painter.dart';
+import 'package:warsha_app/core/widgets/brand_logo.dart';
+import 'package:warsha_app/core/widgets/dark_scaffold.dart';
+import 'package:warsha_app/core/widgets/duotone_icon_badge.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/monogram_avatar.dart';
 import 'package:warsha_app/core/widgets/notification_bell.dart';
@@ -20,6 +25,7 @@ import 'package:warsha_app/features/booking/presentation/bloc/booking_list_cubit
 import 'package:warsha_app/features/customer/presentation/widgets/dashboard_extra_sections.dart';
 import 'package:warsha_app/features/dashboard/data/models/dashboard_model.dart';
 import 'package:warsha_app/features/dashboard/presentation/bloc/customer_dashboard_cubit.dart';
+import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
 import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_list_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
@@ -59,80 +65,51 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
     final authState = context.watch<AuthBloc>().state;
     final user = authState is Authenticated ? authState.user : null;
 
-    return Scaffold(
-      backgroundColor: context.appColors.background,
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    context.appColors.gradientTop,
-                    context.appColors.gradientMid,
-                    context.appColors.gradientBottom,
-                  ],
+    return DarkScaffold(
+      showBack: false,
+      body: Builder(
+        builder: (context) {
+          final bottomInset = MediaQuery.paddingOf(context).bottom;
+          return SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(20, 18, 20, bottomInset + 96),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 840),
+                child: BlocProvider(
+                  create: (_) => sl<AnnouncementCubit>()..loadAll(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _DashboardHeader(user: user),
+                      const SizedBox(height: 20),
+                      const WarshaNewsSection(),
+                      const SizedBox(height: 24),
+                      const _SectionLabel(label: 'Your Fleet'),
+                      const SizedBox(height: 12),
+                      const _VehicleHeroSection(),
+                      const SizedBox(height: 24),
+                      const _SectionLabel(label: 'Upcoming'),
+                      const SizedBox(height: 12),
+                      const _UpcomingBookingSection(),
+                      const SizedBox(height: 24),
+                      const _SectionLabel(label: 'Quick Access'),
+                      const SizedBox(height: 12),
+                      const _DashboardStatsRail(),
+                      const SizedBox(height: 24),
+                      const _SectionLabel(label: 'Promotions & Offers'),
+                      const SizedBox(height: 12),
+                      const PromotionsSection(),
+                      SizedBox(height: 24),
+                      const _SectionLabel(label: 'Featured Workshop'),
+                      SizedBox(height: 12),
+                      FeaturedWorkshopSection(),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          Positioned.fill(
-            child: CustomPaint(
-              painter: DotGridPainter(context.appColors.gridDot),
-            ),
-          ),
-          Positioned.fill(
-            child: SafeArea(
-              bottom: false,
-              child: Builder(
-                builder: (context) {
-                  final bottomInset = MediaQuery.paddingOf(context).bottom;
-                  return SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(20, 18, 20, bottomInset + 96),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 840),
-                        child: BlocProvider(
-                          create: (_) => sl<AnnouncementCubit>()..loadAll(),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _DashboardHeader(user: user),
-                              const SizedBox(height: 20),
-                              const WarshaNewsSection(),
-                              const SizedBox(height: 24),
-                              const _SectionLabel(label: 'Your Fleet'),
-                              const SizedBox(height: 12),
-                              const _VehicleHeroSection(),
-                              const SizedBox(height: 24),
-                              const _SectionLabel(label: 'Upcoming'),
-                              const SizedBox(height: 12),
-                              const _UpcomingBookingSection(),
-                              const SizedBox(height: 24),
-                              const _SectionLabel(label: 'Quick Access'),
-                              const SizedBox(height: 12),
-                              const _DashboardStatsGrid(),
-                              const SizedBox(height: 24),
-                              const _SectionLabel(label: 'Promotions & Offers'),
-                              const SizedBox(height: 12),
-                              const PromotionsSection(),
-                              SizedBox(height: 24),
-                              const _SectionLabel(label: 'Featured Workshop'),
-                              SizedBox(height: 12),
-                              FeaturedWorkshopSection(),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -158,6 +135,33 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
+class _SettingsButton extends StatelessWidget {
+  final VoidCallback onTap;
+  const _SettingsButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return PressScale(
+      onTap: onTap,
+      scaleTo: 0.88,
+      child: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: context.appColors.card.withValues(alpha: 0.78),
+          shape: BoxShape.circle,
+          border: Border.all(color: context.appColors.border),
+        ),
+        child: Icon(
+          Icons.settings_outlined,
+          color: context.appColors.textPrimary,
+          size: 21,
+        ),
+      ),
+    );
+  }
+}
+
 // ── Header ───────────────────────────────────────────────────────────────────
 
 class _DashboardHeader extends StatelessWidget {
@@ -174,7 +178,7 @@ class _DashboardHeader extends StatelessWidget {
       children: [
         Expanded(
           child: PressScale(
-            onTap: () => context.go('/customer/profile'),
+            onTap: () => context.push('/customer/profile'),
             scaleTo: 0.97,
             child: Row(
               children: [
@@ -202,7 +206,7 @@ class _DashboardHeader extends StatelessWidget {
                     child: Text(
                       initials,
                       style: TextStyle(
-                        color: context.appColors.textPrimary,
+                        color: Colors.white,
                         fontWeight: FontWeight.w800,
                         fontSize: 16,
                       ),
@@ -251,6 +255,8 @@ class _DashboardHeader extends StatelessWidget {
             );
           },
         ),
+        const SizedBox(width: 8),
+        _SettingsButton(onTap: () => context.push('/customer/settings')),
       ],
     );
   }
@@ -370,8 +376,9 @@ class _HeroVehicleCard extends StatelessWidget {
                   Row(
                     children: [
                       if (vehicle.brandName != null) ...[
-                        MonogramAvatar(
-                          name: vehicle.brandName!,
+                        BrandLogo(
+                          brandName: vehicle.brandName!,
+                          brandId: vehicle.brandId,
                           size: 28,
                           borderRadius: BorderRadius.circular(999),
                         ),
@@ -389,55 +396,113 @@ class _HeroVehicleCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                  SizedBox(height: 8),
-                  Row(
-                    children: [
-                      if (vehicle.plateNumber != null) ...[
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: context.appColors.glowBlue.withValues(
-                              alpha: 0.15,
-                            ),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                              color: context.appColors.glowBlue.withValues(
-                                alpha: 0.3,
-                              ),
-                            ),
-                          ),
-                          child: Text(
-                            vehicle.plateNumber!,
-                            style: TextStyle(
-                              color: context.appColors.glowBlue,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 8),
-                      ],
+                      SizedBox(width: 8),
                       Text(
                         '${vehicle.year}',
                         style: TextStyle(
                           color: context.appColors.textMuted,
                           fontSize: 13,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
                   ),
+                  if (vehicle.plateNumber != null || vehicle.colorName != null) ...[
+                    SizedBox(height: 8),
+                    Builder(
+                      builder: (context) {
+                        final swatch = resolveColorSwatch(
+                          vehicle.colorId,
+                          context.watch<LookupCubit>().state,
+                        );
+                        return Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
+                            if (vehicle.plateNumber != null)
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: context.appColors.glowBlue.withValues(
+                                    alpha: 0.15,
+                                  ),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
+                                    color: context.appColors.glowBlue
+                                        .withValues(alpha: 0.3),
+                                  ),
+                                ),
+                                child: Text(
+                                  formatPlateNumber(vehicle.plateNumber),
+                                  style: TextStyle(
+                                    color: context.appColors.glowBlue,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            if (vehicle.colorName != null)
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: context.appColors.glowBlue.withValues(
+                                    alpha: 0.1,
+                                  ),
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(
+                                    color: context.appColors.glowBlue
+                                        .withValues(alpha: 0.2),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (swatch != null) ...[
+                                      Container(
+                                        width: 8,
+                                        height: 8,
+                                        decoration: BoxDecoration(
+                                          color: swatch,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: context
+                                                .appColors
+                                                .textPrimary
+                                                .withValues(alpha: 0.15),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(width: 6),
+                                    ],
+                                    Text(
+                                      vehicle.colorName!,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: context.appColors.textPrimary,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
                   SizedBox(height: 16),
                   Row(
                     children: [
                       Expanded(
                         child: PressScale(
-                          onTap: () =>
-                              context.push('/customer/bookings/create'),
+                          onTap: () => context.go('/customer/workshops'),
                           child: Container(
                             padding: EdgeInsets.symmetric(vertical: 12),
                             decoration: BoxDecoration(
@@ -446,7 +511,7 @@ class _HeroVehicleCard extends StatelessWidget {
                             ),
                             alignment: Alignment.center,
                             child: Text(
-                              'Book Service',
+                              'Find a Workshop',
                               style: TextStyle(
                                 color: context.appColors.textPrimary,
                                 fontWeight: FontWeight.w700,
@@ -660,7 +725,7 @@ class _VehicleGallery extends StatelessWidget {
                             ),
                             if (vehicle.plateNumber != null)
                               Text(
-                                vehicle.plateNumber!,
+                                formatPlateNumber(vehicle.plateNumber),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -913,7 +978,7 @@ class _ScheduleServiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GlassCard(
-      onTap: () => context.push('/customer/bookings/create'),
+      onTap: () => context.go('/customer/workshops'),
       child: Row(
         children: [
           Container(
@@ -927,7 +992,7 @@ class _ScheduleServiceCard extends StatelessWidget {
               ),
             ),
             child: Icon(
-              Icons.calendar_month_rounded,
+              Icons.store_rounded,
               color: context.appColors.glowBlue,
               size: 22,
             ),
@@ -938,7 +1003,7 @@ class _ScheduleServiceCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Schedule a Service',
+                  'No Upcoming Bookings',
                   style: TextStyle(
                     color: context.appColors.textPrimary,
                     fontSize: 17,
@@ -947,7 +1012,7 @@ class _ScheduleServiceCard extends StatelessWidget {
                 ),
                 SizedBox(height: 3),
                 Text(
-                  'Book trusted workshop care for your vehicle.',
+                  'Find a workshop to get started.',
                   style: TextStyle(
                     color: context.appColors.textMuted,
                     fontSize: 12,
@@ -979,31 +1044,11 @@ class _ScheduleServiceCard extends StatelessWidget {
 
 // ── Stats grid ───────────────────────────────────────────────────────────────
 
-class _DashboardStatsGrid extends StatefulWidget {
-  const _DashboardStatsGrid();
-
-  @override
-  State<_DashboardStatsGrid> createState() => _DashboardStatsGridState();
-}
-
-class _DashboardStatsGridState extends State<_DashboardStatsGrid>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _entryController;
-
-  @override
-  void initState() {
-    super.initState();
-    _entryController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 700),
-    )..forward();
-  }
-
-  @override
-  void dispose() {
-    _entryController.dispose();
-    super.dispose();
-  }
+/// A horizontally-scrolling rail of compact stat pills, replacing the
+/// symmetric 2-column grid — breaks the "grid of square tiles" silhouette
+/// that's the most recognizable generic-template signature.
+class _DashboardStatsRail extends StatelessWidget {
+  const _DashboardStatsRail();
 
   @override
   Widget build(BuildContext context) {
@@ -1013,19 +1058,15 @@ class _DashboardStatsGridState extends State<_DashboardStatsGrid>
       builder: (context, state) {
         if (state is CustomerDashboardLoading ||
             state is CustomerDashboardInitial) {
-          return GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            childAspectRatio: 1.16,
-            children: [
-              SkeletonCard(),
-              SkeletonCard(),
-              SkeletonCard(),
-              SkeletonCard(),
-            ],
+          return SizedBox(
+            height: 88,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: 4,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (_, _) => const SkeletonBox(width: 132, height: 88, radius: 20),
+            ),
           );
         }
         if (state is CustomerDashboardError) {
@@ -1046,7 +1087,7 @@ class _DashboardStatsGridState extends State<_DashboardStatsGrid>
                 serviceReminders: 0,
               );
 
-        final cards = [
+        final pills = [
           (
             icon: Icons.directions_car_rounded,
             accentColor: context.appColors.glowBlue,
@@ -1056,7 +1097,7 @@ class _DashboardStatsGridState extends State<_DashboardStatsGrid>
           ),
           (
             icon: Icons.calendar_today_rounded,
-            accentColor: Color(0xFF059669),
+            accentColor: const Color(0xFF059669),
             value: stats.upcomingBookings,
             label: l10n.upcomingBookings,
             onTap: () => context.push('/customer/bookings'),
@@ -1077,56 +1118,40 @@ class _DashboardStatsGridState extends State<_DashboardStatsGrid>
           ),
         ];
 
-        return GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          childAspectRatio: 1.16,
-          children: List.generate(cards.length, (i) {
-            final card = cards[i];
-            final delay = i * 0.12;
-            final interval = Interval(
-              delay,
-              (delay + 0.55).clamp(0.0, 1.0),
-              curve: Curves.easeOut,
-            );
-            return AnimatedBuilder(
-              animation: _entryController,
-              builder: (context, child) {
-                final t = interval.transform(_entryController.value);
-                return Opacity(
-                  opacity: t,
-                  child: Transform.translate(
-                    offset: Offset(0, 18 * (1 - t)),
-                    child: child,
-                  ),
-                );
-              },
-              child: _DashboardGridCard(
-                icon: card.icon,
-                accentColor: card.accentColor,
-                numericValue: card.value,
-                label: card.label,
-                onTap: card.onTap,
-              ),
-            );
-          }),
+        return SizedBox(
+          height: 88,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: pills.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
+            itemBuilder: (context, i) {
+              final pill = pills[i];
+              return EntranceFadeSlide(
+                delay: Duration(milliseconds: 70 * i),
+                child: _StatPill(
+                  icon: pill.icon,
+                  accentColor: pill.accentColor,
+                  numericValue: pill.value,
+                  label: pill.label,
+                  onTap: pill.onTap,
+                ),
+              );
+            },
+          ),
         );
       },
     );
   }
 }
 
-class _DashboardGridCard extends StatefulWidget {
+class _StatPill extends StatelessWidget {
   final IconData icon;
   final Color accentColor;
   final int numericValue;
   final String label;
   final VoidCallback onTap;
 
-  const _DashboardGridCard({
+  const _StatPill({
     required this.icon,
     required this.accentColor,
     required this.numericValue,
@@ -1135,65 +1160,53 @@ class _DashboardGridCard extends StatefulWidget {
   });
 
   @override
-  State<_DashboardGridCard> createState() => _DashboardGridCardState();
-}
-
-class _DashboardGridCardState extends State<_DashboardGridCard> {
-  @override
   Widget build(BuildContext context) {
-    final isNav = widget.numericValue < 0;
+    final isNav = numericValue < 0;
     return PressScale(
-      onTap: widget.onTap,
-      scaleTo: 0.95,
+      onTap: onTap,
+      profile: PressProfile.card,
       child: GlassCard(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         borderRadius: BorderRadius.circular(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: widget.accentColor.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(widget.icon, color: widget.accentColor, size: 26),
-            ),
-            Spacer(),
-            if (isNav)
-              Icon(
-                Icons.arrow_forward_rounded,
-                color: widget.accentColor,
-                size: 22,
-              )
-            else
-              TweenAnimationBuilder<int>(
-                tween: IntTween(begin: 0, end: widget.numericValue),
-                duration: Duration(milliseconds: 800),
-                curve: Curves.easeOut,
-                builder: (context, value, _) => Text(
-                  '$value',
-                  style: TextStyle(
-                    color: context.appColors.textPrimary,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    height: 1,
-                  ),
+        child: SizedBox(
+          width: 132,
+          child: Row(
+            children: [
+              DuotoneIconBadge(icon: icon, color: accentColor, size: 40),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isNav)
+                      Icon(Icons.arrow_forward_rounded, color: accentColor, size: 20)
+                    else
+                      TweenAnimationBuilder<int>(
+                        tween: IntTween(begin: 0, end: numericValue),
+                        duration: const Duration(milliseconds: 800),
+                        curve: Curves.easeOut,
+                        builder: (context, value, _) => Text(
+                          '$value',
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                color: context.appColors.textPrimary,
+                                height: 1,
+                              ),
+                        ),
+                      ),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: context.appColors.textMuted,
+                          ),
+                    ),
+                  ],
                 ),
               ),
-            SizedBox(height: 6),
-            Text(
-              widget.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: context.appColors.textPrimary,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

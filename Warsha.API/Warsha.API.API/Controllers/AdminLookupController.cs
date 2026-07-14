@@ -15,6 +15,11 @@ public class UploadModelPhotoRequest
     public IFormFile File { get; set; } = null!;
 }
 
+public class UploadBrandLogoRequest
+{
+    public IFormFile File { get; set; } = null!;
+}
+
 [ApiController]
 [Route("api/Admin")]
 [Authorize(Roles = "ADMIN")]
@@ -54,6 +59,10 @@ public class AdminLookupController : ControllerBase
     private const string VehicleModelEntityType = "VehicleModel";
     private const string VehicleModelPhotoPurpose = "VehicleModelPhoto";
 
+    private const long MaxBrandLogoBytes = 5 * 1024 * 1024;
+    private const string VehicleBrandEntityType = "VehicleBrand";
+    private const string VehicleBrandLogoPurpose = "BrandLogo";
+
     public AdminLookupController(
         WarshaDbContext context,
         ICacheService cache,
@@ -84,7 +93,7 @@ public class AdminLookupController : ControllerBase
     {
         var items = await _context.VehicleBrands
             .OrderBy(b => b.Name == "Other" ? 1 : 0).ThenBy(b => b.Name)
-            .Select(b => new { b.Id, b.Name }).ToListAsync();
+            .Select(b => new { b.Id, b.Name, b.LogoUrl }).ToListAsync();
         return Ok(items);
     }
 
@@ -129,6 +138,79 @@ public class AdminLookupController : ControllerBase
         await NotifyLookupChangedAsync(LookupChangeTypes.Brands, LookupChangeActions.Deleted, id);
         return NoContent();
     }
+
+    [HttpPost("brands/{id}/logo")]
+    [RequestSizeLimit(MaxBrandLogoBytes)]
+    [Consumes("multipart/form-data")]
+    public async Task<IActionResult> UploadBrandLogo(Guid id, [FromForm] UploadBrandLogoRequest request, CancellationToken cancellationToken)
+    {
+        var brand = await _context.VehicleBrands.FindAsync(new object[] { id }, cancellationToken)
+            ?? throw new KeyNotFoundException("Brand not found.");
+
+        var file = request.File;
+        var contentType = ValidateBrandLogoAndGetContentType(file);
+
+        await using var stream = file.OpenReadStream();
+        var storageKey = await UploadBrandLogoAsync(brand, file, contentType, stream, cancellationToken);
+
+        var mediaAsset = CreateBrandLogoAsset(brand, file, contentType, storageKey);
+        _context.MediaAssets.Add(mediaAsset);
+        brand.LogoUrl = BuildMediaUrl(mediaAsset);
+
+        await _context.SaveChangesAsync(cancellationToken);
+        await InvalidateLookupCacheAsync();
+        await NotifyLookupChangedAsync(LookupChangeTypes.Brands, LookupChangeActions.Updated, brand.Id);
+        return Ok(new { brand.Id, brand.Name, brand.LogoUrl });
+    }
+
+    private static string ValidateBrandLogoAndGetContentType(IFormFile file)
+    {
+        if (file == null || file.Length == 0)
+            throw new InvalidOperationException("A logo file is required.");
+
+        if (file.Length > MaxBrandLogoBytes)
+            throw new InvalidOperationException("Brand logo must be 5 MB or smaller.");
+
+        var extension = Path.GetExtension(file.FileName);
+        if (string.IsNullOrWhiteSpace(extension) ||
+            !ImageContentTypesByExtension.TryGetValue(extension, out var contentType))
+            throw new InvalidOperationException("Brand logo extension must be .jpg, .jpeg, .png, or .webp.");
+
+        return contentType;
+    }
+
+    private async Task<string> UploadBrandLogoAsync(
+        VehicleBrand brand,
+        IFormFile file,
+        string contentType,
+        Stream stream,
+        CancellationToken cancellationToken)
+    {
+        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+        var storedFileName = $"{Guid.NewGuid():N}{extension}";
+        var uploadRequest = new FileUploadRequest(
+            Folder: $"brands/{brand.Id:N}",
+            FileName: storedFileName,
+            Content: stream,
+            ContentType: contentType);
+
+        return await _storage.UploadFileAsync(uploadRequest, cancellationToken);
+    }
+
+    private MediaAsset CreateBrandLogoAsset(VehicleBrand brand, IFormFile file, string contentType, string storageKey) => new()
+    {
+        Id = Guid.NewGuid(),
+        OwnerId = _currentUser.UserId,
+        RelatedEntityType = VehicleBrandEntityType,
+        RelatedEntityId = brand.Id,
+        Purpose = VehicleBrandLogoPurpose,
+        OriginalFileName = Path.GetFileName(file.FileName),
+        StorageKey = storageKey,
+        ContentType = contentType,
+        ByteSize = file.Length,
+        AccessToken = CreateAccessToken(),
+        IsPrimary = true
+    };
 
     // Models
 
@@ -330,12 +412,12 @@ public class AdminLookupController : ControllerBase
         if (await _context.VehicleColors.AnyAsync(c => c.Name == request.Name))
             throw new InvalidOperationException("Color already exists.");
 
-        var color = new VehicleColor { Name = request.Name };
+        var color = new VehicleColor { Name = request.Name, HexValue = request.HexValue };
         _context.VehicleColors.Add(color);
         await _context.SaveChangesAsync();
         await InvalidateLookupCacheAsync();
         await NotifyLookupChangedAsync(LookupChangeTypes.Colors, LookupChangeActions.Created, color.Id);
-        return Ok(new { color.Id, color.Name });
+        return Ok(new { color.Id, color.Name, color.HexValue });
     }
 
     [HttpPut("colors/{id}")]
@@ -344,6 +426,7 @@ public class AdminLookupController : ControllerBase
         var color = await _context.VehicleColors.FindAsync(id)
             ?? throw new KeyNotFoundException("Color not found.");
         color.Name = request.Name;
+        color.HexValue = request.HexValue;
         await _context.SaveChangesAsync();
         await InvalidateLookupCacheAsync();
         await NotifyLookupChangedAsync(LookupChangeTypes.Colors, LookupChangeActions.Updated, color.Id);

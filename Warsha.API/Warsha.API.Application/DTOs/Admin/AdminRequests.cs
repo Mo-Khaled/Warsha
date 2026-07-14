@@ -6,6 +6,10 @@ public class LookupRequest
 {
     [Required, StringLength(200, MinimumLength = 1)]
     public string Name { get; set; } = string.Empty;
+
+    // Only used by color create/update; ignored for every other lookup type.
+    [StringLength(9)]
+    public string? HexValue { get; set; }
 }
 
 public class ServiceRequest

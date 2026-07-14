@@ -13,6 +13,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
     }
 
     kotlinOptions {
@@ -39,6 +40,17 @@ android {
     }
 }
 
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+}
+
 flutter {
     source = "../.."
+}
+
+// Applied only once google-services.json is added — until then the Firebase
+// plugin would hard-fail the build looking for a config file that isn't
+// there yet, so Android builds stay green while Firebase setup is pending.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
 }

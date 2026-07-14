@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:warsha_app/core/utils/haptics.dart';
+import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/loaders/tire_loading_indicator.dart';
 
 class AppButton extends StatefulWidget {
@@ -31,16 +32,25 @@ class _AppButtonState extends State<AppButton>
   late final AnimationController _pressController;
   late final Animation<double> _scale;
 
+  // Shares its timing/scale/curve with PressScale's `PressProfile.button` so
+  // every tappable surface in the app agrees on what a "button press" feels
+  // like — but keeps its own Listener-driven controller (rather than
+  // delegating to PressScale's GestureDetector) since this wraps a real
+  // Material button that must still receive the tap itself for its own
+  // ripple/onPressed; a competing GestureDetector would fight it in the
+  // gesture arena.
+  static const _profile = PressProfile.button;
+
   @override
   void initState() {
     super.initState();
     _pressController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 100),
-      reverseDuration: const Duration(milliseconds: 150),
+      duration: _profile.duration,
+      reverseDuration: _profile.reverseDuration,
     );
-    _scale = Tween<double>(begin: 1.0, end: 0.97).animate(
-      CurvedAnimation(parent: _pressController, curve: Curves.easeOutCubic),
+    _scale = Tween<double>(begin: 1.0, end: _profile.scaleTo).animate(
+      CurvedAnimation(parent: _pressController, curve: _profile.curve),
     );
   }
 
