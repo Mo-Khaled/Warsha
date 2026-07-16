@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -68,8 +68,10 @@ namespace Warsha.API.Infrastructure.Data.Migrations
             ");
 
             migrationBuilder.Sql(@"
-                INSERT INTO vehicle_models (""Id"", ""BrandId"", ""CreatedAt"", ""ImageUrl"", ""Name"", ""UpdatedAt"") VALUES
-                ('73000000-0000-0000-0000-000000000193', '70000000-0000-0000-0000-000000000010', '2024-01-01 00:00:00+00', NULL, 'GLA', '2024-01-01 00:00:00+00'),
+                INSERT INTO vehicle_models (""Id"", ""BrandId"", ""CreatedAt"", ""ImageUrl"", ""Name"", ""UpdatedAt"")
+                SELECT v.""Id"", v.""BrandId"", v.""CreatedAt"", v.""ImageUrl"", v.""Name"", v.""UpdatedAt""
+                FROM (VALUES
+                ('73000000-0000-0000-0000-000000000193'::uuid, '70000000-0000-0000-0000-000000000010'::uuid, '2024-01-01 00:00:00+00'::timestamptz, NULL::varchar, 'GLA'::varchar, '2024-01-01 00:00:00+00'::timestamptz),
                 ('73000000-0000-0000-0000-000000000194', '70000000-0000-0000-0000-000000000010', '2024-01-01 00:00:00+00', NULL, 'B 200', '2024-01-01 00:00:00+00'),
                 ('73000000-0000-0000-0000-000000000195', '70000000-0000-0000-0000-000000000010', '2024-01-01 00:00:00+00', NULL, 'A 200', '2024-01-01 00:00:00+00'),
                 ('73000000-0000-0000-0000-000000000196', '70000000-0000-0000-0000-000000000010', '2024-01-01 00:00:00+00', NULL, 'CLA 200', '2024-01-01 00:00:00+00'),
@@ -389,6 +391,8 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                 ('73000000-0000-0000-0000-000000000190', '72000000-0000-0000-0000-000000000047', '2024-01-01 00:00:00+00', NULL, 'Vantage Roadster', '2024-01-01 00:00:00+00'),
                 ('73000000-0000-0000-0000-000000000191', '72000000-0000-0000-0000-000000000048', '2024-01-01 00:00:00+00', NULL, '1', '2024-01-01 00:00:00+00'),
                 ('73000000-0000-0000-0000-000000000192', '72000000-0000-0000-0000-000000000049', '2024-01-01 00:00:00+00', NULL, 'Saga', '2024-01-01 00:00:00+00')
+                ) AS v(""Id"", ""BrandId"", ""CreatedAt"", ""ImageUrl"", ""Name"", ""UpdatedAt"")
+                WHERE EXISTS (SELECT 1 FROM vehicle_brands b WHERE b.""Id"" = v.""BrandId"")
                 ON CONFLICT DO NOTHING;
             ");
         }
