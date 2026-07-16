@@ -1415,4 +1415,19 @@ class SAr extends S {
   @override
   String get failedToUpdateMileage =>
       'فشل تحديث المسافة المقطوعة للمركبة. حاول مرة أخرى.';
+
+  @override
+  String get shareVehicleIntro => 'شاهد مركبتي على ورشة:';
+
+  @override
+  String get sharePromoIntro => 'شاهد هذا العرض على ورشة:';
+
+  @override
+  String get shareWorkshopIntro => 'شاهد هذه الورشة على ورشة:';
+
+  @override
+  String get selectServiceCategory => 'اختر فئة الخدمة';
+
+  @override
+  String get pleaseSelectServiceCategory => 'الرجاء اختيار فئة الخدمة.';
 }

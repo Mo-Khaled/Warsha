@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/haptics.dart';
+import 'package:warsha_app/core/utils/location_permission_prompt.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 
@@ -39,7 +40,7 @@ const _customerMainRoutes = {
   '/customer/bookings',
 };
 
-class CustomerShellScreen extends StatelessWidget {
+class CustomerShellScreen extends StatefulWidget {
   final String location;
   final Widget child;
   const CustomerShellScreen({
@@ -49,9 +50,24 @@ class CustomerShellScreen extends StatelessWidget {
   });
 
   @override
+  State<CustomerShellScreen> createState() => _CustomerShellScreenState();
+}
+
+class _CustomerShellScreenState extends State<CustomerShellScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Primes location permission once per install, as early as the
+    // customer shell mounts — see maybePromptLocationPermissionOnStartup.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) maybePromptLocationPermissionOnStartup(context);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
-    final normalizedLocation = _normalizeLocation(location);
+    final normalizedLocation = _normalizeLocation(widget.location);
     final showNav = _customerMainRoutes.contains(normalizedLocation);
     final activeIndex = _tabIndex(normalizedLocation);
 
@@ -65,7 +81,7 @@ class CustomerShellScreen extends StatelessWidget {
       ),
       child: Scaffold(
         extendBody: showNav,
-        body: child,
+        body: widget.child,
         bottomNavigationBar: showNav
             ? _FloatingGlassBar(
                 navBar: AnimatedBottomNavigationBar.builder(

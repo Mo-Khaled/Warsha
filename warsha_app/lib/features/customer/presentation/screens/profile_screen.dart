@@ -150,6 +150,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                     _ProfileItem(
                                       icon: Icons.delete_forever_rounded,
                                       label: l10n.deleteAccount,
+                                      iconColor: context.appColors.error,
                                       onTap: () => context.push(
                                         '/customer/profile/delete-account',
                                       ),
@@ -226,8 +227,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                             context.push('/support/contact'),
                                       ),
                                       _ProfileItem(
-                                        icon:
-                                            Icons.confirmation_number_rounded,
+                                        icon: Icons.confirmation_number_rounded,
                                         label: l10n.myTickets,
                                         onTap: () =>
                                             context.push('/support/tickets'),
@@ -557,21 +557,6 @@ class _AvatarHeroState extends State<_AvatarHero>
             fontWeight: FontWeight.w800,
           ),
         ),
-        SizedBox(height: 4),
-        Text(
-          widget.user?.email ?? '',
-          style: TextStyle(color: context.appColors.textMuted, fontSize: 14),
-        ),
-        if (widget.user?.phone != null) ...[
-          SizedBox(height: 2),
-          Text(
-            widget.user!.phone!,
-            style: TextStyle(
-              color: context.appColors.textTertiary,
-              fontSize: 13,
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -584,7 +569,6 @@ class _AvatarHeroState extends State<_AvatarHero>
         .toUpperCase();
   }
 }
-
 
 // ── Section with label ───────────────────────────────────────────────────────
 
@@ -623,7 +607,7 @@ class _ProfileSection extends StatelessWidget {
               for (int i = 0; i < items.length; i++) ...[
                 _ProfileTile(
                   icon: items[i].icon,
-                  iconColor: accentColor,
+                  iconColor: items[i].iconColor ?? accentColor,
                   label: items[i].label,
                   subtitle: items[i].subtitle,
                   onTap: items[i].onTap,
@@ -648,12 +632,14 @@ class _ProfileItem {
   final IconData icon;
   final String label;
   final String? subtitle;
+  final Color? iconColor;
   final VoidCallback onTap;
 
   const _ProfileItem({
     required this.icon,
     required this.label,
     this.subtitle,
+    this.iconColor,
     required this.onTap,
   });
 }

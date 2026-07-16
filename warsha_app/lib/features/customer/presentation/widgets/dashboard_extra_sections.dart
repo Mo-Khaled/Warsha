@@ -29,13 +29,14 @@ class FeaturedWorkshopSection extends StatelessWidget {
       create: (_) => sl<WorkshopSearchCubit>()..search(),
       child: BlocBuilder<WorkshopSearchCubit, WorkshopSearchState>(
         builder: (context, state) {
-          if (state is WorkshopSearchLoading || state is WorkshopSearchInitial) {
+          if (state is WorkshopSearchLoading ||
+              state is WorkshopSearchInitial) {
             return const SkeletonCard(height: 132);
           }
           if (state is WorkshopSearchLoaded) {
             final workshop = _pickFeatured(state.workshops);
             if (workshop == null) return const SizedBox.shrink();
-            return _FeaturedWorkshopCard(workshop: workshop);
+            return FeaturedWorkshopCard(workshop: workshop);
           }
           return const SizedBox.shrink();
         },
@@ -53,10 +54,10 @@ class FeaturedWorkshopSection extends StatelessWidget {
   }
 }
 
-class _FeaturedWorkshopCard extends StatelessWidget {
+class FeaturedWorkshopCard extends StatelessWidget {
   final WorkshopModel workshop;
 
-  const _FeaturedWorkshopCard({required this.workshop});
+  const FeaturedWorkshopCard({required this.workshop});
 
   @override
   Widget build(BuildContext context) {
@@ -223,13 +224,25 @@ class PromotionsSection extends StatelessWidget {
                                         vertical: 2,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: accent.withValues(alpha: 0.15),
+                                        color: accent.withValues(alpha: 0.9),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
                                         l10n.offerLabel,
                                         style: TextStyle(
-                                          color: accent,
+                                          // A near-solid chip needs its text
+                                          // color picked for contrast against
+                                          // the accent itself, not matched to
+                                          // it — a light accent (common in
+                                          // dark mode) with same-hue text
+                                          // washes out unreadably.
+                                          color:
+                                              ThemeData.estimateBrightnessForColor(
+                                                    accent,
+                                                  ) ==
+                                                  Brightness.dark
+                                              ? Colors.white
+                                              : Colors.black87,
                                           fontSize: 9,
                                           fontWeight: FontWeight.w800,
                                           letterSpacing: 0.4,
@@ -312,77 +325,77 @@ class PromotionsSection extends StatelessWidget {
       builder: (sheetContext) {
         final l10n = S.of(sheetContext)!;
         return SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(20, 20, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (promo.workshopName != null)
-                Row(
-                  children: [
-                    WorkshopAvatar(
-                      name: promo.workshopName!,
-                      size: 36,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        promo.workshopName!,
-                        style: TextStyle(
-                          color: sheetContext.appColors.textPrimary,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(20, 20, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (promo.workshopName != null)
+                  Row(
+                    children: [
+                      WorkshopAvatar(
+                        name: promo.workshopName!,
+                        size: 36,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          promo.workshopName!,
+                          style: TextStyle(
+                            color: sheetContext.appColors.textPrimary,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
+                    ],
+                  ),
+                SizedBox(height: 16),
+                Text(
+                  promo.title,
+                  style: TextStyle(
+                    color: sheetContext.appColors.textPrimary,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (promo.body.trim().isNotEmpty) ...[
+                  SizedBox(height: 10),
+                  Text(
+                    promo.body,
+                    style: TextStyle(
+                      color: sheetContext.appColors.textMuted,
+                      fontSize: 14,
+                      height: 1.5,
                     ),
-                  ],
-                ),
-              SizedBox(height: 16),
-              Text(
-                promo.title,
-                style: TextStyle(
-                  color: sheetContext.appColors.textPrimary,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              if (promo.body.trim().isNotEmpty) ...[
-                SizedBox(height: 10),
-                Text(
-                  promo.body,
-                  style: TextStyle(
-                    color: sheetContext.appColors.textMuted,
-                    fontSize: 14,
-                    height: 1.5,
                   ),
-                ),
+                ],
+                if (promo.validUntil != null) ...[
+                  SizedBox(height: 10),
+                  Text(
+                    l10n.validUntilDate(
+                      DateFormat.yMMMd().format(promo.validUntil!),
+                    ),
+                    style: TextStyle(
+                      color: sheetContext.appColors.textTertiary,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+                SizedBox(height: 24),
+                if (promo.workshopId != null)
+                  AppButton(
+                    text: l10n.goToWorkshop,
+                    onPressed: () {
+                      Navigator.pop(sheetContext);
+                      context.push('/customer/workshops/${promo.workshopId}');
+                    },
+                  ),
               ],
-              if (promo.validUntil != null) ...[
-                SizedBox(height: 10),
-                Text(
-                  l10n.validUntilDate(
-                    DateFormat.yMMMd().format(promo.validUntil!),
-                  ),
-                  style: TextStyle(
-                    color: sheetContext.appColors.textTertiary,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-              SizedBox(height: 24),
-              if (promo.workshopId != null)
-                AppButton(
-                  text: l10n.goToWorkshop,
-                  onPressed: () {
-                    Navigator.pop(sheetContext);
-                    context.push('/customer/workshops/${promo.workshopId}');
-                  },
-                ),
-            ],
+            ),
           ),
-        ),
         );
       },
     );
@@ -415,7 +428,11 @@ class WarshaNewsSection extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.campaign_rounded, color: context.appColors.glowBlue, size: 18),
+                Icon(
+                  Icons.campaign_rounded,
+                  color: context.appColors.glowBlue,
+                  size: 18,
+                ),
                 SizedBox(width: 8),
                 Text(
                   l10n.warshaNewsLabel,
@@ -440,7 +457,9 @@ class WarshaNewsSection extends StatelessWidget {
                     width: 260,
                     child: GlassCard(
                       padding: EdgeInsets.all(14),
-                      borderColor: context.appColors.glowBlue.withValues(alpha: 0.3),
+                      borderColor: context.appColors.glowBlue.withValues(
+                        alpha: 0.3,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,

@@ -477,5 +477,10 @@
   "contactingTheWorkshop": "جارٍ التواصل مع الورشة",
   "schedulingYourAppointment": "جارٍ جدولة موعدك",
   "confirmingYourBooking": "جارٍ تأكيد حجزك",
-  "failedToUpdateMileage": "فشل تحديث المسافة المقطوعة للمركبة. حاول مرة أخرى."
+  "failedToUpdateMileage": "فشل تحديث المسافة المقطوعة للمركبة. حاول مرة أخرى.",
+  "shareVehicleIntro": "شاهد مركبتي على ورشة:",
+  "sharePromoIntro": "شاهد هذا العرض على ورشة:",
+  "shareWorkshopIntro": "شاهد هذه الورشة على ورشة:",
+  "selectServiceCategory": "اختر فئة الخدمة",
+  "pleaseSelectServiceCategory": "الرجاء اختيار فئة الخدمة."
 }

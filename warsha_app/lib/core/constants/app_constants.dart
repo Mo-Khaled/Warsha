@@ -13,6 +13,7 @@ class AppConstants {
   static const String onboardingKey = 'onboarding_completed';
   static const String rememberedEmailKey = 'remembered_email';
   static const String primaryVehicleIdKey = 'primary_vehicle_id';
+  static const String locationPromptShownKey = 'location_prompt_shown';
   static const int connectTimeout = 15000;
   static const int receiveTimeout = 15000;
   static const double defaultNearbyRadius = 10.0;

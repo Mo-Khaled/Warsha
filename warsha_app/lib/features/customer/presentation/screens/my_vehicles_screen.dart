@@ -593,20 +593,21 @@ class _Tag extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (swatchColor != null) ...[
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: swatchColor,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: context.appColors.textPrimary.withValues(alpha: 0.15),
-                ),
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              // Falls back to a neutral gray dot when the color lookup has
+              // no hex value set yet, so the tag still reads as "this is a
+              // color" instead of silently dropping the swatch.
+              color: swatchColor ?? context.appColors.textTertiary,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: context.appColors.textPrimary.withValues(alpha: 0.15),
               ),
             ),
-            SizedBox(width: 6),
-          ],
+          ),
+          SizedBox(width: 6),
           Text(
             label,
             style: TextStyle(

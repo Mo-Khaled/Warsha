@@ -17,6 +17,7 @@ import 'package:warsha_app/core/widgets/success_overlay.dart';
 import 'package:warsha_app/core/widgets/rating_stars.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
 import 'package:warsha_app/core/widgets/workshop_avatar.dart';
+import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/features/booking/data/models/create_booking_request_model.dart';
 import 'package:warsha_app/features/booking/presentation/bloc/create_booking_cubit.dart';
 import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
@@ -337,7 +338,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                         const SizedBox(height: 16),
 
                         DarkDropdownMenu<String>(
-                          label: l10n.selectService,
+                          label: l10n.selectServiceCategory,
                           items: lookupState.serviceCategories
                               .map(
                                 (c) =>
@@ -353,15 +354,19 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                                 .firstWhere((c) => c.id == categoryId);
                             setState(() {
                               _categoryId = categoryId;
-                              _serviceName = category.name;
-                              // Category booking still needs a concrete
-                              // serviceId under the hood — pick the first
-                              // service in the category as a stand-in until
-                              // the backend exposes category-level booking.
-                              _serviceId = servicesInCategory.firstOrNull?.id;
-                              _serviceRequiresMileage = servicesInCategory.any(
-                                (s) => s.requiresMileage,
-                              );
+                              if (servicesInCategory.length == 1) {
+                                final only = servicesInCategory.single;
+                                _serviceId = only.id;
+                                _serviceName = only.name;
+                                _serviceRequiresMileage = only.requiresMileage;
+                              } else {
+                                // Multiple services in this category — the
+                                // user must pick the specific one below
+                                // rather than the app guessing for them.
+                                _serviceId = null;
+                                _serviceName = null;
+                                _serviceRequiresMileage = false;
+                              }
                             });
                             if (needsWorkshopPicker) {
                               _loadRecommendedWorkshops(category.name);
@@ -369,7 +374,25 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                           },
                         ),
                         if (_formSubmitted && _categoryId == null)
-                          _FieldError(l10n.pleaseSelectService),
+                          _FieldError(l10n.pleaseSelectServiceCategory),
+
+                        if (_categoryId != null)
+                          _ServiceDropdown(
+                            categoryId: _categoryId!,
+                            services: lookupState.services
+                                .where((s) => s.categoryId == _categoryId)
+                                .toList(),
+                            selectedServiceId: _serviceId,
+                            showError: _formSubmitted && _serviceId == null,
+                            onSelected: (service) {
+                              setState(() {
+                                _serviceId = service.id;
+                                _serviceName = service.name;
+                                _serviceRequiresMileage =
+                                    service.requiresMileage;
+                              });
+                            },
+                          ),
 
                         if (_serviceRequiresMileage) ...[
                           const SizedBox(height: 16),
@@ -934,6 +957,51 @@ class _PickerTile extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The specific-service picker shown once a category is chosen — resets
+/// itself (via the [ValueKey] on the underlying dropdown) whenever
+/// [categoryId] changes, since Flutter's `DropdownMenu` only honors
+/// `initialSelection` on first build otherwise.
+class _ServiceDropdown extends StatelessWidget {
+  final String categoryId;
+  final List<ServiceModel> services;
+  final String? selectedServiceId;
+  final bool showError;
+  final ValueChanged<ServiceModel> onSelected;
+
+  const _ServiceDropdown({
+    required this.categoryId,
+    required this.services,
+    required this.selectedServiceId,
+    required this.showError,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (services.length <= 1) return const SizedBox.shrink();
+    final l10n = S.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 16),
+        DarkDropdownMenu<String>(
+          key: ValueKey(categoryId),
+          label: l10n.selectService,
+          initialValue: selectedServiceId,
+          items: services
+              .map((s) => DropdownMenuEntry(value: s.id, label: s.name))
+              .toList(),
+          onSelected: (serviceId) {
+            if (serviceId == null) return;
+            onSelected(services.firstWhere((s) => s.id == serviceId));
+          },
+        ),
+        if (showError) _FieldError(l10n.pleaseSelectService),
+      ],
     );
   }
 }

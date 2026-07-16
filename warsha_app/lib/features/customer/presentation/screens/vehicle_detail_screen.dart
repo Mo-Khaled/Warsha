@@ -2,16 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
-import 'package:warsha_app/core/utils/csv_export_helper.dart';
+import 'package:warsha_app/core/utils/share_helper.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loaders/tire_loading_indicator.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
-import 'package:warsha_app/features/export/data/repositories/export_repository.dart';
 import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_detail_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
-import 'package:warsha_app/injection_container.dart';
 
 class VehicleDetailScreen extends StatefulWidget {
   const VehicleDetailScreen({super.key});
@@ -22,18 +20,15 @@ class VehicleDetailScreen extends StatefulWidget {
 
 class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
   bool _isDeleting = false;
-  bool _isExporting = false;
 
-  Future<void> _exportHistory(String vehicleId) async {
-    setState(() => _isExporting = true);
-    final result = await sl<ExportRepository>().exportVehicleHistory(vehicleId);
-    if (!mounted) return;
-    setState(() => _isExporting = false);
-    await result.fold(
-      (failure) async => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.message), backgroundColor: context.appColors.error),
-      ),
-      (bytes) async => shareCsv(bytes, 'vehicle-history.csv'),
+  void _shareVehicle(VehicleModel vehicle) {
+    final name = '${vehicle.brandName ?? ''} ${vehicle.modelName ?? ''}'.trim();
+    final plateLine = vehicle.plateNumber != null
+        ? '\n${vehicle.plateNumber}'
+        : '';
+    final l10n = S.of(context)!;
+    shareText(
+      '${l10n.shareVehicleIntro}\n$name (${vehicle.year})$plateLine\nhttps://warshaeg.app',
     );
   }
 
@@ -52,14 +47,12 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
           actions: [
             if (state is VehicleDetailLoaded) ...[
               IconButton(
-                icon: _isExporting
-                    ? TireLoadingIndicator(size: 20, color: context.appColors.glowBlue)
-                    : Icon(
-                        Icons.ios_share_rounded,
-                        color: context.appColors.glowBlue,
-                        size: 22,
-                      ),
-                onPressed: _isExporting ? null : () => _exportHistory(state.vehicle.id),
+                icon: Icon(
+                  Icons.ios_share_rounded,
+                  color: context.appColors.glowBlue,
+                  size: 22,
+                ),
+                onPressed: () => _shareVehicle(state.vehicle),
               ),
               IconButton(
                 icon: Icon(
@@ -111,7 +104,10 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           l10n.deleteVehicleTitle,
-          style: TextStyle(color: context.appColors.textPrimary, fontWeight: FontWeight.w800),
+          style: TextStyle(
+            color: context.appColors.textPrimary,
+            fontWeight: FontWeight.w800,
+          ),
         ),
         content: Text(
           l10n.deleteVehiclePermanentWarning,
@@ -159,7 +155,10 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
 
     setState(() => _isDeleting = false);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(errorMessage), backgroundColor: context.appColors.error),
+      SnackBar(
+        content: Text(errorMessage),
+        backgroundColor: context.appColors.error,
+      ),
     );
   }
 
@@ -208,7 +207,10 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
             SizedBox(height: 4),
             Text(
               '${v.year} · ${v.plateNumber ?? '—'}',
-              style: TextStyle(color: context.appColors.textMuted, fontSize: 15),
+              style: TextStyle(
+                color: context.appColors.textMuted,
+                fontSize: 15,
+              ),
             ),
             SizedBox(height: 20),
             GlassCard(
@@ -295,7 +297,10 @@ class _DetailRow extends StatelessWidget {
               SizedBox(width: 12),
               Text(
                 label,
-                style: TextStyle(fontSize: 14, color: context.appColors.textMuted),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: context.appColors.textMuted,
+                ),
               ),
               Spacer(),
               Text(

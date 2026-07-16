@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/color_swatch.dart';
@@ -155,6 +156,16 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
       },
       child: DarkScaffold(
         title: _isEditMode ? l10n.editVehicle : l10n.addVehicle,
+        actions: [
+          IconButton(
+            icon: Icon(
+              Icons.ios_share_rounded,
+              color: context.appColors.glowBlue,
+              size: 22,
+            ),
+            onPressed: () => _shareVehicle(l10n),
+          ),
+        ],
         body: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
             24,
@@ -317,8 +328,10 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
       items: colors,
       labelOf: (c) => c.name,
       leadingOf: (c) {
-        final swatch = parseHexColor(c.hexValue);
-        if (swatch == null) return null;
+        // Falls back to a neutral gray dot when the lookup has no hex value
+        // set yet, so the row still reads as "this is a color" instead of
+        // silently dropping the swatch.
+        final swatch = parseHexColor(c.hexValue) ?? context.appColors.textTertiary;
         return Container(
           width: 18,
           height: 18,
@@ -429,6 +442,29 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
     } else {
       _onSaveCreate();
     }
+  }
+
+  Future<void> _shareVehicle(S l10n) async {
+    final year = _yearController.text.trim();
+    final title = [
+      _brandName,
+      _modelName,
+      if (year.isNotEmpty) '($year)',
+    ].where((p) => p != null && p.isNotEmpty).join(' ');
+
+    final plateLetters = _plateLettersController.text.trim();
+    final plateNumbers = _plateNumbersController.text.trim();
+    final plateLine = plateLetters.isNotEmpty && plateNumbers.isNotEmpty
+        ? '\n$plateLetters $plateNumbers'
+        : '';
+
+    final intro = [
+      l10n.shareVehicleIntro,
+      if (title.isNotEmpty) title else l10n.vehicle,
+    ].join('\n');
+    final text = '$intro$plateLine\nhttps://warshaeg.app';
+
+    await SharePlus.instance.share(ShareParams(text: text));
   }
 
   void _onSaveEdit() {

@@ -260,6 +260,14 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<WarshaDbContext>();
     db.Database.Migrate();
+
+    // Lookup data (brands, colors, etc.) is cached for hours - a migration
+    // that changes it (seeded brands, backfilled hex values) would otherwise
+    // sit stale in the cache until it expires. Clearing it on every startup
+    // keeps it in sync with whatever the migration just applied.
+    var cache = scope.ServiceProvider.GetRequiredService<ICacheService>();
+    await cache.RemoveByPrefixAsync("lookup:");
+
     await Warsha.API.Infrastructure.Data.Seed.AdminBootstrapper.EnsureAdminExistsAsync(db, app.Environment.IsDevelopment());
     if (app.Environment.IsDevelopment())
         await Warsha.API.Infrastructure.Data.Seed.DemoDataSeeder.SeedAsync(db);

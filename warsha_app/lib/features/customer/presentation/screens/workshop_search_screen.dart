@@ -8,6 +8,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/utils/location_permission_prompt.dart';
 import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/empty_state.dart';
@@ -15,6 +16,7 @@ import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
 import 'package:warsha_app/core/widgets/page_back_button.dart';
 import 'package:warsha_app/core/widgets/rating_stars.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
+import 'package:warsha_app/features/customer/presentation/widgets/dashboard_extra_sections.dart';
 import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_list_cubit.dart';
 import 'package:warsha_app/features/workshop/data/models/workshop_model.dart';
@@ -194,47 +196,9 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
     context.read<WorkshopSearchCubit>().search();
   }
 
-  /// Shows an in-app rationale before the OS permission dialog, rather than
-  /// surprising the user with a bare system prompt. Returns true only if the
-  /// user agreed AND the OS granted the permission.
   Future<bool> _requestLocationViaPrompt() async {
     if (!mounted) return false;
-    final l10n = S.of(context)!;
-    final shouldRequest = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: context.appColors.card,
-        title: Text(
-          l10n.allowLocationAccessTitle,
-          style: TextStyle(color: context.appColors.textPrimary),
-        ),
-        content: Text(
-          l10n.allowLocationAccessBody,
-          style: TextStyle(color: context.appColors.textMuted),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(
-              l10n.notNow,
-              style: TextStyle(color: context.appColors.textMuted),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(
-              l10n.enableLocationAction,
-              style: TextStyle(color: context.appColors.glowBlue),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (shouldRequest != true || !mounted) return false;
-
-    final requested = await Geolocator.requestPermission();
-    return requested == LocationPermission.always ||
-        requested == LocationPermission.whileInUse;
+    return requestLocationPermissionWithRationale(context);
   }
 
   void _runSearch() {
@@ -579,6 +543,12 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                       ),
                     ),
                   ),
+                  if (_query.isEmpty) ...[
+                    EntranceFadeSlide(
+                      delay: const Duration(milliseconds: 180),
+                      child: _FeaturedWorkshopsRow(workshops: loadedWorkshops),
+                    ),
+                  ],
                   SizedBox(height: 16),
                   Expanded(
                     child: TirePullToRefresh(
@@ -885,6 +855,60 @@ class _FilterChip extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ── Featured workshops row ───────────────────────────────────────────────────
+
+/// Horizontal strip of admin/subscription-featured workshops, sourced from
+/// the same [WorkshopSearchCubit] results already loaded for this screen —
+/// no separate API call. Renders nothing while browsing without any
+/// featured workshops in the current result set.
+class _FeaturedWorkshopsRow extends StatelessWidget {
+  final List<WorkshopModel> workshops;
+
+  const _FeaturedWorkshopsRow({required this.workshops});
+
+  @override
+  Widget build(BuildContext context) {
+    final featured = workshops.where((w) => w.isFeatured == true).toList();
+    if (featured.isEmpty) return const SizedBox.shrink();
+
+    final l10n = S.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Text(
+              l10n.featuredWorkshopLabel,
+              style: TextStyle(
+                color: context.appColors.textPrimary,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.2,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 92,
+            child: ListView.separated(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              scrollDirection: Axis.horizontal,
+              itemCount: featured.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (context, index) => SizedBox(
+                width: 300,
+                child: FeaturedWorkshopCard(workshop: featured[index]),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1552,9 +1576,10 @@ List<String> _categoryLabelsFor(List<String> serviceNames, LookupState lookup) {
   if (lookup.services.isEmpty) return serviceNames;
   final labels = <String>{};
   for (final name in serviceNames) {
-    final match = lookup.services
-        .cast<ServiceModel?>()
-        .firstWhere((s) => s?.name == name, orElse: () => null);
+    final match = lookup.services.cast<ServiceModel?>().firstWhere(
+      (s) => s?.name == name,
+      orElse: () => null,
+    );
     labels.add(match?.categoryName ?? name);
   }
   return labels.toList();

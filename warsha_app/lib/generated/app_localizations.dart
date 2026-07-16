@@ -2808,6 +2808,36 @@ abstract class S {
   /// In ar, this message translates to:
   /// **'فشل تحديث المسافة المقطوعة للمركبة. حاول مرة أخرى.'**
   String get failedToUpdateMileage;
+
+  /// No description provided for @shareVehicleIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاهد مركبتي على ورشة:'**
+  String get shareVehicleIntro;
+
+  /// No description provided for @sharePromoIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاهد هذا العرض على ورشة:'**
+  String get sharePromoIntro;
+
+  /// No description provided for @shareWorkshopIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاهد هذه الورشة على ورشة:'**
+  String get shareWorkshopIntro;
+
+  /// No description provided for @selectServiceCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر فئة الخدمة'**
+  String get selectServiceCategory;
+
+  /// No description provided for @pleaseSelectServiceCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرجاء اختيار فئة الخدمة.'**
+  String get pleaseSelectServiceCategory;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

@@ -477,5 +477,10 @@
   "contactingTheWorkshop": "Contacting the workshop",
   "schedulingYourAppointment": "Scheduling your appointment",
   "confirmingYourBooking": "Confirming your booking",
-  "failedToUpdateMileage": "Failed to update vehicle mileage. Please try again."
+  "failedToUpdateMileage": "Failed to update vehicle mileage. Please try again.",
+  "shareVehicleIntro": "Check out my vehicle on Warsha:",
+  "sharePromoIntro": "Check out this offer on Warsha:",
+  "shareWorkshopIntro": "Check out this workshop on Warsha:",
+  "selectServiceCategory": "Select Service Category",
+  "pleaseSelectServiceCategory": "Please select a service category."
 }

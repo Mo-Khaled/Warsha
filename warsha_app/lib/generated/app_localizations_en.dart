@@ -1429,4 +1429,19 @@ class SEn extends S {
   @override
   String get failedToUpdateMileage =>
       'Failed to update vehicle mileage. Please try again.';
+
+  @override
+  String get shareVehicleIntro => 'Check out my vehicle on Warsha:';
+
+  @override
+  String get sharePromoIntro => 'Check out this offer on Warsha:';
+
+  @override
+  String get shareWorkshopIntro => 'Check out this workshop on Warsha:';
+
+  @override
+  String get selectServiceCategory => 'Select Service Category';
+
+  @override
+  String get pleaseSelectServiceCategory => 'Please select a service category.';
 }

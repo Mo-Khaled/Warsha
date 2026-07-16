@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/utils/share_helper.dart';
 import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
@@ -83,7 +84,23 @@ class _WorkshopDetailScreenState extends State<WorkshopDetailScreen> {
             ? state.workshop.name
             : S.of(context)!.workshopFallbackTitle;
 
-        return DarkScaffold(title: title, body: _buildBody(state));
+        return DarkScaffold(
+          title: title,
+          actions: [
+            if (state is WorkshopDetailLoaded)
+              IconButton(
+                icon: Icon(
+                  Icons.ios_share_rounded,
+                  color: context.appColors.glowBlue,
+                  size: 22,
+                ),
+                onPressed: () => shareText(
+                  '${S.of(context)!.shareWorkshopIntro}\n${state.workshop.name}\nhttps://warshaeg.app',
+                ),
+              ),
+          ],
+          body: _buildBody(state),
+        );
       },
     );
   }
@@ -250,10 +267,15 @@ class _PromotionTile extends StatelessWidget {
           if (promotion.validUntil != null) ...[
             SizedBox(height: 4),
             Text(
-              S.of(context)!.validUntilDate(
-                DateFormat.yMMMd().format(promotion.validUntil!),
+              S
+                  .of(context)!
+                  .validUntilDate(
+                    DateFormat.yMMMd().format(promotion.validUntil!),
+                  ),
+              style: TextStyle(
+                color: context.appColors.textTertiary,
+                fontSize: 11,
               ),
-              style: TextStyle(color: context.appColors.textTertiary, fontSize: 11),
             ),
           ],
         ],
@@ -340,7 +362,9 @@ class _CoverGalleryState extends State<_CoverGallery> {
                       decoration: BoxDecoration(
                         color: i == _page
                             ? context.appColors.textPrimary
-                            : context.appColors.textPrimary.withValues(alpha: 0.4),
+                            : context.appColors.textPrimary.withValues(
+                                alpha: 0.4,
+                              ),
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),
@@ -366,7 +390,9 @@ class _CoverGalleryState extends State<_CoverGallery> {
                     widget.isFavorite
                         ? Icons.favorite_rounded
                         : Icons.favorite_border_rounded,
-                    color: widget.isFavorite ? context.appColors.error : context.appColors.textPrimary,
+                    color: widget.isFavorite
+                        ? context.appColors.error
+                        : context.appColors.textPrimary,
                     size: 20,
                   ),
                 ),
@@ -392,7 +418,11 @@ class _CoverFallback extends StatelessWidget {
           colors: [Color(0xFF111827), context.appColors.glowBlue],
         ),
       ),
-      child: Icon(Icons.store_rounded, size: 64, color: context.appColors.textPrimary.withValues(alpha: 0.54)),
+      child: Icon(
+        Icons.store_rounded,
+        size: 64,
+        color: context.appColors.textPrimary.withValues(alpha: 0.54),
+      ),
     );
   }
 }
@@ -411,7 +441,11 @@ class _PremiumBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.verified_rounded, size: 14, color: context.appColors.textPrimary),
+          Icon(
+            Icons.verified_rounded,
+            size: 14,
+            color: context.appColors.textPrimary,
+          ),
           SizedBox(width: 4),
           Text(
             S.of(context)!.premiumLabel,
@@ -468,7 +502,9 @@ class _Header extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: w.isOpen ? context.appColors.success : context.appColors.error,
+                  color: w.isOpen
+                      ? context.appColors.success
+                      : context.appColors.error,
                 ),
               ),
             ),
@@ -480,11 +516,16 @@ class _Header extends StatelessWidget {
             RatingStars(rating: w.ratingAverage, size: 16),
             SizedBox(width: 6),
             Text(
-              S.of(context)!.ratingReviewsSummary(
-                w.ratingAverage.toStringAsFixed(1),
-                w.reviewCount,
+              S
+                  .of(context)!
+                  .ratingReviewsSummary(
+                    w.ratingAverage.toStringAsFixed(1),
+                    w.reviewCount,
+                  ),
+              style: TextStyle(
+                fontSize: 14,
+                color: context.appColors.textMuted,
               ),
-              style: TextStyle(fontSize: 14, color: context.appColors.textMuted),
             ),
           ],
         ),
@@ -539,9 +580,9 @@ class _QuickActions extends StatelessWidget {
       return;
     }
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(S.of(context)!.unableToPlaceCall)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(S.of(context)!.unableToPlaceCall)));
   }
 
   Future<void> _openDirections(WorkshopModel w) async {
@@ -676,9 +717,10 @@ class _AboutServicesCard extends StatelessWidget {
 
     final labels = <String>{};
     for (final name in names) {
-      final match = lookup.services
-          .cast<ServiceModel?>()
-          .firstWhere((s) => s?.name == name, orElse: () => null);
+      final match = lookup.services.cast<ServiceModel?>().firstWhere(
+        (s) => s?.name == name,
+        orElse: () => null,
+      );
       labels.add(match?.categoryName ?? name);
     }
     return labels.toList();
@@ -698,7 +740,10 @@ class _AboutServicesCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (hasDescription) ...[
-                _SectionLabel(icon: Icons.info_outline_rounded, label: S.of(context)!.aboutLabel),
+                _SectionLabel(
+                  icon: Icons.info_outline_rounded,
+                  label: S.of(context)!.aboutLabel,
+                ),
                 SizedBox(height: 10),
                 Text(
                   description!,
@@ -711,16 +756,24 @@ class _AboutServicesCard extends StatelessWidget {
               ],
               if (hasDescription && hasServices) ...[
                 SizedBox(height: 18),
-                Divider(height: 1, color: context.appColors.border.withValues(alpha: 0.5)),
+                Divider(
+                  height: 1,
+                  color: context.appColors.border.withValues(alpha: 0.5),
+                ),
                 SizedBox(height: 18),
               ],
               if (hasServices) ...[
-                _SectionLabel(icon: Icons.build_rounded, label: S.of(context)!.services.toUpperCase()),
+                _SectionLabel(
+                  icon: Icons.build_rounded,
+                  label: S.of(context)!.services.toUpperCase(),
+                ),
                 SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: categoryLabels.map((s) => _ServiceChip(label: s)).toList(),
+                  children: categoryLabels
+                      .map((s) => _ServiceChip(label: s))
+                      .toList(),
                 ),
               ],
             ],
@@ -743,7 +796,9 @@ class _ServiceChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.appColors.glowBlue.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: context.appColors.glowBlue.withValues(alpha: 0.25)),
+        border: Border.all(
+          color: context.appColors.glowBlue.withValues(alpha: 0.25),
+        ),
       ),
       child: Text(
         label,
@@ -791,7 +846,9 @@ class _WorkingHoursRow extends StatelessWidget {
                   Icon(
                     Icons.schedule_rounded,
                     size: 15,
-                    color: today ? context.appColors.glowBlue : context.appColors.textTertiary,
+                    color: today
+                        ? context.appColors.glowBlue
+                        : context.appColors.textTertiary,
                   ),
                   SizedBox(width: 8),
                   Text(
@@ -811,14 +868,19 @@ class _WorkingHoursRow extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: hours.isClosed ? context.appColors.error : context.appColors.success,
+                  color: hours.isClosed
+                      ? context.appColors.error
+                      : context.appColors.success,
                 ),
               ),
             ],
           ),
         ),
         if (!isLast)
-          Divider(height: 1, color: context.appColors.border.withValues(alpha: 0.5)),
+          Divider(
+            height: 1,
+            color: context.appColors.border.withValues(alpha: 0.5),
+          ),
       ],
     );
   }
@@ -971,8 +1033,7 @@ class _BookServiceButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PressScale(
-      onTap: () =>
-          context.push('/customer/bookings/create', extra: workshopId),
+      onTap: () => context.push('/customer/bookings/create', extra: workshopId),
       scaleTo: 0.97,
       child: Container(
         width: double.infinity,

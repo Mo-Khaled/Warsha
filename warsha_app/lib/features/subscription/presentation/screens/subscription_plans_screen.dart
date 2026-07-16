@@ -6,6 +6,7 @@ import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/error_view.dart';
+import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:warsha_app/features/subscription/data/models/subscription_plan_model.dart';
@@ -15,7 +16,8 @@ class SubscriptionPlansScreen extends StatefulWidget {
   const SubscriptionPlansScreen({super.key});
 
   @override
-  State<SubscriptionPlansScreen> createState() => _SubscriptionPlansScreenState();
+  State<SubscriptionPlansScreen> createState() =>
+      _SubscriptionPlansScreenState();
 }
 
 class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
@@ -38,7 +40,10 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
         listener: (context, state) {
           if (state is SubscriptionError) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message), backgroundColor: context.appColors.error),
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: context.appColors.error,
+              ),
             );
           }
         },
@@ -49,7 +54,9 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
           if (state is SubscriptionError) {
             return ErrorView(
               message: state.message,
-              onRetry: () => _role != null ? context.read<SubscriptionCubit>().loadAll(_role!) : null,
+              onRetry: () => _role != null
+                  ? context.read<SubscriptionCubit>().loadAll(_role!)
+                  : null,
             );
           }
           if (state is SubscriptionLoaded) {
@@ -61,15 +68,28 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
     );
   }
 
+  String? _yearlySavingsText(SubscriptionPlanModel plan) {
+    if (plan.monthlyPriceEgp <= 0) return null;
+    final costIfMonthly = plan.monthlyPriceEgp * 12;
+    if (costIfMonthly <= plan.yearlyPriceEgp) return null;
+    final savingsPercent =
+        ((costIfMonthly - plan.yearlyPriceEgp) / costIfMonthly * 100).round();
+    final effectiveMonthly = (plan.yearlyPriceEgp / 12).round();
+    return 'Only EGP $effectiveMonthly/mo — save $savingsPercent%';
+  }
+
   Widget _buildBody(BuildContext context, SubscriptionLoaded state) {
-    final premiumPlan = state.plans.where((p) => p.tier == 'PREMIUM').cast<SubscriptionPlanModel?>().firstWhere(
-          (p) => true,
-          orElse: () => null,
-        );
+    final premiumPlan = state.plans
+        .where((p) => p.tier == 'PREMIUM')
+        .cast<SubscriptionPlanModel?>()
+        .firstWhere((p) => true, orElse: () => null);
 
     if (premiumPlan == null) {
       return Center(
-        child: Text('No plan available right now.', style: TextStyle(color: context.appColors.textMuted)),
+        child: Text(
+          'No plan available right now.',
+          style: TextStyle(color: context.appColors.textMuted),
+        ),
       );
     }
 
@@ -80,7 +100,11 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
           child: Text(
             "You're already on the ${state.mySubscription.planName ?? 'Premium'} plan.",
             textAlign: TextAlign.center,
-            style: TextStyle(color: context.appColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700),
+            style: TextStyle(
+              color: context.appColors.textPrimary,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       );
@@ -95,7 +119,11 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
             child: Text(
               'Unlock everything Warsha offers',
               textAlign: TextAlign.center,
-              style: TextStyle(color: context.appColors.textPrimary, fontSize: 24, fontWeight: FontWeight.w900),
+              style: TextStyle(
+                color: context.appColors.textPrimary,
+                fontSize: 24,
+                fontWeight: FontWeight.w900,
+              ),
             ),
           ),
           SizedBox(height: 8),
@@ -104,16 +132,19 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
             child: Text(
               premiumPlan.description ?? '',
               textAlign: TextAlign.center,
-              style: TextStyle(color: context.appColors.textMuted, fontSize: 14),
+              style: TextStyle(
+                color: context.appColors.textMuted,
+                fontSize: 14,
+              ),
             ),
           ),
           const SizedBox(height: 28),
           ...premiumPlan.features.asMap().entries.map(
-                (entry) => EntranceFadeSlide(
-                  delay: Duration(milliseconds: 60 * entry.key),
-                  child: _FeatureRow(text: entry.value),
-                ),
-              ),
+            (entry) => EntranceFadeSlide(
+              delay: Duration(milliseconds: 60 * entry.key),
+              child: _FeatureRow(text: entry.value),
+            ),
+          ),
           const SizedBox(height: 28),
           EntranceFadeSlide(
             child: IntrinsicHeight(
@@ -136,6 +167,7 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
                       price: premiumPlan.yearlyPriceEgp,
                       period: '/year',
                       badge: 'BEST VALUE',
+                      savingsText: _yearlySavingsText(premiumPlan),
                       selected: !_isMonthly,
                       onTap: () => setState(() => _isMonthly = false),
                     ),
@@ -151,7 +183,10 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
               isLoading: state.isPurchasing,
               onPressed: state.isPurchasing
                   ? null
-                  : () => context.read<SubscriptionCubit>().buy(premiumPlan, isMonthly: _isMonthly),
+                  : () => context.read<SubscriptionCubit>().buy(
+                      premiumPlan,
+                      isMonthly: _isMonthly,
+                    ),
             ),
           ),
         ],
@@ -179,13 +214,21 @@ class _FeatureRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(6),
             ),
             alignment: Alignment.center,
-            child: Icon(Icons.check_rounded, size: 14, color: context.appColors.glowBlue),
+            child: Icon(
+              Icons.check_rounded,
+              size: 14,
+              color: context.appColors.glowBlue,
+            ),
           ),
           SizedBox(width: 12),
           Expanded(
             child: Text(
               text,
-              style: TextStyle(color: context.appColors.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: context.appColors.textPrimary,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -199,6 +242,7 @@ class _PlanPriceCard extends StatelessWidget {
   final double price;
   final String period;
   final String? badge;
+  final String? savingsText;
   final bool selected;
   final VoidCallback onTap;
 
@@ -207,6 +251,7 @@ class _PlanPriceCard extends StatelessWidget {
     required this.price,
     required this.period,
     this.badge,
+    this.savingsText,
     required this.selected,
     required this.onTap,
   });
@@ -217,39 +262,115 @@ class _PlanPriceCard extends StatelessWidget {
       onTap: onTap,
       scaleTo: 0.97,
       child: Container(
-        padding: EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: context.appColors.card,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: selected ? context.appColors.glowBlue : context.appColors.border,
-            width: selected ? 2 : 1,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (badge != null)
-              Container(
-                margin: EdgeInsets.only(bottom: 8),
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: context.appColors.glowBlue,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  badge!,
-                  style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w800),
+        decoration: selected
+            ? BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(
+                    color: context.appColors.glowBlue.withValues(alpha: 0.35),
+                    blurRadius: 20,
+                    offset: Offset(0, 10),
+                  ),
+                ],
+              )
+            : null,
+        child: GlassCard(
+          padding: EdgeInsets.all(18),
+          borderRadius: BorderRadius.circular(18),
+          borderColor: selected ? context.appColors.glowBlue : null,
+          opacity: selected ? 0.85 : 0.72,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        color: context.appColors.textMuted,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    width: 20,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: selected
+                          ? context.appColors.glowBlue
+                          : Colors.transparent,
+                      border: Border.all(
+                        color: selected
+                            ? context.appColors.glowBlue
+                            : context.appColors.border,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: selected
+                        ? Icon(
+                            Icons.check_rounded,
+                            size: 14,
+                            color: Colors.white,
+                          )
+                        : null,
+                  ),
+                ],
+              ),
+              SizedBox(height: 10),
+              Text(
+                'EGP ${price.toStringAsFixed(0)}',
+                style: TextStyle(
+                  color: context.appColors.textPrimary,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w900,
+                  height: 1,
                 ),
               ),
-            Text(label, style: TextStyle(color: context.appColors.textMuted, fontSize: 13, fontWeight: FontWeight.w600)),
-            SizedBox(height: 6),
-            Text(
-              'EGP ${price.toStringAsFixed(0)}',
-              style: TextStyle(color: context.appColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w900),
-            ),
-            Text(period, style: TextStyle(color: context.appColors.textMuted, fontSize: 12)),
-          ],
+              SizedBox(height: 2),
+              Text(
+                period,
+                style: TextStyle(
+                  color: context.appColors.textMuted,
+                  fontSize: 12,
+                ),
+              ),
+              if (badge != null) ...[
+                SizedBox(height: 10),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [context.appColors.glowBlue, Color(0xFF1E40AF)],
+                    ),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    badge!,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                ),
+              ],
+              if (savingsText != null) ...[
+                SizedBox(height: 6),
+                Text(
+                  savingsText!,
+                  style: TextStyle(
+                    color: context.appColors.glowBlue,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );

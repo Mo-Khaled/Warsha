@@ -16,8 +16,40 @@ import 'package:warsha_app/features/booking/data/models/booking_model.dart';
 import 'package:warsha_app/features/booking/presentation/bloc/booking_list_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 
-class MyBookingsScreen extends StatelessWidget {
+class MyBookingsScreen extends StatefulWidget {
   const MyBookingsScreen({super.key});
+
+  @override
+  State<MyBookingsScreen> createState() => _MyBookingsScreenState();
+}
+
+const _bookingStatusFilters = [
+  'PENDING',
+  'CONFIRMED',
+  'IN_PROGRESS',
+  'COMPLETED',
+  'CANCELLED',
+];
+
+class _MyBookingsScreenState extends State<MyBookingsScreen> {
+  String? _statusFilter;
+
+  String _statusLabel(S l10n, String status) {
+    switch (status) {
+      case 'PENDING':
+        return l10n.pending;
+      case 'CONFIRMED':
+        return l10n.confirmed;
+      case 'IN_PROGRESS':
+        return l10n.inProgress;
+      case 'COMPLETED':
+        return l10n.completed;
+      case 'CANCELLED':
+        return l10n.cancelled;
+      default:
+        return status;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,25 +83,71 @@ class MyBookingsScreen extends StatelessWidget {
                   message: l10n.noBookings,
                 );
               }
-              return ListView.separated(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
-                itemCount: state.bookings.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  final booking = state.bookings[index];
-                  return EntranceFadeSlide(
-                    delay: Duration(milliseconds: 60 * index),
-                    child: _BookingCard(
-                      key: ValueKey(booking.id),
-                      booking: booking,
-                      onTap: () =>
-                          context.push('/customer/bookings/${booking.id}'),
-                      onCancel: booking.status.toUpperCase() == 'PENDING'
-                          ? () => _confirmCancel(context, booking, l10n)
-                          : null,
+              final filtered = _statusFilter == null
+                  ? state.bookings
+                  : state.bookings
+                        .where((b) => b.status.toUpperCase() == _statusFilter)
+                        .toList();
+              return Column(
+                children: [
+                  SizedBox(
+                    height: 40,
+                    child: ListView.separated(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      scrollDirection: Axis.horizontal,
+                      itemCount: _bookingStatusFilters.length + 1,
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      itemBuilder: (context, index) {
+                        final status = index == 0
+                            ? null
+                            : _bookingStatusFilters[index - 1];
+                        final label = status == null
+                            ? l10n.all
+                            : _statusLabel(l10n, status);
+                        return _BookingStatusChip(
+                          label: label,
+                          isActive: _statusFilter == status,
+                          onTap: () => setState(() => _statusFilter = status),
+                        );
+                      },
                     ),
-                  );
-                },
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: filtered.isEmpty
+                        ? EmptyState(
+                            icon: Icons.calendar_today_outlined,
+                            message: l10n.noBookings,
+                          )
+                        : ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                            itemCount: filtered.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 12),
+                            itemBuilder: (context, index) {
+                              final booking = filtered[index];
+                              return EntranceFadeSlide(
+                                delay: Duration(milliseconds: 60 * index),
+                                child: _BookingCard(
+                                  key: ValueKey(booking.id),
+                                  booking: booking,
+                                  onTap: () => context.push(
+                                    '/customer/bookings/${booking.id}',
+                                  ),
+                                  onCancel:
+                                      booking.status.toUpperCase() == 'PENDING'
+                                      ? () => _confirmCancel(
+                                          context,
+                                          booking,
+                                          l10n,
+                                        )
+                                      : null,
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                ],
               );
             }
             return SizedBox.shrink();
@@ -79,21 +157,18 @@ class MyBookingsScreen extends StatelessWidget {
     );
   }
 
-  void _confirmCancel(
-    BuildContext context,
-    BookingModel booking,
-    S l10n,
-  ) {
+  void _confirmCancel(BuildContext context, BookingModel booking, S l10n) {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: context.appColors.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           l10n.cancelBookingTitle,
-          style: TextStyle(color: context.appColors.textPrimary, fontWeight: FontWeight.w800),
+          style: TextStyle(
+            color: context.appColors.textPrimary,
+            fontWeight: FontWeight.w800,
+          ),
         ),
         content: Text(
           l10n.cancelBookingSimpleWarning,
@@ -234,5 +309,50 @@ class _BookingCard extends StatelessWidget {
   String _formatDate(String raw) {
     final parsed = DateTime.tryParse(raw);
     return parsed == null ? raw : DateFormat('EEE, MMM d').format(parsed);
+  }
+}
+
+class _BookingStatusChip extends StatelessWidget {
+  final String label;
+  final bool isActive;
+  final VoidCallback onTap;
+
+  const _BookingStatusChip({
+    required this.label,
+    required this.isActive,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: isActive
+              ? context.appColors.glowBlue.withValues(alpha: 0.14)
+              : context.appColors.card.withValues(alpha: 0.66),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: isActive
+                ? context.appColors.glowBlue.withValues(alpha: 0.44)
+                : context.appColors.border.withValues(alpha: 0.84),
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+            color: isActive
+                ? context.appColors.textPrimary
+                : context.appColors.textMuted,
+          ),
+        ),
+      ),
+    );
   }
 }
