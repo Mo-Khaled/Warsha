@@ -8,10 +8,16 @@ class UpdateVehicleRequestModel {
   final String? transmissionTypeId;
   final int? mileage;
 
+  // Only sent when the vehicle has no plate yet — see
+  // AddEditVehicleScreen._canAddPlate. The backend enforces immutability
+  // once a plate is set, regardless of what a client sends.
+  final String? plateNumber;
+
   const UpdateVehicleRequestModel({
     this.colorId,
     this.transmissionTypeId,
     this.mileage,
+    this.plateNumber,
   });
 
   factory UpdateVehicleRequestModel.fromJson(Map<String, dynamic> json) =>

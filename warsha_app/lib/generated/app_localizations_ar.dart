@@ -997,8 +997,7 @@ class SAr extends S {
   String get vehiclePhotoLabel => 'صورة السيارة';
 
   @override
-  String get vehiclePhotoHint =>
-      'اختياري. أضف صورة من جهازك أو الكاميرا.';
+  String get vehiclePhotoHint => 'اختياري. أضف صورة من جهازك أو الكاميرا.';
 
   @override
   String get addPhoto => 'إضافة صورة';

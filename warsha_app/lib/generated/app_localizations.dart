@@ -2044,21 +2044,49 @@ abstract class S {
   /// No description provided for @vehiclePhotoHint.
   ///
   /// In ar, this message translates to:
-  /// **'تُحدَّد تلقائيًا حسب موديل السيارة — بمعيار وارشة.'**
+  /// **'اختياري. أضف صورة من جهازك أو الكاميرا.'**
   String get vehiclePhotoHint;
 
+  /// No description provided for @addPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صورة'**
   String get addPhoto;
 
+  /// No description provided for @changePhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الصورة'**
   String get changePhoto;
 
+  /// No description provided for @removePhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة الصورة'**
   String get removePhoto;
 
+  /// No description provided for @photoSourcePhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار من الصور'**
   String get photoSourcePhotos;
 
+  /// No description provided for @photoSourceFiles.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار من الملفات'**
   String get photoSourceFiles;
 
+  /// No description provided for @photoSourceCamera.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقاط صورة'**
   String get photoSourceCamera;
 
+  /// No description provided for @vehiclePhotoPickFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر اختيار الصورة. يرجى تجربة صورة أخرى.'**
   String get vehiclePhotoPickFailed;
 
   /// No description provided for @selectBrandFirst.

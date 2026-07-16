@@ -10,6 +10,7 @@ import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
+import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/core/widgets/rating_stars.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
@@ -122,7 +123,11 @@ class _WorkshopDetailScreenState extends State<WorkshopDetailScreen> {
   }
 
   Widget _buildLoaded(WorkshopModel w) {
-    return SingleChildScrollView(
+    return TirePullToRefresh(
+      onRefresh: () =>
+          context.read<WorkshopDetailCubit>().loadWorkshop(widget.workshopId),
+      child: SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -195,6 +200,7 @@ class _WorkshopDetailScreenState extends State<WorkshopDetailScreen> {
             child: _BookServiceButton(workshopId: w.id),
           ),
         ],
+      ),
       ),
     );
   }

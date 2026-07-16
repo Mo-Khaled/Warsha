@@ -682,7 +682,7 @@ class _SearchBar extends StatelessWidget {
                       border: Border.all(
                         color: isFocused
                             ? context.appColors.glowBlue
-                            : context.appColors.border,
+                            : Colors.transparent,
                         width: isFocused ? 1.5 : 1,
                       ),
                       boxShadow: isFocused

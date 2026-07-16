@@ -27,7 +27,7 @@ class NotificationBell extends StatelessWidget {
             child: Icon(
               Icons.notifications_outlined,
               color: context.appColors.textPrimary,
-              size: 23,
+              size: 22,
             ),
           ),
           if (unreadCount > 0)

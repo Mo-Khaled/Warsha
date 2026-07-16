@@ -1030,7 +1030,7 @@ class SEn extends S {
 
   @override
   String get vehiclePhotoPickFailed =>
-      "Couldn't select that photo. Please try another image.";
+      'Couldn\'t select that photo. Please try another image.';
 
   @override
   String get selectBrandFirst => 'Select a brand first';

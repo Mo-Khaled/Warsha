@@ -11,6 +11,7 @@ import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/error_view.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
+import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/core/widgets/notification_bell.dart';
 import 'package:warsha_app/core/router/route_observer.dart';
@@ -129,7 +130,10 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
 
     if (state is MyWorkshopLoaded) {
       final w = state.workshop;
-      return SingleChildScrollView(
+      return TirePullToRefresh(
+        onRefresh: () => context.read<MyWorkshopCubit>().loadMyWorkshop(),
+        child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(24, 20, 24, 100),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,6 +317,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
               ),
             ),
           ],
+        ),
         ),
       );
     }

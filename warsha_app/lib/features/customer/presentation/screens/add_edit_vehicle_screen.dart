@@ -93,6 +93,11 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
 
   bool get _isEditMode => _editingVehicle != null;
 
+  // A plate can be entered at creation, or added later from Edit — but only
+  // while the vehicle has none yet. Once a plate is set it's permanent
+  // (enforced server-side too), so edit mode shows it read-only instead.
+  bool get _canAddPlate => !_isEditMode || _editingVehicle!.plateNumber == null;
+
   @override
   void initState() {
     super.initState();
@@ -266,7 +271,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
               ),
               const SizedBox(height: 24),
 
-              if (!_isEditMode) ...[
+              if (_canAddPlate) ...[
                 // ── Plate Type dropdown ─────────────────────────────
                 DarkDropdownMenu<EgyptianPlateType>(
                   label: l10n.plateTypeLabel,
@@ -615,12 +620,49 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
     await SharePlus.instance.share(ShareParams(text: text));
   }
 
+  // Validates and builds the plate section's letters/numbers into the API's
+  // plate representation. Returns null (after showing the validation error)
+  // if what's entered doesn't parse; returns empty plate fields if the
+  // section was left blank, since a plate is optional.
+  ({String? plateNumber, String? plateType})? _buildPlateFields() {
+    final l10n = S.of(context)!;
+    final letters = _plateLettersController.text;
+    final numbers = _plateNumbersController.text;
+    final plateValidationError = _validatePlate(l10n, letters, numbers);
+    if (plateValidationError != null) {
+      setState(() => _plateTouched = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(plateValidationError.replaceAll('\n', ' ')),
+          backgroundColor: context.appColors.error,
+        ),
+      );
+      return null;
+    }
+
+    final l = letters.replaceAll(RegExp(r'\s'), '');
+    final n = numbers.replaceAll(RegExp(r'\s'), '');
+    final hasPlate = l.isNotEmpty || n.isNotEmpty;
+    return (
+      plateNumber: hasPlate ? '${l.trim()} ${n.trim()}'.trim() : null,
+      plateType: hasPlate ? _plateType.apiKey : null,
+    );
+  }
+
   void _onSaveEdit() {
+    String? plateNumber;
+    if (_canAddPlate) {
+      final plate = _buildPlateFields();
+      if (plate == null) return;
+      plateNumber = plate.plateNumber;
+    }
+
     context.read<VehicleFormCubit>().updateVehicle(
       _editingVehicle!.id,
       UpdateVehicleRequestModel(
         colorId: _colorId,
         transmissionTypeId: _transmissionTypeId,
+        plateNumber: plateNumber,
       ),
       imageFile: _selectedPhotoFile,
       removePhoto: _removeExistingPhoto,
@@ -642,32 +684,16 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
       return;
     }
 
-    final letters = _plateLettersController.text;
-    final numbers = _plateNumbersController.text;
-    final plateValidationError = _validatePlate(l10n, letters, numbers);
-    if (plateValidationError != null) {
-      setState(() => _plateTouched = true);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(plateValidationError.replaceAll('\n', ' ')),
-          backgroundColor: context.appColors.error,
-        ),
-      );
-      return;
-    }
-
-    final l = letters.replaceAll(RegExp(r'\s'), '');
-    final n = numbers.replaceAll(RegExp(r'\s'), '');
-    final hasPlate = l.isNotEmpty || n.isNotEmpty;
-    final plateNumber = hasPlate ? '${l.trim()} ${n.trim()}'.trim() : null;
+    final plate = _buildPlateFields();
+    if (plate == null) return;
 
     context.read<VehicleFormCubit>().createVehicle(
       CreateVehicleRequestModel(
         brandId: _brandId!,
         modelId: _modelId!,
         year: int.tryParse(_yearController.text.trim()) ?? 0,
-        plateNumber: plateNumber,
-        plateType: hasPlate ? _plateType.apiKey : null,
+        plateNumber: plate.plateNumber,
+        plateType: plate.plateType,
         colorId: _colorId,
         transmissionTypeId: _transmissionTypeId!,
         mileage: 0,
@@ -773,7 +799,6 @@ class _VehiclePhotoPicker extends StatelessWidget {
         imageUrl: currentImageUrl!,
         fit: BoxFit.cover,
         memCacheWidth: 800,
-        memCacheHeight: 800,
         placeholder: (_, _) => const TireLoadingIndicator(size: 24),
         errorWidget: (_, _, _) => const VehicleImageFallback(iconSize: 30),
       );

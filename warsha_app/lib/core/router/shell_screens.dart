@@ -199,10 +199,6 @@ class _FloatingGlassBar extends StatelessWidget {
                                 context.appColors.card.withValues(alpha: 0.72),
                               ],
                             ),
-                            border: Border.all(
-                              color: context.appColors.textPrimary.withValues(alpha: 0.14),
-                              width: 1,
-                            ),
                           ),
                         ),
                       ),

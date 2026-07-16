@@ -4,6 +4,7 @@ import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/empty_state.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
+import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/features/notification/data/models/notification_model.dart';
 import 'package:warsha_app/features/notification/presentation/bloc/notification_cubit.dart';
@@ -50,18 +51,23 @@ class NotificationScreen extends StatelessWidget {
                 message: l10n.noNotifications,
               );
             }
-            return ListView.separated(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
-              itemCount: state.notifications.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final notif = state.notifications[index];
-                return _NotificationTile(
-                  notification: notif,
-                  onTap: () =>
-                      context.read<NotificationCubit>().markRead(notif.id),
-                );
-              },
+            return TirePullToRefresh(
+              onRefresh: () =>
+                  context.read<NotificationCubit>().loadNotifications(),
+              child: ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                itemCount: state.notifications.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
+                itemBuilder: (context, index) {
+                  final notif = state.notifications[index];
+                  return _NotificationTile(
+                    notification: notif,
+                    onTap: () =>
+                        context.read<NotificationCubit>().markRead(notif.id),
+                  );
+                },
+              ),
             );
           }
           return const SizedBox.shrink();

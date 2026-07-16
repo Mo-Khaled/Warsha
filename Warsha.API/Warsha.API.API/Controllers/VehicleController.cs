@@ -147,7 +147,20 @@ public class VehicleController : ControllerBase
             vehicle.Mileage = request.Mileage.Value;
         }
 
-        await _context.SaveChangesAsync();
+        // A plate can only be set once - if the vehicle already has one,
+        // silently ignore any plate number in the request instead of
+        // overwriting it.
+        if (!string.IsNullOrWhiteSpace(request.PlateNumber) && vehicle.PlateNumber == null)
+        {
+            var duplicate = await _context.Vehicles.IgnoreQueryFilters()
+                .AnyAsync(v => v.Id != id && v.PlateNumber == request.PlateNumber);
+            if (duplicate)
+                throw new InvalidOperationException("This plate number is already registered.");
+
+            vehicle.PlateNumber = request.PlateNumber;
+        }
+
+        await SaveChangesHandlingPlateConflictAsync();
         return Ok(await GetVehicleDto(id));
     }
 

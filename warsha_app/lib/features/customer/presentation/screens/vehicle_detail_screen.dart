@@ -6,6 +6,7 @@ import 'package:warsha_app/core/utils/share_helper.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loaders/tire_loading_indicator.dart';
+import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_detail_cubit.dart';
@@ -174,7 +175,10 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
     }
     if (state is VehicleDetailLoaded) {
       final v = state.vehicle;
-      return SingleChildScrollView(
+      return TirePullToRefresh(
+        onRefresh: () => context.read<VehicleDetailCubit>().loadVehicle(v.id),
+        child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(20, 8, 20, 40),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -242,6 +246,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
               ),
             ),
           ],
+        ),
         ),
       );
     }

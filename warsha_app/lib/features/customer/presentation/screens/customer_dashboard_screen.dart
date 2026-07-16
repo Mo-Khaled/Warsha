@@ -10,6 +10,7 @@ import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/brand_logo.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
+import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
 import 'package:warsha_app/core/widgets/monogram_avatar.dart';
 import 'package:warsha_app/core/widgets/notification_bell.dart';
 import 'package:warsha_app/core/router/route_observer.dart';
@@ -67,9 +68,16 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
       body: Builder(
         builder: (context) {
           final bottomInset = MediaQuery.paddingOf(context).bottom;
-          return SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(20, 18, 20, bottomInset + 96),
-            child: Center(
+          return TirePullToRefresh(
+            onRefresh: () async {
+              await context.read<CustomerDashboardCubit>().loadDashboard();
+              await context.read<VehicleListCubit>().loadVehicles();
+              await context.read<BookingListCubit>().loadMyBookings();
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(20, 18, 20, bottomInset + 96),
+              child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 840),
                 child: BlocProvider(
@@ -99,6 +107,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                     ],
                   ),
                 ),
+              ),
               ),
             ),
           );
@@ -148,7 +157,7 @@ class _SettingsButton extends StatelessWidget {
         child: Icon(
           Icons.settings_outlined,
           color: context.appColors.textPrimary,
-          size: 21,
+          size: 22,
         ),
       ),
     );
@@ -341,7 +350,6 @@ class _HeroVehicleCard extends StatelessWidget {
                       imageUrl: vehicle.imageUrl!,
                       fit: BoxFit.cover,
                       memCacheWidth: 800,
-                      memCacheHeight: 340,
                       placeholder: (_, _) => const SkeletonBox(
                         height: 170,
                         width: double.infinity,
@@ -697,7 +705,6 @@ class _VehicleGallery extends StatelessWidget {
                                 fit: BoxFit.cover,
                                 width: double.infinity,
                                 memCacheWidth: 300,
-                                memCacheHeight: 200,
                                 errorWidget: (_, _, _) =>
                                     VehicleImageFallback(iconSize: 26),
                               ),

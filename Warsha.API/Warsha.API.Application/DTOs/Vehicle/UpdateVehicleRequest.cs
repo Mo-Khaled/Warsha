@@ -9,4 +9,9 @@ public class UpdateVehicleRequest
 
     [Range(0, 10_000_000)]
     public int? Mileage { get; set; }
+
+    // Only applied when the vehicle has no plate yet - see
+    // VehicleController.Update. Once set, a plate is permanent.
+    [StringLength(20)]
+    public string? PlateNumber { get; set; }
 }
