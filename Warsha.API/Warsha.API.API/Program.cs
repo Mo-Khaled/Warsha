@@ -234,6 +234,7 @@ builder.Services.AddScoped<IAiService, OpenAiService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<ICustomerVehicleBrandService, CustomerVehicleBrandService>();
+builder.Services.AddScoped<IVehiclePhotoService, VehiclePhotoService>();
 builder.Services.AddScoped<ILookupChangeNotifier, SignalRLookupChangeNotifier>();
 builder.Services.AddScoped<IStorageService, RailwayS3StorageService>();
 builder.Services.AddScoped<Warsha.API.Infrastructure.Services.IAuditService, Warsha.API.Infrastructure.Services.AuditService>();

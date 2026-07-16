@@ -5,6 +5,7 @@ import {
   getAdminColors, createColor, updateColor, deleteColor,
   getAdminTransmissionTypes, createTransmissionType, updateTransmissionType, deleteTransmissionType,
   getAdminReminderTypes, createReminderType, updateReminderType, deleteReminderType,
+  getAdminVehiclePhotos, uploadAdminVehiclePhoto, deleteAdminVehiclePhoto,
 } from '@/api/lookups';
 
 function invalidateLookups(qc: ReturnType<typeof useQueryClient>) {
@@ -78,6 +79,27 @@ export function useUploadModelPhoto() {
   return useMutation({
     mutationFn: ({ id, file }: { id: string; file: File; brandId: string }) => uploadModelPhoto(id, file),
     onSuccess: (_data, { brandId }) => void qc.invalidateQueries({ queryKey: ['admin-models', brandId] }),
+  });
+}
+
+export function useAdminVehiclePhotos(page: number, pageSize: number, search?: string, hasPhoto?: boolean) {
+  return useQuery({
+    queryKey: ['admin-vehicle-photos', page, pageSize, search, hasPhoto],
+    queryFn: () => getAdminVehiclePhotos(page, pageSize, search, hasPhoto),
+  });
+}
+export function useUploadAdminVehiclePhoto() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, file }: { id: string; file: File }) => uploadAdminVehiclePhoto(id, file),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['admin-vehicle-photos'] }),
+  });
+}
+export function useDeleteAdminVehiclePhoto() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteAdminVehiclePhoto(id),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['admin-vehicle-photos'] }),
   });
 }
 

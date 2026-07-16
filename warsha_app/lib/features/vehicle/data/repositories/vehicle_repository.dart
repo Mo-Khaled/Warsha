@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dartz/dartz.dart';
 import 'package:warsha_app/core/error/failures.dart';
 import 'package:warsha_app/core/repositories/base_repository.dart';
@@ -29,6 +31,14 @@ class VehicleRepository with BaseRepository {
 
   Future<Either<Failure, void>> updateMileage(String id, int mileage) =>
       call(() => _remoteDataSource.updateMileage(id, mileage));
+
+  Future<Either<Failure, VehicleModel>> uploadPhoto(
+    String id,
+    File imageFile,
+  ) => call(() => _remoteDataSource.uploadPhoto(id, imageFile));
+
+  Future<Either<Failure, VehicleModel>> deletePhoto(String id) =>
+      call(() => _remoteDataSource.deletePhoto(id));
 
   Future<Either<Failure, void>> deleteVehicle(String id) =>
       call(() => _remoteDataSource.deleteVehicle(id));

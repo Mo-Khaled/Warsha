@@ -4,6 +4,19 @@ export interface LookupItem { id: string; name: string; hexValue?: string | null
 export interface BrandItem  { id: string; name: string; logoUrl: string | null; }
 export type ColorItem = LookupItem;
 export interface ModelItem  { id: string; brandId: string; name: string; imageUrl: string | null; }
+export interface AdminVehiclePhotoItem {
+  id: string;
+  ownerId: string;
+  ownerName: string;
+  ownerEmail: string;
+  brandName: string;
+  modelName: string;
+  year: number;
+  plateNumber: string | null;
+  imageUrl: string | null;
+  createdAt: string;
+}
+export interface AdminVehiclePhotosPage { vehicles: AdminVehiclePhotoItem[]; totalCount: number; }
 
 // ── Brands ────────────────────────────────────────────────────────────────────
 
@@ -74,6 +87,33 @@ export async function uploadModelPhoto(id: string, file: File): Promise<ModelIte
     headers: { 'Content-Type': undefined },
   });
   return res.data;
+}
+
+export async function getAdminVehiclePhotos(
+  page = 1,
+  pageSize = 20,
+  search?: string,
+  hasPhoto?: boolean,
+): Promise<AdminVehiclePhotosPage> {
+  const res = await apiClient.get<AdminVehiclePhotoItem[]>('/Admin/vehicles', {
+    params: { page, pageSize, search: search || undefined, hasPhoto },
+  });
+  return {
+    vehicles: res.data,
+    totalCount: Number.parseInt(res.headers['x-total-count'] ?? '0', 10),
+  };
+}
+
+export async function uploadAdminVehiclePhoto(id: string, file: File): Promise<void> {
+  const formData = new FormData();
+  formData.append('file', file);
+  await apiClient.post(`/Admin/vehicles/${id}/photo`, formData, {
+    headers: { 'Content-Type': undefined },
+  });
+}
+
+export async function deleteAdminVehiclePhoto(id: string): Promise<void> {
+  await apiClient.delete(`/Admin/vehicles/${id}/photo`);
 }
 
 // ── Colors ────────────────────────────────────────────────────────────────────

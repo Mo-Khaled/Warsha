@@ -28,6 +28,8 @@
 	<true/>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Warsha needs photo library access so you can upload vehicle photos.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Warsha needs camera access so you can take a vehicle photo.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

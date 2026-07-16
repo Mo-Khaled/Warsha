@@ -10,6 +10,7 @@ import { PendingUpdatesPage } from '@/pages/PendingUpdatesPage';
 import { LookupsPage } from '@/pages/LookupsPage';
 import { LookupBrandsPage } from '@/pages/LookupBrandsPage';
 import { LookupDetailPage } from '@/pages/LookupDetailPage';
+import { VehiclePhotosPage } from '@/pages/VehiclePhotosPage';
 import { ServicesPage } from '@/pages/ServicesPage';
 import { ReviewsPage } from '@/pages/ReviewsPage';
 import { SupportTicketsPage } from '@/pages/SupportTicketsPage';
@@ -38,6 +39,7 @@ const router = createBrowserRouter([
           { path: '/admin/workshops/:id',                element: <WorkshopDetailPage /> },
           { path: '/admin/lookups',                      element: <LookupsPage />        },
           { path: '/admin/lookups/brands',               element: <LookupBrandsPage />   },
+          { path: '/admin/lookups/vehicle-photos',       element: <VehiclePhotosPage />  },
           { path: '/admin/lookups/:type',                element: <LookupDetailPage />   },
           { path: '/admin/services',                     element: <ServicesPage />       },
           { path: '/admin/reviews',                      element: <ReviewsPage />        },

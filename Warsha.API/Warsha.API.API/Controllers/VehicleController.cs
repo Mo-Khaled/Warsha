@@ -10,23 +10,32 @@ using Warsha.API.Infrastructure.Data;
 
 namespace Warsha.API.API.Controllers;
 
+public sealed class VehiclePhotoUploadRequest
+{
+    public IFormFile File { get; set; } = null!;
+}
+
 [ApiController]
 [Route("api/[controller]")]
 [Authorize(Roles = "CUSTOMER")]
 public class VehicleController : ControllerBase
 {
+    private const long MaxVehiclePhotoBytes = 5 * 1024 * 1024;
     private readonly WarshaDbContext _context;
     private readonly ICurrentUserService _currentUser;
     private readonly IFeatureGateService _featureGate;
+    private readonly IVehiclePhotoService _vehiclePhotoService;
 
     public VehicleController(
         WarshaDbContext context,
         ICurrentUserService currentUser,
-        IFeatureGateService featureGate)
+        IFeatureGateService featureGate,
+        IVehiclePhotoService vehiclePhotoService)
     {
         _context = context;
         _currentUser = currentUser;
         _featureGate = featureGate;
+        _vehiclePhotoService = vehiclePhotoService;
     }
 
     [HttpPost]
@@ -156,6 +165,38 @@ public class VehicleController : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("{id}/photo")]
+    [RequestSizeLimit(MaxVehiclePhotoBytes)]
+    [Consumes("multipart/form-data")]
+    public async Task<ActionResult<VehicleDto>> UploadPhoto(
+        Guid id,
+        [FromForm] VehiclePhotoUploadRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (request.File is null)
+            throw new InvalidOperationException("A vehicle photo file is required.");
+
+        await using var stream = request.File.OpenReadStream();
+        await _vehiclePhotoService.UploadAsync(
+            id,
+            _currentUser.UserId,
+            VehiclePhotoAccessScope.Owner,
+            new VehiclePhotoUpload(request.File.FileName, request.File.Length, stream),
+            cancellationToken);
+        return Ok(await GetVehicleDto(id));
+    }
+
+    [HttpDelete("{id}/photo")]
+    public async Task<ActionResult<VehicleDto>> DeletePhoto(Guid id, CancellationToken cancellationToken)
+    {
+        await _vehiclePhotoService.DeleteAsync(
+            id,
+            _currentUser.UserId,
+            VehiclePhotoAccessScope.Owner,
+            cancellationToken);
+        return Ok(await GetVehicleDto(id));
+    }
+
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id)
     {
@@ -185,11 +226,11 @@ public class VehicleController : ControllerBase
             BrandId = v.BrandId, BrandName = v.Brand.Name,
             ModelId = v.ModelId, ModelName = v.Model.Name,
             Year = v.Year, PlateNumber = v.PlateNumber,
-            ColorId = v.ColorId, ColorName = v.Color != null ? v.Color.Name : null,
+            ColorId = v.ColorId,
+            ColorName = v.Color != null ? v.Color.Name : null,
+            ColorHexValue = v.Color != null ? v.Color.HexValue : null,
             TransmissionTypeId = v.TransmissionTypeId, TransmissionTypeName = v.TransmissionType.Name,
-            // Photos are standardized by admins per car model rather than
-            // uploaded per vehicle — see AdminLookupController.UploadModelPhoto.
-            Mileage = v.Mileage, ImageUrl = v.Model.ImageUrl, CreatedAt = v.CreatedAt
+            Mileage = v.Mileage, ImageUrl = v.ImageUrl, CreatedAt = v.CreatedAt
         });
 
     private async Task<VehicleDto> GetVehicleDto(Guid id) =>

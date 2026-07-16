@@ -73,7 +73,12 @@ public class AdminLookupRealtimeTests
         ICacheService cache,
         ILookupChangeNotifier notifier)
     {
-        return new AdminLookupController(context, cache, notifier)
+        return new AdminLookupController(
+            context,
+            cache,
+            notifier,
+            new TestCurrentUserService(),
+            new TestStorageService())
         {
             ControllerContext = new ControllerContext
             {
@@ -102,6 +107,26 @@ public class AdminLookupRealtimeTests
             Changes.Add(change);
             return Task.CompletedTask;
         }
+    }
+
+    private sealed class TestCurrentUserService : ICurrentUserService
+    {
+        public Guid UserId { get; } = Guid.NewGuid();
+        public string Role => "ADMIN";
+        public string Email => "admin@warsha.test";
+    }
+
+    private sealed class TestStorageService : IStorageService
+    {
+        public Task<string> UploadFileAsync(FileUploadRequest request, CancellationToken cancellationToken = default) =>
+            Task.FromResult(request.FileName);
+
+        public Task<Stream> OpenReadAsync(string filePath, CancellationToken cancellationToken = default) =>
+            Task.FromResult<Stream>(new MemoryStream());
+
+        public Task DeleteFileAsync(string filePath, CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+        public string GetFileUrl(string filePath) => filePath;
     }
 
     private sealed class RecordingCacheService : ICacheService

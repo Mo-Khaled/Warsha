@@ -22,7 +22,6 @@ import 'package:warsha_app/features/booking/data/models/booking_model.dart';
 import 'package:warsha_app/features/booking/presentation/bloc/booking_list_cubit.dart';
 import 'package:warsha_app/features/customer/presentation/widgets/dashboard_extra_sections.dart';
 import 'package:warsha_app/features/dashboard/presentation/bloc/customer_dashboard_cubit.dart';
-import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
 import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_list_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
@@ -36,15 +35,6 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
-  @override
-  void initState() {
-    super.initState();
-    // Populates LookupCubit.state.colors before _HeroVehicleCard tries to
-    // resolve a swatch — without this, colors silently fail to render when
-    // the dashboard is the first screen shown after login.
-    context.read<LookupCubit>().loadAll();
-  }
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -417,10 +407,7 @@ class _HeroVehicleCard extends StatelessWidget {
                     SizedBox(height: 8),
                     Builder(
                       builder: (context) {
-                        final swatch = resolveColorSwatch(
-                          vehicle.colorId,
-                          context.watch<LookupCubit>().state,
-                        );
+                        final swatch = parseHexColor(vehicle.colorHexValue);
                         return Wrap(
                           crossAxisAlignment: WrapCrossAlignment.center,
                           spacing: 8,

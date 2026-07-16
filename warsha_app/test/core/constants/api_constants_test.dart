@@ -109,6 +109,10 @@ void main() {
       expect(ApiConstants.vehicleMileage('123'), '/Vehicle/123/mileage');
     });
 
+    test('vehiclePhoto generates correct path', () {
+      expect(ApiConstants.vehiclePhoto('123'), '/Vehicle/123/photo');
+    });
+
     test('brandModels generates correct path', () {
       expect(ApiConstants.brandModels('b1'), '/Lookup/brands/b1/models');
     });

@@ -1008,7 +1008,29 @@ class SEn extends S {
 
   @override
   String get vehiclePhotoHint =>
-      'Set automatically based on the car model — standardized by Warsha.';
+      'Optional. Add a photo from your device or camera.';
+
+  @override
+  String get addPhoto => 'Add photo';
+
+  @override
+  String get changePhoto => 'Change photo';
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String get photoSourcePhotos => 'Choose from Photos';
+
+  @override
+  String get photoSourceFiles => 'Choose from Files';
+
+  @override
+  String get photoSourceCamera => 'Take a photo';
+
+  @override
+  String get vehiclePhotoPickFailed =>
+      "Couldn't select that photo. Please try another image.";
 
   @override
   String get selectBrandFirst => 'Select a brand first';

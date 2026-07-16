@@ -15,7 +15,6 @@ import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
 import 'package:warsha_app/core/widgets/page_back_button.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
 import 'package:warsha_app/core/widgets/vehicle_image_fallback.dart';
-import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
 import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_list_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
@@ -441,10 +440,7 @@ class _VehicleCard extends StatelessWidget {
                     SizedBox(height: 10),
                     Builder(
                       builder: (context) {
-                        final swatch = resolveColorSwatch(
-                          vehicle.colorId,
-                          context.watch<LookupCubit>().state,
-                        );
+                        final swatch = parseHexColor(vehicle.colorHexValue);
                         return Wrap(
                           crossAxisAlignment: WrapCrossAlignment.center,
                           spacing: 8,

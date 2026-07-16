@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Car, Palette, Settings2, Wrench, LayoutGrid, ArrowRight, Bell, Tag } from 'lucide-react';
+import { Car, Palette, Settings2, Wrench, LayoutGrid, ArrowRight, Bell, Tag, Image } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { AdminTopbar } from '@/components/layout/AdminTopbar';
@@ -11,6 +11,7 @@ import { C } from '@/components/ui/tokens';
 import {
   useAdminBrands, useModelsCount, useAdminColors,
   useAdminTransmissionTypes, useAdminReminderTypes,
+  useAdminVehiclePhotos,
 } from '@/hooks/useLookups';
 import { useServices, useServiceCategories } from '@/hooks/useServices';
 
@@ -42,6 +43,7 @@ export function LookupsPage() {
   const reminders    = useAdminReminderTypes();
   const services     = useServices();
   const categories   = useServiceCategories();
+  const vehiclePhotos = useAdminVehiclePhotos(1, 1);
 
   const LOOKUPS: LookupCard[] = [
     {
@@ -53,6 +55,11 @@ export function LookupsPage() {
       id: 'models', name: 'Models', unit: 'models', count: modelsCount.data, isError: modelsCount.isError, path: '/admin/lookups/brands',
       description: 'Models grouped under each brand, filtered dynamically on selection.',
       icon: Car,      tint: '#7C3AED',  bg: '#F5F3FF',
+    },
+    {
+      id: 'vehicle-photos', name: 'Vehicle Photos', unit: 'vehicles', count: vehiclePhotos.data?.totalCount, isError: vehiclePhotos.isError, path: '/admin/lookups/vehicle-photos',
+      description: 'Customer-uploaded vehicle photos that admins can replace or remove.',
+      icon: Image, tint: '#0EA5E9', bg: '#F0F9FF',
     },
     {
       id: 'colors', name: 'Vehicle Colors', unit: 'colors', count: colors.data?.length, isError: colors.isError, path: '/admin/lookups/colors',

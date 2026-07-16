@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:warsha_app/features/vehicle/data/models/create_vehicle_request_model.dart';
@@ -17,9 +19,10 @@ class VehicleFormSubmitting extends VehicleFormState {}
 
 class VehicleFormSuccess extends VehicleFormState {
   final VehicleModel vehicle;
-  const VehicleFormSuccess(this.vehicle);
+  final String? warningMessage;
+  const VehicleFormSuccess(this.vehicle, {this.warningMessage});
   @override
-  List<Object?> get props => [vehicle];
+  List<Object?> get props => [vehicle, warningMessage];
 }
 
 class VehicleFormError extends VehicleFormState {
@@ -36,24 +39,58 @@ class VehicleFormCubit extends Cubit<VehicleFormState> {
     : _vehicleRepository = vehicleRepository,
       super(VehicleFormInitial());
 
-  Future<void> createVehicle(CreateVehicleRequestModel request) async {
+  Future<void> createVehicle(
+    CreateVehicleRequestModel request, {
+    File? imageFile,
+  }) async {
     emit(VehicleFormSubmitting());
     final result = await _vehicleRepository.createVehicle(request);
-    result.fold(
-      (failure) => emit(VehicleFormError(failure.message)),
-      (vehicle) => emit(VehicleFormSuccess(vehicle)),
+    await result.fold(
+      (failure) async => emit(VehicleFormError(failure.message)),
+      (vehicle) => _finishPhotoUpdate(vehicle, imageFile: imageFile),
     );
   }
 
   Future<void> updateVehicle(
     String id,
-    UpdateVehicleRequestModel request,
-  ) async {
+    UpdateVehicleRequestModel request, {
+    File? imageFile,
+    bool removePhoto = false,
+  }) async {
     emit(VehicleFormSubmitting());
     final result = await _vehicleRepository.updateVehicle(id, request);
-    result.fold(
-      (failure) => emit(VehicleFormError(failure.message)),
-      (vehicle) => emit(VehicleFormSuccess(vehicle)),
+    await result.fold(
+      (failure) async => emit(VehicleFormError(failure.message)),
+      (vehicle) => _finishPhotoUpdate(
+        vehicle,
+        imageFile: imageFile,
+        removePhoto: removePhoto,
+      ),
+    );
+  }
+
+  Future<void> retryPhoto(VehicleModel vehicle, File imageFile) async {
+    emit(VehicleFormSubmitting());
+    await _finishPhotoUpdate(vehicle, imageFile: imageFile);
+  }
+
+  Future<void> _finishPhotoUpdate(
+    VehicleModel vehicle, {
+    File? imageFile,
+    bool removePhoto = false,
+  }) async {
+    if (imageFile == null && !removePhoto) {
+      emit(VehicleFormSuccess(vehicle));
+      return;
+    }
+
+    final photoResult = imageFile != null
+        ? await _vehicleRepository.uploadPhoto(vehicle.id, imageFile)
+        : await _vehicleRepository.deletePhoto(vehicle.id);
+    photoResult.fold(
+      (failure) =>
+          emit(VehicleFormSuccess(vehicle, warningMessage: failure.message)),
+      (updatedVehicle) => emit(VehicleFormSuccess(updatedVehicle)),
     );
   }
 }

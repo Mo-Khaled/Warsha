@@ -998,7 +998,29 @@ class SAr extends S {
 
   @override
   String get vehiclePhotoHint =>
-      'تُحدَّد تلقائيًا حسب موديل السيارة — بمعيار وارشة.';
+      'اختياري. أضف صورة من جهازك أو الكاميرا.';
+
+  @override
+  String get addPhoto => 'إضافة صورة';
+
+  @override
+  String get changePhoto => 'تغيير الصورة';
+
+  @override
+  String get removePhoto => 'إزالة الصورة';
+
+  @override
+  String get photoSourcePhotos => 'اختيار من الصور';
+
+  @override
+  String get photoSourceFiles => 'اختيار من الملفات';
+
+  @override
+  String get photoSourceCamera => 'التقاط صورة';
+
+  @override
+  String get vehiclePhotoPickFailed =>
+      'تعذر اختيار الصورة. يرجى تجربة صورة أخرى.';
 
   @override
   String get selectBrandFirst => 'اختر الماركة أولًا';

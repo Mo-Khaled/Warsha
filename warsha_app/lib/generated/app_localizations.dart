@@ -2047,6 +2047,20 @@ abstract class S {
   /// **'تُحدَّد تلقائيًا حسب موديل السيارة — بمعيار وارشة.'**
   String get vehiclePhotoHint;
 
+  String get addPhoto;
+
+  String get changePhoto;
+
+  String get removePhoto;
+
+  String get photoSourcePhotos;
+
+  String get photoSourceFiles;
+
+  String get photoSourceCamera;
+
+  String get vehiclePhotoPickFailed;
+
   /// No description provided for @selectBrandFirst.
   ///
   /// In ar, this message translates to:

@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
@@ -83,6 +87,9 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   VehicleModel? _editingVehicle;
   bool _prefilled = false;
   bool _saveSucceeded = false;
+  final ImagePicker _imagePicker = ImagePicker();
+  File? _selectedPhotoFile;
+  bool _removeExistingPhoto = false;
 
   bool get _isEditMode => _editingVehicle != null;
 
@@ -130,16 +137,28 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
     final selectedModels = _brandId == null
         ? const <VehicleModelLookup>[]
         : lookupState.modelsFor(_brandId!);
-    final selectedModel = _modelId == null
-        ? null
-        : selectedModels.cast<VehicleModelLookup?>().firstWhere(
-              (m) => m?.id == _modelId,
-              orElse: () => null,
-            );
 
     return BlocListener<VehicleFormCubit, VehicleFormState>(
       listener: (context, state) {
         if (state is VehicleFormSuccess) {
+          if (state.warningMessage != null) {
+            setState(() => _editingVehicle = state.vehicle);
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.warningMessage!),
+                backgroundColor: context.appColors.amber,
+                action: _selectedPhotoFile == null
+                    ? null
+                    : SnackBarAction(
+                        label: S.of(context)!.retry,
+                        onPressed: () => context
+                            .read<VehicleFormCubit>()
+                            .retryPhoto(state.vehicle, _selectedPhotoFile!),
+                      ),
+              ),
+            );
+            return;
+          }
           final router = GoRouter.of(context);
           setState(() => _saveSucceeded = true);
           Future.delayed(Duration(milliseconds: 650), () {
@@ -180,8 +199,18 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
                 _ImmutableVehicleSummary(vehicle: _editingVehicle!),
                 const SizedBox(height: 20),
               ],
-              _VehiclePhotoPreview(
-                imageUrl: _editingVehicle?.imageUrl ?? selectedModel?.imageUrl,
+              _VehiclePhotoPicker(
+                selectedImageFile: _selectedPhotoFile,
+                currentImageUrl: _removeExistingPhoto
+                    ? null
+                    : _editingVehicle?.imageUrl,
+                onPick: _showPhotoSourcePicker,
+                onRemove:
+                    _selectedPhotoFile != null ||
+                        (!_removeExistingPhoto &&
+                            _editingVehicle?.imageUrl != null)
+                    ? _removePhoto
+                    : null,
               ),
               const SizedBox(height: 20),
               if (!_isEditMode) ...[
@@ -243,10 +272,8 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
                   label: l10n.plateTypeLabel,
                   items: EgyptianPlateType.values
                       .map(
-                        (t) => DropdownMenuEntry(
-                          value: t,
-                          label: t.label(l10n),
-                        ),
+                        (t) =>
+                            DropdownMenuEntry(value: t, label: t.label(l10n)),
                       )
                       .toList(),
                   initialValue: _plateType,
@@ -331,7 +358,8 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
         // Falls back to a neutral gray dot when the lookup has no hex value
         // set yet, so the row still reads as "this is a color" instead of
         // silently dropping the swatch.
-        final swatch = parseHexColor(c.hexValue) ?? context.appColors.textTertiary;
+        final swatch =
+            parseHexColor(c.hexValue) ?? context.appColors.textTertiary;
         return Container(
           width: 18,
           height: 18,
@@ -436,6 +464,126 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
     if (picked != null) setState(() => _yearController.text = '$picked');
   }
 
+  Future<void> _showPhotoSourcePicker() async {
+    final l10n = S.of(context)!;
+    final source = Platform.isIOS
+        ? await showCupertinoModalPopup<_VehiclePhotoSource>(
+            context: context,
+            builder: (context) => CupertinoActionSheet(
+              title: Text(l10n.vehiclePhotoLabel),
+              actions: [
+                CupertinoActionSheetAction(
+                  onPressed: () =>
+                      Navigator.pop(context, _VehiclePhotoSource.photos),
+                  child: Text(l10n.photoSourcePhotos),
+                ),
+                CupertinoActionSheetAction(
+                  onPressed: () =>
+                      Navigator.pop(context, _VehiclePhotoSource.files),
+                  child: Text(l10n.photoSourceFiles),
+                ),
+                CupertinoActionSheetAction(
+                  onPressed: () =>
+                      Navigator.pop(context, _VehiclePhotoSource.camera),
+                  child: Text(l10n.photoSourceCamera),
+                ),
+              ],
+              cancelButton: CupertinoActionSheetAction(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l10n.cancel),
+              ),
+            ),
+          )
+        : await showModalBottomSheet<_VehiclePhotoSource>(
+            context: context,
+            backgroundColor: context.appColors.card,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            builder: (context) => SafeArea(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _PhotoSourceTile(
+                    icon: Icons.photo_library_outlined,
+                    label: l10n.photoSourcePhotos,
+                    onTap: () =>
+                        Navigator.pop(context, _VehiclePhotoSource.photos),
+                  ),
+                  _PhotoSourceTile(
+                    icon: Icons.folder_outlined,
+                    label: l10n.photoSourceFiles,
+                    onTap: () =>
+                        Navigator.pop(context, _VehiclePhotoSource.files),
+                  ),
+                  _PhotoSourceTile(
+                    icon: Icons.camera_alt_outlined,
+                    label: l10n.photoSourceCamera,
+                    onTap: () =>
+                        Navigator.pop(context, _VehiclePhotoSource.camera),
+                  ),
+                ],
+              ),
+            ),
+          );
+    if (source == null || !mounted) return;
+
+    try {
+      final File? file;
+      switch (source) {
+        case _VehiclePhotoSource.photos:
+          final image = await _imagePicker.pickImage(
+            source: ImageSource.gallery,
+            imageQuality: 85,
+            maxWidth: 1600,
+          );
+          file = image == null ? null : File(image.path);
+          break;
+        case _VehiclePhotoSource.camera:
+          final image = await _imagePicker.pickImage(
+            source: ImageSource.camera,
+            imageQuality: 85,
+            maxWidth: 1600,
+          );
+          file = image == null ? null : File(image.path);
+          break;
+        case _VehiclePhotoSource.files:
+          final result = await FilePicker.pickFiles(
+            type: FileType.custom,
+            allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
+          );
+          final path = result == null || result.files.isEmpty
+              ? null
+              : result.files.first.path;
+          file = path == null ? null : File(path);
+          break;
+      }
+      if (file == null || !mounted) return;
+      setState(() {
+        _selectedPhotoFile = file;
+        _removeExistingPhoto = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.vehiclePhotoPickFailed),
+          backgroundColor: context.appColors.error,
+        ),
+      );
+    }
+  }
+
+  void _removePhoto() {
+    setState(() {
+      if (_selectedPhotoFile != null) {
+        _selectedPhotoFile = null;
+      } else {
+        _removeExistingPhoto = true;
+      }
+    });
+  }
+
   void _onSave() {
     if (_isEditMode) {
       _onSaveEdit();
@@ -474,6 +622,8 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
         colorId: _colorId,
         transmissionTypeId: _transmissionTypeId,
       ),
+      imageFile: _selectedPhotoFile,
+      removePhoto: _removeExistingPhoto,
     );
   }
 
@@ -522,6 +672,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
         transmissionTypeId: _transmissionTypeId!,
         mileage: 0,
       ),
+      imageFile: _selectedPhotoFile,
     );
   }
 }
@@ -530,13 +681,24 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
 
 // ── Gradient/glow save button with a brief success checkmark ───────────────
 
-class _VehiclePhotoPreview extends StatelessWidget {
-  final String? imageUrl;
+enum _VehiclePhotoSource { photos, files, camera }
 
-  const _VehiclePhotoPreview({required this.imageUrl});
+class _VehiclePhotoPicker extends StatelessWidget {
+  final File? selectedImageFile;
+  final String? currentImageUrl;
+  final VoidCallback onPick;
+  final VoidCallback? onRemove;
+
+  const _VehiclePhotoPicker({
+    required this.selectedImageFile,
+    required this.currentImageUrl,
+    required this.onPick,
+    required this.onRemove,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
     return Container(
       padding: EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -566,7 +728,29 @@ class _VehiclePhotoPreview extends StatelessWidget {
                 SizedBox(height: 4),
                 Text(
                   S.of(context)!.vehiclePhotoHint,
-                  style: TextStyle(color: context.appColors.textMuted, fontSize: 12),
+                  style: TextStyle(
+                    color: context.appColors.textMuted,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _PhotoActionButton(
+                      icon: Icons.photo_camera_back_outlined,
+                      label: _hasPhoto ? l10n.changePhoto : l10n.addPhoto,
+                      onTap: onPick,
+                    ),
+                    if (onRemove != null)
+                      _PhotoActionButton(
+                        icon: Icons.delete_outline_rounded,
+                        label: l10n.removePhoto,
+                        onTap: onRemove!,
+                        isDestructive: true,
+                      ),
+                  ],
                 ),
               ],
             ),
@@ -576,20 +760,99 @@ class _VehiclePhotoPreview extends StatelessWidget {
     );
   }
 
+  bool get _hasPhoto =>
+      selectedImageFile != null ||
+      (currentImageUrl != null && currentImageUrl!.isNotEmpty);
+
   Widget _buildPreview() {
-    if (imageUrl != null && imageUrl!.isNotEmpty) {
+    if (selectedImageFile != null) {
+      return Image.file(selectedImageFile!, fit: BoxFit.cover);
+    }
+    if (currentImageUrl != null && currentImageUrl!.isNotEmpty) {
       return CachedNetworkImage(
-        imageUrl: imageUrl!,
+        imageUrl: currentImageUrl!,
         fit: BoxFit.cover,
         memCacheWidth: 800,
         memCacheHeight: 800,
-        placeholder: (_, _) =>
-            const TireLoadingIndicator(size: 24),
+        placeholder: (_, _) => const TireLoadingIndicator(size: 24),
         errorWidget: (_, _, _) => const VehicleImageFallback(iconSize: 30),
       );
     }
 
     return VehicleImageFallback(iconSize: 30);
+  }
+}
+
+class _PhotoSourceTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _PhotoSourceTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    leading: Icon(icon, color: context.appColors.glowBlue),
+    title: Text(
+      label,
+      style: TextStyle(
+        color: context.appColors.textPrimary,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+    onTap: onTap,
+  );
+}
+
+class _PhotoActionButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool isDestructive;
+
+  const _PhotoActionButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.isDestructive = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isDestructive
+        ? context.appColors.error
+        : context.appColors.glowBlue;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: color.withValues(alpha: 0.28)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 16, color: color),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -623,8 +886,11 @@ class _GlowSaveButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: (isSuccess ? context.appColors.success : context.appColors.glowBlue)
-                  .withValues(alpha: 0.4),
+              color:
+                  (isSuccess
+                          ? context.appColors.success
+                          : context.appColors.glowBlue)
+                      .withValues(alpha: 0.4),
               blurRadius: 24,
               offset: Offset(0, 10),
             ),
@@ -689,7 +955,9 @@ class _PickerField extends StatelessWidget {
           color: context.appColors.card,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: context.appColors.border.withValues(alpha: enabled ? 1 : 0.4),
+            color: context.appColors.border.withValues(
+              alpha: enabled ? 1 : 0.4,
+            ),
           ),
         ),
         child: Row(
@@ -845,7 +1113,9 @@ class _SearchablePickerSheetState<T> extends State<_SearchablePickerSheet<T>> {
                           leading: widget.leadingOf?.call(item),
                           title: Text(
                             widget.labelOf(item),
-                            style: TextStyle(color: context.appColors.textPrimary),
+                            style: TextStyle(
+                              color: context.appColors.textPrimary,
+                            ),
                           ),
                           onTap: () => Navigator.pop(context, item),
                         );
@@ -971,7 +1241,10 @@ class _PlateSection extends StatelessWidget {
               ),
               child: Text(
                 S.of(context)!.optionalLabel,
-                style: TextStyle(color: context.appColors.textMuted, fontSize: 11),
+                style: TextStyle(
+                  color: context.appColors.textMuted,
+                  fontSize: 11,
+                ),
               ),
             ),
           ],
@@ -1036,7 +1309,10 @@ class _PlateSection extends StatelessWidget {
         else
           Text(
             S.of(context)!.plateSkipHint,
-            style: TextStyle(color: context.appColors.textTertiary, fontSize: 12),
+            style: TextStyle(
+              color: context.appColors.textTertiary,
+              fontSize: 12,
+            ),
           ),
 
         // ── Live preview ───────────────────────────────────────────
@@ -1145,10 +1421,7 @@ class _PlateField extends StatelessWidget {
           ),
           hintMaxLines: 2,
           border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 14,
-          ),
+          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
         ),
         onChanged: (_) => onChanged(),
       ),
@@ -1167,7 +1440,9 @@ class _PlateError extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.appColors.error.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: context.appColors.error.withValues(alpha: 0.4)),
+        border: Border.all(
+          color: context.appColors.error.withValues(alpha: 0.4),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
