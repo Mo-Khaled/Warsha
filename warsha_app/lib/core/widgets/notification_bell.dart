@@ -6,7 +6,11 @@ class NotificationBell extends StatelessWidget {
   final int unreadCount;
   final VoidCallback onTap;
 
-  NotificationBell({super.key, required this.unreadCount, required this.onTap});
+  const NotificationBell({
+    super.key,
+    required this.unreadCount,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -16,18 +20,15 @@ class NotificationBell extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Container(
+          SizedBox(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(
-              color: context.appColors.card.withValues(alpha: 0.78),
-              shape: BoxShape.circle,
-              border: Border.all(color: context.appColors.border),
-            ),
-            child: Icon(
-              Icons.notifications_outlined,
-              color: context.appColors.textPrimary,
-              size: 22,
+            child: Center(
+              child: Icon(
+                Icons.notifications_outlined,
+                color: context.appColors.textPrimary,
+                size: 22,
+              ),
             ),
           ),
           if (unreadCount > 0)

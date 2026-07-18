@@ -73,15 +73,16 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/images/warsha_logo.jpeg"
+  image_path: "assets/images/Warsha-logo-icon.png"
   adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/images/warsha_logo.jpeg"
+  adaptive_icon_foreground: "assets/images/Warsha-logo-icon.png"
+  remove_alpha_ios: true
   web:
     generate: true
-    image_path: "assets/images/warsha_logo.jpeg"
+    image_path: "assets/images/Warsha-logo-icon.png"
   windows:
     generate: true
-    image_path: "assets/images/warsha_logo.jpeg"
+    image_path: "assets/images/Warsha-logo-icon.png"
 
 flutter:
   uses-material-design: true

@@ -50,24 +50,22 @@ Future<bool> requestLocationPermissionWithRationale(
       requested == LocationPermission.whileInUse;
 }
 
-/// Primes location permission once per install, as early as the customer
-/// shell mounts, so by the time the user reaches workshop search its
-/// existing nearby-search logic already has permission to work with instead
-/// of silently falling back to the unfiltered list.
+/// Marks the location prompt as already handled when the OS has a decision
+/// (granted or permanently denied). Does NOT show a dialog — the Workshops
+/// screen owns the one-time in-app prompt so the user is only asked once.
 Future<void> maybePromptLocationPermissionOnStartup(
   BuildContext context,
 ) async {
   final prefs = sl<SharedPreferences>();
   if (prefs.getBool(AppConstants.locationPromptShownKey) ?? false) return;
 
-  final permission = await Geolocator.checkPermission();
-  if (permission != LocationPermission.denied) {
-    // Already decided (granted or permanently denied) — nothing to prompt.
-    await prefs.setBool(AppConstants.locationPromptShownKey, true);
-    return;
+  try {
+    final permission = await Geolocator.checkPermission();
+    if (permission != LocationPermission.denied) {
+      // Already decided (granted or permanently denied) — nothing to prompt.
+      await prefs.setBool(AppConstants.locationPromptShownKey, true);
+    }
+  } catch (_) {
+    // Manifest/platform errors are handled when Workshops requests location.
   }
-
-  if (!context.mounted) return;
-  await requestLocationPermissionWithRationale(context);
-  await prefs.setBool(AppConstants.locationPromptShownKey, true);
 }

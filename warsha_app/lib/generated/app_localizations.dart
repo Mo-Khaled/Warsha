@@ -2167,6 +2167,12 @@ abstract class S {
   /// **'تم'**
   String get done;
 
+  /// No description provided for @apply.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق'**
+  String get apply;
+
   /// No description provided for @fillVehicleRequiredFields.
   ///
   /// In ar, this message translates to:
@@ -2292,6 +2298,12 @@ abstract class S {
   /// In ar, this message translates to:
   /// **'اسمح بالوصول إلى الموقع لرؤية الورش القريبة منك، مرتبة حسب المسافة.'**
   String get allowLocationAccessBody;
+
+  /// No description provided for @enableLocationToSeeNearby.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل الموقع لرؤية الورش القريبة'**
+  String get enableLocationToSeeNearby;
 
   /// No description provided for @notNow.
   ///

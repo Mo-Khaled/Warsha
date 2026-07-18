@@ -6,7 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/warsha_logo_widget.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:warsha_app/generated/app_localizations.dart';
 import 'package:warsha_app/injection_container.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -21,7 +20,6 @@ class _SplashScreenState extends State<SplashScreen>
   static const _minimumSplashDuration = Duration(milliseconds: 1000);
 
   late final AnimationController _controller;
-  late final Animation<double> _progress;
   late final Animation<double> _intro;
   late final Animation<double> _logoScale;
   bool _minimumDurationElapsed = false;
@@ -35,15 +33,14 @@ class _SplashScreenState extends State<SplashScreen>
       duration: const Duration(milliseconds: 1200),
     );
 
-    _progress = CurvedAnimation(parent: _controller, curve: Curves.easeInOut);
     _intro = CurvedAnimation(
       parent: _controller,
-      curve: Interval(0.0, 0.45, curve: Curves.easeOut),
+      curve: const Interval(0.0, 0.45, curve: Curves.easeOut),
     );
     _logoScale = Tween<double>(begin: 0.8, end: 1).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: Interval(0, 1, curve: Curves.elasticOut),
+        curve: const Interval(0, 1, curve: Curves.elasticOut),
       ),
     );
 
@@ -84,7 +81,7 @@ class _SplashScreenState extends State<SplashScreen>
           child: SafeArea(
             child: Column(
               children: [
-                Spacer(flex: 3),
+                const Spacer(flex: 3),
                 FadeTransition(
                   opacity: _intro,
                   child: AnimatedBuilder(
@@ -99,7 +96,7 @@ class _SplashScreenState extends State<SplashScreen>
                         ScaleTransition(
                           scale: _logoScale,
                           child: Container(
-                            padding: EdgeInsets.all(8),
+                            padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               boxShadow: [
@@ -111,10 +108,10 @@ class _SplashScreenState extends State<SplashScreen>
                                 ),
                               ],
                             ),
-                            child: WarshaLogo(size: 112),
+                            child: const WarshaLogo(size: 112),
                           ),
                         ),
-                        SizedBox(height: 28),
+                        const SizedBox(height: 28),
                         Text(
                           'Warsha',
                           style: TextStyle(
@@ -124,7 +121,7 @@ class _SplashScreenState extends State<SplashScreen>
                             letterSpacing: -1,
                           ),
                         ),
-                        SizedBox(height: 6),
+                        const SizedBox(height: 6),
                         Text(
                           'ورشة',
                           style: TextStyle(
@@ -133,7 +130,7 @@ class _SplashScreenState extends State<SplashScreen>
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        SizedBox(height: 20),
+                        const SizedBox(height: 20),
                         Text(
                           'Your trusted workshop, one tap away.',
                           textAlign: TextAlign.center,
@@ -146,38 +143,7 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                   ),
                 ),
-                Spacer(flex: 4),
-                AnimatedBuilder(
-                  animation: _progress,
-                  builder: (context, _) => SizedBox(
-                    width: 112,
-                    height: 4,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: Stack(
-                        children: [
-                          Positioned.fill(
-                            child: ColoredBox(color: Color(0x22FFFFFF)),
-                          ),
-                          FractionallySizedBox(
-                            alignment: AlignmentDirectional.centerStart,
-                            widthFactor: _progress.value.clamp(0.0, 1.0),
-                            child: ColoredBox(color: context.appColors.glowBlue),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(height: 14),
-                Text(
-                  S.of(context)?.loadingYourGarage ?? 'Loading your garage...',
-                  style: TextStyle(
-                    color: context.appColors.textTertiary,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 40),
+                const Spacer(flex: 4),
               ],
             ),
           ),

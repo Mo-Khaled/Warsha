@@ -71,7 +71,9 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
           return TirePullToRefresh(
             onRefresh: () async {
               await context.read<CustomerDashboardCubit>().loadDashboard();
+              if (!context.mounted) return;
               await context.read<VehicleListCubit>().loadVehicles();
+              if (!context.mounted) return;
               await context.read<BookingListCubit>().loadMyBookings();
             },
             child: SingleChildScrollView(
@@ -100,10 +102,10 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                       _SectionLabel(label: l10n.dashboardPromotionsLabel),
                       const SizedBox(height: 12),
                       const PromotionsSection(),
-                      SizedBox(height: 24),
+                      const SizedBox(height: 24),
                       _SectionLabel(label: l10n.featuredWorkshopLabel),
-                      SizedBox(height: 12),
-                      FeaturedWorkshopSection(),
+                      const SizedBox(height: 12),
+                      const FeaturedWorkshopSection(),
                     ],
                   ),
                 ),
@@ -146,18 +148,15 @@ class _SettingsButton extends StatelessWidget {
     return PressScale(
       onTap: onTap,
       scaleTo: 0.88,
-      child: Container(
+      child: SizedBox(
         width: 44,
         height: 44,
-        decoration: BoxDecoration(
-          color: context.appColors.card.withValues(alpha: 0.78),
-          shape: BoxShape.circle,
-          border: Border.all(color: context.appColors.border),
-        ),
-        child: Icon(
-          Icons.settings_outlined,
-          color: context.appColors.textPrimary,
-          size: 22,
+        child: Center(
+          child: Icon(
+            Icons.settings_outlined,
+            color: context.appColors.textPrimary,
+            size: 22,
+          ),
         ),
       ),
     );
@@ -193,7 +192,7 @@ class _DashboardHeader extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [context.appColors.glowBlue, Color(0xFF1E40AF)],
+                      colors: [context.appColors.glowBlue, const Color(0xFF1E40AF)],
                     ),
                     boxShadow: [
                       BoxShadow(
@@ -201,14 +200,14 @@ class _DashboardHeader extends StatelessWidget {
                           alpha: 0.35,
                         ),
                         blurRadius: 12,
-                        offset: Offset(0, 4),
+                        offset: const Offset(0, 4),
                       ),
                     ],
                   ),
                   child: Center(
                     child: Text(
                       initials,
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w800,
                         fontSize: 16,
@@ -216,7 +215,7 @@ class _DashboardHeader extends StatelessWidget {
                     ),
                   ),
                 ),
-                SizedBox(width: 12),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -290,7 +289,7 @@ class _VehicleHeroSection extends StatelessWidget {
     return BlocBuilder<VehicleListCubit, VehicleListState>(
       builder: (context, state) {
         if (state is VehicleListLoading || state is VehicleListInitial) {
-          return SkeletonCard(height: 292);
+          return const SkeletonCard(height: 292);
         }
         if (state is VehicleListError) {
           return GlassCard(
@@ -372,7 +371,7 @@ class _HeroVehicleCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: EdgeInsets.fromLTRB(18, 14, 18, 18),
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -385,7 +384,7 @@ class _HeroVehicleCard extends StatelessWidget {
                           size: 28,
                           borderRadius: BorderRadius.circular(999),
                         ),
-                        SizedBox(width: 10),
+                        const SizedBox(width: 10),
                       ],
                       Expanded(
                         child: Text(
@@ -399,7 +398,7 @@ class _HeroVehicleCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       Text(
                         '${vehicle.year}',
                         style: TextStyle(
@@ -412,7 +411,7 @@ class _HeroVehicleCard extends StatelessWidget {
                   ),
                   if (vehicle.plateNumber != null ||
                       vehicle.colorName != null) ...[
-                    SizedBox(height: 8),
+                    const SizedBox(height: 8),
                     Builder(
                       builder: (context) {
                         final swatch = parseHexColor(vehicle.colorHexValue);
@@ -423,7 +422,7 @@ class _HeroVehicleCard extends StatelessWidget {
                           children: [
                             if (vehicle.plateNumber != null)
                               Container(
-                                padding: EdgeInsets.symmetric(
+                                padding: const EdgeInsets.symmetric(
                                   horizontal: 8,
                                   vertical: 3,
                                 ),
@@ -448,7 +447,7 @@ class _HeroVehicleCard extends StatelessWidget {
                               ),
                             if (vehicle.colorName != null)
                               Container(
-                                padding: EdgeInsets.symmetric(
+                                padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
                                   vertical: 5,
                                 ),
@@ -484,7 +483,7 @@ class _HeroVehicleCard extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    SizedBox(width: 6),
+                                    const SizedBox(width: 6),
                                     Text(
                                       vehicle.colorName!,
                                       style: TextStyle(
@@ -501,14 +500,14 @@ class _HeroVehicleCard extends StatelessWidget {
                       },
                     ),
                   ],
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   Row(
                     children: [
                       Expanded(
                         child: PressScale(
                           onTap: () => context.go('/customer/workshops'),
                           child: Container(
-                            padding: EdgeInsets.symmetric(vertical: 12),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
                             decoration: BoxDecoration(
                               color: context.appColors.glowBlue,
                               borderRadius: BorderRadius.circular(999),
@@ -525,12 +524,12 @@ class _HeroVehicleCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(width: 10),
+                      const SizedBox(width: 10),
                       PressScale(
                         onTap: () =>
                             context.push('/customer/vehicles/${vehicle.id}'),
                         child: Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 12,
                           ),
@@ -578,7 +577,7 @@ class _AddFirstVehicleCardState extends State<_AddFirstVehicleCard>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: 1200),
+      duration: const Duration(milliseconds: 1200),
     )..repeat(reverse: true);
     _scale = Tween<double>(
       begin: 1,
@@ -596,7 +595,7 @@ class _AddFirstVehicleCardState extends State<_AddFirstVehicleCard>
   Widget build(BuildContext context) {
     return GlassCard(
       onTap: () => context.push('/customer/vehicles/add'),
-      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 32),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
       child: Column(
         children: [
           ScaleTransition(
@@ -611,7 +610,7 @@ class _AddFirstVehicleCardState extends State<_AddFirstVehicleCard>
                   BoxShadow(
                     color: context.appColors.glowBlueDim,
                     blurRadius: 28,
-                    offset: Offset(0, 12),
+                    offset: const Offset(0, 12),
                   ),
                 ],
               ),
@@ -622,7 +621,7 @@ class _AddFirstVehicleCardState extends State<_AddFirstVehicleCard>
               ),
             ),
           ),
-          SizedBox(height: 18),
+          const SizedBox(height: 18),
           Text(
             S.of(context)!.addFirstVehicleTitle,
             style: TextStyle(
@@ -631,7 +630,7 @@ class _AddFirstVehicleCardState extends State<_AddFirstVehicleCard>
               fontWeight: FontWeight.w800,
             ),
           ),
-          SizedBox(height: 6),
+          const SizedBox(height: 6),
           Text(
             S.of(context)!.addFirstVehicleSubtitle,
             textAlign: TextAlign.center,
@@ -641,9 +640,9 @@ class _AddFirstVehicleCardState extends State<_AddFirstVehicleCard>
               height: 1.5,
             ),
           ),
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             decoration: BoxDecoration(
               color: context.appColors.glowBlue,
               borderRadius: BorderRadius.circular(999),
@@ -652,7 +651,7 @@ class _AddFirstVehicleCardState extends State<_AddFirstVehicleCard>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(Icons.add, color: context.appColors.textPrimary, size: 16),
-                SizedBox(width: 6),
+                const SizedBox(width: 6),
                 Text(
                   S.of(context)!.addVehicle,
                   style: TextStyle(
@@ -699,18 +698,18 @@ class _VehicleGallery extends StatelessWidget {
                     children: [
                       Expanded(
                         child: vehicle.imageUrl == null
-                            ? VehicleImageFallback(iconSize: 26)
+                            ? const VehicleImageFallback(iconSize: 26)
                             : CachedNetworkImage(
                                 imageUrl: vehicle.imageUrl!,
                                 fit: BoxFit.cover,
                                 width: double.infinity,
                                 memCacheWidth: 300,
                                 errorWidget: (_, _, _) =>
-                                    VehicleImageFallback(iconSize: 26),
+                                    const VehicleImageFallback(iconSize: 26),
                               ),
                       ),
                       Padding(
-                        padding: EdgeInsets.all(9),
+                        padding: const EdgeInsets.all(9),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -807,7 +806,7 @@ class _UpcomingBookingCard extends StatelessWidget {
                 background: context.appColors.glowBlue.withValues(alpha: 0.13),
                 foreground: context.appColors.glowBlue,
               ),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -837,12 +836,12 @@ class _UpcomingBookingCard extends StatelessWidget {
               StatusBadge(status: _statusLabel(l10n, booking.status)),
             ],
           ),
-          SizedBox(height: 14),
+          const SizedBox(height: 14),
           Container(
             height: 1,
             color: context.appColors.border.withValues(alpha: 0.5),
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           Row(
             children: [
               Icon(
@@ -850,7 +849,7 @@ class _UpcomingBookingCard extends StatelessWidget {
                 color: context.appColors.textMuted,
                 size: 15,
               ),
-              SizedBox(width: 6),
+              const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   _formatBookingDate(l10n, booking),
@@ -864,7 +863,7 @@ class _UpcomingBookingCard extends StatelessWidget {
               GestureDetector(
                 onTap: () => _confirmCancel(context),
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     color: context.appColors.error.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(8),
@@ -882,7 +881,7 @@ class _UpcomingBookingCard extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(width: 10),
+              const SizedBox(width: 10),
               Container(
                 width: 36,
                 height: 36,
@@ -1003,7 +1002,7 @@ class _ScheduleServiceCard extends StatelessWidget {
               size: 22,
             ),
           ),
-          SizedBox(width: 14),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1016,7 +1015,7 @@ class _ScheduleServiceCard extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                SizedBox(height: 3),
+                const SizedBox(height: 3),
                 Text(
                   l10n.findWorkshopToGetStarted,
                   style: TextStyle(
@@ -1028,7 +1027,7 @@ class _ScheduleServiceCard extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(width: 8),
+          const SizedBox(width: 8),
           Container(
             width: 32,
             height: 32,

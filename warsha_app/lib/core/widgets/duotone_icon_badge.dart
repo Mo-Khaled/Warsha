@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// A rounded icon container with a duotone treatment — a large, faint copy
-/// of the glyph sits behind a smaller full-color one over a soft diagonal
-/// tint — instead of the flat single-alpha tinted box used everywhere by
-/// default. Gives icon tiles some depth without sourcing a custom icon set.
+/// A rounded icon container: a crisp, full-color glyph over a soft diagonal
+/// tint with a subtle tinted border. Gives icon tiles some depth without the
+/// glow/halo of a ghost glyph behind them.
 class DuotoneIconBadge extends StatelessWidget {
   final IconData icon;
   final Color color;
@@ -36,13 +35,7 @@ class DuotoneIconBadge extends StatelessWidget {
         ),
         border: Border.all(color: color.withValues(alpha: 0.18)),
       ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Icon(icon, size: iconSize * 1.6, color: color.withValues(alpha: 0.15)),
-          Icon(icon, size: iconSize, color: color),
-        ],
-      ),
+      child: Center(child: Icon(icon, size: iconSize, color: color)),
     );
   }
 }

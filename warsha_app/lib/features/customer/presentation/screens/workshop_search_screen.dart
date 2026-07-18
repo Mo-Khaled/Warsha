@@ -6,9 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:warsha_app/core/constants/app_constants.dart';
 import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
-import 'package:warsha_app/core/utils/location_permission_prompt.dart';
 import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/empty_state.dart';
@@ -50,6 +51,21 @@ typedef _WorkshopFilters = ({
   bool favoritesOnly,
 });
 
+_WorkshopFilters _copyFilters(
+  _WorkshopFilters filters, {
+  bool? minRating,
+  bool? openNow,
+  bool? premium,
+  bool? nearby,
+  bool? favoritesOnly,
+}) => (
+  minRating: minRating ?? filters.minRating,
+  openNow: openNow ?? filters.openNow,
+  premium: premium ?? filters.premium,
+  nearby: nearby ?? filters.nearby,
+  favoritesOnly: favoritesOnly ?? filters.favoritesOnly,
+);
+
 const _clearedFilters = (
   minRating: false,
   openNow: false,
@@ -77,7 +93,9 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
   Position? _userPosition;
   Set<String> _favoriteIds = {};
   Timer? _liveSearchTimer;
-  bool _locationPromptShown = false;
+  bool _featuredOnly = true;
+  bool _nearbyPromptDismissed = false;
+  bool _nearbyPromptShown = false;
 
   @override
   void initState() {
@@ -86,6 +104,9 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
     context.read<LookupCubit>().loadAll();
     _loadFavorites();
     _loadInitialWorkshops();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _maybeShowNearbyLocationPrompt();
+    });
   }
 
   @override
@@ -116,6 +137,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
         filters: _filters,
         onFiltersChanged: (f) => setState(() => _filters = f),
         onNearbyToggle: _setNearbyFilter,
+        onApply: _runSearch,
       ),
     );
   }
@@ -156,112 +178,214 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
     }, (_) {});
   }
 
-  // Loads workshops immediately on open — using the user's location if
-  // permission was already granted. If permission hasn't been decided yet,
-  // shows a one-time rationale dialog before the OS prompt so nearby
-  // workshops can be shown; if the user declines or permission is
-  // permanently denied, falls back to the unfiltered default list.
+  // Default open: same as the search button, with the featured filter on so
+  // the page is never empty when featured workshops exist. Nearby location
+  // is offered via a closable dialog after the first frame.
   Future<void> _loadInitialWorkshops() async {
-    final permission = await Geolocator.checkPermission();
-    final hasPermission =
-        permission == LocationPermission.always ||
-        permission == LocationPermission.whileInUse;
-
-    if (!hasPermission &&
-        permission == LocationPermission.denied &&
-        !_locationPromptShown) {
-      _locationPromptShown = true;
-      if (await _requestLocationViaPrompt()) {
-        return _loadInitialWorkshops();
-      }
-    }
-
-    if (hasPermission && await Geolocator.isLocationServiceEnabled()) {
-      try {
-        final position = await Geolocator.getCurrentPosition(
-          locationSettings: LocationSettings(accuracy: LocationAccuracy.medium),
-        );
-        if (!mounted) return;
-        setState(() => _userPosition = position);
-        context.read<WorkshopSearchCubit>().searchNearby(
-          position.latitude,
-          position.longitude,
-        );
-        return;
-      } catch (_) {
-        // Fall through to the default list below.
-      }
-    }
     if (!mounted) return;
     context.read<WorkshopSearchCubit>().search();
-  }
-
-  Future<bool> _requestLocationViaPrompt() async {
-    if (!mounted) return false;
-    return requestLocationPermissionWithRationale(context);
   }
 
   void _runSearch() {
     _searchFocusNode.unfocus();
     _liveSearchTimer?.cancel();
+    setState(() => _featuredOnly = false);
     context.read<WorkshopSearchCubit>().search(query: _query);
   }
 
   void _onQueryChanged(String value) {
-    setState(() => _query = value);
+    setState(() {
+      _query = value;
+      if (value.trim().isNotEmpty) _featuredOnly = false;
+    });
     _liveSearchTimer?.cancel();
     if (value.trim().length < _minLiveSearchLength) return;
     _liveSearchTimer = Timer(_liveSearchDebounce, () {
       if (!mounted) return;
+      setState(() => _featuredOnly = false);
       context.read<WorkshopSearchCubit>().search(query: _query);
     });
   }
 
   Future<bool> _setNearbyFilter(bool enabled) async {
     if (!enabled) {
-      setState(
-        () => _filters = (
-          minRating: _filters.minRating,
-          openNow: _filters.openNow,
-          premium: _filters.premium,
-          nearby: false,
-          favoritesOnly: _filters.favoritesOnly,
-        ),
-      );
+      setState(() => _filters = _copyFilters(_filters, nearby: false));
       return true;
     }
 
-    final hasLocation = await _ensureLocation();
+    final hasLocation = await _ensureLocation(requestIfNeeded: true);
     if (!mounted || !hasLocation) return false;
 
-    setState(
-      () => _filters = (
-        minRating: _filters.minRating,
-        openNow: _filters.openNow,
-        premium: _filters.premium,
-        nearby: true,
-        favoritesOnly: _filters.favoritesOnly,
-      ),
-    );
+    setState(() => _filters = _copyFilters(_filters, nearby: true));
     return true;
   }
 
-  Future<bool> _ensureLocation() async {
+  Future<void> _markLocationPromptShown() async {
+    final prefs = sl<SharedPreferences>();
+    await prefs.setBool(AppConstants.locationPromptShownKey, true);
+  }
+
+  /// One-time in-app location prompt. After the user answers once (Enable or
+  /// Not now), we never show it again. On later visits, if the OS already
+  /// granted permission, nearby workshops load silently.
+  Future<void> _maybeShowNearbyLocationPrompt() async {
+    if (_nearbyPromptShown ||
+        _nearbyPromptDismissed ||
+        _userPosition != null) {
+      return;
+    }
+    _nearbyPromptShown = true;
+
+    final prefs = sl<SharedPreferences>();
+    final alreadyAsked =
+        prefs.getBool(AppConstants.locationPromptShownKey) ?? false;
+
+    try {
+      final permission = await Geolocator.checkPermission();
+      final alreadyGranted = permission == LocationPermission.always ||
+          permission == LocationPermission.whileInUse;
+      if (alreadyGranted) {
+        await _markLocationPromptShown();
+        if (await _ensureLocation(requestIfNeeded: false)) {
+          await _runNearbySearch();
+        }
+        return;
+      }
+
+      // Already asked once — do not prompt again; just keep the default list.
+      if (alreadyAsked) return;
+    } catch (_) {
+      if (alreadyAsked) return;
+      // Fall through to the closable dialog on first attempt.
+    }
+
+    if (!mounted || _nearbyPromptDismissed) return;
+    await _showNearbyLocationDialog();
+  }
+
+  Future<void> _showNearbyLocationDialog() async {
+    final l10n = S.of(context)!;
+    final enable = await showDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: context.appColors.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          l10n.allowLocationAccessTitle,
+          style: TextStyle(
+            color: context.appColors.textPrimary,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        content: Text(
+          l10n.enableLocationToSeeNearby,
+          style: TextStyle(color: context.appColors.textMuted, height: 1.45),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(
+              l10n.notNow,
+              style: TextStyle(color: context.appColors.textMuted),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(
+              l10n.enableLocationAction,
+              style: TextStyle(
+                color: context.appColors.glowBlue,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    // Persist immediately so reopening Workshops never re-asks.
+    await _markLocationPromptShown();
+    if (!mounted) return;
+    if (enable != true) {
+      setState(() => _nearbyPromptDismissed = true);
+      return;
+    }
+    await _enableNearbyFromPrompt();
+  }
+
+  Future<void> _enableNearbyFromPrompt() async {
+    try {
+      // Our dialog already explained why — open the OS permission prompt next.
+      // The OS remembers the grant; we only request once from this dialog.
+      final ok = await _ensureLocation(requestIfNeeded: true);
+      if (!mounted || !ok) {
+        setState(() => _nearbyPromptDismissed = true);
+        return;
+      }
+      await _runNearbySearch();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _nearbyPromptDismissed = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(S.of(context)!.locationPermissionRequiredForThis),
+        ),
+      );
+    }
+  }
+
+  Future<void> _runNearbySearch() async {
+    final position = _userPosition;
+    if (position == null || !mounted) return;
+    _searchFocusNode.unfocus();
+    setState(() {
+      _featuredOnly = false;
+      _filters = _copyFilters(_filters, nearby: true);
+    });
+    context.read<WorkshopSearchCubit>().searchNearby(
+      position.latitude,
+      position.longitude,
+    );
+  }
+
+  /// Resolves the current position. When [requestIfNeeded] is true and
+  /// permission is still `denied`, triggers the OS permission prompt.
+  Future<bool> _ensureLocation({required bool requestIfNeeded}) async {
     if (_userPosition != null) return true;
-    final permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      final requested = await Geolocator.requestPermission();
-      if (requested == LocationPermission.denied ||
-          requested == LocationPermission.deniedForever) {
+    try {
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied && requestIfNeeded) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        if (!mounted) return false;
+        if (requestIfNeeded) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(S.of(context)!.locationPermissionRequiredForThis),
+            ),
+          );
+        }
+        return false;
+      }
+      if (!await Geolocator.isLocationServiceEnabled()) {
         if (!mounted) return false;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(S.of(context)!.locationPermissionRequiredForThis),
-          ),
+          SnackBar(content: Text(S.of(context)!.enableLocationServices)),
         );
         return false;
       }
-    } else if (permission == LocationPermission.deniedForever) {
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+        ),
+      );
+      if (!mounted) return false;
+      setState(() => _userPosition = position);
+      return true;
+    } catch (_) {
       if (!mounted) return false;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -270,21 +394,6 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
       );
       return false;
     }
-    if (!await Geolocator.isLocationServiceEnabled()) {
-      if (!mounted) return false;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(S.of(context)!.enableLocationServices)),
-      );
-      return false;
-    }
-    final position = await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.medium,
-      ),
-    );
-    if (!mounted) return false;
-    setState(() => _userPosition = position);
-    return true;
   }
 
   // Prefers the backend's precomputed distance (from the "nearby" endpoint,
@@ -353,6 +462,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
     if (_filters.openNow && !w.isOpen) return false;
     if (_filters.premium && w.isPremium != true) return false;
     if (_filters.favoritesOnly && !_favoriteIds.contains(w.id)) return false;
+    if (_featuredOnly && w.isFeatured != true) return false;
     if (_filters.nearby) {
       final distance = _distanceKmTo(w);
       if (distance == null || distance > 5) return false;
@@ -388,7 +498,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
           child: Column(
             children: [
               Padding(
-                padding: EdgeInsets.fromLTRB(24, 18, 24, 0),
+                padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
                 child: Row(children: [PageBackButton()]),
               ),
               Expanded(
@@ -450,7 +560,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
               child: Column(
                 children: [
                   Padding(
-                    padding: EdgeInsets.fromLTRB(24, 18, 24, 0),
+                    padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
                     child: EntranceFadeSlide(
                       child: Row(
                         children: [
@@ -530,11 +640,11 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                                 return _FilterChip(
                                   label: category.name,
                                   isActive: isActive,
-                                  onTap: () => setState(
-                                    () => _selectedCategoryId = isActive
-                                        ? null
-                                        : category.id,
-                                  ),
+                                  onTap: () => setState(() {
+                                    _featuredOnly = false;
+                                    _selectedCategoryId =
+                                        isActive ? null : category.id;
+                                  }),
                                 );
                               },
                             ),
@@ -543,13 +653,13 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                       ),
                     ),
                   ),
-                  if (_query.isEmpty) ...[
+                  if (_query.isEmpty && !_featuredOnly) ...[
                     EntranceFadeSlide(
                       delay: const Duration(milliseconds: 180),
                       child: _FeaturedWorkshopsRow(workshops: loadedWorkshops),
                     ),
                   ],
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   Expanded(
                     child: TirePullToRefresh(
                       onRefresh: _loadInitialWorkshops,
@@ -558,12 +668,12 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                             builder: (context, state) {
                               if (state is WorkshopSearchLoading) {
                                 return ListView.separated(
-                                  padding: EdgeInsets.fromLTRB(24, 0, 24, 112),
+                                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 112),
                                   itemCount: 4,
                                   separatorBuilder: (_, _) =>
-                                      SizedBox(height: 12),
+                                      const SizedBox(height: 12),
                                   itemBuilder: (_, _) =>
-                                      SkeletonCard(height: 280),
+                                      const SkeletonCard(height: 280),
                                 );
                               }
                               if (state is WorkshopSearchError) {
@@ -670,19 +780,19 @@ class _SearchBar extends StatelessWidget {
           children: [
             Expanded(
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(28),
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
                   child: AnimatedContainer(
-                    duration: Duration(milliseconds: 200),
+                    duration: const Duration(milliseconds: 200),
                     height: 56,
                     decoration: BoxDecoration(
                       color: context.appColors.card.withValues(alpha: 0.72),
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(28),
                       border: Border.all(
                         color: isFocused
                             ? context.appColors.glowBlue
-                            : Colors.transparent,
+                            : context.appColors.border,
                         width: isFocused ? 1.5 : 1,
                       ),
                       boxShadow: isFocused
@@ -720,7 +830,7 @@ class _SearchBar extends StatelessWidget {
                         disabledBorder: InputBorder.none,
                         errorBorder: InputBorder.none,
                         focusedErrorBorder: InputBorder.none,
-                        contentPadding: EdgeInsets.symmetric(
+                        contentPadding: const EdgeInsets.symmetric(
                           horizontal: 0,
                           vertical: 18,
                         ),
@@ -747,13 +857,13 @@ class _SearchBar extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(width: 10),
+            const SizedBox(width: 10),
             _SearchButton(onTap: () => onSubmitted(controller.text)),
           ],
         ),
         if (suggestions.isNotEmpty)
           Padding(
-            padding: EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: 8),
             child: Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -762,7 +872,7 @@ class _SearchBar extends StatelessWidget {
                     (workshop) => PressScale(
                       onTap: () => onSuggestionTap(workshop),
                       child: Container(
-                        padding: EdgeInsets.symmetric(
+                        padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 7,
                         ),
@@ -808,23 +918,23 @@ class _FilterChip extends StatelessWidget {
       onTap: onTap,
       scaleTo: 0.95,
       child: AnimatedContainer(
-        duration: Duration(milliseconds: 180),
+        duration: const Duration(milliseconds: 180),
         curve: Curves.easeOut,
-        padding: EdgeInsets.fromLTRB(2, 0, 2, 4),
-        decoration: BoxDecoration(),
+        padding: const EdgeInsets.fromLTRB(2, 0, 2, 4),
+        decoration: const BoxDecoration(),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.end,
           mainAxisSize: MainAxisSize.min,
           children: [
             AnimatedContainer(
-              duration: Duration(milliseconds: 180),
+              duration: const Duration(milliseconds: 180),
               curve: Curves.easeOut,
-              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
                 color: isActive
                     ? context.appColors.glowBlue.withValues(alpha: 0.14)
                     : context.appColors.card.withValues(alpha: 0.66),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(999),
                 border: Border.all(
                   color: isActive
                       ? context.appColors.glowBlue.withValues(alpha: 0.44)
@@ -842,9 +952,9 @@ class _FilterChip extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(height: 4),
+            const SizedBox(height: 4),
             AnimatedContainer(
-              duration: Duration(milliseconds: 180),
+              duration: const Duration(milliseconds: 180),
               curve: Curves.easeOut,
               width: isActive ? 20 : 0,
               height: 2,
@@ -931,12 +1041,12 @@ class _SearchButton extends StatelessWidget {
         height: 56,
         decoration: BoxDecoration(
           color: context.appColors.glowBlue,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(28),
           boxShadow: [
             BoxShadow(
               color: context.appColors.glowBlue.withValues(alpha: 0.28),
               blurRadius: 16,
-              offset: Offset(0, 8),
+              offset: const Offset(0, 8),
             ),
           ],
         ),
@@ -969,14 +1079,14 @@ class _FilterButton extends StatelessWidget {
         height: 56,
         decoration: BoxDecoration(
           color: isActive ? context.appColors.glowBlue : context.appColors.card,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(28),
           border: isActive ? null : Border.all(color: context.appColors.border),
           boxShadow: isActive
               ? [
                   BoxShadow(
                     color: context.appColors.glowBlue.withValues(alpha: 0.28),
                     blurRadius: 16,
-                    offset: Offset(0, 8),
+                    offset: const Offset(0, 8),
                   ),
                 ]
               : null,
@@ -1044,11 +1154,13 @@ class _FiltersSheet extends StatefulWidget {
   final _WorkshopFilters filters;
   final ValueChanged<_WorkshopFilters> onFiltersChanged;
   final Future<bool> Function(bool value) onNearbyToggle;
+  final VoidCallback onApply;
 
   const _FiltersSheet({
     required this.filters,
     required this.onFiltersChanged,
     required this.onNearbyToggle,
+    required this.onApply,
   });
 
   @override
@@ -1068,7 +1180,7 @@ class _FiltersSheetState extends State<_FiltersSheet> {
     final l10n = S.of(context)!;
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(20, 16, 20, 20),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1083,7 +1195,7 @@ class _FiltersSheetState extends State<_FiltersSheet> {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                Spacer(),
+                const Spacer(),
                 TextButton(
                   onPressed: () => _update(_clearedFilters),
                   child: Text(
@@ -1098,37 +1210,19 @@ class _FiltersSheetState extends State<_FiltersSheet> {
               icon: Icons.star_rounded,
               label: l10n.filterRatingHigh,
               value: _local.minRating,
-              onChanged: (v) => _update((
-                minRating: v,
-                openNow: _local.openNow,
-                premium: _local.premium,
-                nearby: _local.nearby,
-                favoritesOnly: _local.favoritesOnly,
-              )),
+              onChanged: (v) => _update(_copyFilters(_local, minRating: v)),
             ),
             _FilterSwitchRow(
               icon: Icons.schedule_rounded,
               label: l10n.filterOpenNow,
               value: _local.openNow,
-              onChanged: (v) => _update((
-                minRating: _local.minRating,
-                openNow: v,
-                premium: _local.premium,
-                nearby: _local.nearby,
-                favoritesOnly: _local.favoritesOnly,
-              )),
+              onChanged: (v) => _update(_copyFilters(_local, openNow: v)),
             ),
             _FilterSwitchRow(
               icon: Icons.verified_rounded,
               label: l10n.premiumLabel,
               value: _local.premium,
-              onChanged: (v) => _update((
-                minRating: _local.minRating,
-                openNow: _local.openNow,
-                premium: v,
-                nearby: _local.nearby,
-                favoritesOnly: _local.favoritesOnly,
-              )),
+              onChanged: (v) => _update(_copyFilters(_local, premium: v)),
             ),
             _FilterSwitchRow(
               icon: Icons.near_me_rounded,
@@ -1137,43 +1231,34 @@ class _FiltersSheetState extends State<_FiltersSheet> {
               onChanged: (v) async {
                 final changed = await widget.onNearbyToggle(v);
                 if (!mounted || !changed) return;
-                _update((
-                  minRating: _local.minRating,
-                  openNow: _local.openNow,
-                  premium: _local.premium,
-                  nearby: v,
-                  favoritesOnly: _local.favoritesOnly,
-                ));
+                _update(_copyFilters(_local, nearby: v));
               },
             ),
             _FilterSwitchRow(
               icon: Icons.favorite_rounded,
               label: l10n.filterFavoritesOnly,
               value: _local.favoritesOnly,
-              onChanged: (v) => _update((
-                minRating: _local.minRating,
-                openNow: _local.openNow,
-                premium: _local.premium,
-                nearby: _local.nearby,
-                favoritesOnly: v,
-              )),
+              onChanged: (v) => _update(_copyFilters(_local, favoritesOnly: v)),
             ),
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
             SizedBox(
               height: 48,
               child: ElevatedButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () {
+                  Navigator.pop(context);
+                  widget.onApply();
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: context.appColors.glowBlue,
                   foregroundColor: context.appColors.textPrimary,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   elevation: 0,
                 ),
                 child: Text(
-                  l10n.done,
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                  l10n.apply,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
             ),
@@ -1201,13 +1286,13 @@ class _FilterSwitchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () => onChanged(!value),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(20),
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
           children: [
             Icon(icon, size: 20, color: context.appColors.textMuted),
-            SizedBox(width: 14),
+            const SizedBox(width: 14),
             Expanded(
               child: Text(
                 label,
@@ -1299,12 +1384,12 @@ class _WorkshopCard extends StatelessWidget {
                     ),
                   ),
                   if (workshop.isPremium == true)
-                    Positioned(top: 10, left: 10, child: _PremiumBadge()),
+                    const Positioned(top: 10, left: 10, child: _PremiumBadge()),
                 ],
               ),
             ),
             Padding(
-              padding: EdgeInsets.all(14),
+              padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1323,11 +1408,11 @@ class _WorkshopCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       RatingStars(rating: workshop.ratingAverage, size: 14),
                     ],
                   ),
-                  SizedBox(height: 6),
+                  const SizedBox(height: 6),
                   Row(
                     children: [
                       Text(
@@ -1338,10 +1423,10 @@ class _WorkshopCard extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      SizedBox(width: 10),
+                      const SizedBox(width: 10),
                       _StatusDot(isOpen: workshop.isOpen),
                       if (distanceKm != null) ...[
-                        SizedBox(width: 10),
+                        const SizedBox(width: 10),
                         Text(
                           '${distanceKm!.toStringAsFixed(1)} ${l10n.km}',
                           style: TextStyle(
@@ -1355,7 +1440,7 @@ class _WorkshopCard extends StatelessWidget {
                   ),
                   if (matchedBranchName != null)
                     Padding(
-                      padding: EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.only(top: 8),
                       child: Row(
                         children: [
                           Icon(
@@ -1363,7 +1448,7 @@ class _WorkshopCard extends StatelessWidget {
                             size: 13,
                             color: context.appColors.glowBlue,
                           ),
-                          SizedBox(width: 4),
+                          const SizedBox(width: 4),
                           Expanded(
                             child: Text(
                               l10n.branchSuffix(matchedBranchName!),
@@ -1381,7 +1466,7 @@ class _WorkshopCard extends StatelessWidget {
                     )
                   else if (workshop.displayAddress != null)
                     Padding(
-                      padding: EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.only(top: 8),
                       child: Text(
                         workshop.displayAddress!,
                         maxLines: 2,
@@ -1393,7 +1478,7 @@ class _WorkshopCard extends StatelessWidget {
                       ),
                     ),
                   if ((workshop.services ?? []).isNotEmpty) ...[
-                    SizedBox(height: 12),
+                    const SizedBox(height: 12),
                     Builder(
                       builder: (context) {
                         final lookup = context.watch<LookupCubit>().state;
@@ -1412,12 +1497,12 @@ class _WorkshopCard extends StatelessWidget {
                       },
                     ),
                   ],
-                  SizedBox(height: 12),
+                  const SizedBox(height: 12),
                   PressScale(
                     onTap: onQuickBook,
                     child: Container(
                       width: double.infinity,
-                      padding: EdgeInsets.symmetric(vertical: 10),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
                       decoration: BoxDecoration(
                         color: context.appColors.glowBlue,
                         borderRadius: BorderRadius.circular(999),
@@ -1449,7 +1534,7 @@ class _PremiumBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: context.appColors.glowBlue,
         borderRadius: BorderRadius.circular(999),
@@ -1462,7 +1547,7 @@ class _PremiumBadge extends StatelessWidget {
             size: 12,
             color: context.appColors.textPrimary,
           ),
-          SizedBox(width: 4),
+          const SizedBox(width: 4),
           Text(
             S.of(context)!.premiumLabel,
             style: TextStyle(
@@ -1495,7 +1580,7 @@ class _WorkshopCover extends StatelessWidget {
         memCacheWidth: 600,
         memCacheHeight: 260,
         placeholder: (_, _) =>
-            SkeletonBox(width: double.infinity, height: 130, radius: 0),
+            const SkeletonBox(width: double.infinity, height: 130, radius: 0),
         errorWidget: (_, _, _) => _FallbackCover(workshop: workshop),
       );
     }
@@ -1520,7 +1605,7 @@ class _FallbackCover extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF111827), context.appColors.glowBlue],
+          colors: [const Color(0xFF111827), context.appColors.glowBlue],
         ),
       ),
       child: Center(
@@ -1554,7 +1639,7 @@ class _StatusDot extends StatelessWidget {
           height: 7,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        SizedBox(width: 5),
+        const SizedBox(width: 5),
         Text(
           isOpen ? S.of(context)!.open : S.of(context)!.closed,
           style: TextStyle(
@@ -1593,7 +1678,7 @@ class _ServiceChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: context.appColors.glowBlue.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(999),

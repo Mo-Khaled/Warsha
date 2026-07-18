@@ -1063,6 +1063,9 @@ class SAr extends S {
   String get done => 'تم';
 
   @override
+  String get apply => 'تطبيق';
+
+  @override
   String get fillVehicleRequiredFields =>
       'يرجى إدخال الماركة والموديل والسنة وناقل الحركة';
 
@@ -1130,6 +1133,9 @@ class SAr extends S {
   @override
   String get allowLocationAccessBody =>
       'اسمح بالوصول إلى الموقع لرؤية الورش القريبة منك، مرتبة حسب المسافة.';
+
+  @override
+  String get enableLocationToSeeNearby => 'فعّل الموقع لرؤية الورش القريبة';
 
   @override
   String get notNow => 'ليس الآن';

@@ -57,23 +57,23 @@ class FeaturedWorkshopSection extends StatelessWidget {
 class FeaturedWorkshopCard extends StatelessWidget {
   final WorkshopModel workshop;
 
-  const FeaturedWorkshopCard({required this.workshop});
+  const FeaturedWorkshopCard({super.key, required this.workshop});
 
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
     return GlassCard(
       onTap: () => context.push('/customer/workshops/${workshop.id}'),
-      padding: EdgeInsets.all(14),
+      padding: const EdgeInsets.all(14),
       child: Row(
         children: [
           WorkshopAvatar(
             name: workshop.name,
             photos: workshop.photos,
             size: 56,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(20),
           ),
-          SizedBox(width: 14),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,7 +94,7 @@ class FeaturedWorkshopCard extends StatelessWidget {
                     ),
                     if (workshop.isPremium == true)
                       Padding(
-                        padding: EdgeInsets.only(left: 6),
+                        padding: const EdgeInsets.only(left: 6),
                         child: Icon(
                           Icons.verified_rounded,
                           color: context.appColors.glowBlue,
@@ -103,11 +103,11 @@ class FeaturedWorkshopCard extends StatelessWidget {
                       ),
                   ],
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Row(
                   children: [
                     RatingStars(rating: workshop.ratingAverage, size: 13),
-                    SizedBox(width: 6),
+                    const SizedBox(width: 6),
                     Text(
                       '(${workshop.reviewCount})',
                       style: TextStyle(
@@ -115,7 +115,7 @@ class FeaturedWorkshopCard extends StatelessWidget {
                         fontSize: 12,
                       ),
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Container(
                       width: 6,
                       height: 6,
@@ -126,7 +126,7 @@ class FeaturedWorkshopCard extends StatelessWidget {
                             : context.appColors.textSecondary,
                       ),
                     ),
-                    SizedBox(width: 4),
+                    const SizedBox(width: 4),
                     Text(
                       workshop.isOpen ? l10n.open : l10n.closed,
                       style: TextStyle(
@@ -166,7 +166,7 @@ class PromotionsSection extends StatelessWidget {
           return const SkeletonCard(height: 132);
         }
         if (state is! AnnouncementLoaded || state.promotions.isEmpty) {
-          return SizedBox.shrink();
+          return const SizedBox.shrink();
         }
 
         final promotions = state.promotions;
@@ -175,7 +175,7 @@ class PromotionsSection extends StatelessWidget {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: promotions.length,
-            separatorBuilder: (_, _) => SizedBox(width: 10),
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
             itemBuilder: (context, index) {
               final l10n = S.of(context)!;
               final promo = promotions[index];
@@ -192,7 +192,7 @@ class PromotionsSection extends StatelessWidget {
                       Container(height: 3, color: accent),
                       Expanded(
                         child: Padding(
-                          padding: EdgeInsets.all(12),
+                          padding: const EdgeInsets.all(12),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -204,7 +204,7 @@ class PromotionsSection extends StatelessWidget {
                                       size: 22,
                                       borderRadius: BorderRadius.circular(7),
                                     ),
-                                    SizedBox(width: 7),
+                                    const SizedBox(width: 7),
                                     Expanded(
                                       child: Text(
                                         promo.workshopName!,
@@ -219,7 +219,7 @@ class PromotionsSection extends StatelessWidget {
                                     ),
                                   ] else
                                     Container(
-                                      padding: EdgeInsets.symmetric(
+                                      padding: const EdgeInsets.symmetric(
                                         horizontal: 7,
                                         vertical: 2,
                                       ),
@@ -251,7 +251,7 @@ class PromotionsSection extends StatelessWidget {
                                     ),
                                 ],
                               ),
-                              SizedBox(height: 6),
+                              const SizedBox(height: 6),
                               Text(
                                 promo.title,
                                 maxLines: 1,
@@ -264,7 +264,7 @@ class PromotionsSection extends StatelessWidget {
                                 ),
                               ),
                               if (promo.body.trim().isNotEmpty) ...[
-                                SizedBox(height: 3),
+                                const SizedBox(height: 3),
                                 Text(
                                   promo.body,
                                   maxLines: 1,
@@ -276,7 +276,7 @@ class PromotionsSection extends StatelessWidget {
                                   ),
                                 ),
                               ],
-                              Spacer(),
+                              const Spacer(),
                               if (promo.validUntil != null)
                                 Text(
                                   DateFormat.yMMMd().format(promo.validUntil!),
@@ -319,14 +319,14 @@ class PromotionsSection extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: context.appColors.card,
-      shape: RoundedRectangleBorder(
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) {
         final l10n = S.of(sheetContext)!;
         return SafeArea(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(20, 20, 20, 20),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -339,7 +339,7 @@ class PromotionsSection extends StatelessWidget {
                         size: 36,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      SizedBox(width: 12),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           promo.workshopName!,
@@ -352,7 +352,7 @@ class PromotionsSection extends StatelessWidget {
                       ),
                     ],
                   ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 Text(
                   promo.title,
                   style: TextStyle(
@@ -362,7 +362,7 @@ class PromotionsSection extends StatelessWidget {
                   ),
                 ),
                 if (promo.body.trim().isNotEmpty) ...[
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   Text(
                     promo.body,
                     style: TextStyle(
@@ -373,7 +373,7 @@ class PromotionsSection extends StatelessWidget {
                   ),
                 ],
                 if (promo.validUntil != null) ...[
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   Text(
                     l10n.validUntilDate(
                       DateFormat.yMMMd().format(promo.validUntil!),
@@ -384,7 +384,7 @@ class PromotionsSection extends StatelessWidget {
                     ),
                   ),
                 ],
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
                 if (promo.workshopId != null)
                   AppButton(
                     text: l10n.goToWorkshop,
@@ -415,10 +415,10 @@ class WarshaNewsSection extends StatelessWidget {
     return BlocBuilder<AnnouncementCubit, AnnouncementState>(
       builder: (context, state) {
         if (state is AnnouncementLoading || state is AnnouncementInitial) {
-          return SkeletonCard(height: 96);
+          return const SkeletonCard(height: 96);
         }
         if (state is! AnnouncementLoaded || state.news.isEmpty) {
-          return SizedBox.shrink();
+          return const SizedBox.shrink();
         }
 
         final l10n = S.of(context)!;
@@ -433,7 +433,7 @@ class WarshaNewsSection extends StatelessWidget {
                   color: context.appColors.glowBlue,
                   size: 18,
                 ),
-                SizedBox(width: 8),
+                const SizedBox(width: 8),
                 Text(
                   l10n.warshaNewsLabel,
                   style: TextStyle(
@@ -444,19 +444,19 @@ class WarshaNewsSection extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
             SizedBox(
               height: 96,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: news.length,
-                separatorBuilder: (_, _) => SizedBox(width: 10),
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
                 itemBuilder: (context, index) {
                   final item = news[index];
                   return SizedBox(
                     width: 260,
                     child: GlassCard(
-                      padding: EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(14),
                       borderColor: context.appColors.glowBlue.withValues(
                         alpha: 0.3,
                       ),

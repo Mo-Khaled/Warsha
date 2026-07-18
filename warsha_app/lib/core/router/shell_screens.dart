@@ -24,7 +24,7 @@ void _handleShellBack(
   final router = GoRouter.of(context);
   if (router.canPop()) {
     router.pop();
-  } else if (activeIndex > 0) {
+  } else if (activeIndex != 0) {
     goHome();
   } else {
     SystemNavigator.pop();
@@ -168,7 +168,7 @@ class _FloatingGlassBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 0, 20, bottomInset > 0 ? bottomInset : 16),
+      padding: EdgeInsets.fromLTRB(12, 0, 12, bottomInset > 0 ? bottomInset : 16),
       child: SizedBox(
         height: barHeight,
         child: Stack(
@@ -221,6 +221,23 @@ class _FloatingGlassBar extends StatelessWidget {
                       ),
                     ),
                     Positioned.fill(child: navBar),
+                    // Hairline rim: a crisp, token-driven edge that reads as a
+                    // professional border in both light and dark themes, plus
+                    // a subtle top highlight so the glass catches light.
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(_radius),
+                            border: Border.all(
+                              color: context.appColors.border
+                                  .withValues(alpha: 0.6),
+                              width: 1,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),

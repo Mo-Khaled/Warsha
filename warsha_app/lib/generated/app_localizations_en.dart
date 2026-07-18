@@ -1074,6 +1074,9 @@ class SEn extends S {
   String get done => 'Done';
 
   @override
+  String get apply => 'Apply';
+
+  @override
   String get fillVehicleRequiredFields =>
       'Please fill brand, model, year and transmission';
 
@@ -1142,6 +1145,10 @@ class SEn extends S {
   @override
   String get allowLocationAccessBody =>
       'Allow location access to see workshops near you, sorted by distance.';
+
+  @override
+  String get enableLocationToSeeNearby =>
+      'Enable location to see nearby workshops';
 
   @override
   String get notNow => 'Not now';

@@ -4,16 +4,11 @@ import 'package:flutter/material.dart';
 
 /// WarshaLogo
 ///
-/// Renders the Warsha "W + wrench" logo.
-/// Tries to load `assets/images/warsha_logo.png` first; falls back to a
-/// painted vector version so it works before you add the asset.
+/// Renders the Warsha brand logo from `assets/images/Warsha-logo.png`,
+/// falling back to a painted vector version if the asset can't be loaded.
 ///
 /// Usage:
 ///   WarshaLogo(size: 120)
-///
-/// Setup (add to pubspec.yaml â†’ flutter â†’ assets):
-///   - assets/images/
-/// Then drop the PNG as assets/images/warsha_logo.png
 class WarshaLogo extends StatelessWidget {
   final double size;
 
@@ -22,7 +17,7 @@ class WarshaLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Image.asset(
-      'assets/images/warsha_logo.jpeg',
+      'assets/images/Warsha-logo.png',
       width: size,
       height: size,
       fit: BoxFit.contain,
@@ -31,7 +26,7 @@ class WarshaLogo extends StatelessWidget {
   }
 }
 
-/// Painted fallback â€” a "W" with a wrench accent, matching the real logo's
+/// Painted fallback -- a "W" with a wrench accent, matching the real logo's
 /// colour palette (#2563EB blue on white).
 class _FallbackLogo extends StatelessWidget {
   final double size;
@@ -66,7 +61,7 @@ class _WarshaLogoPainter extends CustomPainter {
       ..color = _blue
       ..style = PaintingStyle.fill;
 
-    // â”€â”€ Draw "W" shape â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Draw "W" shape ──────────────────────────────────────────────
     final wPath = Path();
     final left = w * 0.08;
     final right = w * 0.82;
@@ -103,7 +98,7 @@ class _WarshaLogoPainter extends CustomPainter {
       strokePaint,
     );
 
-    // â”€â”€ Draw wrench (overlaid on right arm of W) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Draw wrench (overlaid on right arm of W) ──────────────────────
     final wrenchCx = w * 0.67;
     final wrenchCy = h * 0.38;
     final headR = w * 0.09;
@@ -138,7 +133,7 @@ class _WarshaLogoPainter extends CustomPainter {
         ..style = PaintingStyle.fill,
     );
 
-    // â”€â”€ Speed lines (right side) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Speed lines (right side) ───────────────────────────────────────
     final lines = [
       [w * 0.86, h * 0.48, w * 0.12],
       [w * 0.89, h * 0.56, w * 0.09],
@@ -152,7 +147,7 @@ class _WarshaLogoPainter extends CustomPainter {
       canvas.drawRRect(lineRect, speedLinePaint);
     }
 
-    // â”€â”€ Cloud bumps (bottom right) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Cloud bumps (bottom right) ─────────────────────────────────────
     final cloudPaint = Paint()
       ..color = _blue
       ..style = PaintingStyle.fill;
