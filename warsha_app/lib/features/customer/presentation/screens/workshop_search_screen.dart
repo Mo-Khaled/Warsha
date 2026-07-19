@@ -229,9 +229,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
   /// Not now), we never show it again. On later visits, if the OS already
   /// granted permission, nearby workshops load silently.
   Future<void> _maybeShowNearbyLocationPrompt() async {
-    if (_nearbyPromptShown ||
-        _nearbyPromptDismissed ||
-        _userPosition != null) {
+    if (_nearbyPromptShown || _nearbyPromptDismissed || _userPosition != null) {
       return;
     }
     _nearbyPromptShown = true;
@@ -242,7 +240,8 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
 
     try {
       final permission = await Geolocator.checkPermission();
-      final alreadyGranted = permission == LocationPermission.always ||
+      final alreadyGranted =
+          permission == LocationPermission.always ||
           permission == LocationPermission.whileInUse;
       if (alreadyGranted) {
         await _markLocationPromptShown();
@@ -370,11 +369,22 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
         }
         return false;
       }
-      if (!await Geolocator.isLocationServiceEnabled()) {
+      // isLocationServiceEnabled() can briefly report false right after a
+      // permission grant on some Android builds, before the OS provider
+      // state settles — one short re-check absorbs that race before we
+      // give up.
+      var servicesEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!servicesEnabled) {
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+        servicesEnabled = await Geolocator.isLocationServiceEnabled();
+      }
+      if (!servicesEnabled) {
         if (!mounted) return false;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(S.of(context)!.enableLocationServices)),
-        );
+        if (requestIfNeeded) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(S.of(context)!.enableLocationServices)),
+          );
+        }
         return false;
       }
       final position = await Geolocator.getCurrentPosition(
@@ -387,11 +397,13 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
       return true;
     } catch (_) {
       if (!mounted) return false;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(S.of(context)!.locationPermissionRequiredForThis),
-        ),
-      );
+      if (requestIfNeeded) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(S.of(context)!.locationPermissionRequiredForThis),
+          ),
+        );
+      }
       return false;
     }
   }
@@ -642,8 +654,9 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                                   isActive: isActive,
                                   onTap: () => setState(() {
                                     _featuredOnly = false;
-                                    _selectedCategoryId =
-                                        isActive ? null : category.id;
+                                    _selectedCategoryId = isActive
+                                        ? null
+                                        : category.id;
                                   }),
                                 );
                               },
@@ -653,7 +666,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                       ),
                     ),
                   ),
-                  if (_query.isEmpty && !_featuredOnly) ...[
+                  if (_query.isEmpty) ...[
                     EntranceFadeSlide(
                       delay: const Duration(milliseconds: 180),
                       child: _FeaturedWorkshopsRow(workshops: loadedWorkshops),
@@ -663,81 +676,107 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                   Expanded(
                     child: TirePullToRefresh(
                       onRefresh: _loadInitialWorkshops,
-                      child:
-                          BlocBuilder<WorkshopSearchCubit, WorkshopSearchState>(
-                            builder: (context, state) {
-                              if (state is WorkshopSearchLoading) {
-                                return ListView.separated(
-                                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 112),
-                                  itemCount: 4,
-                                  separatorBuilder: (_, _) =>
-                                      const SizedBox(height: 12),
-                                  itemBuilder: (_, _) =>
-                                      const SkeletonCard(height: 280),
-                                );
-                              }
-                              if (state is WorkshopSearchError) {
-                                return Center(
-                                  child: Text(
-                                    state.message,
-                                    style: TextStyle(
-                                      color: context.appColors.error,
+                      child: BlocBuilder<WorkshopSearchCubit, WorkshopSearchState>(
+                        builder: (context, state) {
+                          if (state is WorkshopSearchLoading) {
+                            return ListView.separated(
+                              padding: const EdgeInsets.fromLTRB(
+                                24,
+                                0,
+                                24,
+                                112,
+                              ),
+                              itemCount: 4,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: 12),
+                              itemBuilder: (_, _) =>
+                                  const SkeletonCard(height: 280),
+                            );
+                          }
+                          if (state is WorkshopSearchError) {
+                            return Center(
+                              child: Text(
+                                state.message,
+                                style: TextStyle(
+                                  color: context.appColors.error,
+                                ),
+                              ),
+                            );
+                          }
+                          if (state is WorkshopSearchLoaded) {
+                            final results = _applyFiltersAndSort(
+                              state.workshops,
+                              categoryServiceIds,
+                            );
+                            if (results.isEmpty) {
+                              return EmptyState(
+                                icon: Icons.store_outlined,
+                                message: l10n.noWorkshopResultsFound,
+                              );
+                            }
+                            return Column(
+                              children: [
+                                if (state.isNearbyFallback)
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      24,
+                                      0,
+                                      24,
+                                      10,
+                                    ),
+                                    child: Text(
+                                      l10n.noNearbyWorkshopsShowingAll,
+                                      style: TextStyle(
+                                        color: context.appColors.textMuted,
+                                        fontSize: 12,
+                                      ),
                                     ),
                                   ),
-                                );
-                              }
-                              if (state is WorkshopSearchLoaded) {
-                                final results = _applyFiltersAndSort(
-                                  state.workshops,
-                                  categoryServiceIds,
-                                );
-                                if (results.isEmpty) {
-                                  return EmptyState(
-                                    icon: Icons.store_outlined,
-                                    message: l10n.noWorkshopResultsFound,
-                                  );
-                                }
-                                return ListView.separated(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    24,
-                                    0,
-                                    24,
-                                    112,
+                                Expanded(
+                                  child: ListView.separated(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      24,
+                                      0,
+                                      24,
+                                      112,
+                                    ),
+                                    itemCount: results.length,
+                                    separatorBuilder: (_, _) =>
+                                        const SizedBox(height: 12),
+                                    itemBuilder: (context, index) {
+                                      final workshop = results[index];
+                                      return EntranceFadeSlide(
+                                        delay: Duration(
+                                          milliseconds: 40 * index.clamp(0, 6),
+                                        ),
+                                        child: _WorkshopCard(
+                                          workshop: workshop,
+                                          distanceKm: _distanceKmTo(workshop),
+                                          matchedBranchName:
+                                              workshop.matchedBranchName,
+                                          isFavorite: _favoriteIds.contains(
+                                            workshop.id,
+                                          ),
+                                          onToggleFavorite: () =>
+                                              _toggleFavorite(workshop.id),
+                                          onTap: () => context.push(
+                                            '/customer/workshops/${workshop.id}',
+                                          ),
+                                          onQuickBook: () => context.push(
+                                            '/customer/bookings/create',
+                                            extra: workshop.id,
+                                          ),
+                                        ),
+                                      );
+                                    },
                                   ),
-                                  itemCount: results.length,
-                                  separatorBuilder: (_, _) =>
-                                      const SizedBox(height: 12),
-                                  itemBuilder: (context, index) {
-                                    final workshop = results[index];
-                                    return EntranceFadeSlide(
-                                      delay: Duration(
-                                        milliseconds: 40 * index.clamp(0, 6),
-                                      ),
-                                      child: _WorkshopCard(
-                                        workshop: workshop,
-                                        distanceKm: _distanceKmTo(workshop),
-                                        matchedBranchName:
-                                            workshop.matchedBranchName,
-                                        isFavorite: _favoriteIds.contains(
-                                          workshop.id,
-                                        ),
-                                        onToggleFavorite: () =>
-                                            _toggleFavorite(workshop.id),
-                                        onTap: () => context.push(
-                                          '/customer/workshops/${workshop.id}',
-                                        ),
-                                        onQuickBook: () => context.push(
-                                          '/customer/bookings/create',
-                                          extra: workshop.id,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                );
-                              }
-                              return const SizedBox.shrink();
-                            },
-                          ),
+                                ),
+                              ],
+                            );
+                          }
+                          return const SizedBox.shrink();
+                        },
+                      ),
                     ),
                   ),
                 ],

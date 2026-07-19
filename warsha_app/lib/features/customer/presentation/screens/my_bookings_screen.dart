@@ -150,7 +150,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                 ],
               );
             }
-            return SizedBox.shrink();
+            return const SizedBox.shrink();
           },
         ),
       ),
@@ -241,7 +241,7 @@ class _BookingCard extends StatelessWidget {
                   size: 18,
                 ),
               ),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   booking.workshopName ?? l10n.workshopFallbackTitle,
@@ -257,12 +257,12 @@ class _BookingCard extends StatelessWidget {
               StatusBadge(status: booking.status),
             ],
           ),
-          SizedBox(height: 10),
+          const SizedBox(height: 10),
           Text(
             booking.serviceName ?? l10n.workshopServiceFallback,
             style: TextStyle(color: context.appColors.textMuted, fontSize: 13),
           ),
-          SizedBox(height: 6),
+          const SizedBox(height: 6),
           Row(
             children: [
               Icon(
@@ -270,7 +270,7 @@ class _BookingCard extends StatelessWidget {
                 size: 13,
                 color: context.appColors.textTertiary,
               ),
-              SizedBox(width: 5),
+              const SizedBox(width: 5),
               Text(
                 booking.bookingTime != null
                     ? '$dateStr · ${booking.bookingTime}'
@@ -283,12 +283,12 @@ class _BookingCard extends StatelessWidget {
             ],
           ),
           if (onCancel != null) ...[
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
             Divider(
               height: 1,
               color: context.appColors.border.withValues(alpha: 0.5),
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             Align(
               alignment: Alignment.centerRight,
               child: SizedBox(
@@ -330,6 +330,7 @@ class _BookingStatusChip extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         curve: Curves.easeOut,
+        alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: isActive

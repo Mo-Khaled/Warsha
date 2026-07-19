@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/empty_state.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
-import 'package:warsha_app/core/widgets/loading_indicator.dart';
+import 'package:warsha_app/core/widgets/skeleton_loader.dart';
 import 'package:warsha_app/features/ai/data/models/ai_models.dart';
 import 'package:warsha_app/features/ai/presentation/bloc/ai_conversations_cubit.dart';
 import 'package:timeago/timeago.dart' as timeago;
@@ -28,13 +29,20 @@ class AiConversationsScreen extends StatelessWidget {
             color: context.appColors.glowBlue,
             size: 24,
           ),
-          tooltip: 'New conversation',
+          tooltip: l10n.startFirstChat,
           onPressed: () => context.go('/customer/ai/new'),
         ),
       ],
       body: BlocBuilder<AiConversationsCubit, AiConversationsState>(
         builder: (context, state) {
-          if (state is AiConversationsLoading) return LoadingIndicator();
+          if (state is AiConversationsLoading) {
+            return ListView.separated(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+              itemCount: 4,
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              itemBuilder: (_, _) => const SkeletonListItem(),
+            );
+          }
           if (state is AiConversationsError) {
             return Center(
               child: Text(
@@ -48,6 +56,8 @@ class AiConversationsScreen extends StatelessWidget {
               return EmptyState(
                 icon: Icons.smart_toy_outlined,
                 message: l10n.noConversationsYet,
+                actionLabel: l10n.startFirstChat,
+                onAction: () => context.go('/customer/ai/new'),
               );
             }
             return ListView.separated(
@@ -56,17 +66,20 @@ class AiConversationsScreen extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final conv = state.conversations[index];
-                return _ConversationCard(
-                  conversation: conv,
-                  onTap: () => context.go('/customer/ai/${conv.id}'),
-                  onDelete: () => context
-                      .read<AiConversationsCubit>()
-                      .deleteConversation(conv.id),
+                return EntranceFadeSlide(
+                  delay: Duration(milliseconds: 40 * index.clamp(0, 8)),
+                  child: _ConversationCard(
+                    conversation: conv,
+                    onTap: () => context.go('/customer/ai/${conv.id}'),
+                    onDelete: () => context
+                        .read<AiConversationsCubit>()
+                        .deleteConversation(conv.id),
+                  ),
                 );
               },
             );
           }
-          return SizedBox.shrink();
+          return const SizedBox.shrink();
         },
       ),
     );
@@ -84,6 +97,8 @@ class _ConversationCard extends StatelessWidget {
     required this.onDelete,
   });
 
+  bool get _isVehicleScoped => conversation.vehicleInfo != null;
+
   @override
   Widget build(BuildContext context) {
     return Dismissible(
@@ -93,9 +108,12 @@ class _ConversationCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         child: Container(
           alignment: Alignment.centerRight,
-          padding: EdgeInsets.only(right: 20),
+          padding: const EdgeInsets.only(right: 20),
           color: context.appColors.error,
-          child: Icon(Icons.delete_rounded, color: context.appColors.textPrimary),
+          child: Icon(
+            Icons.delete_rounded,
+            color: context.appColors.textPrimary,
+          ),
         ),
       ),
       onDismissed: (_) => onDelete(),
@@ -111,19 +129,20 @@ class _ConversationCard extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                Icons.smart_toy_rounded,
+                _isVehicleScoped
+                    ? Icons.directions_car_filled_rounded
+                    : Icons.smart_toy_rounded,
                 size: 22,
                 color: context.appColors.glowBlue,
               ),
             ),
-            SizedBox(width: 12),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    conversation.vehicleInfo ??
-                        S.of(context)!.generalQuestion,
+                    conversation.vehicleInfo ?? S.of(context)!.generalQuestion,
                     style: TextStyle(
                       color: context.appColors.textPrimary,
                       fontSize: 14,
@@ -132,7 +151,7 @@ class _ConversationCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
                     conversation.lastMessage ?? '',
                     style: TextStyle(
@@ -145,7 +164,7 @@ class _ConversationCard extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(width: 8),
+            const SizedBox(width: 8),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -156,7 +175,7 @@ class _ConversationCard extends StatelessWidget {
                     fontSize: 11,
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Icon(
                   Icons.chevron_right_rounded,
                   color: context.appColors.textDisabled,

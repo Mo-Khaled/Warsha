@@ -124,7 +124,8 @@ class AppRouter {
 
       if (!isAuthenticated && !isAuthRoute) {
         final completedOnboarding =
-            sl<SharedPreferences>().getBool(AppConstants.onboardingKey) ?? false;
+            sl<SharedPreferences>().getBool(AppConstants.onboardingKey) ??
+            false;
         return completedOnboarding ? '/login' : '/onboarding';
       }
 
@@ -236,6 +237,21 @@ class AppRouter {
             ),
             routes: [
               GoRoute(
+                path: 'new',
+                pageBuilder: (_, state) => _slideFadePage(
+                  state,
+                  MultiBlocProvider(
+                    providers: [
+                      BlocProvider(create: (_) => sl<AiChatCubit>()),
+                      BlocProvider(
+                        create: (_) => sl<VehicleListCubit>()..loadVehicles(),
+                      ),
+                    ],
+                    child: const AiChatScreen(),
+                  ),
+                ),
+              ),
+              GoRoute(
                 path: ':id',
                 pageBuilder: (_, state) {
                   final id = state.pathParameters['id'] ?? '';
@@ -262,7 +278,9 @@ class AppRouter {
             builder: (_, _) => MultiBlocProvider(
               providers: [
                 BlocProvider(create: (_) => sl<WorkshopSearchCubit>()),
-                BlocProvider(create: (_) => sl<VehicleListCubit>()..loadVehicles()),
+                BlocProvider(
+                  create: (_) => sl<VehicleListCubit>()..loadVehicles(),
+                ),
               ],
               child: const WorkshopSearchScreen(),
             ),

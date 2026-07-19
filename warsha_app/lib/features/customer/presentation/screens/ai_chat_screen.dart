@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:timeago/timeago.dart' as timeago;
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
+import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
+import 'package:warsha_app/core/widgets/empty_state.dart';
+import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/features/ai/data/models/ai_models.dart';
 import 'package:warsha_app/features/ai/presentation/bloc/ai_chat_cubit.dart';
+import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
+import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_list_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 
 class AiChatScreen extends StatefulWidget {
@@ -25,6 +33,31 @@ class _AiChatScreenState extends State<AiChatScreen> {
     super.dispose();
   }
 
+  void _scrollToBottom() {
+    Future.delayed(const Duration(milliseconds: 100), () {
+      if (!_scrollController.hasClients) return;
+      _scrollController.animateTo(
+        _scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  void _onSend([String? text]) {
+    final question = (text ?? _controller.text).trim();
+    if (question.isEmpty) return;
+    _controller.clear();
+    context.read<AiChatCubit>().sendMessage(question);
+  }
+
+  void _onVehiclePicked(VehicleModel? vehicle) {
+    context.read<AiChatCubit>().startDraft(
+      vehicleId: vehicle?.id,
+      vehicleLabel: vehicle == null ? null : _vehicleLabel(context, vehicle),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
@@ -32,74 +65,43 @@ class _AiChatScreenState extends State<AiChatScreen> {
       title: l10n.aiChat,
       body: BlocConsumer<AiChatCubit, AiChatState>(
         listener: (context, state) {
-          if (state is AiChatLoaded) {
-            Future.delayed(Duration(milliseconds: 100), () {
-              if (_scrollController.hasClients) {
-                _scrollController.animateTo(
-                  _scrollController.position.maxScrollExtent,
-                  duration: Duration(milliseconds: 300),
-                  curve: Curves.easeOut,
-                );
-              }
-            });
-          }
+          if (state is AiChatLoaded) _scrollToBottom();
         },
         builder: (context, state) {
-          if (state is AiChatLoading) return LoadingIndicator();
+          if (state is AiChatInitial) {
+            return _VehicleResolver(onPicked: _onVehiclePicked);
+          }
+          if (state is AiChatLoading) return const LoadingIndicator();
           if (state is AiChatError) {
             return Center(
-              child: Text(
-                state.message,
-                style: TextStyle(color: context.appColors.error),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  state.message,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: context.appColors.error),
+                ),
               ),
             );
           }
+          if (state is AiChatDraft) {
+            return _ChatBody(
+              vehicleLabel: state.vehicleLabel,
+              messages: const [],
+              isSending: state.isSending,
+              controller: _controller,
+              scrollController: _scrollController,
+              onSend: _onSend,
+            );
+          }
           if (state is AiChatLoaded) {
-            return Column(
-              children: [
-                Expanded(
-                  child: ListView.builder(
-                    controller: _scrollController,
-                    padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
-                    itemCount: state.conversation.messages.length,
-                    itemBuilder: (context, index) => _MessageBubble(
-                      message: state.conversation.messages[index],
-                    ),
-                  ),
-                ),
-                if (state.isSending)
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 8,
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            color: context.appColors.glowBlue.withValues(alpha: 0.13),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.smart_toy_rounded,
-                            size: 16,
-                            color: context.appColors.glowBlue,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        const _TypingIndicator(),
-                      ],
-                    ),
-                  ),
-                _ChatInput(
-                  controller: _controller,
-                  enabled: !state.isSending,
-                  onSend: _onSend,
-                  l10n: l10n,
-                ),
-              ],
+            return _ChatBody(
+              vehicleLabel: state.conversation.vehicleInfo,
+              messages: state.conversation.messages,
+              isSending: state.isSending,
+              controller: _controller,
+              scrollController: _scrollController,
+              onSend: _onSend,
             );
           }
           return const SizedBox.shrink();
@@ -107,74 +109,495 @@ class _AiChatScreenState extends State<AiChatScreen> {
       ),
     );
   }
-
-  void _onSend() {
-    final text = _controller.text.trim();
-    if (text.isEmpty) return;
-    _controller.clear();
-    context.read<AiChatCubit>().sendMessage(text);
-  }
 }
 
-class _MessageBubble extends StatelessWidget {
-  final AiMessageModel message;
-  const _MessageBubble({required this.message});
+String _vehicleLabel(BuildContext context, VehicleModel vehicle) {
+  final name = '${vehicle.brandName ?? ''} ${vehicle.modelName ?? ''}'.trim();
+  final label = name.isEmpty ? S.of(context)!.vehicle : name;
+  return '$label ${vehicle.year}';
+}
 
-  bool get _isUser => message.role == 'USER';
+// ── Vehicle resolution (shown while state is AiChatInitial) ─────────────────
+
+class _VehicleResolver extends StatefulWidget {
+  final ValueChanged<VehicleModel?> onPicked;
+  const _VehicleResolver({required this.onPicked});
+
+  @override
+  State<_VehicleResolver> createState() => _VehicleResolverState();
+}
+
+class _VehicleResolverState extends State<_VehicleResolver> {
+  bool _autoSelectScheduled = false;
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: _isUser ? Alignment.centerRight : Alignment.centerLeft,
+    final l10n = S.of(context)!;
+    final vehicleState = context.watch<VehicleListCubit>().state;
+
+    if (vehicleState is VehicleListLoading ||
+        vehicleState is VehicleListInitial) {
+      return const LoadingIndicator();
+    }
+    if (vehicleState is VehicleListError) {
+      return Center(
+        child: Text(
+          vehicleState.message,
+          style: TextStyle(color: context.appColors.error),
+        ),
+      );
+    }
+    if (vehicleState is VehicleListLoaded) {
+      final vehicles = vehicleState.vehicles;
+      if (vehicles.isEmpty) {
+        return EmptyState(
+          icon: Icons.directions_car_outlined,
+          message: l10n.addVehicleFirstForAi,
+          actionLabel: l10n.addVehicle,
+          onAction: () => context.push('/customer/vehicles/add'),
+        );
+      }
+      if (vehicles.length == 1) {
+        if (!_autoSelectScheduled) {
+          _autoSelectScheduled = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted) widget.onPicked(vehicles.first);
+          });
+        }
+        return const LoadingIndicator();
+      }
+      return _VehiclePickerList(vehicles: vehicles, onPicked: widget.onPicked);
+    }
+    return const SizedBox.shrink();
+  }
+}
+
+class _VehiclePickerList extends StatelessWidget {
+  final List<VehicleModel> vehicles;
+  final ValueChanged<VehicleModel?> onPicked;
+
+  const _VehiclePickerList({required this.vehicles, required this.onPicked});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+      children: [
+        Text(
+          l10n.whichCarToAskAbout,
+          style: TextStyle(
+            color: context.appColors.textPrimary,
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 14),
+        ...vehicles.map(
+          (v) => Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _VehiclePickerRow(vehicle: v, onTap: () => onPicked(v)),
+          ),
+        ),
+        const SizedBox(height: 4),
+        PressScale(
+          onTap: () => onPicked(null),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Center(
+              child: Text(
+                l10n.askGeneralQuestion,
+                style: TextStyle(
+                  color: context.appColors.textMuted,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _VehiclePickerRow extends StatelessWidget {
+  final VehicleModel vehicle;
+  final VoidCallback onTap;
+
+  const _VehiclePickerRow({required this.vehicle, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassCard(
+      onTap: onTap,
       child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          if (!_isUser) ...[
-            Container(
-              width: 28,
-              height: 28,
-              margin: EdgeInsets.only(right: 6, bottom: 4),
-              decoration: BoxDecoration(
-                color: context.appColors.glowBlue.withValues(alpha: 0.13),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.smart_toy_rounded,
-                size: 14,
-                color: context.appColors.glowBlue,
-              ),
-            ),
-          ],
           Container(
-            margin: EdgeInsets.symmetric(vertical: 4),
-            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.of(context).size.width * 0.72,
-            ),
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
-              color: _isUser ? context.appColors.glowBlue : context.appColors.card,
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(18),
-                topRight: Radius.circular(18),
-                bottomLeft: Radius.circular(_isUser ? 18 : 4),
-                bottomRight: Radius.circular(_isUser ? 4 : 18),
-              ),
-              border: _isUser
-                  ? null
-                  : Border.all(color: context.appColors.border),
+              color: context.appColors.glowBlue.withValues(alpha: 0.13),
+              shape: BoxShape.circle,
             ),
+            child: Icon(
+              Icons.directions_car_rounded,
+              color: context.appColors.glowBlue,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _vehicleLabel(context, vehicle),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${vehicle.year} • ${vehicle.mileage} ${S.of(context)!.km}',
+                  style: TextStyle(
+                    color: context.appColors.textMuted,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(
+            Icons.chevron_right_rounded,
+            color: context.appColors.textTertiary,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Chat body (shared by draft + loaded states) ──────────────────────────────
+
+class _ChatBody extends StatelessWidget {
+  final String? vehicleLabel;
+  final List<AiMessageModel> messages;
+  final bool isSending;
+  final TextEditingController controller;
+  final ScrollController scrollController;
+  final void Function([String? text]) onSend;
+
+  const _ChatBody({
+    required this.vehicleLabel,
+    required this.messages,
+    required this.isSending,
+    required this.controller,
+    required this.scrollController,
+    required this.onSend,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
+    return Column(
+      children: [
+        _VehicleContextBar(vehicleLabel: vehicleLabel),
+        Expanded(
+          child: messages.isEmpty
+              ? _EmptyTranscript(
+                  vehicleLabel: vehicleLabel,
+                  onSuggestionTap: (text) => onSend(text),
+                )
+              : ListView.builder(
+                  controller: scrollController,
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  itemCount: messages.length,
+                  itemBuilder: (context, index) {
+                    final message = messages[index];
+                    final isLastOfRun =
+                        index == messages.length - 1 ||
+                        messages[index + 1].role != message.role;
+                    final bubble = _MessageBubble(
+                      message: message,
+                      showTimestamp: isLastOfRun,
+                    );
+                    if (message.role == 'USER') return bubble;
+                    return EntranceFadeSlide(child: bubble);
+                  },
+                ),
+        ),
+        if (isSending)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            child: Row(
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: context.appColors.glowBlue.withValues(alpha: 0.13),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.smart_toy_rounded,
+                    size: 16,
+                    color: context.appColors.glowBlue,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                const _TypingIndicator(),
+              ],
+            ),
+          ),
+        _ChatInput(
+          controller: controller,
+          enabled: !isSending,
+          onSend: onSend,
+          l10n: l10n,
+        ),
+      ],
+    );
+  }
+}
+
+class _VehicleContextBar extends StatelessWidget {
+  final String? vehicleLabel;
+  const _VehicleContextBar({required this.vehicleLabel});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: context.appColors.card.withValues(alpha: 0.5),
+        border: Border(
+          bottom: BorderSide(
+            color: context.appColors.border.withValues(alpha: 0.6),
+          ),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            vehicleLabel == null
+                ? Icons.chat_bubble_outline_rounded
+                : Icons.directions_car_rounded,
+            size: 15,
+            color: context.appColors.glowBlue,
+          ),
+          const SizedBox(width: 6),
+          Expanded(
             child: Text(
-              message.message,
+              vehicleLabel ?? l10n.generalQuestion,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 14,
-                color: _isUser ? context.appColors.textPrimary : Color(0xFFE5E7EB),
-                height: 1.5,
+                color: context.appColors.textMuted,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _EmptyTranscript extends StatelessWidget {
+  final String? vehicleLabel;
+  final ValueChanged<String> onSuggestionTap;
+
+  const _EmptyTranscript({
+    required this.vehicleLabel,
+    required this.onSuggestionTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: context.appColors.glowBlue.withValues(alpha: 0.13),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.build_rounded,
+                color: context.appColors.glowBlue,
+                size: 26,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              vehicleLabel == null
+                  ? l10n.askFirstQuestionGeneral
+                  : l10n.askFirstQuestionAbout(vehicleLabel!),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: context.appColors.textSecondary,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                _SuggestionChip(
+                  label: l10n.suggestedQuestionNextService,
+                  onTap: onSuggestionTap,
+                ),
+                _SuggestionChip(
+                  label: l10n.suggestedQuestionCheckEngine,
+                  onTap: onSuggestionTap,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SuggestionChip extends StatelessWidget {
+  final String label;
+  final ValueChanged<String> onTap;
+
+  const _SuggestionChip({required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return PressScale(
+      onTap: () => onTap(label),
+      scaleTo: 0.95,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: context.appColors.card.withValues(alpha: 0.66),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: context.appColors.border),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: context.appColors.textPrimary,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MessageBubble extends StatelessWidget {
+  final AiMessageModel message;
+  final bool showTimestamp;
+  const _MessageBubble({required this.message, required this.showTimestamp});
+
+  bool get _isUser => message.role == 'USER';
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: _isUser
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
+      children: [
+        Align(
+          alignment: _isUser ? Alignment.centerRight : Alignment.centerLeft,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if (!_isUser) ...[
+                Container(
+                  width: 28,
+                  height: 28,
+                  margin: const EdgeInsets.only(right: 6, bottom: 4),
+                  decoration: BoxDecoration(
+                    color: context.appColors.glowBlue.withValues(alpha: 0.13),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.smart_toy_rounded,
+                    size: 14,
+                    color: context.appColors.glowBlue,
+                  ),
+                ),
+              ],
+              Container(
+                margin: const EdgeInsets.symmetric(vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.of(context).size.width * 0.72,
+                ),
+                decoration: BoxDecoration(
+                  color: _isUser
+                      ? context.appColors.glowBlue
+                      : context.appColors.card,
+                  borderRadius: BorderRadius.only(
+                    topLeft: const Radius.circular(18),
+                    topRight: const Radius.circular(18),
+                    bottomLeft: Radius.circular(_isUser ? 18 : 4),
+                    bottomRight: Radius.circular(_isUser ? 4 : 18),
+                  ),
+                  border: _isUser
+                      ? null
+                      : Border.all(color: context.appColors.border),
+                ),
+                child: Text(
+                  message.message,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: _isUser
+                        ? context.appColors.textPrimary
+                        : const Color(0xFFE5E7EB),
+                    height: 1.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (showTimestamp)
+          Padding(
+            padding: EdgeInsets.only(
+              top: 2,
+              bottom: 6,
+              left: _isUser ? 0 : 34,
+              right: _isUser ? 4 : 0,
+            ),
+            child: Text(
+              timeago.format(message.createdAt),
+              style: TextStyle(
+                color: context.appColors.textTertiary,
+                fontSize: 10,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -195,7 +618,7 @@ class _TypingIndicatorState extends State<_TypingIndicator>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: 900),
+      duration: const Duration(milliseconds: 900),
     )..repeat();
   }
 
@@ -217,7 +640,7 @@ class _TypingIndicatorState extends State<_TypingIndicator>
             final t = (_controller.value - delay).clamp(0.0, 1.0);
             final opacity = (t < 0.5 ? t * 2 : (1 - t) * 2).clamp(0.3, 1.0);
             return Container(
-              margin: EdgeInsets.symmetric(horizontal: 2),
+              margin: const EdgeInsets.symmetric(horizontal: 2),
               width: 6,
               height: 6,
               decoration: BoxDecoration(
@@ -232,10 +655,10 @@ class _TypingIndicatorState extends State<_TypingIndicator>
   }
 }
 
-class _ChatInput extends StatelessWidget {
+class _ChatInput extends StatefulWidget {
   final TextEditingController controller;
   final bool enabled;
-  final VoidCallback onSend;
+  final void Function([String? text]) onSend;
   final S l10n;
 
   const _ChatInput({
@@ -246,30 +669,60 @@ class _ChatInput extends StatelessWidget {
   });
 
   @override
+  State<_ChatInput> createState() => _ChatInputState();
+}
+
+class _ChatInputState extends State<_ChatInput> {
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onTextChanged);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onTextChanged);
+    super.dispose();
+  }
+
+  void _onTextChanged() => setState(() {});
+
+  @override
   Widget build(BuildContext context) {
+    final canSend = widget.enabled && widget.controller.text.trim().isNotEmpty;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: context.appColors.card,
         border: Border(
-          top: BorderSide(color: context.appColors.border.withValues(alpha: 0.7)),
+          top: BorderSide(
+            color: context.appColors.border.withValues(alpha: 0.7),
+          ),
         ),
       ),
       child: SafeArea(
         top: false,
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Expanded(
               child: TextField(
-                controller: controller,
-                enabled: enabled,
-                style: TextStyle(color: context.appColors.textPrimary, fontSize: 14),
+                controller: widget.controller,
+                enabled: widget.enabled,
+                minLines: 1,
+                maxLines: 5,
+                keyboardType: TextInputType.multiline,
+                textInputAction: TextInputAction.newline,
+                style: TextStyle(
+                  color: context.appColors.textPrimary,
+                  fontSize: 14,
+                ),
                 decoration: InputDecoration(
-                  hintText: l10n.askAboutYourVehicle,
+                  hintText: widget.l10n.askAboutYourVehicle,
                   hintStyle: TextStyle(color: context.appColors.textDisabled),
                   filled: true,
                   fillColor: context.appColors.background,
-                  contentPadding: EdgeInsets.symmetric(
+                  contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 10,
                   ),
@@ -278,17 +731,18 @@ class _ChatInput extends StatelessWidget {
                     borderSide: BorderSide.none,
                   ),
                 ),
-                onSubmitted: (_) => onSend(),
               ),
             ),
-            SizedBox(width: 8),
+            const SizedBox(width: 8),
             GestureDetector(
-              onTap: enabled ? onSend : null,
+              onTap: canSend ? () => widget.onSend() : null,
               child: Container(
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: enabled ? context.appColors.glowBlue : context.appColors.border,
+                  color: canSend
+                      ? context.appColors.glowBlue
+                      : context.appColors.border,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(

@@ -180,6 +180,7 @@
   "viewOnGoogleMaps": "عرض على خرائط جوجل",
   "locationPermissionRequired": "إذن الموقع مطلوب للبحث القريب",
   "enableLocationServices": "يرجى تفعيل خدمات الموقع",
+  "noNearbyWorkshopsShowingAll": "لا توجد ورش قريبة — عرض كل الورش",
 
   "bookingDetails": "تفاصيل الحجز",
   "bookingConfirmedTitle": "تم تأكيد الحجز",
@@ -212,6 +213,15 @@
   "noConversationsYet": "لا توجد محادثات بعد\nاسأل عن مركبتك!",
   "aiChat": "محادثة الذكاء الاصطناعي",
   "generalQuestion": "سؤال عام",
+  "startFirstChat": "ابدأ محادثة",
+  "addVehicleFirstForAi": "أضف مركبة أولاً للحصول على نصائح مخصصة لسيارتك.",
+  "whichCarToAskAbout": "عن أي سيارة تريد السؤال؟",
+  "askGeneralQuestion": "اسأل سؤالاً عاماً (بدون سيارة محددة)",
+  "askFirstQuestionAbout": "اسألني أي شيء عن سيارتك {vehicle}",
+  "@askFirstQuestionAbout": { "placeholders": { "vehicle": { "type": "String" } } },
+  "askFirstQuestionGeneral": "اسألني أي شيء عن العناية بالسيارات",
+  "suggestedQuestionNextService": "متى موعد الصيانة القادمة؟",
+  "suggestedQuestionCheckEngine": "لماذا يظهر ضوء فحص المحرك؟",
 
   "saveChanges": "حفظ التغييرات",
   "emailCantBeChanged": "لا يمكن تغيير البريد الإلكتروني.",

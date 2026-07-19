@@ -4,6 +4,13 @@ namespace Warsha.API.Application.DTOs.AI;
 
 public class AskAiRequest
 {
+    /// <summary>
+    /// When set, the question is appended to this existing conversation
+    /// instead of starting a new one; the conversation's own VehicleId is
+    /// used and VehicleId below is ignored.
+    /// </summary>
+    public Guid? ConversationId { get; set; }
+
     public Guid? VehicleId { get; set; }
 
     [Required, StringLength(2000, MinimumLength = 3)]

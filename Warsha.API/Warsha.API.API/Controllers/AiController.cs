@@ -31,6 +31,8 @@ public class AiController : ControllerBase
         _aiService = aiService;
     }
 
+    private const int MaxHistoryTurns = 12;
+
     [HttpPost("ask")]
     public async Task<ActionResult<AiResponseDto>> Ask([FromBody] AskAiRequest request)
     {
@@ -40,14 +42,7 @@ public class AiController : ControllerBase
             throw new InvalidOperationException($"Daily AI message limit reached ({remaining} remaining). Upgrade to Premium for unlimited access.");
         }
 
-        var conversation = new AiConversation
-        {
-            UserId = _currentUser.UserId,
-            VehicleId = request.VehicleId
-        };
-
-        _context.AiConversations.Add(conversation);
-        await _context.SaveChangesAsync();
+        var (conversation, priorTurns) = await LoadOrStartConversationAsync(request);
 
         _context.AiMessages.Add(new AiMessage
         {
@@ -55,15 +50,12 @@ public class AiController : ControllerBase
             Role = AiMessageRole.USER,
             Message = request.Question
         });
+        await _context.SaveChangesAsync();
 
-        var vehicleContext = request.VehicleId.HasValue
-            ? await _context.Vehicles
-                .Where(v => v.Id == request.VehicleId.Value)
-                .Select(v => v.Brand.Name + " " + v.Model.Name)
-                .FirstOrDefaultAsync()
-            : null;
+        var (vehicleContext, historyDigest) = await BuildVehicleContextAsync(conversation.VehicleId);
 
-        var aiResponse = await _aiService.AskAsync(request.Question, vehicleContext);
+        var aiResponse = await _aiService.AskAsync(
+            new AiAskContext(request.Question, vehicleContext, historyDigest, priorTurns));
 
         _context.AiMessages.Add(new AiMessage
         {
@@ -79,6 +71,79 @@ public class AiController : ControllerBase
             ConversationId = conversation.Id,
             Response = aiResponse
         });
+    }
+
+    /// <summary>
+    /// Resolves the conversation this message belongs to — loading an existing
+    /// one (and snapshotting its prior turns before the new message is added,
+    /// so the new message can't leak into its own "history" via the EF change
+    /// tracker) or starting a new one when no ConversationId was given.
+    /// </summary>
+    private async Task<(AiConversation Conversation, List<AiTurn> PriorTurns)> LoadOrStartConversationAsync(
+        AskAiRequest request)
+    {
+        if (!request.ConversationId.HasValue)
+        {
+            var newConversation = new AiConversation
+            {
+                UserId = _currentUser.UserId,
+                VehicleId = request.VehicleId
+            };
+            _context.AiConversations.Add(newConversation);
+            await _context.SaveChangesAsync();
+            return (newConversation, []);
+        }
+
+        var conversation = await _context.AiConversations
+            .Include(c => c.Messages.OrderBy(m => m.CreatedAt))
+            .FirstOrDefaultAsync(c => c.Id == request.ConversationId.Value && c.UserId == _currentUser.UserId)
+            ?? throw new KeyNotFoundException("Conversation not found.");
+
+        var priorTurns = conversation.Messages
+            .OrderBy(m => m.CreatedAt)
+            .TakeLast(MaxHistoryTurns)
+            .Select(m => new AiTurn(m.Role == AiMessageRole.USER, m.Message))
+            .ToList();
+
+        return (conversation, priorTurns);
+    }
+
+    /// <summary>
+    /// Builds this vehicle's context string (brand/model/year/mileage) plus a
+    /// short digest of its own recent booking history, for use as the AI's
+    /// "RAG" grounding — a plain scoped SQL query, not a vector store.
+    /// </summary>
+    private async Task<(string? VehicleContext, string? HistoryDigest)> BuildVehicleContextAsync(Guid? vehicleId)
+    {
+        if (vehicleId is null) return (null, null);
+
+        var vehicle = await _context.Vehicles
+            .Where(v => v.Id == vehicleId.Value)
+            .Select(v => new { v.Brand.Name, ModelName = v.Model.Name, v.Year, v.Mileage })
+            .FirstOrDefaultAsync();
+        if (vehicle is null) return (null, null);
+
+        var vehicleContext = $"{vehicle.Name} {vehicle.ModelName} ({vehicle.Year}), {vehicle.Mileage:N0} km on the odometer";
+
+        var recentBookings = await _context.Bookings
+            .Where(b => b.VehicleId == vehicleId.Value)
+            .OrderByDescending(b => b.BookingDate)
+            .Take(5)
+            .Select(b => new
+            {
+                b.BookingDate,
+                ServiceName = b.Service.Name,
+                WorkshopName = b.Workshop.Name,
+                b.Status
+            })
+            .ToListAsync();
+
+        var historyDigest = recentBookings.Count == 0
+            ? null
+            : string.Join("\n", recentBookings.Select(b =>
+                $"{b.BookingDate:yyyy-MM-dd}: {b.ServiceName} at {b.WorkshopName} ({b.Status})"));
+
+        return (vehicleContext, historyDigest);
     }
 
     [HttpGet("conversations")]

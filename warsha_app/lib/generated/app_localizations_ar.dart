@@ -551,6 +551,9 @@ class SAr extends S {
   String get enableLocationServices => 'يرجى تفعيل خدمات الموقع';
 
   @override
+  String get noNearbyWorkshopsShowingAll => 'لا توجد ورش قريبة — عرض كل الورش';
+
+  @override
   String get bookingDetails => 'تفاصيل الحجز';
 
   @override
@@ -633,6 +636,33 @@ class SAr extends S {
 
   @override
   String get generalQuestion => 'سؤال عام';
+
+  @override
+  String get startFirstChat => 'ابدأ محادثة';
+
+  @override
+  String get addVehicleFirstForAi =>
+      'أضف مركبة أولاً للحصول على نصائح مخصصة لسيارتك.';
+
+  @override
+  String get whichCarToAskAbout => 'عن أي سيارة تريد السؤال؟';
+
+  @override
+  String get askGeneralQuestion => 'اسأل سؤالاً عاماً (بدون سيارة محددة)';
+
+  @override
+  String askFirstQuestionAbout(String vehicle) {
+    return 'اسألني أي شيء عن سيارتك $vehicle';
+  }
+
+  @override
+  String get askFirstQuestionGeneral => 'اسألني أي شيء عن العناية بالسيارات';
+
+  @override
+  String get suggestedQuestionNextService => 'متى موعد الصيانة القادمة؟';
+
+  @override
+  String get suggestedQuestionCheckEngine => 'لماذا يظهر ضوء فحص المحرك؟';
 
   @override
   String get saveChanges => 'حفظ التغييرات';

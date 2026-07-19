@@ -180,6 +180,7 @@
   "viewOnGoogleMaps": "View on Google Maps",
   "locationPermissionRequired": "Location permission is required for nearby search",
   "enableLocationServices": "Please enable location services",
+  "noNearbyWorkshopsShowingAll": "No workshops found nearby — showing all workshops",
 
   "bookingDetails": "Booking Details",
   "bookingConfirmedTitle": "Booking Confirmed",
@@ -212,6 +213,15 @@
   "noConversationsYet": "No conversations yet\nAsk about your vehicle!",
   "aiChat": "AI Chat",
   "generalQuestion": "General Question",
+  "startFirstChat": "Start a chat",
+  "addVehicleFirstForAi": "Add a vehicle first to get advice tailored to your car.",
+  "whichCarToAskAbout": "Which car do you want to talk about?",
+  "askGeneralQuestion": "Ask a general question (no specific car)",
+  "askFirstQuestionAbout": "Ask me anything about your {vehicle}",
+  "@askFirstQuestionAbout": { "placeholders": { "vehicle": { "type": "String" } } },
+  "askFirstQuestionGeneral": "Ask me anything about car care",
+  "suggestedQuestionNextService": "When's my next service due?",
+  "suggestedQuestionCheckEngine": "Why is my check-engine light on?",
 
   "saveChanges": "Save Changes",
   "emailCantBeChanged": "Email can't be changed.",

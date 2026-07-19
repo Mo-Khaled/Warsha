@@ -8,15 +8,22 @@ class AiRepository with BaseRepository {
   final AiRemoteDataSource _remoteDataSource;
 
   AiRepository({required AiRemoteDataSource remoteDataSource})
-      : _remoteDataSource = remoteDataSource;
+    : _remoteDataSource = remoteDataSource;
 
-  Future<Either<Failure, AiResponseModel>> askAi(String question,
-          {String? vehicleId}) =>
-      call(() => _remoteDataSource.askAi(question, vehicleId: vehicleId));
+  Future<Either<Failure, AiResponseModel>> askAi(
+    String question, {
+    String? vehicleId,
+    String? conversationId,
+  }) => call(
+    () => _remoteDataSource.askAi(
+      question,
+      vehicleId: vehicleId,
+      conversationId: conversationId,
+    ),
+  );
 
   Future<Either<Failure, List<AiConversationSummaryModel>>>
-      getConversations() =>
-          call(() => _remoteDataSource.getConversations());
+  getConversations() => call(() => _remoteDataSource.getConversations());
 
   Future<Either<Failure, AiConversationModel>> getConversation(String id) =>
       call(() => _remoteDataSource.getConversation(id));

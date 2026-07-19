@@ -1159,6 +1159,12 @@ abstract class S {
   /// **'يرجى تفعيل خدمات الموقع'**
   String get enableLocationServices;
 
+  /// No description provided for @noNearbyWorkshopsShowingAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد ورش قريبة — عرض كل الورش'**
+  String get noNearbyWorkshopsShowingAll;
+
   /// No description provided for @bookingDetails.
   ///
   /// In ar, this message translates to:
@@ -1326,6 +1332,54 @@ abstract class S {
   /// In ar, this message translates to:
   /// **'سؤال عام'**
   String get generalQuestion;
+
+  /// No description provided for @startFirstChat.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ محادثة'**
+  String get startFirstChat;
+
+  /// No description provided for @addVehicleFirstForAi.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف مركبة أولاً للحصول على نصائح مخصصة لسيارتك.'**
+  String get addVehicleFirstForAi;
+
+  /// No description provided for @whichCarToAskAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن أي سيارة تريد السؤال؟'**
+  String get whichCarToAskAbout;
+
+  /// No description provided for @askGeneralQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسأل سؤالاً عاماً (بدون سيارة محددة)'**
+  String get askGeneralQuestion;
+
+  /// No description provided for @askFirstQuestionAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسألني أي شيء عن سيارتك {vehicle}'**
+  String askFirstQuestionAbout(String vehicle);
+
+  /// No description provided for @askFirstQuestionGeneral.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسألني أي شيء عن العناية بالسيارات'**
+  String get askFirstQuestionGeneral;
+
+  /// No description provided for @suggestedQuestionNextService.
+  ///
+  /// In ar, this message translates to:
+  /// **'متى موعد الصيانة القادمة؟'**
+  String get suggestedQuestionNextService;
+
+  /// No description provided for @suggestedQuestionCheckEngine.
+  ///
+  /// In ar, this message translates to:
+  /// **'لماذا يظهر ضوء فحص المحرك؟'**
+  String get suggestedQuestionCheckEngine;
 
   /// No description provided for @saveChanges.
   ///

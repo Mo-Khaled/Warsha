@@ -554,6 +554,10 @@ class SEn extends S {
   String get enableLocationServices => 'Please enable location services';
 
   @override
+  String get noNearbyWorkshopsShowingAll =>
+      'No workshops found nearby — showing all workshops';
+
+  @override
   String get bookingDetails => 'Booking Details';
 
   @override
@@ -637,6 +641,33 @@ class SEn extends S {
 
   @override
   String get generalQuestion => 'General Question';
+
+  @override
+  String get startFirstChat => 'Start a chat';
+
+  @override
+  String get addVehicleFirstForAi =>
+      'Add a vehicle first to get advice tailored to your car.';
+
+  @override
+  String get whichCarToAskAbout => 'Which car do you want to talk about?';
+
+  @override
+  String get askGeneralQuestion => 'Ask a general question (no specific car)';
+
+  @override
+  String askFirstQuestionAbout(String vehicle) {
+    return 'Ask me anything about your $vehicle';
+  }
+
+  @override
+  String get askFirstQuestionGeneral => 'Ask me anything about car care';
+
+  @override
+  String get suggestedQuestionNextService => 'When\'s my next service due?';
+
+  @override
+  String get suggestedQuestionCheckEngine => 'Why is my check-engine light on?';
 
   @override
   String get saveChanges => 'Save Changes';

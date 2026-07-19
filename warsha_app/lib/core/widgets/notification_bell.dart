@@ -24,10 +24,13 @@ class NotificationBell extends StatelessWidget {
             width: 44,
             height: 44,
             child: Center(
-              child: Icon(
-                Icons.notifications_outlined,
-                color: context.appColors.textPrimary,
-                size: 22,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(
+                  Icons.notifications_outlined,
+                  color: context.appColors.textPrimary,
+                  size: 22,
+                ),
               ),
             ),
           ),

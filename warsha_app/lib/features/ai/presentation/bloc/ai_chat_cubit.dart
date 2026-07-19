@@ -10,7 +10,27 @@ abstract class AiChatState extends Equatable {
 }
 
 class AiChatInitial extends AiChatState {}
+
 class AiChatLoading extends AiChatState {}
+
+/// A new chat that hasn't sent its first message yet. Seeded locally
+/// (no server call) once a vehicle has been chosen (or skipped for a
+/// general question), so `/customer/ai/new` never has to load a
+/// conversation that doesn't exist yet.
+class AiChatDraft extends AiChatState {
+  final String? vehicleId;
+  final String? vehicleLabel;
+  final bool isSending;
+
+  const AiChatDraft({
+    this.vehicleId,
+    this.vehicleLabel,
+    this.isSending = false,
+  });
+
+  @override
+  List<Object?> get props => [vehicleId, vehicleLabel, isSending];
+}
 
 class AiChatLoaded extends AiChatState {
   final AiConversationModel conversation;
@@ -31,8 +51,14 @@ class AiChatCubit extends Cubit<AiChatState> {
   final AiRepository _aiRepository;
 
   AiChatCubit({required AiRepository aiRepository})
-      : _aiRepository = aiRepository,
-        super(AiChatInitial());
+    : _aiRepository = aiRepository,
+      super(AiChatInitial());
+
+  /// Starts a new, unsent chat scoped to [vehicleId] (or a general question
+  /// when null). No server call happens until the first message is sent.
+  void startDraft({String? vehicleId, String? vehicleLabel}) {
+    emit(AiChatDraft(vehicleId: vehicleId, vehicleLabel: vehicleLabel));
+  }
 
   Future<void> loadConversation(String id) async {
     emit(AiChatLoading());
@@ -43,18 +69,35 @@ class AiChatCubit extends Cubit<AiChatState> {
     );
   }
 
-  Future<void> sendMessage(String question, {String? vehicleId}) async {
+  Future<void> sendMessage(String question) async {
     final currentState = state;
-    if (currentState is AiChatLoaded) {
+    String? vehicleId;
+    String? conversationId;
+
+    if (currentState is AiChatDraft) {
+      emit(
+        AiChatDraft(
+          vehicleId: currentState.vehicleId,
+          vehicleLabel: currentState.vehicleLabel,
+          isSending: true,
+        ),
+      );
+      vehicleId = currentState.vehicleId;
+    } else if (currentState is AiChatLoaded) {
       emit(AiChatLoaded(currentState.conversation, isSending: true));
+      conversationId = currentState.conversation.id;
+    } else {
+      return;
     }
 
-    final result =
-        await _aiRepository.askAi(question, vehicleId: vehicleId);
+    final result = await _aiRepository.askAi(
+      question,
+      vehicleId: vehicleId,
+      conversationId: conversationId,
+    );
     await result.fold(
       (failure) async => emit(AiChatError(failure.message)),
-      (response) async =>
-          await loadConversation(response.conversationId),
+      (response) async => await loadConversation(response.conversationId),
     );
   }
 }
