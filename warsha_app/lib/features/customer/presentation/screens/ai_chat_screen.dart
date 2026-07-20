@@ -8,6 +8,7 @@ import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/empty_state.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
+import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/features/ai/data/models/ai_models.dart';
 import 'package:warsha_app/features/ai/presentation/bloc/ai_chat_cubit.dart';
@@ -163,6 +164,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
             );
           }
           if (state is AiChatLoaded) {
+            final conversationId = state.conversation.id;
             return _ChatBody(
               vehicleLabel: state.conversation.vehicleInfo,
               messages: state.conversation.messages,
@@ -170,6 +172,8 @@ class _AiChatScreenState extends State<AiChatScreen> {
               controller: _controller,
               scrollController: _scrollController,
               onSend: _onSend,
+              onRefresh: () =>
+                  context.read<AiChatCubit>().loadConversation(conversationId),
             );
           }
           return const SizedBox.shrink();
@@ -360,6 +364,10 @@ class _ChatBody extends StatelessWidget {
   final ScrollController scrollController;
   final void Function([String? text]) onSend;
 
+  /// Reloads the current conversation from the server. Null for a draft
+  /// that hasn't been created server-side yet — nothing to refresh.
+  final Future<void> Function()? onRefresh;
+
   const _ChatBody({
     required this.vehicleLabel,
     required this.messages,
@@ -367,6 +375,7 @@ class _ChatBody extends StatelessWidget {
     required this.controller,
     required this.scrollController,
     required this.onSend,
+    this.onRefresh,
   });
 
   @override
@@ -381,23 +390,7 @@ class _ChatBody extends StatelessWidget {
                   vehicleLabel: vehicleLabel,
                   onSuggestionTap: (text) => onSend(text),
                 )
-              : ListView.builder(
-                  controller: scrollController,
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  itemCount: messages.length,
-                  itemBuilder: (context, index) {
-                    final message = messages[index];
-                    final isLastOfRun =
-                        index == messages.length - 1 ||
-                        messages[index + 1].role != message.role;
-                    final bubble = _MessageBubble(
-                      message: message,
-                      showTimestamp: isLastOfRun,
-                    );
-                    if (message.role == 'USER') return bubble;
-                    return EntranceFadeSlide(child: bubble);
-                  },
-                ),
+              : _buildMessageList(),
         ),
         if (isSending)
           Padding(
@@ -430,6 +423,28 @@ class _ChatBody extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  Widget _buildMessageList() {
+    final list = ListView.builder(
+      controller: scrollController,
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      itemCount: messages.length,
+      itemBuilder: (context, index) {
+        final message = messages[index];
+        final isLastOfRun =
+            index == messages.length - 1 ||
+            messages[index + 1].role != message.role;
+        final bubble = _MessageBubble(
+          message: message,
+          showTimestamp: isLastOfRun,
+        );
+        if (message.role == 'USER') return bubble;
+        return EntranceFadeSlide(child: bubble);
+      },
+    );
+    if (onRefresh == null) return list;
+    return TirePullToRefresh(onRefresh: onRefresh!, child: list);
   }
 }
 
@@ -557,6 +572,7 @@ class _SuggestionChip extends StatelessWidget {
       onTap: () => onTap(label),
       scaleTo: 0.95,
       child: Container(
+        alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: context.appColors.card.withValues(alpha: 0.66),

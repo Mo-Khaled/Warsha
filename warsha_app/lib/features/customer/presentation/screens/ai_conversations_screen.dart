@@ -6,6 +6,7 @@ import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/empty_state.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
+import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
 import 'package:warsha_app/features/ai/data/models/ai_models.dart';
 import 'package:warsha_app/features/ai/presentation/bloc/ai_conversations_cubit.dart';
@@ -60,23 +61,27 @@ class AiConversationsScreen extends StatelessWidget {
                 onAction: () => context.go('/customer/ai/new'),
               );
             }
-            return ListView.separated(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
-              itemCount: state.conversations.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                final conv = state.conversations[index];
-                return EntranceFadeSlide(
-                  delay: Duration(milliseconds: 40 * index.clamp(0, 8)),
-                  child: _ConversationCard(
-                    conversation: conv,
-                    onTap: () => context.go('/customer/ai/${conv.id}'),
-                    onDelete: () => context
-                        .read<AiConversationsCubit>()
-                        .deleteConversation(conv.id),
-                  ),
-                );
-              },
+            return TirePullToRefresh(
+              onRefresh: () =>
+                  context.read<AiConversationsCubit>().loadConversations(),
+              child: ListView.separated(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                itemCount: state.conversations.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                itemBuilder: (context, index) {
+                  final conv = state.conversations[index];
+                  return EntranceFadeSlide(
+                    delay: Duration(milliseconds: 40 * index.clamp(0, 8)),
+                    child: _ConversationCard(
+                      conversation: conv,
+                      onTap: () => context.go('/customer/ai/${conv.id}'),
+                      onDelete: () => context
+                          .read<AiConversationsCubit>()
+                          .deleteConversation(conv.id),
+                    ),
+                  );
+                },
+              ),
             );
           }
           return const SizedBox.shrink();
