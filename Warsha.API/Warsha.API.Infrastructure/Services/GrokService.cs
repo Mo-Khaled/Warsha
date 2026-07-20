@@ -6,12 +6,16 @@ using Warsha.API.Application.Interfaces;
 
 namespace Warsha.API.Infrastructure.Services;
 
-public class GeminiService : IAiService
+/// <summary>
+/// Calls xAI's Grok API, which uses an OpenAI-compatible chat completions
+/// shape (https://api.x.ai/v1/chat/completions).
+/// </summary>
+public class GrokService : IAiService
 {
     private static readonly HttpClient HttpClient = new() { Timeout = TimeSpan.FromSeconds(30) };
 
     private static readonly string Model =
-        Environment.GetEnvironmentVariable("GEMINI_MODEL") ?? "gemini-2.0-flash";
+        Environment.GetEnvironmentVariable("XAI_MODEL") ?? "grok-4-fast";
 
     private const string SystemPrompt = """
         You are "Warsha Mechanic", a friendly, direct, professional mechanic assistant inside
@@ -33,45 +37,39 @@ public class GeminiService : IAiService
     private const string UnavailableMessage =
         "AI assistant is temporarily unavailable. Please try again shortly.";
 
-    private readonly ILogger<GeminiService> _logger;
+    private readonly ILogger<GrokService> _logger;
 
-    public GeminiService(ILogger<GeminiService> logger)
+    public GrokService(ILogger<GrokService> logger)
     {
         _logger = logger;
     }
 
     public async Task<string> AskAsync(AiAskContext context, CancellationToken ct = default)
     {
-        var apiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY")
-            ?? throw new InvalidOperationException("GEMINI_API_KEY is not configured.");
+        var apiKey = Environment.GetEnvironmentVariable("XAI_API_KEY")
+            ?? throw new InvalidOperationException("XAI_API_KEY is not configured.");
 
-        var contents = new List<object>();
+        var messages = new List<object> { new { role = "system", content = SystemPrompt } };
         foreach (var turn in context.PriorTurns)
         {
-            contents.Add(new
-            {
-                role = turn.IsUser ? "user" : "model",
-                parts = new[] { new { text = turn.Text } }
-            });
+            messages.Add(new { role = turn.IsUser ? "user" : "assistant", content = turn.Text });
         }
-
-        var latestUserText = BuildLatestUserText(context);
-        contents.Add(new { role = "user", parts = new[] { new { text = latestUserText } } });
+        messages.Add(new { role = "user", content = BuildLatestUserText(context) });
 
         var payload = JsonSerializer.Serialize(new
         {
-            system_instruction = new { parts = new[] { new { text = SystemPrompt } } },
-            contents,
-            generationConfig = new { temperature = 0.4, maxOutputTokens = 800 }
+            model = Model,
+            messages,
+            temperature = 0.4,
+            max_tokens = 800
         });
 
-        var url = $"https://generativelanguage.googleapis.com/v1beta/models/{Model}:generateContent";
-        var request = new HttpRequestMessage(HttpMethod.Post, url)
+        var request = new HttpRequestMessage(HttpMethod.Post, "https://api.x.ai/v1/chat/completions")
         {
             Content = new StringContent(payload, Encoding.UTF8, "application/json")
         };
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-        request.Headers.Add("x-goog-api-key", apiKey);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
 
         HttpResponseMessage response;
         try
@@ -80,7 +78,7 @@ public class GeminiService : IAiService
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            _logger.LogError(ex, "Gemini request failed before receiving a response ({ExceptionType})", ex.GetType().Name);
+            _logger.LogError(ex, "Grok request failed before receiving a response ({ExceptionType})", ex.GetType().Name);
             throw new InvalidOperationException(UnavailableMessage);
         }
 
@@ -88,7 +86,7 @@ public class GeminiService : IAiService
         if (!response.IsSuccessStatusCode)
         {
             _logger.LogError(
-                "Gemini returned {StatusCode}: {Body}",
+                "Grok returned {StatusCode}: {Body}",
                 (int)response.StatusCode,
                 body);
             throw new InvalidOperationException(UnavailableMessage);
@@ -97,29 +95,27 @@ public class GeminiService : IAiService
         try
         {
             using var doc = JsonDocument.Parse(body);
-            if (!doc.RootElement.TryGetProperty("candidates", out var candidates) || candidates.GetArrayLength() == 0)
+            if (!doc.RootElement.TryGetProperty("choices", out var choices) || choices.GetArrayLength() == 0)
             {
-                _logger.LogError("Gemini response had no candidates: {Body}", body);
+                _logger.LogError("Grok response had no choices: {Body}", body);
                 throw new InvalidOperationException(UnavailableMessage);
             }
 
-            var candidate = candidates[0];
-            if (candidate.TryGetProperty("finishReason", out var finishReason) &&
-                finishReason.GetString() == "SAFETY")
+            var finishReason = choices[0].TryGetProperty("finish_reason", out var fr) ? fr.GetString() : null;
+            if (finishReason == "content_filter")
             {
                 return "I can't help with that specific request, but I'm happy to answer other questions about your vehicle.";
             }
 
-            return candidate
+            return choices[0]
+                .GetProperty("message")
                 .GetProperty("content")
-                .GetProperty("parts")[0]
-                .GetProperty("text")
                 .GetString()
                 ?? throw new InvalidOperationException(UnavailableMessage);
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or ArgumentOutOfRangeException)
         {
-            _logger.LogError(ex, "Failed to parse Gemini response: {Body}", body);
+            _logger.LogError(ex, "Failed to parse Grok response: {Body}", body);
             throw new InvalidOperationException(UnavailableMessage);
         }
     }
