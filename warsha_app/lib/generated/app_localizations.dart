@@ -1183,6 +1183,24 @@ abstract class S {
   /// **'فتح الإعدادات'**
   String get openLocationSettingsAction;
 
+  /// No description provided for @deleteConversationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف هذه المحادثة؟'**
+  String get deleteConversationTitle;
+
+  /// No description provided for @deleteConversationWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم حذف هذه المحادثة ورسائلها بشكل نهائي.'**
+  String get deleteConversationWarning;
+
+  /// No description provided for @deleteConversationFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر حذف هذه المحادثة. يرجى المحاولة مرة أخرى.'**
+  String get deleteConversationFailed;
+
   /// No description provided for @bookingDetails.
   ///
   /// In ar, this message translates to:

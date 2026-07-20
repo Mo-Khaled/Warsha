@@ -60,6 +60,18 @@ class AiChatCubit extends Cubit<AiChatState> {
     emit(AiChatDraft(vehicleId: vehicleId, vehicleLabel: vehicleLabel));
   }
 
+  /// Deletes the currently loaded conversation. Returns false without
+  /// calling the server if there's nothing to delete yet (a draft that
+  /// hasn't sent its first message).
+  Future<bool> deleteConversation() async {
+    final currentState = state;
+    if (currentState is! AiChatLoaded) return false;
+    final result = await _aiRepository.deleteConversation(
+      currentState.conversation.id,
+    );
+    return result.fold((_) => false, (_) => true);
+  }
+
   Future<void> loadConversation(String id) async {
     emit(AiChatLoading());
     final result = await _aiRepository.getConversation(id);

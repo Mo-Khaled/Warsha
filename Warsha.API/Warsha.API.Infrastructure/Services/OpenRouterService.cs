@@ -7,15 +7,19 @@ using Warsha.API.Application.Interfaces;
 namespace Warsha.API.Infrastructure.Services;
 
 /// <summary>
-/// Calls xAI's Grok API, which uses an OpenAI-compatible chat completions
-/// shape (https://api.x.ai/v1/chat/completions).
+/// Calls OpenRouter, which uses an OpenAI-compatible chat completions shape
+/// (https://openrouter.ai/api/v1/chat/completions) and proxies many
+/// underlying models, including free-tier ones that need no billing setup.
 /// </summary>
-public class GrokService : IAiService
+public class OpenRouterService : IAiService
 {
     private static readonly HttpClient HttpClient = new() { Timeout = TimeSpan.FromSeconds(30) };
 
+    // A free-tier model by default so a fresh API key works with no billing
+    // setup — override via OPENROUTER_MODEL if this one is retired or you'd
+    // rather use a paid model (see openrouter.ai/models).
     private static readonly string Model =
-        Environment.GetEnvironmentVariable("XAI_MODEL") ?? "grok-4-fast";
+        Environment.GetEnvironmentVariable("OPENROUTER_MODEL") ?? "meta-llama/llama-3.1-8b-instruct:free";
 
     private const string SystemPrompt = """
         You are "Warsha Mechanic", a friendly, direct, professional mechanic assistant inside
@@ -37,17 +41,17 @@ public class GrokService : IAiService
     private const string UnavailableMessage =
         "AI assistant is temporarily unavailable. Please try again shortly.";
 
-    private readonly ILogger<GrokService> _logger;
+    private readonly ILogger<OpenRouterService> _logger;
 
-    public GrokService(ILogger<GrokService> logger)
+    public OpenRouterService(ILogger<OpenRouterService> logger)
     {
         _logger = logger;
     }
 
     public async Task<string> AskAsync(AiAskContext context, CancellationToken ct = default)
     {
-        var apiKey = Environment.GetEnvironmentVariable("XAI_API_KEY")
-            ?? throw new InvalidOperationException("XAI_API_KEY is not configured.");
+        var apiKey = Environment.GetEnvironmentVariable("OPENROUTER_API_KEY")
+            ?? throw new InvalidOperationException("OPENROUTER_API_KEY is not configured.");
 
         var messages = new List<object> { new { role = "system", content = SystemPrompt } };
         foreach (var turn in context.PriorTurns)
@@ -64,12 +68,15 @@ public class GrokService : IAiService
             max_tokens = 800
         });
 
-        var request = new HttpRequestMessage(HttpMethod.Post, "https://api.x.ai/v1/chat/completions")
+        var request = new HttpRequestMessage(HttpMethod.Post, "https://openrouter.ai/api/v1/chat/completions")
         {
             Content = new StringContent(payload, Encoding.UTF8, "application/json")
         };
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+        // Recommended by OpenRouter for attributing usage; harmless if omitted server-side.
+        request.Headers.Add("HTTP-Referer", "https://warsha.app");
+        request.Headers.Add("X-Title", "Warsha");
 
         HttpResponseMessage response;
         try
@@ -78,7 +85,7 @@ public class GrokService : IAiService
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            _logger.LogError(ex, "Grok request failed before receiving a response ({ExceptionType})", ex.GetType().Name);
+            _logger.LogError(ex, "OpenRouter request failed before receiving a response ({ExceptionType})", ex.GetType().Name);
             throw new InvalidOperationException(UnavailableMessage);
         }
 
@@ -86,7 +93,7 @@ public class GrokService : IAiService
         if (!response.IsSuccessStatusCode)
         {
             _logger.LogError(
-                "Grok returned {StatusCode}: {Body}",
+                "OpenRouter returned {StatusCode}: {Body}",
                 (int)response.StatusCode,
                 body);
             throw new InvalidOperationException(UnavailableMessage);
@@ -97,7 +104,7 @@ public class GrokService : IAiService
             using var doc = JsonDocument.Parse(body);
             if (!doc.RootElement.TryGetProperty("choices", out var choices) || choices.GetArrayLength() == 0)
             {
-                _logger.LogError("Grok response had no choices: {Body}", body);
+                _logger.LogError("OpenRouter response had no choices: {Body}", body);
                 throw new InvalidOperationException(UnavailableMessage);
             }
 
@@ -115,7 +122,7 @@ public class GrokService : IAiService
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or ArgumentOutOfRangeException)
         {
-            _logger.LogError(ex, "Failed to parse Grok response: {Body}", body);
+            _logger.LogError(ex, "Failed to parse OpenRouter response: {Body}", body);
             throw new InvalidOperationException(UnavailableMessage);
         }
     }

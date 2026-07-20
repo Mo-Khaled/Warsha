@@ -568,6 +568,17 @@ class SEn extends S {
   String get openLocationSettingsAction => 'Open Settings';
 
   @override
+  String get deleteConversationTitle => 'Delete this conversation?';
+
+  @override
+  String get deleteConversationWarning =>
+      'This chat and its messages will be permanently deleted.';
+
+  @override
+  String get deleteConversationFailed =>
+      'Couldn\'t delete this conversation. Please try again.';
+
+  @override
   String get bookingDetails => 'Booking Details';
 
   @override

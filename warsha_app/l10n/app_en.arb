@@ -184,6 +184,9 @@
   "locationServicesOffBanner": "Location services appear to be off.",
   "locationPermissionNeededBanner": "Location permission is needed to show nearby workshops.",
   "openLocationSettingsAction": "Open Settings",
+  "deleteConversationTitle": "Delete this conversation?",
+  "deleteConversationWarning": "This chat and its messages will be permanently deleted.",
+  "deleteConversationFailed": "Couldn't delete this conversation. Please try again.",
 
   "bookingDetails": "Booking Details",
   "bookingConfirmedTitle": "Booking Confirmed",

@@ -184,6 +184,9 @@
   "locationServicesOffBanner": "يبدو أن خدمات الموقع غير مفعّلة.",
   "locationPermissionNeededBanner": "إذن الموقع مطلوب لإظهار الورش القريبة.",
   "openLocationSettingsAction": "فتح الإعدادات",
+  "deleteConversationTitle": "حذف هذه المحادثة؟",
+  "deleteConversationWarning": "سيتم حذف هذه المحادثة ورسائلها بشكل نهائي.",
+  "deleteConversationFailed": "تعذر حذف هذه المحادثة. يرجى المحاولة مرة أخرى.",
 
   "bookingDetails": "تفاصيل الحجز",
   "bookingConfirmedTitle": "تم تأكيد الحجز",

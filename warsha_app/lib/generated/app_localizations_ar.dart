@@ -564,6 +564,17 @@ class SAr extends S {
   String get openLocationSettingsAction => 'فتح الإعدادات';
 
   @override
+  String get deleteConversationTitle => 'حذف هذه المحادثة؟';
+
+  @override
+  String get deleteConversationWarning =>
+      'سيتم حذف هذه المحادثة ورسائلها بشكل نهائي.';
+
+  @override
+  String get deleteConversationFailed =>
+      'تعذر حذف هذه المحادثة. يرجى المحاولة مرة أخرى.';
+
+  @override
   String get bookingDetails => 'تفاصيل الحجز';
 
   @override

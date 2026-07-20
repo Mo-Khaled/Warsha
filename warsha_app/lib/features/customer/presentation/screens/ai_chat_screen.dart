@@ -58,11 +58,79 @@ class _AiChatScreenState extends State<AiChatScreen> {
     );
   }
 
+  Future<void> _confirmDelete(BuildContext context) async {
+    final l10n = S.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: context.appColors.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          l10n.deleteConversationTitle,
+          style: TextStyle(
+            color: context.appColors.textPrimary,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        content: Text(
+          l10n.deleteConversationWarning,
+          style: TextStyle(color: context.appColors.textMuted, height: 1.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(
+              l10n.keepLabel,
+              style: TextStyle(
+                color: context.appColors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(
+              l10n.delete,
+              style: TextStyle(
+                color: context.appColors.error,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+    final deleted = await context.read<AiChatCubit>().deleteConversation();
+    if (!context.mounted) return;
+    if (deleted) {
+      context.pop();
+    } else {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.deleteConversationFailed)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
+    final canDelete = context.watch<AiChatCubit>().state is AiChatLoaded;
     return DarkScaffold(
       title: l10n.aiChat,
+      actions: canDelete
+          ? [
+              IconButton(
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  color: context.appColors.error,
+                  size: 22,
+                ),
+                onPressed: () => _confirmDelete(context),
+              ),
+            ]
+          : null,
       body: BlocConsumer<AiChatCubit, AiChatState>(
         listener: (context, state) {
           if (state is AiChatLoaded) _scrollToBottom();
