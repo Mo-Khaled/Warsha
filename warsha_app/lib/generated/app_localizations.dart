@@ -1165,6 +1165,24 @@ abstract class S {
   /// **'لا توجد ورش قريبة — عرض كل الورش'**
   String get noNearbyWorkshopsShowingAll;
 
+  /// No description provided for @locationServicesOffBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدو أن خدمات الموقع غير مفعّلة.'**
+  String get locationServicesOffBanner;
+
+  /// No description provided for @locationPermissionNeededBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذن الموقع مطلوب لإظهار الورش القريبة.'**
+  String get locationPermissionNeededBanner;
+
+  /// No description provided for @openLocationSettingsAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الإعدادات'**
+  String get openLocationSettingsAction;
+
   /// No description provided for @bookingDetails.
   ///
   /// In ar, this message translates to:

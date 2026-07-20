@@ -1,13 +1,14 @@
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using Warsha.API.Application.Interfaces;
 
 namespace Warsha.API.Infrastructure.Services;
 
 public class GeminiService : IAiService
 {
-    private static readonly HttpClient HttpClient = new();
+    private static readonly HttpClient HttpClient = new() { Timeout = TimeSpan.FromSeconds(30) };
 
     private static readonly string Model =
         Environment.GetEnvironmentVariable("GEMINI_MODEL") ?? "gemini-2.0-flash";
@@ -31,6 +32,13 @@ public class GeminiService : IAiService
 
     private const string UnavailableMessage =
         "AI assistant is temporarily unavailable. Please try again shortly.";
+
+    private readonly ILogger<GeminiService> _logger;
+
+    public GeminiService(ILogger<GeminiService> logger)
+    {
+        _logger = logger;
+    }
 
     public async Task<string> AskAsync(AiAskContext context, CancellationToken ct = default)
     {
@@ -72,30 +80,48 @@ public class GeminiService : IAiService
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
+            _logger.LogError(ex, "Gemini request failed before receiving a response ({ExceptionType})", ex.GetType().Name);
             throw new InvalidOperationException(UnavailableMessage);
         }
 
         var body = await response.Content.ReadAsStringAsync(ct);
         if (!response.IsSuccessStatusCode)
-            throw new InvalidOperationException(UnavailableMessage);
-
-        using var doc = JsonDocument.Parse(body);
-        if (!doc.RootElement.TryGetProperty("candidates", out var candidates) || candidates.GetArrayLength() == 0)
-            throw new InvalidOperationException(UnavailableMessage);
-
-        var candidate = candidates[0];
-        if (candidate.TryGetProperty("finishReason", out var finishReason) &&
-            finishReason.GetString() == "SAFETY")
         {
-            return "I can't help with that specific request, but I'm happy to answer other questions about your vehicle.";
+            _logger.LogError(
+                "Gemini returned {StatusCode}: {Body}",
+                (int)response.StatusCode,
+                body);
+            throw new InvalidOperationException(UnavailableMessage);
         }
 
-        return candidate
-            .GetProperty("content")
-            .GetProperty("parts")[0]
-            .GetProperty("text")
-            .GetString()
-            ?? throw new InvalidOperationException(UnavailableMessage);
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            if (!doc.RootElement.TryGetProperty("candidates", out var candidates) || candidates.GetArrayLength() == 0)
+            {
+                _logger.LogError("Gemini response had no candidates: {Body}", body);
+                throw new InvalidOperationException(UnavailableMessage);
+            }
+
+            var candidate = candidates[0];
+            if (candidate.TryGetProperty("finishReason", out var finishReason) &&
+                finishReason.GetString() == "SAFETY")
+            {
+                return "I can't help with that specific request, but I'm happy to answer other questions about your vehicle.";
+            }
+
+            return candidate
+                .GetProperty("content")
+                .GetProperty("parts")[0]
+                .GetProperty("text")
+                .GetString()
+                ?? throw new InvalidOperationException(UnavailableMessage);
+        }
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or ArgumentOutOfRangeException)
+        {
+            _logger.LogError(ex, "Failed to parse Gemini response: {Body}", body);
+            throw new InvalidOperationException(UnavailableMessage);
+        }
     }
 
     private static string BuildLatestUserText(AiAskContext context)

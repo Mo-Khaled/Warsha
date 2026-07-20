@@ -181,6 +181,9 @@
   "locationPermissionRequired": "Location permission is required for nearby search",
   "enableLocationServices": "Please enable location services",
   "noNearbyWorkshopsShowingAll": "No workshops found nearby — showing all workshops",
+  "locationServicesOffBanner": "Location services appear to be off.",
+  "locationPermissionNeededBanner": "Location permission is needed to show nearby workshops.",
+  "openLocationSettingsAction": "Open Settings",
 
   "bookingDetails": "Booking Details",
   "bookingConfirmedTitle": "Booking Confirmed",

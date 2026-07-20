@@ -32,6 +32,8 @@ const _minLiveSearchLength = 3;
 const _liveSearchDebounce = Duration(milliseconds: 300);
 const _maxSuggestions = 5;
 
+enum _LocationIssue { permissionNeeded, servicesDisabled }
+
 enum _SortOption {
   nearest('Nearest'),
   highestRated('Highest Rated'),
@@ -93,9 +95,9 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
   Position? _userPosition;
   Set<String> _favoriteIds = {};
   Timer? _liveSearchTimer;
-  bool _featuredOnly = true;
   bool _nearbyPromptDismissed = false;
   bool _nearbyPromptShown = false;
+  _LocationIssue? _locationIssue;
 
   @override
   void initState() {
@@ -178,9 +180,10 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
     }, (_) {});
   }
 
-  // Default open: same as the search button, with the featured filter on so
-  // the page is never empty when featured workshops exist. Nearby location
-  // is offered via a closable dialog after the first frame.
+  // Default open: the full catalog, same as the search button — featured
+  // workshops are pinned to the top via _compareBySort rather than hiding
+  // everything else. Nearby location is offered via a closable dialog after
+  // the first frame.
   Future<void> _loadInitialWorkshops() async {
     if (!mounted) return;
     context.read<WorkshopSearchCubit>().search();
@@ -189,20 +192,15 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
   void _runSearch() {
     _searchFocusNode.unfocus();
     _liveSearchTimer?.cancel();
-    setState(() => _featuredOnly = false);
     context.read<WorkshopSearchCubit>().search(query: _query);
   }
 
   void _onQueryChanged(String value) {
-    setState(() {
-      _query = value;
-      if (value.trim().isNotEmpty) _featuredOnly = false;
-    });
+    setState(() => _query = value);
     _liveSearchTimer?.cancel();
     if (value.trim().length < _minLiveSearchLength) return;
     _liveSearchTimer = Timer(_liveSearchDebounce, () {
       if (!mounted) return;
-      setState(() => _featuredOnly = false);
       context.read<WorkshopSearchCubit>().search(query: _query);
     });
   }
@@ -264,6 +262,12 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
 
   Future<void> _showNearbyLocationDialog() async {
     final l10n = S.of(context)!;
+    // Persist before awaiting the dialog, not after — this screen is torn
+    // down and recreated on every tab visit, so writing the flag only after
+    // the dialog resolves leaves a window where a quick tab-switch-and-back
+    // can recreate the screen before the write lands, re-showing the dialog.
+    await _markLocationPromptShown();
+    if (!mounted) return;
     final enable = await showDialog<bool>(
       context: context,
       barrierDismissible: true,
@@ -303,8 +307,6 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
       ),
     );
 
-    // Persist immediately so reopening Workshops never re-asks.
-    await _markLocationPromptShown();
     if (!mounted) return;
     if (enable != true) {
       setState(() => _nearbyPromptDismissed = true);
@@ -314,24 +316,12 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
   }
 
   Future<void> _enableNearbyFromPrompt() async {
-    try {
-      // Our dialog already explained why — open the OS permission prompt next.
-      // The OS remembers the grant; we only request once from this dialog.
-      final ok = await _ensureLocation(requestIfNeeded: true);
-      if (!mounted || !ok) {
-        setState(() => _nearbyPromptDismissed = true);
-        return;
-      }
-      await _runNearbySearch();
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _nearbyPromptDismissed = true);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(S.of(context)!.locationPermissionRequiredForThis),
-        ),
-      );
-    }
+    // Our dialog already explained why — open the OS permission prompt next.
+    // The OS remembers the grant; we only request once from this dialog.
+    final ok = await _ensureLocation(requestIfNeeded: true);
+    if (!mounted) return;
+    setState(() => _nearbyPromptDismissed = true);
+    if (ok) await _runNearbySearch();
   }
 
   Future<void> _runNearbySearch() async {
@@ -339,7 +329,6 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
     if (position == null || !mounted) return;
     _searchFocusNode.unfocus();
     setState(() {
-      _featuredOnly = false;
       _filters = _copyFilters(_filters, nearby: true);
     });
     context.read<WorkshopSearchCubit>().searchNearby(
@@ -348,8 +337,22 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
     );
   }
 
+  /// How many times to re-check [Geolocator.isLocationServiceEnabled] before
+  /// concluding location services are genuinely off. A single fixed-delay
+  /// retry isn't always enough on real devices — this spreads a few checks
+  /// over ~1.8s to absorb slower OS provider-state settle times (e.g. right
+  /// after the user flips Location on in system settings).
+  static const _serviceCheckRetryDelays = [
+    Duration(milliseconds: 300),
+    Duration(milliseconds: 600),
+    Duration(milliseconds: 900),
+  ];
+
   /// Resolves the current position. When [requestIfNeeded] is true and
   /// permission is still `denied`, triggers the OS permission prompt.
+  /// Sets [_locationIssue] (rendered as a persistent banner) on failure
+  /// instead of a transient SnackBar, so there's always a next action
+  /// visible — whether this was triggered automatically or by the user.
   Future<bool> _ensureLocation({required bool requestIfNeeded}) async {
     if (_userPosition != null) return true;
     try {
@@ -361,50 +364,47 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
           permission == LocationPermission.deniedForever) {
         if (!mounted) return false;
         if (requestIfNeeded) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(S.of(context)!.locationPermissionRequiredForThis),
-            ),
-          );
+          setState(() => _locationIssue = _LocationIssue.permissionNeeded);
         }
         return false;
       }
-      // isLocationServiceEnabled() can briefly report false right after a
-      // permission grant on some Android builds, before the OS provider
-      // state settles — one short re-check absorbs that race before we
-      // give up.
+
       var servicesEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!servicesEnabled) {
-        await Future<void>.delayed(const Duration(milliseconds: 400));
+      for (final delay in _serviceCheckRetryDelays) {
+        if (servicesEnabled) break;
+        await Future<void>.delayed(delay);
         servicesEnabled = await Geolocator.isLocationServiceEnabled();
       }
       if (!servicesEnabled) {
         if (!mounted) return false;
-        if (requestIfNeeded) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(S.of(context)!.enableLocationServices)),
-          );
-        }
+        setState(() => _locationIssue = _LocationIssue.servicesDisabled);
         return false;
       }
+
       final position = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.medium,
         ),
       );
       if (!mounted) return false;
-      setState(() => _userPosition = position);
+      setState(() {
+        _userPosition = position;
+        _locationIssue = null;
+      });
       return true;
     } catch (_) {
       if (!mounted) return false;
       if (requestIfNeeded) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(S.of(context)!.locationPermissionRequiredForThis),
-          ),
-        );
+        setState(() => _locationIssue = _LocationIssue.permissionNeeded);
       }
       return false;
+    }
+  }
+
+  Future<void> _retryLocationFromBanner() async {
+    setState(() => _locationIssue = null);
+    if (await _ensureLocation(requestIfNeeded: true)) {
+      await _runNearbySearch();
     }
   }
 
@@ -474,7 +474,6 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
     if (_filters.openNow && !w.isOpen) return false;
     if (_filters.premium && w.isPremium != true) return false;
     if (_filters.favoritesOnly && !_favoriteIds.contains(w.id)) return false;
-    if (_featuredOnly && w.isFeatured != true) return false;
     if (_filters.nearby) {
       final distance = _distanceKmTo(w);
       if (distance == null || distance > 5) return false;
@@ -483,6 +482,10 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
   }
 
   int _compareBySort(WorkshopModel a, WorkshopModel b) {
+    // Featured workshops are pinned to the top of the list regardless of
+    // sort option, so they're visible immediately without any filter.
+    if (a.isFeatured == true && b.isFeatured != true) return -1;
+    if (b.isFeatured == true && a.isFeatured != true) return 1;
     switch (_sort) {
       case _SortOption.nearest:
         final da = _distanceKmTo(a) ?? double.infinity;
@@ -653,7 +656,6 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                                   label: category.name,
                                   isActive: isActive,
                                   onTap: () => setState(() {
-                                    _featuredOnly = false;
                                     _selectedCategoryId = isActive
                                         ? null
                                         : category.id;
@@ -672,6 +674,15 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                       child: _FeaturedWorkshopsRow(workshops: loadedWorkshops),
                     ),
                   ],
+                  if (_locationIssue != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+                      child: _LocationIssueBanner(
+                        issue: _locationIssue!,
+                        onRetry: _retryLocationFromBanner,
+                        onDismiss: () => setState(() => _locationIssue = null),
+                      ),
+                    ),
                   const SizedBox(height: 16),
                   Expanded(
                     child: TirePullToRefresh(
@@ -1004,6 +1015,106 @@ class _FilterChip extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ── Location issue banner ────────────────────────────────────────────────────
+
+/// Persistent, dismissible inline banner shown when nearby search couldn't
+/// resolve a location — replaces the old transient SnackBar so the user
+/// always has a next action (open settings / retry) instead of a message
+/// that flashes and disappears, whether this was triggered automatically or
+/// by the user toggling "Nearby".
+class _LocationIssueBanner extends StatelessWidget {
+  final _LocationIssue issue;
+  final VoidCallback onRetry;
+  final VoidCallback onDismiss;
+
+  const _LocationIssueBanner({
+    required this.issue,
+    required this.onRetry,
+    required this.onDismiss,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
+    final message = issue == _LocationIssue.servicesDisabled
+        ? l10n.locationServicesOffBanner
+        : l10n.locationPermissionNeededBanner;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: context.appColors.card.withValues(alpha: 0.66),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: context.appColors.border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.location_off_rounded,
+            color: context.appColors.textMuted,
+            size: 20,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  message,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    PressScale(
+                      onTap: () => issue == _LocationIssue.servicesDisabled
+                          ? Geolocator.openLocationSettings()
+                          : Geolocator.openAppSettings(),
+                      child: Text(
+                        l10n.openLocationSettingsAction,
+                        style: TextStyle(
+                          color: context.appColors.glowBlue,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 18),
+                    PressScale(
+                      onTap: onRetry,
+                      child: Text(
+                        l10n.retry,
+                        style: TextStyle(
+                          color: context.appColors.glowBlue,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          PressScale(
+            onTap: onDismiss,
+            child: Icon(
+              Icons.close_rounded,
+              color: context.appColors.textTertiary,
+              size: 18,
+            ),
+          ),
+        ],
       ),
     );
   }

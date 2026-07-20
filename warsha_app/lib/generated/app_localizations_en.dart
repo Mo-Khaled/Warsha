@@ -558,6 +558,16 @@ class SEn extends S {
       'No workshops found nearby — showing all workshops';
 
   @override
+  String get locationServicesOffBanner => 'Location services appear to be off.';
+
+  @override
+  String get locationPermissionNeededBanner =>
+      'Location permission is needed to show nearby workshops.';
+
+  @override
+  String get openLocationSettingsAction => 'Open Settings';
+
+  @override
   String get bookingDetails => 'Booking Details';
 
   @override

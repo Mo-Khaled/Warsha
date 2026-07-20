@@ -554,6 +554,16 @@ class SAr extends S {
   String get noNearbyWorkshopsShowingAll => 'لا توجد ورش قريبة — عرض كل الورش';
 
   @override
+  String get locationServicesOffBanner => 'يبدو أن خدمات الموقع غير مفعّلة.';
+
+  @override
+  String get locationPermissionNeededBanner =>
+      'إذن الموقع مطلوب لإظهار الورش القريبة.';
+
+  @override
+  String get openLocationSettingsAction => 'فتح الإعدادات';
+
+  @override
   String get bookingDetails => 'تفاصيل الحجز';
 
   @override

@@ -181,6 +181,9 @@
   "locationPermissionRequired": "إذن الموقع مطلوب للبحث القريب",
   "enableLocationServices": "يرجى تفعيل خدمات الموقع",
   "noNearbyWorkshopsShowingAll": "لا توجد ورش قريبة — عرض كل الورش",
+  "locationServicesOffBanner": "يبدو أن خدمات الموقع غير مفعّلة.",
+  "locationPermissionNeededBanner": "إذن الموقع مطلوب لإظهار الورش القريبة.",
+  "openLocationSettingsAction": "فتح الإعدادات",
 
   "bookingDetails": "تفاصيل الحجز",
   "bookingConfirmedTitle": "تم تأكيد الحجز",
