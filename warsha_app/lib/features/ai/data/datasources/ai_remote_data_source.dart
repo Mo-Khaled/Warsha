@@ -1,6 +1,12 @@
+import 'package:dio/dio.dart';
 import 'package:warsha_app/core/constants/api_constants.dart';
 import 'package:warsha_app/core/network/dio_client.dart';
 import 'package:warsha_app/features/ai/data/models/ai_models.dart';
+
+/// AI replies can take longer than the app's default 15s timeout even on a
+/// fast model, so this request alone gets a wider budget rather than
+/// loosening the default for every other endpoint.
+const _aiAskTimeout = Duration(seconds: 25);
 
 abstract class AiRemoteDataSource {
   Future<AiResponseModel> askAi(
@@ -32,6 +38,10 @@ class AiRemoteDataSourceImpl implements AiRemoteDataSource {
         'vehicleId': ?vehicleId,
         'conversationId': ?conversationId,
       },
+      options: Options(
+        sendTimeout: _aiAskTimeout,
+        receiveTimeout: _aiAskTimeout,
+      ),
     );
     return AiResponseModel.fromJson(response.data as Map<String, dynamic>);
   }

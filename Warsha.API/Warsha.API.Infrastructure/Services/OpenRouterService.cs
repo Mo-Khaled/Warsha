@@ -16,11 +16,14 @@ public class OpenRouterService : IAiService
     private static readonly HttpClient HttpClient = new() { Timeout = TimeSpan.FromSeconds(30) };
 
     // A free-tier model by default so a fresh API key works with no billing
-    // setup — verified working directly against OpenRouter's API. Override
-    // via OPENROUTER_MODEL if this one is retired (check openrouter.ai/models
-    // for currently-live ":free" models) or you'd rather use a paid model.
+    // setup — verified working directly against OpenRouter's API, and
+    // deliberately a non-"reasoning" model (responds in ~2-3s vs. 30+s for
+    // reasoning models like gpt-oss-20b, which blew past both our own
+    // HttpClient timeout below and the Flutter client's receive timeout).
+    // Override via OPENROUTER_MODEL if this one is retired (check
+    // openrouter.ai/models for currently-live ":free" models).
     private static readonly string Model =
-        Environment.GetEnvironmentVariable("OPENROUTER_MODEL") ?? "openai/gpt-oss-20b:free";
+        Environment.GetEnvironmentVariable("OPENROUTER_MODEL") ?? "tencent/hy3:free";
 
     private const string SystemPrompt = """
         You are "Warsha Mechanic", a friendly, direct, professional mechanic assistant inside
@@ -66,9 +69,6 @@ public class OpenRouterService : IAiService
             model = Model,
             messages,
             temperature = 0.4,
-            // This model spends part of its budget on hidden reasoning
-            // before the visible answer, so the cap needs headroom beyond
-            // the target answer length to avoid truncating mid-response.
             max_tokens = 1200
         });
 
