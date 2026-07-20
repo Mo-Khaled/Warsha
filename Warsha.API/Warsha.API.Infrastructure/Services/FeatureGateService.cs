@@ -36,6 +36,7 @@ public class FeatureGateService : IFeatureGateService
         var used = await _context.AiMessages
             .CountAsync(m => m.Conversation.UserId == userId
                 && m.Role == AiMessageRole.USER
+                && !m.HandledLocally
                 && m.CreatedAt >= today);
 
         return Math.Max(0, limit - used);

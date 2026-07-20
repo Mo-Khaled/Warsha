@@ -13,10 +13,12 @@ class DioClient {
     dio = Dio(
       BaseOptions(
         baseUrl: ApiConstants.baseUrl,
-        connectTimeout:
-            const Duration(milliseconds: AppConstants.connectTimeout),
-        receiveTimeout:
-            const Duration(milliseconds: AppConstants.receiveTimeout),
+        connectTimeout: const Duration(
+          milliseconds: AppConstants.connectTimeout,
+        ),
+        receiveTimeout: const Duration(
+          milliseconds: AppConstants.receiveTimeout,
+        ),
         contentType: 'application/json',
         responseType: ResponseType.json,
       ),
@@ -25,7 +27,16 @@ class DioClient {
     dio.interceptors.addAll([
       AuthInterceptor(dio: dio, secureStorage: secureStorage),
       ErrorInterceptor(),
-      if (kDebugMode) LogInterceptor(requestBody: true, responseBody: true),
+      // Headers are never logged — they carry the Authorization bearer
+      // token, which must not be printed even in debug builds (debug logs
+      // routinely end up in crash reports or shared adb output).
+      if (kDebugMode)
+        LogInterceptor(
+          requestHeader: false,
+          responseHeader: false,
+          requestBody: true,
+          responseBody: true,
+        ),
     ]);
   }
 }

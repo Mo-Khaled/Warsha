@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:share_plus/share_plus.dart';
 import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
@@ -25,6 +26,27 @@ import 'package:warsha_app/features/vehicle/data/models/update_vehicle_request_m
 import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_form_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
+
+// Reformats digits with thousands separators as the user types (e.g.
+// "50000" -> "50,000"), so a long mileage value stays easy to read.
+class _ThousandsSeparatorFormatter extends TextInputFormatter {
+  static final _format = NumberFormat('#,##0');
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final digitsOnly = newValue.text.replaceAll(RegExp(r'[^\d]'), '');
+    if (digitsOnly.isEmpty) return newValue.copyWith(text: '');
+
+    final formatted = _format.format(int.parse(digitsOnly));
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+}
 
 // Regex: any Arabic letter and spaces (Arabic Unicode block, U+0621–U+064A)
 final _letterInputRegex = RegExp(r'[\sء-ي]');
@@ -65,6 +87,7 @@ class AddEditVehicleScreen extends StatefulWidget {
 
 class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   final _yearController = TextEditingController();
+  final _mileageController = TextEditingController();
   final _plateLettersController = TextEditingController();
   final _plateNumbersController = TextEditingController();
 
@@ -115,6 +138,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
       _colorName = extra.colorName;
       _transmissionTypeId = extra.transmissionTypeId;
       _transmissionTypeName = extra.transmissionTypeName;
+      _mileageController.text = NumberFormat('#,##0').format(extra.mileage);
     }
     _prefilled = true;
   }
@@ -122,10 +146,14 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   @override
   void dispose() {
     _yearController.dispose();
+    _mileageController.dispose();
     _plateLettersController.dispose();
     _plateNumbersController.dispose();
     super.dispose();
   }
+
+  int? get _enteredMileage =>
+      int.tryParse(_mileageController.text.replaceAll(RegExp(r'[^\d]'), ''));
 
   String? get _plateError => _plateTouched
       ? _validatePlate(
@@ -249,6 +277,14 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
                 ),
                 const SizedBox(height: 16),
               ],
+              AppTextField(
+                controller: _mileageController,
+                label: l10n.mileage,
+                hint: l10n.currentMileageHint,
+                keyboardType: TextInputType.number,
+                inputFormatters: [_ThousandsSeparatorFormatter()],
+              ),
+              const SizedBox(height: 16),
               _PickerField(
                 label: l10n.color,
                 value: _colorName,
@@ -650,6 +686,18 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   }
 
   void _onSaveEdit() {
+    final l10n = S.of(context)!;
+    final mileage = _enteredMileage;
+    if (mileage == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.pleaseEnterCurrentMileage),
+          backgroundColor: context.appColors.amber,
+        ),
+      );
+      return;
+    }
+
     String? plateNumber;
     if (_canAddPlate) {
       final plate = _buildPlateFields();
@@ -662,6 +710,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
       UpdateVehicleRequestModel(
         colorId: _colorId,
         transmissionTypeId: _transmissionTypeId,
+        mileage: mileage,
         plateNumber: plateNumber,
       ),
       imageFile: _selectedPhotoFile,
@@ -671,10 +720,12 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
 
   void _onSaveCreate() {
     final l10n = S.of(context)!;
+    final mileage = _enteredMileage;
     if (_yearController.text.trim().isEmpty ||
         _brandId == null ||
         _modelId == null ||
-        _transmissionTypeId == null) {
+        _transmissionTypeId == null ||
+        mileage == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.fillVehicleRequiredFields),
@@ -696,7 +747,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
         plateType: plate.plateType,
         colorId: _colorId,
         transmissionTypeId: _transmissionTypeId!,
-        mileage: 0,
+        mileage: mileage,
       ),
       imageFile: _selectedPhotoFile,
     );

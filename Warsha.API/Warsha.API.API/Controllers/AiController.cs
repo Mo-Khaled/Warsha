@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Warsha.API.Application.DTOs.AI;
 using Warsha.API.Application.Interfaces;
@@ -18,41 +19,101 @@ public class AiController : ControllerBase
     private readonly ICurrentUserService _currentUser;
     private readonly IFeatureGateService _featureGate;
     private readonly IAiService _aiService;
+    private readonly ICacheService _cache;
+    private readonly ILocalIntentService _localIntent;
 
     public AiController(
         WarshaDbContext context,
         ICurrentUserService currentUser,
         IFeatureGateService featureGate,
-        IAiService aiService)
+        IAiService aiService,
+        ICacheService cache,
+        ILocalIntentService localIntent)
     {
         _context = context;
         _currentUser = currentUser;
         _featureGate = featureGate;
         _aiService = aiService;
+        _cache = cache;
+        _localIntent = localIntent;
     }
 
     private const int MaxHistoryTurns = 12;
+    private static readonly TimeSpan QuotaLockExpiry = TimeSpan.FromSeconds(10);
+
+    // Keywords (EN + AR) that signal the question is about maintenance/service
+    // history — only then is the booking-history digest worth its tokens.
+    private static readonly string[] HistoryRelevantKeywords =
+    {
+        "service", "oil", "brake", "tire", "tyre", "mileage", "history", "maintenance",
+        "booking", "booked", "workshop", "repair", "replace", "inspection", "appointment",
+        "خدمة", "زيت", "فرامل", "كفرات", "صيانة", "حجز", "ورشة", "تصليح", "فحص"
+    };
 
     [HttpPost("ask")]
+    [EnableRateLimiting("ai-ask")]
     public async Task<ActionResult<AiResponseDto>> Ask([FromBody] AskAiRequest request)
     {
-        if (!await _featureGate.CanUseAiChatAsync(_currentUser.UserId))
-        {
-            var remaining = await _featureGate.GetRemainingAiMessagesAsync(_currentUser.UserId);
-            throw new InvalidOperationException($"Daily AI message limit reached ({remaining} remaining). Upgrade to Premium for unlimited access.");
-        }
-
         var (conversation, priorTurns) = await LoadOrStartConversationAsync(request);
 
-        _context.AiMessages.Add(new AiMessage
+        var cannedReply = _localIntent.DetectCannedReply(request.Question);
+        if (cannedReply is not null)
         {
-            ConversationId = conversation.Id,
-            Role = AiMessageRole.USER,
-            Message = request.Question
-        });
-        await _context.SaveChangesAsync();
+            _context.AiMessages.AddRange(
+                new AiMessage
+                {
+                    ConversationId = conversation.Id,
+                    Role = AiMessageRole.USER,
+                    Message = request.Question,
+                    HandledLocally = true
+                },
+                new AiMessage
+                {
+                    ConversationId = conversation.Id,
+                    Role = AiMessageRole.ASSISTANT,
+                    Message = cannedReply,
+                    HandledLocally = true
+                });
+            await _context.SaveChangesAsync();
 
-        var (vehicleContext, historyDigest) = await BuildVehicleContextAsync(conversation.VehicleId);
+            return Ok(new AiResponseDto
+            {
+                ConversationId = conversation.Id,
+                Response = cannedReply
+            });
+        }
+
+        // Serializes the quota-check + first-message-insert for this user so
+        // concurrent requests (double-tap send, a buggy client retry) can't
+        // all pass the daily-limit check before any of their messages commit.
+        // If the lock can't be acquired (contention, or the cache is briefly
+        // unavailable), proceed unlocked rather than hard-failing the whole
+        // feature — this narrows the race window for the common case without
+        // making Redis a hard dependency for asking the AI a question.
+        var quotaLockKey = $"lock:ai-quota:{_currentUser.UserId}";
+        var lockAcquired = await _cache.LockAsync(quotaLockKey, QuotaLockExpiry);
+        try
+        {
+            if (!await _featureGate.CanUseAiChatAsync(_currentUser.UserId))
+            {
+                var remaining = await _featureGate.GetRemainingAiMessagesAsync(_currentUser.UserId);
+                throw new InvalidOperationException($"Daily AI message limit reached ({remaining} remaining). Upgrade to Premium for unlimited access.");
+            }
+
+            _context.AiMessages.Add(new AiMessage
+            {
+                ConversationId = conversation.Id,
+                Role = AiMessageRole.USER,
+                Message = request.Question
+            });
+            await _context.SaveChangesAsync();
+        }
+        finally
+        {
+            if (lockAcquired) await _cache.UnlockAsync(quotaLockKey);
+        }
+
+        var (vehicleContext, historyDigest) = await BuildVehicleContextAsync(conversation.VehicleId, request.Question);
 
         var aiResponse = await _aiService.AskAsync(
             new AiAskContext(request.Question, vehicleContext, historyDigest, priorTurns));
@@ -61,7 +122,9 @@ public class AiController : ControllerBase
         {
             ConversationId = conversation.Id,
             Role = AiMessageRole.ASSISTANT,
-            Message = aiResponse
+            Message = aiResponse.Text,
+            TotalTokens = aiResponse.TotalTokens,
+            CostUsd = aiResponse.CostUsd
         });
 
         await _context.SaveChangesAsync();
@@ -69,7 +132,7 @@ public class AiController : ControllerBase
         return Ok(new AiResponseDto
         {
             ConversationId = conversation.Id,
-            Response = aiResponse
+            Response = aiResponse.Text
         });
     }
 
@@ -113,7 +176,7 @@ public class AiController : ControllerBase
     /// short digest of its own recent booking history, for use as the AI's
     /// "RAG" grounding — a plain scoped SQL query, not a vector store.
     /// </summary>
-    private async Task<(string? VehicleContext, string? HistoryDigest)> BuildVehicleContextAsync(Guid? vehicleId)
+    private async Task<(string? VehicleContext, string? HistoryDigest)> BuildVehicleContextAsync(Guid? vehicleId, string question)
     {
         if (vehicleId is null) return (null, null);
 
@@ -124,6 +187,12 @@ public class AiController : ControllerBase
         if (vehicle is null) return (null, null);
 
         var vehicleContext = $"{vehicle.Name} {vehicle.ModelName} ({vehicle.Year}), {vehicle.Mileage:N0} km on the odometer";
+
+        // Skip the booking-history query/tokens entirely unless the question
+        // actually looks maintenance/history-related — no point grounding
+        // "why does my steering wheel shake" in unrelated service history.
+        var isHistoryRelevant = HistoryRelevantKeywords.Any(k => question.Contains(k, StringComparison.OrdinalIgnoreCase));
+        if (!isHistoryRelevant) return (vehicleContext, null);
 
         var recentBookings = await _context.Bookings
             .Where(b => b.VehicleId == vehicleId.Value)

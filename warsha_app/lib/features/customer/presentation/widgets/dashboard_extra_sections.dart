@@ -480,8 +480,8 @@ class WarshaNewsSection extends StatelessWidget {
                             item.body,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFFD1D5DB),
+                            style: TextStyle(
+                              color: context.appColors.textMuted,
                               fontSize: 12,
                               height: 1.4,
                             ),

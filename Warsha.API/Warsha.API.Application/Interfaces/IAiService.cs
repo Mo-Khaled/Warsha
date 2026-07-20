@@ -2,7 +2,7 @@ namespace Warsha.API.Application.Interfaces;
 
 public interface IAiService
 {
-    Task<string> AskAsync(AiAskContext context, CancellationToken ct = default);
+    Task<AiAskResult> AskAsync(AiAskContext context, CancellationToken ct = default);
 }
 
 /// <summary>A single prior turn in the conversation, oldest first.</summary>
@@ -14,3 +14,9 @@ public record AiAskContext(
     string? HistoryDigest,
     IReadOnlyList<AiTurn> PriorTurns
 );
+
+/// <summary>
+/// The assistant's reply plus whatever usage/cost figures the provider
+/// reported for this call — null when the provider doesn't report them.
+/// </summary>
+public record AiAskResult(string Text, int? TotalTokens, decimal? CostUsd);

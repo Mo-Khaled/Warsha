@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Net;
+using System.Security.Claims;
 using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -158,6 +159,23 @@ builder.Services.AddRateLimiter(options =>
         limiter.Window = TimeSpan.FromMinutes(1);
         limiter.QueueLimit = 0;
     });
+
+    // AI requests are expensive (external provider cost per call), so this
+    // gets its own tighter, per-user (not per-IP) budget on top of the daily
+    // quota — the daily cap controls total cost, this controls burst abuse
+    // from a single account.
+    options.AddPolicy("ai-ask", httpContext =>
+    {
+        var userId = httpContext.User.FindFirstValue("user_id")
+            ?? httpContext.Connection.RemoteIpAddress?.ToString()
+            ?? "unknown";
+        return RateLimitPartition.GetFixedWindowLimiter(userId, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 8,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
+        });
+    });
 });
 
 builder.Services.AddCors(options =>
@@ -231,6 +249,7 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IAiService, OpenRouterService>();
+builder.Services.AddSingleton<ILocalIntentService, LocalIntentService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<ICustomerVehicleBrandService, CustomerVehicleBrandService>();

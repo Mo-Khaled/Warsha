@@ -655,9 +655,7 @@ class _MessageBubble extends StatelessWidget {
                   message.message,
                   style: TextStyle(
                     fontSize: 14,
-                    color: _isUser
-                        ? context.appColors.textPrimary
-                        : const Color(0xFFE5E7EB),
+                    color: context.appColors.textPrimary,
                     height: 1.5,
                   ),
                 ),

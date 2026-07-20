@@ -933,8 +933,8 @@ class _SearchBar extends StatelessWidget {
                         ),
                         child: Text(
                           workshop.name,
-                          style: const TextStyle(
-                            color: Color(0xFFD1D5DB),
+                          style: TextStyle(
+                            color: context.appColors.textMuted,
                             fontSize: 12,
                           ),
                         ),
