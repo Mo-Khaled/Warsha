@@ -1,18 +1,17 @@
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:share_plus/share_plus.dart';
 import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/color_swatch.dart';
+import 'package:warsha_app/core/utils/photo_picker.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
 import 'package:warsha_app/core/widgets/dark_dropdown_menu.dart';
@@ -110,7 +109,6 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   VehicleModel? _editingVehicle;
   bool _prefilled = false;
   bool _saveSucceeded = false;
-  final ImagePicker _imagePicker = ImagePicker();
   File? _selectedPhotoFile;
   bool _removeExistingPhoto = false;
 
@@ -209,14 +207,15 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
       child: DarkScaffold(
         title: _isEditMode ? l10n.editVehicle : l10n.addVehicle,
         actions: [
-          IconButton(
-            icon: Icon(
-              Icons.ios_share_rounded,
-              color: context.appColors.glowBlue,
-              size: 22,
+          if (!_isEditMode)
+            IconButton(
+              icon: Icon(
+                Icons.ios_share_rounded,
+                color: context.appColors.glowBlue,
+                size: 22,
+              ),
+              onPressed: () => _shareVehicle(l10n),
             ),
-            onPressed: () => _shareVehicle(l10n),
-          ),
         ],
         body: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
@@ -507,98 +506,8 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
 
   Future<void> _showPhotoSourcePicker() async {
     final l10n = S.of(context)!;
-    final source = Platform.isIOS
-        ? await showCupertinoModalPopup<_VehiclePhotoSource>(
-            context: context,
-            builder: (context) => CupertinoActionSheet(
-              title: Text(l10n.vehiclePhotoLabel),
-              actions: [
-                CupertinoActionSheetAction(
-                  onPressed: () =>
-                      Navigator.pop(context, _VehiclePhotoSource.photos),
-                  child: Text(l10n.photoSourcePhotos),
-                ),
-                CupertinoActionSheetAction(
-                  onPressed: () =>
-                      Navigator.pop(context, _VehiclePhotoSource.files),
-                  child: Text(l10n.photoSourceFiles),
-                ),
-                CupertinoActionSheetAction(
-                  onPressed: () =>
-                      Navigator.pop(context, _VehiclePhotoSource.camera),
-                  child: Text(l10n.photoSourceCamera),
-                ),
-              ],
-              cancelButton: CupertinoActionSheetAction(
-                onPressed: () => Navigator.pop(context),
-                child: Text(l10n.cancel),
-              ),
-            ),
-          )
-        : await showModalBottomSheet<_VehiclePhotoSource>(
-            context: context,
-            backgroundColor: context.appColors.card,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-            ),
-            builder: (context) => SafeArea(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _PhotoSourceTile(
-                    icon: Icons.photo_library_outlined,
-                    label: l10n.photoSourcePhotos,
-                    onTap: () =>
-                        Navigator.pop(context, _VehiclePhotoSource.photos),
-                  ),
-                  _PhotoSourceTile(
-                    icon: Icons.folder_outlined,
-                    label: l10n.photoSourceFiles,
-                    onTap: () =>
-                        Navigator.pop(context, _VehiclePhotoSource.files),
-                  ),
-                  _PhotoSourceTile(
-                    icon: Icons.camera_alt_outlined,
-                    label: l10n.photoSourceCamera,
-                    onTap: () =>
-                        Navigator.pop(context, _VehiclePhotoSource.camera),
-                  ),
-                ],
-              ),
-            ),
-          );
-    if (source == null || !mounted) return;
-
     try {
-      final File? file;
-      switch (source) {
-        case _VehiclePhotoSource.photos:
-          final image = await _imagePicker.pickImage(
-            source: ImageSource.gallery,
-            imageQuality: 85,
-            maxWidth: 1600,
-          );
-          file = image == null ? null : File(image.path);
-          break;
-        case _VehiclePhotoSource.camera:
-          final image = await _imagePicker.pickImage(
-            source: ImageSource.camera,
-            imageQuality: 85,
-            maxWidth: 1600,
-          );
-          file = image == null ? null : File(image.path);
-          break;
-        case _VehiclePhotoSource.files:
-          final result = await FilePicker.pickFiles(
-            type: FileType.custom,
-            allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
-          );
-          final path = result == null || result.files.isEmpty
-              ? null
-              : result.files.first.path;
-          file = path == null ? null : File(path);
-          break;
-      }
+      final file = await pickPhotoFile(context, title: l10n.vehiclePhotoLabel);
       if (file == null || !mounted) return;
       setState(() {
         _selectedPhotoFile = file;
@@ -758,8 +667,6 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
 
 // ── Gradient/glow save button with a brief success checkmark ───────────────
 
-enum _VehiclePhotoSource { photos, files, camera }
-
 class _VehiclePhotoPicker extends StatelessWidget {
   final File? selectedImageFile;
   final String? currentImageUrl;
@@ -857,31 +764,6 @@ class _VehiclePhotoPicker extends StatelessWidget {
 
     return VehicleImageFallback(iconSize: 30);
   }
-}
-
-class _PhotoSourceTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  const _PhotoSourceTile({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    leading: Icon(icon, color: context.appColors.glowBlue),
-    title: Text(
-      label,
-      style: TextStyle(
-        color: context.appColors.textPrimary,
-        fontWeight: FontWeight.w600,
-      ),
-    ),
-    onTap: onTap,
-  );
 }
 
 class _PhotoActionButton extends StatelessWidget {
@@ -1218,6 +1100,13 @@ class _ImmutableVehicleSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = '${vehicle.brandName ?? ''} ${vehicle.modelName ?? ''}'.trim();
+    // Stored as "letters numbers" (see _buildPlateFields) — split back into
+    // the two parts EgyptianPlateWidget needs to render the same plate
+    // graphic shown during creation, instead of raw mixed-direction text.
+    final plateParts = vehicle.plateNumber?.split(' ');
+    final plateLetters = plateParts != null && plateParts.isNotEmpty ? plateParts[0] : '';
+    final plateNumbers = plateParts != null && plateParts.length > 1 ? plateParts[1] : '';
+
     return Container(
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -1226,6 +1115,7 @@ class _ImmutableVehicleSummary extends StatelessWidget {
         border: Border.all(color: context.appColors.border),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
             child: Column(
@@ -1241,9 +1131,7 @@ class _ImmutableVehicleSummary extends StatelessWidget {
                 ),
                 SizedBox(height: 2),
                 Text(
-                  vehicle.plateNumber != null
-                      ? '${vehicle.year} — ${vehicle.plateNumber}'
-                      : '${vehicle.year}',
+                  '${vehicle.year}',
                   style: TextStyle(
                     color: context.appColors.textMuted,
                     fontSize: 13,
@@ -1252,6 +1140,15 @@ class _ImmutableVehicleSummary extends StatelessWidget {
               ],
             ),
           ),
+          if (vehicle.plateNumber != null) ...[
+            EgyptianPlateWidget(
+              letters: plateLetters,
+              numbers: plateNumbers,
+              type: EgyptianPlateTypeX.fromApiKey(vehicle.plateType),
+              width: 130,
+            ),
+            const SizedBox(width: 12),
+          ],
           Tooltip(
             message: S.of(context)!.immutableVehicleFieldsTooltip,
             child: Icon(

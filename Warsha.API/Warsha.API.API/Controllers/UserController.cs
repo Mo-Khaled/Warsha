@@ -4,22 +4,31 @@ using Microsoft.EntityFrameworkCore;
 using Warsha.API.Application.Common;
 using Warsha.API.Application.DTOs.User;
 using Warsha.API.Application.Interfaces;
+using Warsha.API.Domain.Entities;
 using Warsha.API.Infrastructure.Data;
 
 namespace Warsha.API.API.Controllers;
+
+public sealed class UserProfilePhotoUploadRequest
+{
+    public IFormFile File { get; set; } = null!;
+}
 
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
 public class UserController : ControllerBase
 {
+    private const long MaxProfilePhotoBytes = 5 * 1024 * 1024;
     private readonly WarshaDbContext _context;
     private readonly ICurrentUserService _currentUser;
+    private readonly IUserProfilePhotoService _profilePhotoService;
 
-    public UserController(WarshaDbContext context, ICurrentUserService currentUser)
+    public UserController(WarshaDbContext context, ICurrentUserService currentUser, IUserProfilePhotoService profilePhotoService)
     {
         _context = context;
         _currentUser = currentUser;
+        _profilePhotoService = profilePhotoService;
     }
 
     [HttpGet("me")]
@@ -30,18 +39,7 @@ public class UserController : ControllerBase
             .FirstOrDefaultAsync(u => u.Id == _currentUser.UserId)
             ?? throw new KeyNotFoundException("User not found.");
 
-        return Ok(new UserDto
-        {
-            Id = user.Id,
-            Email = user.Email,
-            FullName = user.FullName,
-            Phone = user.Phone,
-            ProfileImage = user.ProfileImage,
-            Role = user.Role.Name,
-            EmailVerified = user.EmailVerified,
-            IsActive = user.IsActive,
-            CreatedAt = user.CreatedAt
-        });
+        return Ok(ToDto(user));
     }
 
     [HttpPut("profile")]
@@ -57,19 +55,44 @@ public class UserController : ControllerBase
 
         await _context.SaveChangesAsync();
 
-        return Ok(new UserDto
-        {
-            Id = user.Id,
-            Email = user.Email,
-            FullName = user.FullName,
-            Phone = user.Phone,
-            ProfileImage = user.ProfileImage,
-            Role = user.Role.Name,
-            EmailVerified = user.EmailVerified,
-            IsActive = user.IsActive,
-            CreatedAt = user.CreatedAt
-        });
+        return Ok(ToDto(user));
     }
+
+    [HttpPost("profile/photo")]
+    [RequestSizeLimit(MaxProfilePhotoBytes)]
+    [Consumes("multipart/form-data")]
+    public async Task<ActionResult<UserDto>> UploadProfilePhoto(
+        [FromForm] UserProfilePhotoUploadRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (request.File is null)
+            throw new InvalidOperationException("A profile photo file is required.");
+
+        await using var stream = request.File.OpenReadStream();
+        await _profilePhotoService.UploadAsync(
+            _currentUser.UserId,
+            new UserProfilePhotoUpload(request.File.FileName, request.File.Length, stream),
+            cancellationToken);
+
+        var user = await _context.Users
+            .Include(u => u.Role)
+            .FirstOrDefaultAsync(u => u.Id == _currentUser.UserId)
+            ?? throw new KeyNotFoundException("User not found.");
+        return Ok(ToDto(user));
+    }
+
+    private static UserDto ToDto(User user) => new()
+    {
+        Id = user.Id,
+        Email = user.Email,
+        FullName = user.FullName,
+        Phone = user.Phone,
+        ProfileImage = user.ProfileImage,
+        Role = user.Role.Name,
+        EmailVerified = user.EmailVerified,
+        IsActive = user.IsActive,
+        CreatedAt = user.CreatedAt
+    };
 
     // Deletion is not instant: it's queued for an admin to review, then the
     // admin actually deactivates the account (see AdminUserController). This

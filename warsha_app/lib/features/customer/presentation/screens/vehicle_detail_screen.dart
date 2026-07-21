@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/share_helper.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
+import 'package:warsha_app/core/widgets/egyptian_plate_widget.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loaders/tire_loading_indicator.dart';
 import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
@@ -175,6 +176,9 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
     }
     if (state is VehicleDetailLoaded) {
       final v = state.vehicle;
+      final plateParts = v.plateNumber?.split(' ');
+      final plateLetters = plateParts != null && plateParts.isNotEmpty ? plateParts[0] : '';
+      final plateNumbers = plateParts != null && plateParts.length > 1 ? plateParts[1] : '';
       return TirePullToRefresh(
         onRefresh: () => context.read<VehicleDetailCubit>().loadVehicle(v.id),
         child: SingleChildScrollView(
@@ -208,14 +212,17 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                 fontWeight: FontWeight.w800,
               ),
             ),
-            SizedBox(height: 4),
-            Text(
-              '${v.year} · ${v.plateNumber ?? '—'}',
-              style: TextStyle(
-                color: context.appColors.textMuted,
-                fontSize: 15,
+            if (v.plateNumber != null) ...[
+              SizedBox(height: 16),
+              Center(
+                child: EgyptianPlateWidget(
+                  letters: plateLetters,
+                  numbers: plateNumbers,
+                  type: EgyptianPlateTypeX.fromApiKey(v.plateType),
+                  width: 150,
+                ),
               ),
-            ),
+            ],
             SizedBox(height: 20),
             GlassCard(
               child: Column(
@@ -231,6 +238,11 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
+                  _DetailRow(
+                    icon: Icons.calendar_today_outlined,
+                    label: S.of(context)!.year,
+                    value: '${v.year}',
+                  ),
                   _DetailRow(
                     icon: Icons.palette_outlined,
                     label: S.of(context)!.color,
@@ -271,7 +283,7 @@ class _VehicleFallback extends StatelessWidget {
       child: Icon(
         Icons.directions_car_rounded,
         size: 64,
-        color: context.appColors.textPrimary.withValues(alpha: 0.54),
+        color: Colors.white.withValues(alpha: 0.54),
       ),
     );
   }

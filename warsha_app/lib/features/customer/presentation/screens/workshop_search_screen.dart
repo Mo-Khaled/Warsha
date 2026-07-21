@@ -1762,7 +1762,7 @@ class _FallbackCover extends StatelessWidget {
         child: Text(
           initial,
           style: TextStyle(
-            color: context.appColors.textPrimary,
+            color: Colors.white,
             fontSize: 42,
             fontWeight: FontWeight.w900,
           ),

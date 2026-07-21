@@ -21,6 +21,7 @@ class ApiConstants {
   // User
   static const String userMe = '/User/me';
   static const String userProfile = '/User/profile';
+  static const String userProfilePhoto = '/User/profile/photo';
   static const String userAccount = '/User/account';
 
   // Vehicle

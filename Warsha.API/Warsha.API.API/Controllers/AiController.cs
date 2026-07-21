@@ -59,21 +59,30 @@ public class AiController : ControllerBase
         var cannedReply = _localIntent.DetectCannedReply(request.Question);
         if (cannedReply is not null)
         {
-            _context.AiMessages.AddRange(
-                new AiMessage
-                {
-                    ConversationId = conversation.Id,
-                    Role = AiMessageRole.USER,
-                    Message = request.Question,
-                    HandledLocally = true
-                },
-                new AiMessage
-                {
-                    ConversationId = conversation.Id,
-                    Role = AiMessageRole.ASSISTANT,
-                    Message = cannedReply,
-                    HandledLocally = true
-                });
+            // Two separate SaveChangesAsync calls, not AddRange + one call —
+            // WarshaDbContext stamps CreatedAt = DateTime.UtcNow for every
+            // newly-added entity in the same SaveChanges loop, so a single
+            // batched save can give both messages the same (or misordered)
+            // timestamp and the reply can render before the user's own
+            // message once the conversation is re-fetched sorted by
+            // CreatedAt. Saving them sequentially guarantees the user
+            // message's timestamp is strictly earlier.
+            _context.AiMessages.Add(new AiMessage
+            {
+                ConversationId = conversation.Id,
+                Role = AiMessageRole.USER,
+                Message = request.Question,
+                HandledLocally = true
+            });
+            await _context.SaveChangesAsync();
+
+            _context.AiMessages.Add(new AiMessage
+            {
+                ConversationId = conversation.Id,
+                Role = AiMessageRole.ASSISTANT,
+                Message = cannedReply,
+                HandledLocally = true
+            });
             await _context.SaveChangesAsync();
 
             return Ok(new AiResponseDto

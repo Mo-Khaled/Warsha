@@ -121,7 +121,7 @@ class JobDetailScreen extends StatelessWidget {
                         Text(
                           note.content,
                           style: TextStyle(
-                            color: Color(0xFFE5E7EB),
+                            color: context.appColors.textPrimary,
                             fontSize: 14,
                             height: 1.5,
                           ),

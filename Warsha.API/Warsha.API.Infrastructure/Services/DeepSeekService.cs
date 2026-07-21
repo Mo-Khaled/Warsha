@@ -7,23 +7,19 @@ using Warsha.API.Application.Interfaces;
 namespace Warsha.API.Infrastructure.Services;
 
 /// <summary>
-/// Calls OpenRouter, which uses an OpenAI-compatible chat completions shape
-/// (https://openrouter.ai/api/v1/chat/completions) and proxies many
-/// underlying models, including free-tier ones that need no billing setup.
+/// Calls DeepSeek, which uses an OpenAI-compatible chat completions shape
+/// (https://api.deepseek.com/chat/completions).
 /// </summary>
-public class OpenRouterService : IAiService
+public class DeepSeekService : IAiService
 {
     private static readonly HttpClient HttpClient = new() { Timeout = TimeSpan.FromSeconds(30) };
 
-    // A free-tier model by default so a fresh API key works with no billing
-    // setup — verified working directly against OpenRouter's API, and
-    // deliberately a non-"reasoning" model (responds in ~2-3s vs. 30+s for
-    // reasoning models like gpt-oss-20b, which blew past both our own
-    // HttpClient timeout below and the Flutter client's receive timeout).
-    // Override via OPENROUTER_MODEL if this one is retired (check
-    // openrouter.ai/models for currently-live ":free" models).
+    // deepseek-chat (V3) is the fast, non-reasoning model — deepseek-reasoner
+    // (R1) burns time on hidden chain-of-thought the same way the earlier
+    // OpenRouter reasoning models did, which blew past both our HttpClient
+    // timeout and the Flutter client's receive timeout.
     private static readonly string Model =
-        Environment.GetEnvironmentVariable("OPENROUTER_MODEL") ?? "tencent/hy3:free";
+        Environment.GetEnvironmentVariable("DEEPSEEK_MODEL") ?? "deepseek-chat";
 
     private const string CoreIdentity = """
         You are "Warsha Mechanic", a friendly, direct, professional mechanic assistant inside
@@ -70,24 +66,24 @@ public class OpenRouterService : IAiService
     private const string UnavailableMessage =
         "AI assistant is temporarily unavailable. Please try again shortly.";
 
-    // Transient failures worth one retry — a busy/overloaded free-tier model
-    // (429) or an upstream hiccup (502-504). Anything else (400, 401, etc.)
-    // is a real problem retrying won't fix.
+    // Transient failures worth retrying — a busy/overloaded model (429) or
+    // an upstream hiccup (502-504). Anything else (400, 401, etc.) is a real
+    // problem retrying won't fix.
     private static readonly HashSet<int> RetryableStatusCodes = new() { 429, 502, 503, 504 };
-    private const int MaxAttempts = 2;
+    private const int MaxAttempts = 3;
     private static readonly TimeSpan RetryDelay = TimeSpan.FromMilliseconds(500);
 
-    private readonly ILogger<OpenRouterService> _logger;
+    private readonly ILogger<DeepSeekService> _logger;
 
-    public OpenRouterService(ILogger<OpenRouterService> logger)
+    public DeepSeekService(ILogger<DeepSeekService> logger)
     {
         _logger = logger;
     }
 
     public async Task<AiAskResult> AskAsync(AiAskContext context, CancellationToken ct = default)
     {
-        var apiKey = Environment.GetEnvironmentVariable("OPENROUTER_API_KEY")
-            ?? throw new InvalidOperationException("OPENROUTER_API_KEY is not configured.");
+        var apiKey = Environment.GetEnvironmentVariable("DEEPSEEK_API_KEY")
+            ?? throw new InvalidOperationException("DEEPSEEK_API_KEY is not configured.");
 
         var messages = new List<object> { new { role = "system", content = SystemPrompt } };
         foreach (var turn in context.PriorTurns)
@@ -107,7 +103,7 @@ public class OpenRouterService : IAiService
         var (response, body) = await SendWithRetryAsync(payload, apiKey, ct);
         if (!response.IsSuccessStatusCode)
         {
-            _logger.LogError("OpenRouter returned {StatusCode}: {Body}", (int)response.StatusCode, body);
+            _logger.LogError("DeepSeek returned {StatusCode}: {Body}", (int)response.StatusCode, body);
             throw new InvalidOperationException(UnavailableMessage);
         }
 
@@ -116,11 +112,11 @@ public class OpenRouterService : IAiService
             using var doc = JsonDocument.Parse(body);
             if (!doc.RootElement.TryGetProperty("choices", out var choices) || choices.GetArrayLength() == 0)
             {
-                _logger.LogError("OpenRouter response had no choices: {Body}", body);
+                _logger.LogError("DeepSeek response had no choices: {Body}", body);
                 throw new InvalidOperationException(UnavailableMessage);
             }
 
-            var (totalTokens, costUsd) = ParseUsage(doc.RootElement);
+            var totalTokens = ParseUsage(doc.RootElement);
 
             var finishReason = choices[0].TryGetProperty("finish_reason", out var fr) ? fr.GetString() : null;
             if (finishReason == "content_filter")
@@ -128,7 +124,7 @@ public class OpenRouterService : IAiService
                 return new AiAskResult(
                     "I can't help with that specific request, but I'm happy to answer other questions about your vehicle.",
                     totalTokens,
-                    costUsd);
+                    null);
             }
 
             var text = choices[0]
@@ -136,53 +132,43 @@ public class OpenRouterService : IAiService
                 .GetProperty("content")
                 .GetString()
                 ?? throw new InvalidOperationException(UnavailableMessage);
-            return new AiAskResult(text, totalTokens, costUsd);
+            return new AiAskResult(text, totalTokens, null);
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or ArgumentOutOfRangeException)
         {
-            _logger.LogError(ex, "Failed to parse OpenRouter response: {Body}", body);
+            _logger.LogError(ex, "Failed to parse DeepSeek response: {Body}", body);
             throw new InvalidOperationException(UnavailableMessage);
         }
     }
 
     /// <summary>
-    /// Reads OpenRouter's optional top-level "usage" object
-    /// (total_tokens/cost) — absent for some providers, so both are null
-    /// rather than throwing when it's missing.
+    /// Reads DeepSeek's optional top-level "usage" object (total_tokens) —
+    /// unlike OpenRouter, DeepSeek doesn't report a per-request dollar cost,
+    /// so callers get null for CostUsd (an already-documented, handled case).
     /// </summary>
-    private static (int? TotalTokens, decimal? CostUsd) ParseUsage(JsonElement root)
+    private static int? ParseUsage(JsonElement root)
     {
-        if (!root.TryGetProperty("usage", out var usage)) return (null, null);
-
-        int? totalTokens = usage.TryGetProperty("total_tokens", out var tokens) && tokens.TryGetInt32(out var t)
-            ? t
-            : null;
-        decimal? costUsd = usage.TryGetProperty("cost", out var cost) && cost.TryGetDecimal(out var c)
-            ? c
-            : null;
-        return (totalTokens, costUsd);
+        if (!root.TryGetProperty("usage", out var usage)) return null;
+        return usage.TryGetProperty("total_tokens", out var tokens) && tokens.TryGetInt32(out var t) ? t : null;
     }
 
     /// <summary>
-    /// Sends the request, retrying once (with a short delay) if OpenRouter
-    /// responds with a transient status (429/502/503/504). Returns the final
-    /// response and its body — the caller still checks success/failure,
-    /// this just absorbs the "worth one retry" cases first.
+    /// Sends the request, retrying if DeepSeek responds with a transient
+    /// status (429/502/503/504). Returns the final response and its body —
+    /// the caller still checks success/failure, this just absorbs the
+    /// "worth a retry" cases first.
     /// </summary>
     private async Task<(HttpResponseMessage Response, string Body)> SendWithRetryAsync(
         string payload, string apiKey, CancellationToken ct)
     {
         for (var attempt = 1; attempt <= MaxAttempts; attempt++)
         {
-            var request = new HttpRequestMessage(HttpMethod.Post, "https://openrouter.ai/api/v1/chat/completions")
+            var request = new HttpRequestMessage(HttpMethod.Post, "https://api.deepseek.com/chat/completions")
             {
                 Content = new StringContent(payload, Encoding.UTF8, "application/json")
             };
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
-            // Recommended by OpenRouter for attributing usage; harmless if omitted server-side.
-            request.Headers.Add("HTTP-Referer", "https://warsha.app");
-            request.Headers.Add("X-Title", "Warsha");
 
             HttpResponseMessage response;
             try
@@ -191,7 +177,7 @@ public class OpenRouterService : IAiService
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
-                _logger.LogError(ex, "OpenRouter request failed before receiving a response ({ExceptionType})", ex.GetType().Name);
+                _logger.LogError(ex, "DeepSeek request failed before receiving a response ({ExceptionType})", ex.GetType().Name);
                 throw new InvalidOperationException(UnavailableMessage);
             }
 
@@ -202,7 +188,7 @@ public class OpenRouterService : IAiService
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogWarning(
-                    "OpenRouter returned {StatusCode} on attempt {Attempt}/{MaxAttempts}{RetryNote}: {Body}",
+                    "DeepSeek returned {StatusCode} on attempt {Attempt}/{MaxAttempts}{RetryNote}: {Body}",
                     statusCode, attempt, MaxAttempts, willRetry ? " (retrying)" : "", body);
             }
 

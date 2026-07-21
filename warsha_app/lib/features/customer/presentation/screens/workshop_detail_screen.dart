@@ -427,7 +427,7 @@ class _CoverFallback extends StatelessWidget {
       child: Icon(
         Icons.store_rounded,
         size: 64,
-        color: context.appColors.textPrimary.withValues(alpha: 0.54),
+        color: Colors.white.withValues(alpha: 0.54),
       ),
     );
   }

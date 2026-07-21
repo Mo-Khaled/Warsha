@@ -1,9 +1,12 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/utils/photo_picker.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
+import 'package:warsha_app/core/widgets/loaders/tire_loading_indicator.dart';
 import 'package:warsha_app/features/user/presentation/bloc/user_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 
@@ -61,6 +64,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
         final email = state is UserLoaded ? state.user.email : '';
         final phone = state is UserLoaded ? state.user.phone : null;
+        final profileImage = state is UserLoaded
+            ? state.user.profileImage
+            : null;
+        final isUploadingPhoto = state is UserLoaded && state.isUploadingPhoto;
         final initials = _initials(
           state is UserLoaded ? state.user.fullName : 'W',
         );
@@ -131,37 +138,75 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 Center(
                                   child: Column(
                                     children: [
-                                      Container(
-                                        width: 72,
-                                        height: 72,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          gradient: LinearGradient(
-                                            begin: Alignment.topLeft,
-                                            end: Alignment.bottomRight,
-                                            colors: [
-                                              context.appColors.glowBlue,
-                                              Color(0xFF1E40AF),
+                                      GestureDetector(
+                                        onTap: state is UserLoaded
+                                            ? _pickAndUploadPhoto
+                                            : null,
+                                        child: Container(
+                                          width: 72,
+                                          height: 72,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            gradient: LinearGradient(
+                                              begin: Alignment.topLeft,
+                                              end: Alignment.bottomRight,
+                                              colors: [
+                                                context.appColors.glowBlue,
+                                                Color(0xFF1E40AF),
+                                              ],
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: context
+                                                    .appColors
+                                                    .glowBlue
+                                                    .withValues(alpha: 0.35),
+                                                blurRadius: 20,
+                                                offset: Offset(0, 6),
+                                              ),
                                             ],
                                           ),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: context.appColors.glowBlue
-                                                  .withValues(alpha: 0.35),
-                                              blurRadius: 20,
-                                              offset: Offset(0, 6),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Center(
-                                          child: Text(
-                                            initials,
-                                            style: TextStyle(
-                                              color:
-                                                  context.appColors.textPrimary,
-                                              fontSize: 26,
-                                              fontWeight: FontWeight.w900,
-                                            ),
+                                          child: ClipOval(
+                                            child: isUploadingPhoto
+                                                ? Center(
+                                                    child: TireLoadingIndicator(
+                                                      size: 24,
+                                                      color: Colors.white,
+                                                    ),
+                                                  )
+                                                : profileImage != null &&
+                                                      profileImage.isNotEmpty
+                                                ? CachedNetworkImage(
+                                                    imageUrl: profileImage,
+                                                    width: 72,
+                                                    height: 72,
+                                                    fit: BoxFit.cover,
+                                                    errorWidget: (_, _, _) =>
+                                                        Center(
+                                                          child: Text(
+                                                            initials,
+                                                            style: TextStyle(
+                                                              color: Colors
+                                                                  .white,
+                                                              fontSize: 26,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w900,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                  )
+                                                : Center(
+                                                    child: Text(
+                                                      initials,
+                                                      style: TextStyle(
+                                                        color: Colors.white,
+                                                        fontSize: 26,
+                                                        fontWeight:
+                                                            FontWeight.w900,
+                                                      ),
+                                                    ),
+                                                  ),
                                           ),
                                         ),
                                       ),
@@ -259,6 +304,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         );
       },
     );
+  }
+
+  Future<void> _pickAndUploadPhoto() async {
+    final l10n = S.of(context)!;
+    try {
+      final file = await pickPhotoFile(context, title: l10n.profilePhotoLabel);
+      if (file == null || !mounted) return;
+      await context.read<UserCubit>().uploadProfilePhoto(file);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.vehiclePhotoPickFailed),
+          backgroundColor: context.appColors.error,
+        ),
+      );
+    }
   }
 
   void _onSave() {

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:warsha_app/core/models/user_model.dart';
@@ -18,9 +20,10 @@ class UserLoading extends UserState {}
 
 class UserLoaded extends UserState {
   final UserModel user;
-  const UserLoaded(this.user);
+  final bool isUploadingPhoto;
+  const UserLoaded(this.user, {this.isUploadingPhoto = false});
   @override
-  List<Object?> get props => [user];
+  List<Object?> get props => [user, isUploadingPhoto];
 }
 
 class UserError extends UserState {
@@ -55,6 +58,17 @@ class UserCubit extends Cubit<UserState> {
     final result = await _userRepository.updateProfile(
       UpdateProfileRequestModel(fullName: fullName, profileImage: profileImage),
     );
+    result.fold(
+      (failure) => emit(UserError(failure.message)),
+      (user) => emit(UserLoaded(user)),
+    );
+  }
+
+  Future<void> uploadProfilePhoto(File imageFile) async {
+    final currentState = state;
+    if (currentState is! UserLoaded) return;
+    emit(UserLoaded(currentState.user, isUploadingPhoto: true));
+    final result = await _userRepository.uploadProfilePhoto(imageFile);
     result.fold(
       (failure) => emit(UserError(failure.message)),
       (user) => emit(UserLoaded(user)),

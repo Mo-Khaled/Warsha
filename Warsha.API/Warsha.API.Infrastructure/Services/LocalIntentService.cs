@@ -24,6 +24,13 @@ public class LocalIntentService : ILocalIntentService
         @"^(bye+|goodbye|see\s?you|take care|مع السلامة|باي)[\s!.?]*$",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+    // The correct answer never depends on conversation context, so — like
+    // greeting/thanks/goodbye — it's safe to hardcode. This also sidesteps
+    // the free-tier model occasionally failing on exactly this question.
+    private static readonly Regex Identity = new(
+        @"^(who\s?are\s?you|what\s?are\s?you|what'?s\s?your\s?name|من\s?انت|مين\s?انت|ايه\s?انت|اسمك\s?ايه)[\s!.?]*$",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
     private static readonly Regex ArabicChars = new(@"[؀-ۿ]", RegexOptions.Compiled);
 
     public string? DetectCannedReply(string question)
@@ -39,6 +46,11 @@ public class LocalIntentService : ILocalIntentService
 
         if (Goodbye.IsMatch(trimmed))
             return isArabic ? "أتمنى لك يوماً سعيداً! 🚗" : "Have a great day! 🚗";
+
+        if (Identity.IsMatch(trimmed))
+            return isArabic
+                ? "أنا Warsha Mechanic، مساعدك الذكي لأسئلة السيارات داخل تطبيق Warsha. اسألني عن أي شيء يخص سيارتك!"
+                : "I'm Warsha Mechanic, your AI assistant for vehicle questions inside the Warsha app. Ask me anything about your car!";
 
         return null;
     }

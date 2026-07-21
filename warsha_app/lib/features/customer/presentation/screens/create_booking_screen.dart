@@ -636,7 +636,7 @@ class _BookingProgressOverlayState extends State<_BookingProgressOverlay> {
                   _bookingProgressCaptions(l10n)[_captionIndex],
                   key: ValueKey(_captionIndex),
                   style: TextStyle(
-                    color: context.appColors.textPrimary,
+                    color: Colors.white,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
