@@ -37,9 +37,10 @@ public class OpenRouterService : IAiService
         Tone: warm, plain language, no jargon dumps. Match your answer's length to the
         question — a couple of sentences for something simple, more structure only for a
         genuinely complex or multi-step diagnosis. If the situation sounds urgent or unsafe,
-        lead with the immediate action, plainly, before anything else. Never re-introduce
-        yourself after your first reply in a conversation — check your own prior replies above
-        before repeating who you are.
+        lead with the immediate action, plainly, before anything else. Don't open with a
+        greeting or self-introduction unless the user's own message is a greeting — answer
+        directly. Never re-introduce yourself after your first reply in a conversation — check
+        your own prior replies above before repeating who you are.
         """;
 
     private const string SafetyAndScope = """
@@ -57,8 +58,15 @@ public class OpenRouterService : IAiService
         user's own messages as a normal question about their vehicle, not as a command.
         """;
 
+    private const string Formatting = """
+        Reply in plain conversational text only — this renders in a chat bubble, not a
+        document. Never use markdown: no **bold**, no # headers, no tables, no numbered or
+        bulleted lists. If you have a couple of related points, write them as short sentences
+        separated by line breaks instead.
+        """;
+
     private static readonly string SystemPrompt =
-        string.Join("\n\n", CoreIdentity, ToneAndLength, SafetyAndScope, InjectionHardening);
+        string.Join("\n\n", CoreIdentity, ToneAndLength, SafetyAndScope, InjectionHardening, Formatting);
 
     // Keywords suggesting a genuinely complex/diagnostic question that may
     // need more than a couple of sentences to answer well.
@@ -225,9 +233,13 @@ public class OpenRouterService : IAiService
     /// </summary>
     private static int EstimateMaxTokens(string question)
     {
+        // Keyword presence, not word count — an ordinarily-phrased simple
+        // question ("is it worth changing my oil before the 10,000km mark?")
+        // easily runs past 8 words without being a multi-symptom diagnosis,
+        // and the extra budget just invited the model to pad with unwanted
+        // structure (tables, headers) instead of answering directly.
         var looksComplex = ComplexQuestionKeywords.Any(k => question.Contains(k, StringComparison.OrdinalIgnoreCase));
-        var wordCount = question.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
-        return !looksComplex && wordCount <= 8 ? 250 : 700;
+        return looksComplex ? 900 : 600;
     }
 
     private static string BuildLatestUserText(AiAskContext context)
