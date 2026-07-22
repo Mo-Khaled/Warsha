@@ -29,15 +29,25 @@ class AppTheme {
     // to reach for instead of every heading defaulting to the same bold
     // ad-hoc inline TextStyle. `.copyWith` on the existing per-role style
     // (rather than a bare TextStyle) keeps the Cairo/Inter font family.
+    //
+    // Arabic gets each weight bumped one step: Cairo's Regular/Medium have
+    // less stroke contrast than Inter's at the same nominal weight, so the
+    // same numeric FontWeight reads visibly thinner in Arabic than in
+    // English unless compensated here.
+    final isArabic = locale == 'ar';
+    final displayHeadlineWeight = isArabic ? FontWeight.w800 : FontWeight.w700;
+    final titleLabelLargeWeight = isArabic ? FontWeight.w700 : FontWeight.w600;
+    final bodyWeight = isArabic ? FontWeight.w500 : FontWeight.w400;
+    final labelSmallWeight = isArabic ? FontWeight.w600 : FontWeight.w500;
     final textTheme = baseTextTheme.copyWith(
-      displaySmall: baseTextTheme.displaySmall?.copyWith(fontSize: 28, fontWeight: FontWeight.w700),
-      headlineSmall: baseTextTheme.headlineSmall?.copyWith(fontSize: 22, fontWeight: FontWeight.w700),
-      titleLarge: baseTextTheme.titleLarge?.copyWith(fontSize: 18, fontWeight: FontWeight.w600),
-      titleMedium: baseTextTheme.titleMedium?.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
-      bodyLarge: baseTextTheme.bodyLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w400),
-      bodyMedium: baseTextTheme.bodyMedium?.copyWith(fontSize: 14, fontWeight: FontWeight.w400),
-      labelLarge: baseTextTheme.labelLarge?.copyWith(fontSize: 13, fontWeight: FontWeight.w600),
-      labelSmall: baseTextTheme.labelSmall?.copyWith(fontSize: 11, fontWeight: FontWeight.w500, letterSpacing: 0.2),
+      displaySmall: baseTextTheme.displaySmall?.copyWith(fontSize: 28, fontWeight: displayHeadlineWeight),
+      headlineSmall: baseTextTheme.headlineSmall?.copyWith(fontSize: 22, fontWeight: displayHeadlineWeight),
+      titleLarge: baseTextTheme.titleLarge?.copyWith(fontSize: 18, fontWeight: titleLabelLargeWeight),
+      titleMedium: baseTextTheme.titleMedium?.copyWith(fontSize: 16, fontWeight: titleLabelLargeWeight),
+      bodyLarge: baseTextTheme.bodyLarge?.copyWith(fontSize: 15, fontWeight: bodyWeight),
+      bodyMedium: baseTextTheme.bodyMedium?.copyWith(fontSize: 14, fontWeight: bodyWeight),
+      labelLarge: baseTextTheme.labelLarge?.copyWith(fontSize: 13, fontWeight: titleLabelLargeWeight),
+      labelSmall: baseTextTheme.labelSmall?.copyWith(fontSize: 11, fontWeight: labelSmallWeight, letterSpacing: 0.2),
     );
     final colorScheme = ColorScheme.fromSeed(
       seedColor: colors.primary,
@@ -93,7 +103,7 @@ class AppTheme {
           foregroundColor: Colors.white,
           minimumSize: const Size(double.infinity, 52),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          textStyle: textTheme.labelLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(

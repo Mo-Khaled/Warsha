@@ -538,6 +538,8 @@
   "managePlan": "إدارة الباقة",
   "nextBilling": "الفوترة القادمة",
   "remainingAiMessages": "الرسائل المتبقية للمساعد الذكي",
+  "aiDailyLimitReached": "تم الوصول للحد اليومي لرسائل المساعد الذكي (متبقي {count}). قم بالترقية إلى الباقة المميزة للوصول غير المحدود.",
+  "@aiDailyLimitReached": { "placeholders": { "count": { "type": "int" } } },
   "planSuffix": "باقة {tier}",
   "@planSuffix": { "placeholders": { "tier": { "type": "String" } } },
   "noTicketsYet": "لم تقم بإرسال أي تذاكر بعد.",

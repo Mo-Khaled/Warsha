@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Warsha.API.Application.DTOs.AI;
+using Warsha.API.Application.Exceptions;
 using Warsha.API.Application.Interfaces;
 using Warsha.API.Domain.Entities;
 using Warsha.API.Domain.Enums;
@@ -39,7 +40,9 @@ public class AiController : ControllerBase
     }
 
     private const int MaxHistoryTurns = 12;
+    private const int QuotaLockRetries = 3;
     private static readonly TimeSpan QuotaLockExpiry = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan QuotaLockRetryDelay = TimeSpan.FromMilliseconds(50);
 
     // Keywords (EN + AR) that signal the question is about maintenance/service
     // history — only then is the booking-history digest worth its tokens.
@@ -95,18 +98,27 @@ public class AiController : ControllerBase
         // Serializes the quota-check + first-message-insert for this user so
         // concurrent requests (double-tap send, a buggy client retry) can't
         // all pass the daily-limit check before any of their messages commit.
-        // If the lock can't be acquired (contention, or the cache is briefly
-        // unavailable), proceed unlocked rather than hard-failing the whole
-        // feature — this narrows the race window for the common case without
-        // making Redis a hard dependency for asking the AI a question.
+        // Unlike the idempotency lock, this one fails closed: a quota gate
+        // that can be skipped under contention isn't a real limit, so a
+        // request that can't get the lock after a few short retries is
+        // rejected rather than let through unchecked.
         var quotaLockKey = $"lock:ai-quota:{_currentUser.UserId}";
-        var lockAcquired = await _cache.LockAsync(quotaLockKey, QuotaLockExpiry);
+        if (!await AcquireQuotaLockAsync(quotaLockKey))
+        {
+            throw new ApiException(
+                StatusCodes.Status503ServiceUnavailable,
+                ApiErrorCodes.AiQuotaLockUnavailable,
+                "Could not verify your AI message quota right now. Please try again.");
+        }
         try
         {
             if (!await _featureGate.CanUseAiChatAsync(_currentUser.UserId))
             {
                 var remaining = await _featureGate.GetRemainingAiMessagesAsync(_currentUser.UserId);
-                throw new InvalidOperationException($"Daily AI message limit reached ({remaining} remaining). Upgrade to Premium for unlimited access.");
+                throw new ApiException(
+                    StatusCodes.Status409Conflict,
+                    ApiErrorCodes.AiDailyLimitReached,
+                    $"{remaining}");
             }
 
             _context.AiMessages.Add(new AiMessage
@@ -119,7 +131,7 @@ public class AiController : ControllerBase
         }
         finally
         {
-            if (lockAcquired) await _cache.UnlockAsync(quotaLockKey);
+            await _cache.UnlockAsync(quotaLockKey);
         }
 
         var (vehicleContext, historyDigest) = await BuildVehicleContextAsync(conversation.VehicleId, request.Question);
@@ -143,6 +155,22 @@ public class AiController : ControllerBase
             ConversationId = conversation.Id,
             Response = aiResponse.Text
         });
+    }
+
+    /// <summary>
+    /// Retries acquiring the per-user quota lock a few times before giving up,
+    /// so a briefly-held lock from a near-simultaneous request doesn't
+    /// immediately fall through to an unchecked quota gate.
+    /// </summary>
+    private async Task<bool> AcquireQuotaLockAsync(string key)
+    {
+        for (var attempt = 0; attempt < QuotaLockRetries; attempt++)
+        {
+            if (await _cache.LockAsync(key, QuotaLockExpiry)) return true;
+            await Task.Delay(QuotaLockRetryDelay);
+        }
+
+        return false;
     }
 
     /// <summary>

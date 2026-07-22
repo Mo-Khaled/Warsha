@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:timeago/timeago.dart' as timeago;
 import 'package:warsha_app/generated/app_localizations.dart';
 import 'package:warsha_app/core/constants/api_constants.dart';
 import 'package:warsha_app/core/constants/app_constants.dart';
@@ -38,6 +39,7 @@ class _WarshaAppState extends State<WarshaApp> {
   @override
   void initState() {
     super.initState();
+    timeago.setLocaleMessages('ar', timeago.ArMessages());
     _authBloc = sl<AuthBloc>();
     _lookupCubit = sl<LookupCubit>();
     _lookupRealtimeSyncService = sl<LookupRealtimeSyncService>();

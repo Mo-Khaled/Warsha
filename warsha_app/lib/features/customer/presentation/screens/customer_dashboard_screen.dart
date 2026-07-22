@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:warsha_app/core/localization/arabic_digits.dart';
 import 'package:warsha_app/core/localization/display_name.dart';
 import 'package:warsha_app/core/localization/lookup_localizations.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
@@ -406,7 +407,7 @@ class _HeroVehicleCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        '${vehicle.year}',
+                        localizeYear(context, vehicle.year),
                         style: TextStyle(
                           color: context.appColors.textMuted,
                           fontSize: 13,

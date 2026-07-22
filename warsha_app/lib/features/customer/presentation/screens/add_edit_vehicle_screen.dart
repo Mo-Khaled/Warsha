@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:share_plus/share_plus.dart';
+import 'package:warsha_app/core/localization/arabic_digits.dart';
 import 'package:warsha_app/core/localization/lookup_localizations.dart';
 import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
@@ -1136,7 +1137,7 @@ class _ImmutableVehicleSummary extends StatelessWidget {
                 ),
                 SizedBox(height: 2),
                 Text(
-                  '${vehicle.year}',
+                  localizeYear(context, vehicle.year),
                   style: TextStyle(
                     color: context.appColors.textMuted,
                     fontSize: 13,

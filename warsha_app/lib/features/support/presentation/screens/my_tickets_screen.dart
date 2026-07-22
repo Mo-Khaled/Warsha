@@ -143,7 +143,7 @@ class TicketTile extends StatelessWidget {
           ],
           SizedBox(height: 6),
           Text(
-            timeago.format(ticket.createdAt),
+            timeago.format(ticket.createdAt, locale: Localizations.localeOf(context).languageCode),
             style: TextStyle(color: context.appColors.textTertiary, fontSize: 11),
           ),
         ],

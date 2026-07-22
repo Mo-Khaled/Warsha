@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:warsha_app/core/localization/arabic_digits.dart';
 import 'package:warsha_app/core/localization/lookup_localizations.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/share_helper.dart';
@@ -242,7 +243,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                   _DetailRow(
                     icon: Icons.calendar_today_outlined,
                     label: S.of(context)!.year,
-                    value: '${v.year}',
+                    value: localizeYear(context, v.year),
                   ),
                   _DetailRow(
                     icon: Icons.palette_outlined,

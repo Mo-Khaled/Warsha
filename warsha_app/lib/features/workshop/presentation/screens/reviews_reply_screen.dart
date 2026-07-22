@@ -187,7 +187,7 @@ class _ReviewCardState extends State<_ReviewCard> {
                 ),
               ),
               Text(
-                timeago.format(widget.review.createdAt),
+                timeago.format(widget.review.createdAt, locale: Localizations.localeOf(context).languageCode),
                 style: TextStyle(
                   fontSize: 11,
                   color: context.appColors.textTertiary,

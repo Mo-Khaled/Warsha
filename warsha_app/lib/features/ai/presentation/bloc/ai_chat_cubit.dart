@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:warsha_app/core/error/failures.dart';
 import 'package:warsha_app/features/ai/data/models/ai_models.dart';
 import 'package:warsha_app/features/ai/data/repositories/ai_repository.dart';
 
@@ -42,9 +43,10 @@ class AiChatLoaded extends AiChatState {
 
 class AiChatError extends AiChatState {
   final String message;
-  const AiChatError(this.message);
+  final String? code;
+  const AiChatError(this.message, {this.code});
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [message, code];
 }
 
 class AiChatCubit extends Cubit<AiChatState> {
@@ -76,7 +78,7 @@ class AiChatCubit extends Cubit<AiChatState> {
     emit(AiChatLoading());
     final result = await _aiRepository.getConversation(id);
     result.fold(
-      (failure) => emit(AiChatError(failure.message)),
+      (failure) => emit(_toError(failure)),
       (conversation) => emit(AiChatLoaded(conversation)),
     );
   }
@@ -108,8 +110,13 @@ class AiChatCubit extends Cubit<AiChatState> {
       conversationId: conversationId,
     );
     await result.fold(
-      (failure) async => emit(AiChatError(failure.message)),
+      (failure) async => emit(_toError(failure)),
       (response) async => await loadConversation(response.conversationId),
     );
   }
+
+  AiChatError _toError(Failure failure) => AiChatError(
+    failure.message,
+    code: failure is ConflictFailure ? failure.code : null,
+  );
 }

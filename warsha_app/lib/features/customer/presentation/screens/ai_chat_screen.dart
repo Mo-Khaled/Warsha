@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:timeago/timeago.dart' as timeago;
+import 'package:warsha_app/core/error/auth_error_codes.dart';
+import 'package:warsha_app/core/localization/arabic_digits.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
@@ -142,11 +144,14 @@ class _AiChatScreenState extends State<AiChatScreen> {
           }
           if (state is AiChatLoading) return const LoadingIndicator();
           if (state is AiChatError) {
+            final displayMessage = state.code == AiErrorCodes.dailyLimitReached
+                ? l10n.aiDailyLimitReached(int.parse(state.message))
+                : state.message;
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  state.message,
+                  displayMessage,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: context.appColors.error),
                 ),
@@ -186,7 +191,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
 String _vehicleLabel(BuildContext context, VehicleModel vehicle) {
   final name = '${vehicle.brandName ?? ''} ${vehicle.modelName ?? ''}'.trim();
   final label = name.isEmpty ? S.of(context)!.vehicle : name;
-  return '$label ${vehicle.year}';
+  return '$label ${localizeYear(context, vehicle.year)}';
 }
 
 // ── Vehicle resolution (shown while state is AiChatInitial) ─────────────────
@@ -335,7 +340,7 @@ class _VehiclePickerRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${vehicle.year} • ${vehicle.mileage} ${S.of(context)!.km}',
+                  '${localizeYear(context, vehicle.year)} • ${vehicle.mileage} ${S.of(context)!.km}',
                   style: TextStyle(
                     color: context.appColors.textMuted,
                     fontSize: 12,
@@ -664,18 +669,21 @@ class _MessageBubble extends StatelessWidget {
           ),
         ),
         if (showTimestamp)
-          Padding(
-            padding: EdgeInsets.only(
-              top: 2,
-              bottom: 6,
-              left: _isUser ? 0 : 34,
-              right: _isUser ? 4 : 0,
-            ),
-            child: Text(
-              timeago.format(message.createdAt),
-              style: TextStyle(
-                color: context.appColors.textTertiary,
-                fontSize: 10,
+          Align(
+            alignment: _isUser ? Alignment.centerRight : Alignment.centerLeft,
+            child: Padding(
+              padding: EdgeInsets.only(
+                top: 2,
+                bottom: 6,
+                left: _isUser ? 0 : 34,
+                right: _isUser ? 4 : 0,
+              ),
+              child: Text(
+                timeago.format(message.createdAt, locale: Localizations.localeOf(context).languageCode),
+                style: TextStyle(
+                  color: context.appColors.textTertiary,
+                  fontSize: 10,
+                ),
               ),
             ),
           ),

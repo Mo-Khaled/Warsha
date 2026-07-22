@@ -538,6 +538,8 @@
   "managePlan": "Manage Plan",
   "nextBilling": "Next Billing",
   "remainingAiMessages": "Remaining AI Messages",
+  "aiDailyLimitReached": "Daily AI message limit reached ({count} remaining). Upgrade to Premium for unlimited access.",
+  "@aiDailyLimitReached": { "placeholders": { "count": { "type": "int" } } },
   "planSuffix": "{tier} Plan",
   "@planSuffix": { "placeholders": { "tier": { "type": "String" } } },
   "noTicketsYet": "You haven't submitted any tickets yet.",

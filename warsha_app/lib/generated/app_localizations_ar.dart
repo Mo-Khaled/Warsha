@@ -1596,6 +1596,11 @@ class SAr extends S {
   String get remainingAiMessages => 'الرسائل المتبقية للمساعد الذكي';
 
   @override
+  String aiDailyLimitReached(int count) {
+    return 'تم الوصول للحد اليومي لرسائل المساعد الذكي (متبقي $count). قم بالترقية إلى الباقة المميزة للوصول غير المحدود.';
+  }
+
+  @override
   String planSuffix(String tier) {
     return 'باقة $tier';
   }

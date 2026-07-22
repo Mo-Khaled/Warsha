@@ -73,35 +73,38 @@ class _BookingContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          GlassCard(
-            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 28),
-            child: Column(
-              children: [
-                Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    color: context.appColors.success.withValues(alpha: 0.13),
-                    shape: BoxShape.circle,
+          SizedBox(
+            width: double.infinity,
+            child: GlassCard(
+              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+              child: Column(
+                children: [
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      color: context.appColors.success.withValues(alpha: 0.13),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.check_rounded,
+                      size: 34,
+                      color: context.appColors.success,
+                    ),
                   ),
-                  child: Icon(
-                    Icons.check_rounded,
-                    size: 34,
-                    color: context.appColors.success,
+                  SizedBox(height: 14),
+                  Text(
+                    l10n.bookingConfirmedTitle,
+                    style: TextStyle(
+                      color: context.appColors.textPrimary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                ),
-                SizedBox(height: 14),
-                Text(
-                  l10n.bookingConfirmedTitle,
-                  style: TextStyle(
-                    color: context.appColors.textPrimary,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                SizedBox(height: 10),
-                StatusBadge(status: booking.status),
-              ],
+                  SizedBox(height: 10),
+                  StatusBadge(status: booking.status),
+                ],
+              ),
             ),
           ),
           SizedBox(height: 16),

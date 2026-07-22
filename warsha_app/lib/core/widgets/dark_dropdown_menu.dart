@@ -54,7 +54,10 @@ class DarkDropdownMenu<T> extends StatelessWidget {
           ),
         ),
       ),
-      textStyle: TextStyle(color: context.appColors.textPrimary, fontSize: 15),
+      textStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
+            color: context.appColors.textPrimary,
+            fontSize: 15,
+          ),
       dropdownMenuEntries: items,
       onSelected: onSelected,
     );

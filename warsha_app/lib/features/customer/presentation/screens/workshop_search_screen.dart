@@ -635,7 +635,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                       child: Row(
                         children: [
                           Padding(
-                            padding: const EdgeInsets.only(left: 24),
+                            padding: const EdgeInsetsDirectional.only(start: 24),
                             child: _FilterButton(
                               activeCount: _activeFilterCount,
                               onTap: _openFiltersSheet,
@@ -644,7 +644,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                           const SizedBox(width: 14),
                           Expanded(
                             child: ListView.separated(
-                              padding: const EdgeInsets.only(right: 24),
+                              padding: const EdgeInsetsDirectional.only(end: 24),
                               scrollDirection: Axis.horizontal,
                               itemCount: categories.length,
                               separatorBuilder: (_, _) =>

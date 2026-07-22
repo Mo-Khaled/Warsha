@@ -160,7 +160,7 @@ class _NotificationTile extends StatelessWidget {
                   ),
                   SizedBox(height: 6),
                   Text(
-                    timeago.format(notification.createdAt),
+                    timeago.format(notification.createdAt, locale: Localizations.localeOf(context).languageCode),
                     style: TextStyle(
                       color: context.appColors.textTertiary,
                       fontSize: 11,

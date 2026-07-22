@@ -8,3 +8,9 @@ abstract final class AuthErrorCodes {
   static const String emailAlreadyExists = 'EMAIL_ALREADY_EXISTS';
   static const String accountDisabled = 'ACCOUNT_DISABLED';
 }
+
+/// Stable error codes for the AI chat feature — see `AiErrorCodes` in
+/// `Warsha.API.Application/Exceptions/ApiErrorCodes.cs`.
+abstract final class AiErrorCodes {
+  static const String dailyLimitReached = 'AI_DAILY_LIMIT_REACHED';
+}

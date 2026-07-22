@@ -147,6 +147,7 @@ public class FeatureGateService : IFeatureGateService
         var dailyCount = await _context.AiMessages
             .CountAsync(m => m.Conversation.UserId == userId
                 && m.Role == AiMessageRole.USER
+                && !m.HandledLocally
                 && m.CreatedAt >= today);
 
         return dailyCount < limit;

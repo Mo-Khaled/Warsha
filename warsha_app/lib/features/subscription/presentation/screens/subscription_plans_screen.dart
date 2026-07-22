@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:warsha_app/core/localization/lookup_localizations.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
@@ -131,7 +132,7 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
           EntranceFadeSlide(
             delay: Duration(milliseconds: 40),
             child: Text(
-              premiumPlan.description ?? '',
+              localizePlanDescription(context, premiumPlan.description),
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: context.appColors.textMuted,
@@ -143,7 +144,7 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
           ...premiumPlan.features.asMap().entries.map(
             (entry) => EntranceFadeSlide(
               delay: Duration(milliseconds: 60 * entry.key),
-              child: _FeatureRow(text: entry.value),
+              child: _FeatureRow(text: localizePlanFeature(context, entry.value)),
             ),
           ),
           const SizedBox(height: 28),

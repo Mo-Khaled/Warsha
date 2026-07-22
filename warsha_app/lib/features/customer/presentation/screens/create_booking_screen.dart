@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:warsha_app/core/localization/arabic_digits.dart';
 import 'package:warsha_app/core/localization/lookup_localizations.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
@@ -314,7 +315,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                                 (v) => DropdownMenuEntry(
                                   value: v.id,
                                   label:
-                                      '${v.brandName ?? ''} ${v.modelName ?? ''} (${v.year})',
+                                      '${v.brandName ?? ''} ${v.modelName ?? ''} (${localizeYear(context, v.year)})',
                                 ),
                               )
                               .toList(),

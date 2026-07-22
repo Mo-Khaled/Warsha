@@ -80,6 +80,40 @@ const Map<String, String> _serviceNameAr = {
   'other': 'أخرى',
 };
 
+// Subscription paywall feature bullets, built server-side in
+// Warsha.API.Application/DTOs/Subscription/SubscriptionMappings.cs's
+// BuildFeatureList() from a plan's boolean capability flags, as plain
+// English with no Arabic variant. Only the Premium-plan phrasing is covered
+// — the numeric free-tier templates ("5 AI messages/day") aren't reachable
+// from any screen that renders `.features` today.
+const Map<String, String> _planFeatureAr = {
+  'unlimited ai chat': 'محادثة ذكاء اصطناعي غير محدودة',
+  'photo uploads': 'رفع الصور',
+  'unlimited vehicles': 'سيارات غير محدودة',
+  'unlimited active bookings': 'حجوزات نشطة غير محدودة',
+  'priority search listing': 'ظهور مميز في نتائج البحث',
+  'advanced analytics': 'تحليلات متقدمة',
+  'featured badge': 'شارة مميزة',
+  'vehicle history export (csv/pdf)': 'تصدير سجل السيارة (CSV/PDF)',
+  'business data export (csv/pdf)': 'تصدير بيانات النشاط (CSV/PDF)',
+};
+
+// The two Premium subscription plans' Description strings, seeded in
+// Warsha.API.Infrastructure/Data/Seed/SeedData.cs.
+const Map<String, String> _planDescriptionAr = {
+  'unlock unlimited vehicles, ai chat, photo uploads, and data export':
+      'افتح سيارات غير محدودة، محادثة الذكاء الاصطناعي، رفع الصور، وتصدير البيانات',
+  'priority listing, advanced analytics, unlimited bookings, featured badge, and data export':
+      'ظهور مميز، تحليلات متقدمة، حجوزات غير محدودة، شارة مميزة، وتصدير البيانات',
+};
+
+// Subscription tier, from Warsha.API.Domain.Enums.SubscriptionTier ("FREE"/
+// "PREMIUM"), returned raw by the API with no localized variant.
+const Map<String, String> _subscriptionTierAr = {
+  'free': 'مجانية',
+  'premium': 'مميزة',
+};
+
 /// Returns the Arabic rendering of [englishName] when the active locale is
 /// Arabic and the value is mapped; otherwise returns [englishName] unchanged.
 String _localize(BuildContext context, String? englishName, Map<String, String> map) {
@@ -99,3 +133,12 @@ String localizeTransmission(BuildContext context, String? name) =>
 
 String localizeServiceName(BuildContext context, String? name) =>
     _localize(context, name, _serviceNameAr);
+
+String localizePlanFeature(BuildContext context, String? text) =>
+    _localize(context, text, _planFeatureAr);
+
+String localizePlanDescription(BuildContext context, String? text) =>
+    _localize(context, text, _planDescriptionAr);
+
+String localizeTier(BuildContext context, String tier) =>
+    _localize(context, tier, _subscriptionTierAr);

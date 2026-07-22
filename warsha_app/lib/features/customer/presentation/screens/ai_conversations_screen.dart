@@ -174,7 +174,7 @@ class _ConversationCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  timeago.format(conversation.createdAt),
+                  timeago.format(conversation.createdAt, locale: Localizations.localeOf(context).languageCode),
                   style: TextStyle(
                     color: context.appColors.textTertiary,
                     fontSize: 11,

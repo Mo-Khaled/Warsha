@@ -1613,6 +1613,11 @@ class SEn extends S {
   String get remainingAiMessages => 'Remaining AI Messages';
 
   @override
+  String aiDailyLimitReached(int count) {
+    return 'Daily AI message limit reached ($count remaining). Upgrade to Premium for unlimited access.';
+  }
+
+  @override
   String planSuffix(String tier) {
     return '$tier Plan';
   }

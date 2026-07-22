@@ -3145,6 +3145,12 @@ abstract class S {
   /// **'الرسائل المتبقية للمساعد الذكي'**
   String get remainingAiMessages;
 
+  /// No description provided for @aiDailyLimitReached.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الوصول للحد اليومي لرسائل المساعد الذكي (متبقي {count}). قم بالترقية إلى الباقة المميزة للوصول غير المحدود.'**
+  String aiDailyLimitReached(int count);
+
   /// No description provided for @planSuffix.
   ///
   /// In ar, this message translates to:

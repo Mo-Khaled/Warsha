@@ -87,6 +87,16 @@ class CancelVerificationRequested extends AuthEvent {}
 
 class LogoutRequested extends AuthEvent {}
 
+// Fired after a successful profile edit (UserCubit.updateProfile) so
+// AuthBloc's cached AuthUser — used by screens like the dashboard that
+// don't read from UserCubit — reflects the change without a fresh login.
+class AuthUserRefreshed extends AuthEvent {
+  final UserModel user;
+  const AuthUserRefreshed(this.user);
+  @override
+  List<Object?> get props => [user];
+}
+
 // Internal event â€” fired when the auth interceptor clears tokens on 401/403.
 class _AuthExpired extends AuthEvent {}
 
@@ -186,6 +196,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<ForgotPasswordRequested>(_onForgotPassword);
     on<ResetPasswordRequested>(_onResetPassword);
     on<LogoutRequested>(_onLogout);
+    on<AuthUserRefreshed>((event, emit) {
+      if (state is Authenticated) {
+        emit(Authenticated(AuthUser.fromUserModel(event.user)));
+      }
+    });
     on<_AuthExpired>((_, emit) => emit(Unauthenticated()));
 
     // React to token expiry triggered by the auth interceptor so the router

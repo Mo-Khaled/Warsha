@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warsha_app/core/constants/app_constants.dart';
+import 'package:warsha_app/core/localization/arabic_digits.dart';
+import 'package:warsha_app/core/localization/lookup_localizations.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/color_swatch.dart';
 import 'package:warsha_app/core/utils/plate_format.dart';
@@ -427,7 +429,7 @@ class _VehicleCard extends StatelessWidget {
                         ),
                         SizedBox(width: 8),
                         Text(
-                          '${vehicle.year}',
+                          localizeYear(context, vehicle.year),
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -472,7 +474,7 @@ class _VehicleCard extends StatelessWidget {
                               ),
                             if (vehicle.colorName != null)
                               _Tag(
-                                label: vehicle.colorName!,
+                                label: localizeColor(context, vehicle.colorName),
                                 swatchColor: swatch,
                               ),
                           ],
