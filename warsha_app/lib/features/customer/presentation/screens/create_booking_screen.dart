@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:warsha_app/core/localization/lookup_localizations.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
@@ -341,8 +342,10 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                           label: l10n.selectServiceCategory,
                           items: lookupState.serviceCategories
                               .map(
-                                (c) =>
-                                    DropdownMenuEntry(value: c.id, label: c.name),
+                                (c) => DropdownMenuEntry(
+                                  value: c.id,
+                                  label: localizeServiceCategory(context, c.name),
+                                ),
                               )
                               .toList(),
                           onSelected: (categoryId) {
@@ -764,7 +767,9 @@ class _WorkshopPickerSection extends StatelessWidget {
         Padding(
           padding: EdgeInsets.only(bottom: 10),
           child: Text(
-            'Recommended for "$serviceName"',
+            S.of(context)!.recommendedForService(
+              localizeServiceName(context, serviceName),
+            ),
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -993,7 +998,12 @@ class _ServiceDropdown extends StatelessWidget {
           label: l10n.selectService,
           initialValue: selectedServiceId,
           items: services
-              .map((s) => DropdownMenuEntry(value: s.id, label: s.name))
+              .map(
+                (s) => DropdownMenuEntry(
+                  value: s.id,
+                  label: localizeServiceName(context, s.name),
+                ),
+              )
               .toList(),
           onSelected: (serviceId) {
             if (serviceId == null) return;

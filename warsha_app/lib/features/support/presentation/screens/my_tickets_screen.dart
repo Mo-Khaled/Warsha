@@ -8,6 +8,7 @@ import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/features/support/data/models/support_ticket_model.dart';
 import 'package:warsha_app/features/support/presentation/bloc/support_ticket_cubit.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
 
 class MyTicketsScreen extends StatefulWidget {
   const MyTicketsScreen({super.key});
@@ -26,7 +27,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
   @override
   Widget build(BuildContext context) {
     return DarkScaffold(
-      title: 'My Tickets',
+      title: S.of(context)!.myTickets,
       body: BlocBuilder<SupportTicketCubit, SupportTicketState>(
         builder: (context, state) {
           final tickets =
@@ -39,7 +40,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
           if (tickets.isEmpty) {
             return EmptyState(
               icon: Icons.support_agent_rounded,
-              message: 'You haven\'t submitted any tickets yet.',
+              message: S.of(context)!.noTicketsYet,
             );
           }
 

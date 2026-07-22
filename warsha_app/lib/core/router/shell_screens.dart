@@ -95,9 +95,9 @@ class _CustomerShellScreenState extends State<CustomerShellScreen> {
                     },
                     label: switch (index) {
                       0 => l10n.home,
-                      1 => 'Vehicles',
-                      2 => 'Workshops',
-                      _ => 'Bookings',
+                      1 => l10n.vehicles,
+                      2 => l10n.workshops,
+                      _ => l10n.bookings,
                     },
                     isActive: isActive,
                   ),

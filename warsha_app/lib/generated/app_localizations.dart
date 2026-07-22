@@ -133,6 +133,18 @@ abstract class S {
   /// **'الاسم الكامل'**
   String get fullName;
 
+  /// No description provided for @fullNameArabic.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الكامل (بالعربية)'**
+  String get fullNameArabic;
+
+  /// No description provided for @fullNameArabicHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري — يظهر بدلاً من اسمك أعلاه عندما يكون التطبيق باللغة العربية'**
+  String get fullNameArabicHint;
+
   /// No description provided for @customer.
   ///
   /// In ar, this message translates to:
@@ -144,6 +156,12 @@ abstract class S {
   /// In ar, this message translates to:
   /// **'صاحب ورشة'**
   String get workshopOwner;
+
+  /// No description provided for @admin.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسؤول'**
+  String get admin;
 
   /// No description provided for @welcome.
   ///
@@ -2752,7 +2770,7 @@ abstract class S {
   /// No description provided for @signOutConfirm.
   ///
   /// In ar, this message translates to:
-  /// **'هل أنت متأكد من تسجيل الخروج من حسابك؟'**
+  /// **'هل أنت متأكد أنك تريد تسجيل الخروج من حسابك؟'**
   String get signOutConfirm;
 
   /// No description provided for @profileUpdatedSuccessfully.
@@ -2982,6 +3000,222 @@ abstract class S {
   /// In ar, this message translates to:
   /// **'الرجاء اختيار فئة الخدمة.'**
   String get pleaseSelectServiceCategory;
+
+  /// No description provided for @bookings.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجوزات'**
+  String get bookings;
+
+  /// No description provided for @vehicles.
+  ///
+  /// In ar, this message translates to:
+  /// **'السيارات'**
+  String get vehicles;
+
+  /// No description provided for @settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get settings;
+
+  /// No description provided for @manageInSystemSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإدارة من إعدادات النظام'**
+  String get manageInSystemSettings;
+
+  /// No description provided for @signOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
+  String get signOut;
+
+  /// No description provided for @account.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
+  String get account;
+
+  /// No description provided for @goPro.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشترك في بريميوم'**
+  String get goPro;
+
+  /// No description provided for @goProSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح وصولاً غير محدود لكل المميزات'**
+  String get goProSubtitle;
+
+  /// No description provided for @chooseYourPlan.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر باقتك'**
+  String get chooseYourPlan;
+
+  /// No description provided for @unlockEverything.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح كل ما تقدمه ورشة'**
+  String get unlockEverything;
+
+  /// No description provided for @monthly.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهري'**
+  String get monthly;
+
+  /// No description provided for @yearly.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنوي'**
+  String get yearly;
+
+  /// No description provided for @bestValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأفضل قيمة'**
+  String get bestValue;
+
+  /// No description provided for @perMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'/شهر'**
+  String get perMonth;
+
+  /// No description provided for @perYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'/سنة'**
+  String get perYear;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get continueLabel;
+
+  /// No description provided for @processing.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ المعالجة…'**
+  String get processing;
+
+  /// No description provided for @noPlanAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد باقة متاحة حالياً.'**
+  String get noPlanAvailable;
+
+  /// No description provided for @alreadyOnPlan.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت مشترك بالفعل في باقة {plan}.'**
+  String alreadyOnPlan(String plan);
+
+  /// No description provided for @yearlySavings.
+  ///
+  /// In ar, this message translates to:
+  /// **'فقط {price} ج.م/شهر — وفّر {percent}%'**
+  String yearlySavings(String price, String percent);
+
+  /// No description provided for @subscriptionDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الاشتراك'**
+  String get subscriptionDetails;
+
+  /// No description provided for @managePlan.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة الباقة'**
+  String get managePlan;
+
+  /// No description provided for @nextBilling.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفوترة القادمة'**
+  String get nextBilling;
+
+  /// No description provided for @remainingAiMessages.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرسائل المتبقية للمساعد الذكي'**
+  String get remainingAiMessages;
+
+  /// No description provided for @planSuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقة {tier}'**
+  String planSuffix(String tier);
+
+  /// No description provided for @noTicketsYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تقم بإرسال أي تذاكر بعد.'**
+  String get noTicketsYet;
+
+  /// No description provided for @categoryGeneral.
+  ///
+  /// In ar, this message translates to:
+  /// **'عام'**
+  String get categoryGeneral;
+
+  /// No description provided for @categoryBug.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإبلاغ عن مشكلة'**
+  String get categoryBug;
+
+  /// No description provided for @categoryBilling.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفوترة'**
+  String get categoryBilling;
+
+  /// No description provided for @categoryComplaint.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكوى'**
+  String get categoryComplaint;
+
+  /// No description provided for @howCanWeHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف يمكننا مساعدتك؟'**
+  String get howCanWeHelp;
+
+  /// No description provided for @subject.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموضوع'**
+  String get subject;
+
+  /// No description provided for @subjectRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموضوع مطلوب'**
+  String get subjectRequired;
+
+  /// No description provided for @messageRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرسالة مطلوبة'**
+  String get messageRequired;
+
+  /// No description provided for @ticketSubmitted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال تذكرتك.'**
+  String get ticketSubmitted;
+
+  /// No description provided for @recommendedForService.
+  ///
+  /// In ar, this message translates to:
+  /// **'موصى بها لـ \"{service}\"'**
+  String recommendedForService(String service);
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

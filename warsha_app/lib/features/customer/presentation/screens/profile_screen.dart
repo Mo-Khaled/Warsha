@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warsha_app/app.dart';
 import 'package:warsha_app/core/constants/app_constants.dart';
+import 'package:warsha_app/core/localization/display_name.dart';
 import 'package:warsha_app/core/models/user_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/haptics.dart';
@@ -494,7 +495,10 @@ class _AvatarHeroState extends State<_AvatarHero>
 
   @override
   Widget build(BuildContext context) {
-    final initials = _initials(widget.user?.fullName ?? 'W');
+    final name = widget.user == null
+        ? null
+        : displayName(context, widget.user!.fullName, widget.user!.nameAr);
+    final initials = _initials(name ?? 'W');
 
     return Column(
       children: [
@@ -550,7 +554,7 @@ class _AvatarHeroState extends State<_AvatarHero>
         ),
         SizedBox(height: 14),
         Text(
-          widget.user?.fullName ?? '',
+          name ?? '',
           style: TextStyle(
             color: context.appColors.textPrimary,
             fontSize: 24,

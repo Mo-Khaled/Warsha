@@ -65,8 +65,15 @@ public class OpenRouterService : IAiService
         separated by line breaks instead.
         """;
 
-    private static readonly string SystemPrompt =
-        string.Join("\n\n", CoreIdentity, ToneAndLength, SafetyAndScope, InjectionHardening, Formatting);
+    private const string LanguageConsistency = """
+        Reply entirely in the same language the user's latest message is written in — all
+        Arabic for an Arabic message, all English for an English one, including part names.
+        Do not mix languages within a reply. The only exception is a car brand/model name with
+        no natural equivalent in that language.
+        """;
+
+    private static readonly string SystemPrompt = string.Join(
+        "\n\n", CoreIdentity, ToneAndLength, SafetyAndScope, InjectionHardening, Formatting, LanguageConsistency);
 
     // Keywords suggesting a genuinely complex/diagnostic question that may
     // need more than a couple of sentences to answer well.

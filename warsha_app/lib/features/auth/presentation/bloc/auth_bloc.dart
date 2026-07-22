@@ -141,12 +141,14 @@ class AuthUser extends Equatable {
   final String id;
   final String email;
   final String fullName;
+  final String? nameAr;
   final String role;
 
   const AuthUser({
     required this.id,
     required this.email,
     required this.fullName,
+    this.nameAr,
     required this.role,
   });
 
@@ -154,11 +156,12 @@ class AuthUser extends Equatable {
     id: model.id,
     email: model.email,
     fullName: model.fullName,
+    nameAr: model.nameAr,
     role: model.role,
   );
 
   @override
-  List<Object?> get props => [id, email, fullName, role];
+  List<Object?> get props => [id, email, fullName, nameAr, role];
 }
 
 // â”€â”€ Bloc â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€

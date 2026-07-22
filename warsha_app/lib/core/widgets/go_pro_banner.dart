@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/features/subscription/presentation/bloc/subscription_cubit.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
 import 'package:warsha_app/injection_container.dart';
 
 /// A paywall entry point matching the reference app's "Go Pro" banner.
@@ -55,21 +56,21 @@ class GoProBanner extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 14),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Go Pro',
-                          style: TextStyle(
+                          S.of(context)!.goPro,
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
                         Text(
-                          'Unlock unlimited access to everything',
-                          style: TextStyle(
+                          S.of(context)!.goProSubtitle,
+                          style: const TextStyle(
                             color: Color(0xFFDBEAFE),
                             fontSize: 12,
                             fontWeight: FontWeight.w500,

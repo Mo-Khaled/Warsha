@@ -103,7 +103,7 @@ class _JobCard extends StatelessWidget {
               SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  job.vehicleInfo ?? 'Vehicle',
+                  job.vehicleInfo ?? S.of(context)!.vehicle,
                   style: TextStyle(
                     color: context.appColors.textPrimary,
                     fontSize: 15,

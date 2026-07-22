@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warsha_app/app.dart';
 import 'package:warsha_app/core/constants/app_constants.dart';
+import 'package:warsha_app/core/localization/display_name.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/duotone_icon_badge.dart';
@@ -64,7 +65,7 @@ class SettingsScreen extends StatelessWidget {
                               PageBackButton(),
                               SizedBox(width: 4),
                               Text(
-                                'Settings',
+                                l10n.settings,
                                 style: TextStyle(
                                   color: context.appColors.textPrimary,
                                   fontSize: 24,
@@ -94,7 +95,7 @@ class SettingsScreen extends StatelessWidget {
                                 _SettingsTile(
                                   icon: Icons.workspace_premium_rounded,
                                   color: context.appColors.purple,
-                                  label: 'My Subscription',
+                                  label: l10n.mySubscription,
                                   onTap: () =>
                                       context.push('/subscription/my'),
                                 ),
@@ -102,15 +103,15 @@ class SettingsScreen extends StatelessWidget {
                                 _SettingsTile(
                                   icon: Icons.build_rounded,
                                   color: context.appColors.secondary,
-                                  label: 'My Jobs',
+                                  label: l10n.myJobs,
                                   onTap: () => context.push('/customer/jobs'),
                                 ),
                                 _divider(context),
                                 _SettingsTile(
                                   icon: Icons.notifications_rounded,
                                   color: context.appColors.glowBlue,
-                                  label: 'Notifications',
-                                  subtitle: 'Manage in system settings',
+                                  label: l10n.notifications,
+                                  subtitle: l10n.manageInSystemSettings,
                                   onTap: () => AppSettings.openAppSettings(
                                     type: AppSettingsType.notification,
                                   ),
@@ -145,7 +146,7 @@ class SettingsScreen extends StatelessWidget {
                                 _SettingsTile(
                                   icon: Icons.support_agent_rounded,
                                   color: context.appColors.success,
-                                  label: 'Contact Us',
+                                  label: l10n.contactUs,
                                   onTap: () =>
                                       context.push('/support/contact'),
                                 ),
@@ -153,7 +154,7 @@ class SettingsScreen extends StatelessWidget {
                                 _SettingsTile(
                                   icon: Icons.confirmation_number_rounded,
                                   color: context.appColors.glowBlue,
-                                  label: 'My Tickets',
+                                  label: l10n.myTickets,
                                   onTap: () =>
                                       context.push('/support/tickets'),
                                 ),
@@ -342,21 +343,21 @@ class SettingsScreen extends StatelessWidget {
         backgroundColor: context.appColors.card,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
-          'Sign Out',
+          l10n.signOut,
           style: TextStyle(
             color: context.appColors.textPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         content: Text(
-          'Are you sure you want to sign out of your account?',
+          l10n.signOutConfirm,
           style: TextStyle(color: context.appColors.textMuted, height: 1.5),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
-              'Cancel',
+              l10n.cancel,
               style: TextStyle(
                 color: context.appColors.textPrimary,
                 fontWeight: FontWeight.w600,
@@ -407,7 +408,9 @@ class _AccountRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      user?.fullName ?? 'Account',
+                      user == null
+                          ? S.of(context)!.account
+                          : displayName(context, user.fullName, user.nameAr),
                       style: TextStyle(
                         color: context.appColors.textPrimary,
                         fontSize: 15,

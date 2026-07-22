@@ -51,6 +51,7 @@ public class UserController : ControllerBase
             ?? throw new KeyNotFoundException("User not found.");
 
         if (request.FullName != null) user.FullName = NameFormatter.CapitalizeWords(request.FullName);
+        if (request.NameAr != null) user.NameAr = string.IsNullOrWhiteSpace(request.NameAr) ? null : request.NameAr.Trim();
         if (request.ProfileImage != null) user.ProfileImage = request.ProfileImage;
 
         await _context.SaveChangesAsync();
@@ -86,6 +87,7 @@ public class UserController : ControllerBase
         Id = user.Id,
         Email = user.Email,
         FullName = user.FullName,
+        NameAr = user.NameAr,
         Phone = user.Phone,
         ProfileImage = user.ProfileImage,
         Role = user.Role.Name,

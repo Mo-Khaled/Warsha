@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:warsha_app/core/localization/lookup_localizations.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/error_view.dart';
@@ -120,7 +121,12 @@ class _BookingContent extends StatelessWidget {
                 SizedBox(height: 14),
                 _DetailRow(label: l10n.workshop, value: booking.workshopName ?? '—'),
                 _divider(context),
-                _DetailRow(label: l10n.service, value: booking.serviceName ?? '—'),
+                _DetailRow(
+                  label: l10n.service,
+                  value: booking.serviceName == null
+                      ? '—'
+                      : localizeServiceName(context, booking.serviceName),
+                ),
                 _divider(context),
                 _DetailRow(label: l10n.vehicle, value: booking.vehicleInfo ?? '—'),
                 _divider(context),

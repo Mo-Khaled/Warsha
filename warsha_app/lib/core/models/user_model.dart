@@ -7,6 +7,7 @@ class UserModel {
   final String id;
   final String email;
   final String fullName;
+  final String? nameAr;
   final String? phone;
   final String? profileImage;
   final String role;
@@ -18,6 +19,7 @@ class UserModel {
     required this.id,
     required this.email,
     required this.fullName,
+    this.nameAr,
     this.phone,
     this.profileImage,
     required this.role,

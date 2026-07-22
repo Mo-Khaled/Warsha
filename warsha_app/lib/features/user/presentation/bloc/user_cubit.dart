@@ -53,10 +53,18 @@ class UserCubit extends Cubit<UserState> {
     );
   }
 
-  Future<void> updateProfile({String? fullName, String? profileImage}) async {
+  Future<void> updateProfile({
+    String? fullName,
+    String? nameAr,
+    String? profileImage,
+  }) async {
     emit(UserLoading());
     final result = await _userRepository.updateProfile(
-      UpdateProfileRequestModel(fullName: fullName, profileImage: profileImage),
+      UpdateProfileRequestModel(
+        fullName: fullName,
+        nameAr: nameAr,
+        profileImage: profileImage,
+      ),
     );
     result.fold(
       (failure) => emit(UserError(failure.message)),

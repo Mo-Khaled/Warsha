@@ -105,6 +105,12 @@ class UsersManagementScreen extends StatelessWidget {
   }
 }
 
+String _roleLabel(S l10n, String role) => switch (role) {
+  'WORKSHOP_OWNER' => l10n.workshopOwner,
+  'ADMIN' => l10n.admin,
+  _ => l10n.customer,
+};
+
 class _UserTile extends StatelessWidget {
   final UserModel user;
   final VoidCallback onToggle;
@@ -154,7 +160,10 @@ class _UserTile extends StatelessWidget {
                 SizedBox(height: 5),
                 Row(
                   children: [
-                    _Pill(label: user.role, color: context.appColors.glowBlue),
+                    _Pill(
+                      label: _roleLabel(l10n, user.role),
+                      color: context.appColors.glowBlue,
+                    ),
                     SizedBox(width: 6),
                     _Pill(
                       label: user.isActive ? l10n.active : l10n.disabled,

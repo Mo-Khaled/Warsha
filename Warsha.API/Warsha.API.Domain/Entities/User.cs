@@ -14,6 +14,12 @@ public class User : BaseEntity
     public string? Phone { get; set; }
     public bool? PhoneVerified { get; set; }
     public string FullName { get; set; } = string.Empty;
+
+    // Optional self-provided Arabic rendering of the user's own name — a
+    // person's name can't be auto-translated/transliterated reliably, so
+    // this is shown instead of FullName only when set and the app is in
+    // Arabic; falls back to FullName otherwise.
+    public string? NameAr { get; set; }
     public string? ProfileImage { get; set; }
     public Guid RoleId { get; set; }
     public bool IsActive { get; set; } = true;

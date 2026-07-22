@@ -27,10 +27,20 @@ class SAr extends S {
   String get fullName => 'الاسم الكامل';
 
   @override
+  String get fullNameArabic => 'الاسم الكامل (بالعربية)';
+
+  @override
+  String get fullNameArabicHint =>
+      'اختياري — يظهر بدلاً من اسمك أعلاه عندما يكون التطبيق باللغة العربية';
+
+  @override
   String get customer => 'عميل';
 
   @override
   String get workshopOwner => 'صاحب ورشة';
+
+  @override
+  String get admin => 'مسؤول';
 
   @override
   String get welcome => 'مرحبا بك في ورشة';
@@ -1390,7 +1400,7 @@ class SAr extends S {
   String get signOutTitle => 'تسجيل الخروج';
 
   @override
-  String get signOutConfirm => 'هل أنت متأكد من تسجيل الخروج من حسابك؟';
+  String get signOutConfirm => 'هل أنت متأكد أنك تريد تسجيل الخروج من حسابك؟';
 
   @override
   String get profileUpdatedSuccessfully => 'تم تحديث الملف الشخصي بنجاح';
@@ -1508,4 +1518,120 @@ class SAr extends S {
 
   @override
   String get pleaseSelectServiceCategory => 'الرجاء اختيار فئة الخدمة.';
+
+  @override
+  String get bookings => 'الحجوزات';
+
+  @override
+  String get vehicles => 'السيارات';
+
+  @override
+  String get settings => 'الإعدادات';
+
+  @override
+  String get manageInSystemSettings => 'الإدارة من إعدادات النظام';
+
+  @override
+  String get signOut => 'تسجيل الخروج';
+
+  @override
+  String get account => 'الحساب';
+
+  @override
+  String get goPro => 'اشترك في بريميوم';
+
+  @override
+  String get goProSubtitle => 'افتح وصولاً غير محدود لكل المميزات';
+
+  @override
+  String get chooseYourPlan => 'اختر باقتك';
+
+  @override
+  String get unlockEverything => 'افتح كل ما تقدمه ورشة';
+
+  @override
+  String get monthly => 'شهري';
+
+  @override
+  String get yearly => 'سنوي';
+
+  @override
+  String get bestValue => 'الأفضل قيمة';
+
+  @override
+  String get perMonth => '/شهر';
+
+  @override
+  String get perYear => '/سنة';
+
+  @override
+  String get continueLabel => 'متابعة';
+
+  @override
+  String get processing => 'جارٍ المعالجة…';
+
+  @override
+  String get noPlanAvailable => 'لا توجد باقة متاحة حالياً.';
+
+  @override
+  String alreadyOnPlan(String plan) {
+    return 'أنت مشترك بالفعل في باقة $plan.';
+  }
+
+  @override
+  String yearlySavings(String price, String percent) {
+    return 'فقط $price ج.م/شهر — وفّر $percent%';
+  }
+
+  @override
+  String get subscriptionDetails => 'تفاصيل الاشتراك';
+
+  @override
+  String get managePlan => 'إدارة الباقة';
+
+  @override
+  String get nextBilling => 'الفوترة القادمة';
+
+  @override
+  String get remainingAiMessages => 'الرسائل المتبقية للمساعد الذكي';
+
+  @override
+  String planSuffix(String tier) {
+    return 'باقة $tier';
+  }
+
+  @override
+  String get noTicketsYet => 'لم تقم بإرسال أي تذاكر بعد.';
+
+  @override
+  String get categoryGeneral => 'عام';
+
+  @override
+  String get categoryBug => 'الإبلاغ عن مشكلة';
+
+  @override
+  String get categoryBilling => 'الفوترة';
+
+  @override
+  String get categoryComplaint => 'شكوى';
+
+  @override
+  String get howCanWeHelp => 'كيف يمكننا مساعدتك؟';
+
+  @override
+  String get subject => 'الموضوع';
+
+  @override
+  String get subjectRequired => 'الموضوع مطلوب';
+
+  @override
+  String get messageRequired => 'الرسالة مطلوبة';
+
+  @override
+  String get ticketSubmitted => 'تم إرسال تذكرتك.';
+
+  @override
+  String recommendedForService(String service) {
+    return 'موصى بها لـ \"$service\"';
+  }
 }

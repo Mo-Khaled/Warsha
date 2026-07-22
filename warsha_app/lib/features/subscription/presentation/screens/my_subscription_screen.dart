@@ -19,6 +19,7 @@ import 'package:warsha_app/features/subscription/data/models/feature_access_mode
 import 'package:warsha_app/features/subscription/data/models/my_subscription_model.dart';
 import 'package:warsha_app/features/subscription/data/models/subscription_plan_model.dart';
 import 'package:warsha_app/features/subscription/presentation/bloc/subscription_cubit.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
 
 const _appleSubscriptionsUrl = 'https://apps.apple.com/account/subscriptions';
 const _playSubscriptionsUrl = 'https://play.google.com/store/account/subscriptions';
@@ -42,7 +43,7 @@ class _MySubscriptionScreenState extends State<MySubscriptionScreen> {
   @override
   Widget build(BuildContext context) {
     return DarkScaffold(
-      title: 'My Subscription',
+      title: S.of(context)!.mySubscription,
       body: BlocConsumer<SubscriptionCubit, SubscriptionState>(
         listener: (context, state) {
           if (state is SubscriptionError) {
@@ -88,7 +89,7 @@ class _MySubscriptionScreenState extends State<MySubscriptionScreen> {
           SizedBox(height: 24),
           EntranceFadeSlide(
             delay: Duration(milliseconds: 80),
-            child: SectionHeader(label: 'Subscription Details'),
+            child: SectionHeader(label: S.of(context)!.subscriptionDetails),
           ),
           SizedBox(height: 12),
           EntranceFadeSlide(
@@ -99,7 +100,7 @@ class _MySubscriptionScreenState extends State<MySubscriptionScreen> {
           EntranceFadeSlide(
             delay: Duration(milliseconds: 160),
             child: AppButton(
-              text: 'Manage Plan',
+              text: S.of(context)!.managePlan,
               isLoading: state.isPurchasing,
               onPressed: state.isPurchasing
                   ? null
@@ -134,8 +135,9 @@ class _PlanSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isYearly = mySubscription.billingCycle == 'YEARLY';
     final priceLabel = plan != null
-        ? 'EGP ${(mySubscription.billingCycle == 'YEARLY' ? plan!.yearlyPriceEgp : plan!.monthlyPriceEgp).toStringAsFixed(0)}/${mySubscription.billingCycle == 'YEARLY' ? 'year' : 'month'}'
+        ? 'EGP ${(isYearly ? plan!.yearlyPriceEgp : plan!.monthlyPriceEgp).toStringAsFixed(0)}${isYearly ? S.of(context)!.perYear : S.of(context)!.perMonth}'
         : null;
 
     return Container(
@@ -153,7 +155,7 @@ class _PlanSummaryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            mySubscription.planName ?? '${mySubscription.tier} Plan',
+            mySubscription.planName ?? S.of(context)!.planSuffix(mySubscription.tier),
             style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
           ),
           if (priceLabel != null) ...[
@@ -184,7 +186,7 @@ class _SubscriptionDetails extends StatelessWidget {
           _DetailTile(
             icon: Icons.calendar_today_rounded,
             iconColor: context.appColors.amber,
-            title: 'Started',
+            title: S.of(context)!.startedLabel,
             value: dateFormat.format(mySubscription.startDate!),
           ),
         if (mySubscription.endDate != null) ...[
@@ -192,7 +194,7 @@ class _SubscriptionDetails extends StatelessWidget {
           _DetailTile(
             icon: Icons.event_repeat_rounded,
             iconColor: context.appColors.glowBlue,
-            title: 'Next Billing',
+            title: S.of(context)!.nextBilling,
             value: dateFormat.format(mySubscription.endDate!),
           ),
         ],
@@ -200,7 +202,7 @@ class _SubscriptionDetails extends StatelessWidget {
         _DetailTile(
           icon: Icons.smart_toy_outlined,
           iconColor: context.appColors.purple,
-          title: 'Remaining AI Messages',
+          title: S.of(context)!.remainingAiMessages,
           value: '${features.remainingAiMessages}',
         ),
       ],

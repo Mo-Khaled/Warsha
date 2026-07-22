@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:warsha_app/core/localization/display_name.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/photo_picker.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
@@ -20,12 +21,14 @@ class EditProfileScreen extends StatefulWidget {
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
+  final _nameArController = TextEditingController();
   bool _initialized = false;
   String? _nameError;
 
   @override
   void dispose() {
     _nameController.dispose();
+    _nameArController.dispose();
     super.dispose();
   }
 
@@ -59,6 +62,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       builder: (context, state) {
         if (state is UserLoaded && !_initialized) {
           _nameController.text = state.user.fullName;
+          _nameArController.text = state.user.nameAr ?? '';
           _initialized = true;
         }
 
@@ -69,7 +73,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             : null;
         final isUploadingPhoto = state is UserLoaded && state.isUploadingPhoto;
         final initials = _initials(
-          state is UserLoaded ? state.user.fullName : 'W',
+          state is UserLoaded
+              ? displayName(context, state.user.fullName, state.user.nameAr)
+              : 'W',
         );
 
         return Scaffold(
@@ -238,6 +244,27 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 ),
                                 SizedBox(height: 16),
 
+                                // ── Arabic name (optional) ───────────────
+                                AppTextField(
+                                  controller: _nameArController,
+                                  label: l10n.fullNameArabic,
+                                  prefixIcon: Icon(
+                                    Icons.language_rounded,
+                                  ),
+                                ),
+                                SizedBox(height: 6),
+                                Padding(
+                                  padding: EdgeInsets.only(left: 4),
+                                  child: Text(
+                                    l10n.fullNameArabicHint,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: context.appColors.textTertiary,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(height: 16),
+
                                 // ── Email (read-only) ────────────────────
                                 AppTextField(
                                   controller: TextEditingController(
@@ -328,6 +355,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (!_formKey.currentState!.validate()) return;
     context.read<UserCubit>().updateProfile(
       fullName: _nameController.text.trim(),
+      nameAr: _nameArController.text.trim(),
     );
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:warsha_app/core/localization/lookup_localizations.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/action_button.dart';
 import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
@@ -259,7 +260,9 @@ class _BookingCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            booking.serviceName ?? l10n.workshopServiceFallback,
+            booking.serviceName == null
+                ? l10n.workshopServiceFallback
+                : localizeServiceName(context, booking.serviceName),
             style: TextStyle(color: context.appColors.textMuted, fontSize: 13),
           ),
           const SizedBox(height: 6),

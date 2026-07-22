@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:share_plus/share_plus.dart';
+import 'package:warsha_app/core/localization/lookup_localizations.dart';
 import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/color_swatch.dart';
@@ -286,14 +287,18 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
               const SizedBox(height: 16),
               _PickerField(
                 label: l10n.color,
-                value: _colorName,
+                value: localizeColor(context, _colorName).isEmpty
+                    ? null
+                    : localizeColor(context, _colorName),
                 icon: Icons.palette_outlined,
                 onTap: () => _pickColor(lookupState.colors),
               ),
               const SizedBox(height: 16),
               _PickerField(
                 label: l10n.transmissionType,
-                value: _transmissionTypeName,
+                value: localizeTransmission(context, _transmissionTypeName).isEmpty
+                    ? null
+                    : localizeTransmission(context, _transmissionTypeName),
                 icon: Icons.settings_outlined,
                 enabled: lookupState.transmissionTypes.isNotEmpty,
                 placeholder: lookupState.transmissionTypes.isEmpty
@@ -393,7 +398,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
       context,
       title: l10n.selectItem(l10n.color),
       items: colors,
-      labelOf: (c) => c.name,
+      labelOf: (c) => localizeColor(context, c.name),
       leadingOf: (c) {
         // Falls back to a neutral gray dot when the lookup has no hex value
         // set yet, so the row still reads as "this is a color" instead of
@@ -428,7 +433,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
       context,
       title: l10n.selectItem(l10n.transmissionType),
       items: transmissionTypes,
-      labelOf: (t) => t.name,
+      labelOf: (t) => localizeTransmission(context, t.name),
     );
     if (selected == null) return;
     setState(() {

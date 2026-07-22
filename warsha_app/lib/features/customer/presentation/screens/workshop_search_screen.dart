@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warsha_app/core/constants/app_constants.dart';
 import 'package:warsha_app/core/models/lookup_model.dart';
+import 'package:warsha_app/core/localization/lookup_localizations.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
@@ -653,7 +654,10 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                                 final isActive =
                                     _selectedCategoryId == category.id;
                                 return _FilterChip(
-                                  label: category.name,
+                                  label: localizeServiceCategory(
+                                    context,
+                                    category.name,
+                                  ),
                                   isActive: isActive,
                                   onTap: () => setState(() {
                                     _selectedCategoryId = isActive
@@ -1837,7 +1841,7 @@ class _ServiceChip extends StatelessWidget {
         ),
       ),
       child: Text(
-        label,
+        localizeServiceCategory(context, label),
         style: TextStyle(
           color: context.appColors.glowBlue,
           fontSize: 12,

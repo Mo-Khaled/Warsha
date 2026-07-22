@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:warsha_app/core/localization/lookup_localizations.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/action_button.dart';
 import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
@@ -129,7 +130,9 @@ class _RequestCard extends StatelessWidget {
           ),
           SizedBox(height: 10),
           Text(
-            booking.serviceName ?? 'Service',
+            booking.serviceName == null
+                ? l10n.service
+                : localizeServiceName(context, booking.serviceName),
             style: TextStyle(color: context.appColors.textMuted, fontSize: 13),
           ),
           SizedBox(height: 4),

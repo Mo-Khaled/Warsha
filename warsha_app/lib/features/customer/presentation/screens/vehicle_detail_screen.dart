@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:warsha_app/core/localization/lookup_localizations.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/share_helper.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
@@ -246,12 +247,16 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                   _DetailRow(
                     icon: Icons.palette_outlined,
                     label: S.of(context)!.color,
-                    value: v.colorName ?? '—',
+                    value: v.colorName == null
+                        ? '—'
+                        : localizeColor(context, v.colorName),
                   ),
                   _DetailRow(
                     icon: Icons.settings_outlined,
                     label: S.of(context)!.transmissionType,
-                    value: v.transmissionTypeName ?? '—',
+                    value: v.transmissionTypeName == null
+                        ? '—'
+                        : localizeTransmission(context, v.transmissionTypeName),
                     isLast: true,
                   ),
                 ],

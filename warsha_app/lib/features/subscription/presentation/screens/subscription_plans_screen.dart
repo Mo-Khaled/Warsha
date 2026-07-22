@@ -11,6 +11,7 @@ import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:warsha_app/features/subscription/data/models/subscription_plan_model.dart';
 import 'package:warsha_app/features/subscription/presentation/bloc/subscription_cubit.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
 
 class SubscriptionPlansScreen extends StatefulWidget {
   const SubscriptionPlansScreen({super.key});
@@ -35,7 +36,7 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
   @override
   Widget build(BuildContext context) {
     return DarkScaffold(
-      title: 'Choose Your Plan',
+      title: S.of(context)!.chooseYourPlan,
       body: BlocConsumer<SubscriptionCubit, SubscriptionState>(
         listener: (context, state) {
           if (state is SubscriptionError) {
@@ -75,7 +76,7 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
     final savingsPercent =
         ((costIfMonthly - plan.yearlyPriceEgp) / costIfMonthly * 100).round();
     final effectiveMonthly = (plan.yearlyPriceEgp / 12).round();
-    return 'Only EGP $effectiveMonthly/mo — save $savingsPercent%';
+    return S.of(context)!.yearlySavings('$effectiveMonthly', '$savingsPercent');
   }
 
   Widget _buildBody(BuildContext context, SubscriptionLoaded state) {
@@ -87,7 +88,7 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
     if (premiumPlan == null) {
       return Center(
         child: Text(
-          'No plan available right now.',
+          S.of(context)!.noPlanAvailable,
           style: TextStyle(color: context.appColors.textMuted),
         ),
       );
@@ -98,7 +99,7 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
         child: Padding(
           padding: EdgeInsets.all(24),
           child: Text(
-            "You're already on the ${state.mySubscription.planName ?? 'Premium'} plan.",
+            S.of(context)!.alreadyOnPlan(state.mySubscription.planName ?? 'Premium'),
             textAlign: TextAlign.center,
             style: TextStyle(
               color: context.appColors.textPrimary,
@@ -117,7 +118,7 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
         children: [
           EntranceFadeSlide(
             child: Text(
-              'Unlock everything Warsha offers',
+              S.of(context)!.unlockEverything,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: context.appColors.textPrimary,
@@ -153,9 +154,9 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
                 children: [
                   Expanded(
                     child: _PlanPriceCard(
-                      label: 'Monthly',
+                      label: S.of(context)!.monthly,
                       price: premiumPlan.monthlyPriceEgp,
-                      period: '/month',
+                      period: S.of(context)!.perMonth,
                       selected: _isMonthly,
                       onTap: () => setState(() => _isMonthly = true),
                     ),
@@ -163,10 +164,10 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
                   SizedBox(width: 12),
                   Expanded(
                     child: _PlanPriceCard(
-                      label: 'Yearly',
+                      label: S.of(context)!.yearly,
                       price: premiumPlan.yearlyPriceEgp,
-                      period: '/year',
-                      badge: 'BEST VALUE',
+                      period: S.of(context)!.perYear,
+                      badge: S.of(context)!.bestValue,
                       savingsText: _yearlySavingsText(premiumPlan),
                       selected: !_isMonthly,
                       onTap: () => setState(() => _isMonthly = false),
@@ -179,7 +180,9 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
           SizedBox(height: 24),
           EntranceFadeSlide(
             child: AppButton(
-              text: state.isPurchasing ? 'Processingâ€¦' : 'Continue',
+              text: state.isPurchasing
+                  ? S.of(context)!.processing
+                  : S.of(context)!.continueLabel,
               isLoading: state.isPurchasing,
               onPressed: state.isPurchasing
                   ? null

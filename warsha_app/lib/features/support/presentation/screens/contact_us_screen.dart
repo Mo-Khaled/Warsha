@@ -6,13 +6,21 @@ import 'package:warsha_app/core/widgets/app_text_field.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/features/support/presentation/bloc/support_ticket_cubit.dart';
+import 'package:warsha_app/generated/app_localizations.dart';
 
 const _categories = [
-  ('GENERAL', 'General', Icons.chat_bubble_outline_rounded),
-  ('BUG', 'Report a Problem', Icons.bug_report_outlined),
-  ('BILLING', 'Billing', Icons.receipt_long_outlined),
-  ('COMPLAINT', 'Complaint', Icons.report_gmailerrorred_outlined),
+  ('GENERAL', Icons.chat_bubble_outline_rounded),
+  ('BUG', Icons.bug_report_outlined),
+  ('BILLING', Icons.receipt_long_outlined),
+  ('COMPLAINT', Icons.report_gmailerrorred_outlined),
 ];
+
+String _categoryLabel(S l10n, String code) => switch (code) {
+  'BUG' => l10n.categoryBug,
+  'BILLING' => l10n.categoryBilling,
+  'COMPLAINT' => l10n.categoryComplaint,
+  _ => l10n.categoryGeneral,
+};
 
 class ContactUsScreen extends StatefulWidget {
   const ContactUsScreen({super.key});
@@ -51,8 +59,9 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
     return DarkScaffold(
-      title: 'Contact Us',
+      title: l10n.contactUs,
       body: BlocConsumer<SupportTicketCubit, SupportTicketState>(
         listener: (context, state) {
           if (state is SupportTicketSubmitted) {
@@ -61,7 +70,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
             setState(() => _category = _categories.first.$1);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Your ticket has been submitted.'),
+                content: Text(l10n.ticketSubmitted),
                 backgroundColor: context.appColors.success,
               ),
             );
@@ -84,7 +93,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'How can we help?',
+                        l10n.howCanWeHelp,
                         style: TextStyle(
                           color: context.appColors.textPrimary,
                           fontSize: 16,
@@ -98,9 +107,9 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                         children: _categories.map((c) {
                           final selected = c.$1 == _category;
                           return ChoiceChip(
-                            label: Text(c.$2),
+                            label: Text(_categoryLabel(l10n, c.$1)),
                             avatar: Icon(
-                              c.$3,
+                              c.$2,
                               size: 16,
                               color: selected ? context.appColors.textPrimary : context.appColors.textMuted,
                             ),
@@ -118,22 +127,22 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                       const SizedBox(height: 16),
                       AppTextField(
                         controller: _subjectController,
-                        label: 'Subject',
+                        label: l10n.subject,
                         prefixIcon: const Icon(Icons.short_text_rounded),
                         validator: (v) =>
-                            v == null || v.trim().isEmpty ? 'Subject is required' : null,
+                            v == null || v.trim().isEmpty ? l10n.subjectRequired : null,
                       ),
                       const SizedBox(height: 16),
                       AppTextField(
                         controller: _messageController,
-                        label: 'Message',
+                        label: l10n.message,
                         maxLines: 5,
                         validator: (v) =>
-                            v == null || v.trim().isEmpty ? 'Message is required' : null,
+                            v == null || v.trim().isEmpty ? l10n.messageRequired : null,
                       ),
                       const SizedBox(height: 20),
                       AppButton(
-                        text: 'Submit',
+                        text: l10n.submit,
                         isLoading: isSubmitting,
                         onPressed: isSubmitting ? null : _submit,
                       ),

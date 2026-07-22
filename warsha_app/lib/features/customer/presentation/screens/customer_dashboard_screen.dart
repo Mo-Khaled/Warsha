@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:warsha_app/core/localization/display_name.dart';
+import 'package:warsha_app/core/localization/lookup_localizations.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/color_swatch.dart';
 import 'package:warsha_app/core/utils/plate_format.dart';
@@ -173,7 +175,11 @@ class _DashboardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
-    final initials = _initials(user?.fullName ?? 'W');
+    final currentUser = user;
+    final name = currentUser == null
+        ? null
+        : displayName(context, currentUser.fullName, currentUser.nameAr);
+    final initials = _initials(name ?? 'W');
     final greeting = _greeting(l10n);
 
     return Row(
@@ -228,7 +234,7 @@ class _DashboardHeader extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        user?.fullName ?? 'Warsha',
+                        name ?? 'Warsha',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -485,7 +491,7 @@ class _HeroVehicleCard extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
-                                      vehicle.colorName!,
+                                      localizeColor(context, vehicle.colorName),
                                       style: TextStyle(
                                         fontSize: 11,
                                         color: context.appColors.textPrimary,
@@ -812,7 +818,9 @@ class _UpcomingBookingCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      booking.serviceName ?? l10n.workshopServiceFallback,
+                      booking.serviceName == null
+                          ? l10n.workshopServiceFallback
+                          : localizeServiceName(context, booking.serviceName),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

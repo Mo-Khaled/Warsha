@@ -27,10 +27,20 @@ class SEn extends S {
   String get fullName => 'Full Name';
 
   @override
+  String get fullNameArabic => 'Full Name (Arabic)';
+
+  @override
+  String get fullNameArabicHint =>
+      'Optional — shown instead of your name above when the app is in Arabic';
+
+  @override
   String get customer => 'Customer';
 
   @override
   String get workshopOwner => 'Workshop Owner';
+
+  @override
+  String get admin => 'Admin';
 
   @override
   String get welcome => 'Welcome to Warsha';
@@ -1525,4 +1535,120 @@ class SEn extends S {
 
   @override
   String get pleaseSelectServiceCategory => 'Please select a service category.';
+
+  @override
+  String get bookings => 'Bookings';
+
+  @override
+  String get vehicles => 'Vehicles';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get manageInSystemSettings => 'Manage in system settings';
+
+  @override
+  String get signOut => 'Sign Out';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get goPro => 'Go Pro';
+
+  @override
+  String get goProSubtitle => 'Unlock unlimited access to everything';
+
+  @override
+  String get chooseYourPlan => 'Choose Your Plan';
+
+  @override
+  String get unlockEverything => 'Unlock everything Warsha offers';
+
+  @override
+  String get monthly => 'Monthly';
+
+  @override
+  String get yearly => 'Yearly';
+
+  @override
+  String get bestValue => 'BEST VALUE';
+
+  @override
+  String get perMonth => '/month';
+
+  @override
+  String get perYear => '/year';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get processing => 'Processing…';
+
+  @override
+  String get noPlanAvailable => 'No plan available right now.';
+
+  @override
+  String alreadyOnPlan(String plan) {
+    return 'You\'re already on the $plan plan.';
+  }
+
+  @override
+  String yearlySavings(String price, String percent) {
+    return 'Only EGP $price/mo — save $percent%';
+  }
+
+  @override
+  String get subscriptionDetails => 'Subscription Details';
+
+  @override
+  String get managePlan => 'Manage Plan';
+
+  @override
+  String get nextBilling => 'Next Billing';
+
+  @override
+  String get remainingAiMessages => 'Remaining AI Messages';
+
+  @override
+  String planSuffix(String tier) {
+    return '$tier Plan';
+  }
+
+  @override
+  String get noTicketsYet => 'You haven\'t submitted any tickets yet.';
+
+  @override
+  String get categoryGeneral => 'General';
+
+  @override
+  String get categoryBug => 'Report a Problem';
+
+  @override
+  String get categoryBilling => 'Billing';
+
+  @override
+  String get categoryComplaint => 'Complaint';
+
+  @override
+  String get howCanWeHelp => 'How can we help?';
+
+  @override
+  String get subject => 'Subject';
+
+  @override
+  String get subjectRequired => 'Subject is required';
+
+  @override
+  String get messageRequired => 'Message is required';
+
+  @override
+  String get ticketSubmitted => 'Your ticket has been submitted.';
+
+  @override
+  String recommendedForService(String service) {
+    return 'Recommended for \"$service\"';
+  }
 }
