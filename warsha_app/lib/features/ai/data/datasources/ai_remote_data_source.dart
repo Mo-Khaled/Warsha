@@ -6,7 +6,7 @@ import 'package:warsha_app/features/ai/data/models/ai_models.dart';
 /// AI replies can take longer than the app's default 15s timeout even on a
 /// fast model, so this request alone gets a wider budget rather than
 /// loosening the default for every other endpoint.
-const _aiAskTimeout = Duration(seconds: 25);
+const _aiAskTimeout = Duration(seconds: 60);
 
 abstract class AiRemoteDataSource {
   Future<AiResponseModel> askAi(

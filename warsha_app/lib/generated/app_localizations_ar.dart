@@ -70,6 +70,15 @@ class SAr extends S {
   String get next => 'التالي';
 
   @override
+  String get skip => 'تخطي';
+
+  @override
+  String get signInToContinue => 'سجّل الدخول للمتابعة';
+
+  @override
+  String get guestUserFallback => 'مستخدم';
+
+  @override
   String get alreadyHaveAccount => 'لديك حساب بالفعل؟';
 
   @override

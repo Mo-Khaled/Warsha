@@ -155,10 +155,10 @@ class JobDetailScreen extends StatelessWidget {
                   ),
                   child: Text(
                     l10n.writeAReview,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: context.appColors.textPrimary,
+                      color: Colors.white,
                     ),
                   ),
                 ),

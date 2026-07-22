@@ -133,16 +133,16 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(
+                                const Icon(
                                   Icons.add_rounded,
                                   size: 18,
-                                  color: context.appColors.textPrimary,
+                                  color: Colors.white,
                                 ),
                                 SizedBox(width: 6),
                                 Text(
                                   l10n.addVehicle,
                                   style: TextStyle(
-                                    color: context.appColors.textPrimary,
+                                    color: Colors.white,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -551,16 +551,12 @@ class _PrimaryBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.star_rounded,
-            size: 13,
-            color: context.appColors.textPrimary,
-          ),
+          const Icon(Icons.star_rounded, size: 13, color: Colors.white),
           SizedBox(width: 4),
           Text(
             S.of(context)!.primaryBadge,
-            style: TextStyle(
-              color: context.appColors.textPrimary,
+            style: const TextStyle(
+              color: Colors.white,
               fontSize: 11,
               fontWeight: FontWeight.w800,
             ),

@@ -12,6 +12,7 @@ import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/duotone_icon_badge.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/go_pro_banner.dart';
+import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
 import 'package:warsha_app/core/widgets/page_back_button.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:warsha_app/features/user/presentation/bloc/user_cubit.dart';
@@ -90,193 +91,202 @@ class _ProfileScreenState extends State<ProfileScreen>
                   child: Builder(
                     builder: (context) {
                       final bottomInset = MediaQuery.paddingOf(context).bottom;
-                      return SingleChildScrollView(
-                        padding: EdgeInsets.fromLTRB(
-                          20,
-                          24,
-                          20,
-                          bottomInset + 100,
-                        ),
-                        child: FadeTransition(
-                          opacity: _fadeScale,
-                          child: SlideTransition(
-                            position: _slideUp,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Row(
-                                  children: [
-                                    PageBackButton(),
-                                    Expanded(
-                                      child: Text(
-                                        isCustomer
-                                            ? l10n.accountLabel
-                                            : l10n.profile,
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          color: context.appColors.textPrimary,
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w800,
+                      return TirePullToRefresh(
+                        onRefresh: () => context.read<UserCubit>().loadUser(),
+                        child: SingleChildScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: EdgeInsets.fromLTRB(
+                            20,
+                            24,
+                            20,
+                            bottomInset + 100,
+                          ),
+                          child: FadeTransition(
+                            opacity: _fadeScale,
+                            child: SlideTransition(
+                              position: _slideUp,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Row(
+                                    children: [
+                                      PageBackButton(),
+                                      Expanded(
+                                        child: Text(
+                                          isCustomer
+                                              ? l10n.accountLabel
+                                              : l10n.profile,
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            color:
+                                                context.appColors.textPrimary,
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.w800,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    SizedBox(width: 48),
-                                  ],
-                                ),
-                                SizedBox(height: 32),
-                                if (!isCustomer && user != null) ...[
-                                  GoProBanner(role: user.role),
-                                  SizedBox(height: 20),
-                                ],
-                                _AvatarHero(user: user),
-                                SizedBox(height: 24),
-                                _ProfileSection(
-                                  label: l10n.accountLabel,
-                                  accentColor: context.appColors.glowBlue,
-                                  items: [
-                                    _ProfileItem(
-                                      icon: Icons.edit_rounded,
-                                      label: l10n.editProfile,
-                                      onTap: () => context.push(
-                                        '/customer/profile/edit',
-                                      ),
-                                    ),
-                                    _ProfileItem(
-                                      icon: Icons.lock_rounded,
-                                      label: l10n.changePassword,
-                                      onTap: () => context.push(
-                                        '/customer/profile/change-password',
-                                      ),
-                                    ),
-                                    _ProfileItem(
-                                      icon: Icons.delete_forever_rounded,
-                                      label: l10n.deleteAccount,
-                                      iconColor: context.appColors.error,
-                                      onTap: () => context.push(
-                                        '/customer/profile/delete-account',
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                // Billing/Notifications/Preferences/Support/
-                                // Legal/Logout live in the Settings screen for
-                                // customers now; workshop/admin still see the
-                                // full profile page since they have no
-                                // separate Settings entry point yet.
-                                if (!isCustomer) ...[
-                                  SizedBox(height: 20),
-                                  _ProfileSection(
-                                    label: l10n.billingLabel,
-                                    accentColor: context.appColors.purple,
-                                    items: [
-                                      _ProfileItem(
-                                        icon: Icons.workspace_premium_outlined,
-                                        label: l10n.mySubscription,
-                                        onTap: () =>
-                                            context.push('/subscription/my'),
-                                      ),
+                                      SizedBox(width: 48),
                                     ],
-                                  ),
-                                  SizedBox(height: 20),
-                                  _ProfileSection(
-                                    label: l10n.notifications,
-                                    accentColor: context.appColors.warning,
-                                    items: [
-                                      _ProfileItem(
-                                        icon: Icons.notifications_rounded,
-                                        label: l10n.notifications,
-                                        onTap: () => context.push(
-                                          '/customer/notifications',
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  SizedBox(height: 20),
-                                  _ProfileSection(
-                                    label: l10n.preferencesLabel,
-                                    accentColor: context.appColors.secondary,
-                                    items: [
-                                      _ProfileItem(
-                                        icon: Icons.language_rounded,
-                                        label: l10n.language,
-                                        onTap: () =>
-                                            _showLanguagePicker(context, l10n),
-                                      ),
-                                      _ProfileItem(
-                                        icon: Icons.brightness_6_rounded,
-                                        label: l10n.theme,
-                                        subtitle: _themeModeLabel(
-                                          l10n,
-                                          WarshaThemeScope.of(
-                                            context,
-                                          ).themeMode,
-                                        ),
-                                        onTap: () =>
-                                            _showThemePicker(context, l10n),
-                                      ),
-                                    ],
-                                  ),
-                                  SizedBox(height: 20),
-                                  _ProfileSection(
-                                    label: l10n.supportLabel,
-                                    accentColor: context.appColors.success,
-                                    items: [
-                                      _ProfileItem(
-                                        icon: Icons.support_agent_rounded,
-                                        label: l10n.contactUs,
-                                        onTap: () =>
-                                            context.push('/support/contact'),
-                                      ),
-                                      _ProfileItem(
-                                        icon: Icons.confirmation_number_rounded,
-                                        label: l10n.myTickets,
-                                        onTap: () =>
-                                            context.push('/support/tickets'),
-                                      ),
-                                    ],
-                                  ),
-                                  SizedBox(height: 20),
-                                  _ProfileSection(
-                                    label: l10n.legalLabel,
-                                    accentColor: context.appColors.textMuted,
-                                    items: [
-                                      _ProfileItem(
-                                        icon: Icons.description_rounded,
-                                        label: l10n.termsAndConditions,
-                                        onTap: () =>
-                                            context.push('/legal/terms'),
-                                      ),
-                                      _ProfileItem(
-                                        icon: Icons.privacy_tip_rounded,
-                                        label: l10n.privacyPolicy,
-                                        onTap: () =>
-                                            context.push('/legal/privacy'),
-                                      ),
-                                    ],
-                                  ),
-                                  SizedBox(height: 20),
-                                  GlassCard(
-                                    padding: EdgeInsets.zero,
-                                    child: _ProfileTile(
-                                      icon: Icons.logout_rounded,
-                                      iconColor: context.appColors.error,
-                                      label: l10n.logout,
-                                      textColor: context.appColors.error,
-                                      showChevron: false,
-                                      onTap: () =>
-                                          _confirmLogout(context, l10n),
-                                    ),
                                   ),
                                   SizedBox(height: 32),
-                                  Text(
-                                    l10n.appVersionLabel,
-                                    style: TextStyle(
-                                      color: context.appColors.textDisabled,
-                                      fontSize: 12,
-                                    ),
+                                  if (!isCustomer && user != null) ...[
+                                    GoProBanner(role: user.role),
+                                    SizedBox(height: 20),
+                                  ],
+                                  _AvatarHero(user: user),
+                                  SizedBox(height: 24),
+                                  _ProfileSection(
+                                    label: l10n.accountLabel,
+                                    accentColor: context.appColors.glowBlue,
+                                    items: [
+                                      _ProfileItem(
+                                        icon: Icons.edit_rounded,
+                                        label: l10n.editProfile,
+                                        onTap: () => context.push(
+                                          '/customer/profile/edit',
+                                        ),
+                                      ),
+                                      _ProfileItem(
+                                        icon: Icons.lock_rounded,
+                                        label: l10n.changePassword,
+                                        onTap: () => context.push(
+                                          '/customer/profile/change-password',
+                                        ),
+                                      ),
+                                      _ProfileItem(
+                                        icon: Icons.delete_forever_rounded,
+                                        label: l10n.deleteAccount,
+                                        iconColor: context.appColors.error,
+                                        onTap: () => context.push(
+                                          '/customer/profile/delete-account',
+                                        ),
+                                      ),
+                                    ],
                                   ),
+                                  // Billing/Notifications/Preferences/Support/
+                                  // Legal/Logout live in the Settings screen for
+                                  // customers now; workshop/admin still see the
+                                  // full profile page since they have no
+                                  // separate Settings entry point yet.
+                                  if (!isCustomer) ...[
+                                    SizedBox(height: 20),
+                                    _ProfileSection(
+                                      label: l10n.billingLabel,
+                                      accentColor: context.appColors.purple,
+                                      items: [
+                                        _ProfileItem(
+                                          icon:
+                                              Icons.workspace_premium_outlined,
+                                          label: l10n.mySubscription,
+                                          onTap: () =>
+                                              context.push('/subscription/my'),
+                                        ),
+                                      ],
+                                    ),
+                                    SizedBox(height: 20),
+                                    _ProfileSection(
+                                      label: l10n.notifications,
+                                      accentColor: context.appColors.warning,
+                                      items: [
+                                        _ProfileItem(
+                                          icon: Icons.notifications_rounded,
+                                          label: l10n.notifications,
+                                          onTap: () => context.push(
+                                            '/customer/notifications',
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    SizedBox(height: 20),
+                                    _ProfileSection(
+                                      label: l10n.preferencesLabel,
+                                      accentColor: context.appColors.secondary,
+                                      items: [
+                                        _ProfileItem(
+                                          icon: Icons.language_rounded,
+                                          label: l10n.language,
+                                          onTap: () => _showLanguagePicker(
+                                            context,
+                                            l10n,
+                                          ),
+                                        ),
+                                        _ProfileItem(
+                                          icon: Icons.brightness_6_rounded,
+                                          label: l10n.theme,
+                                          subtitle: _themeModeLabel(
+                                            l10n,
+                                            WarshaThemeScope.of(
+                                              context,
+                                            ).themeMode,
+                                          ),
+                                          onTap: () =>
+                                              _showThemePicker(context, l10n),
+                                        ),
+                                      ],
+                                    ),
+                                    SizedBox(height: 20),
+                                    _ProfileSection(
+                                      label: l10n.supportLabel,
+                                      accentColor: context.appColors.success,
+                                      items: [
+                                        _ProfileItem(
+                                          icon: Icons.support_agent_rounded,
+                                          label: l10n.contactUs,
+                                          onTap: () =>
+                                              context.push('/support/contact'),
+                                        ),
+                                        _ProfileItem(
+                                          icon:
+                                              Icons.confirmation_number_rounded,
+                                          label: l10n.myTickets,
+                                          onTap: () =>
+                                              context.push('/support/tickets'),
+                                        ),
+                                      ],
+                                    ),
+                                    SizedBox(height: 20),
+                                    _ProfileSection(
+                                      label: l10n.legalLabel,
+                                      accentColor: context.appColors.textMuted,
+                                      items: [
+                                        _ProfileItem(
+                                          icon: Icons.description_rounded,
+                                          label: l10n.termsAndConditions,
+                                          onTap: () =>
+                                              context.push('/legal/terms'),
+                                        ),
+                                        _ProfileItem(
+                                          icon: Icons.privacy_tip_rounded,
+                                          label: l10n.privacyPolicy,
+                                          onTap: () =>
+                                              context.push('/legal/privacy'),
+                                        ),
+                                      ],
+                                    ),
+                                    SizedBox(height: 20),
+                                    GlassCard(
+                                      padding: EdgeInsets.zero,
+                                      child: _ProfileTile(
+                                        icon: Icons.logout_rounded,
+                                        iconColor: context.appColors.error,
+                                        label: l10n.logout,
+                                        textColor: context.appColors.error,
+                                        showChevron: false,
+                                        onTap: () =>
+                                            _confirmLogout(context, l10n),
+                                      ),
+                                    ),
+                                    SizedBox(height: 32),
+                                    Text(
+                                      l10n.appVersionLabel,
+                                      style: TextStyle(
+                                        color: context.appColors.textDisabled,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
                                 ],
-                              ],
+                              ),
                             ),
                           ),
                         ),

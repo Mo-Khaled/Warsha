@@ -72,6 +72,15 @@ class SEn extends S {
   String get next => 'Next';
 
   @override
+  String get skip => 'Skip';
+
+  @override
+  String get signInToContinue => 'Sign in to continue';
+
+  @override
+  String get guestUserFallback => 'User';
+
+  @override
   String get alreadyHaveAccount => 'Already have an account?';
 
   @override

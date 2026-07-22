@@ -195,7 +195,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           TextButton(
                             onPressed: _finish,
                             child: Text(
-                              'Skip',
+                              l10n.skip,
                               style: TextStyle(
                                 color: context.appColors.textPrimary,
                                 fontWeight: FontWeight.w700,

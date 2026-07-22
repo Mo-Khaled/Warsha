@@ -153,6 +153,7 @@ class AuthUser extends Equatable {
   final String fullName;
   final String? nameAr;
   final String role;
+  final String? photoUrl;
 
   const AuthUser({
     required this.id,
@@ -160,6 +161,7 @@ class AuthUser extends Equatable {
     required this.fullName,
     this.nameAr,
     required this.role,
+    this.photoUrl,
   });
 
   factory AuthUser.fromUserModel(UserModel model) => AuthUser(
@@ -168,10 +170,11 @@ class AuthUser extends Equatable {
     fullName: model.fullName,
     nameAr: model.nameAr,
     role: model.role,
+    photoUrl: model.profileImage,
   );
 
   @override
-  List<Object?> get props => [id, email, fullName, nameAr, role];
+  List<Object?> get props => [id, email, fullName, nameAr, role, photoUrl];
 }
 
 // â”€â”€ Bloc â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -261,8 +264,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   Future<void> _refreshUserInBackground() async {
     final result = await _authRepository.getMe();
-    result.fold((_) {}, (user) async {
+    await result.fold((_) async {}, (user) async {
       await _secureStorage.saveUserInfo(jsonEncode(user.toJson()));
+      add(AuthUserRefreshed(user));
     });
   }
 
@@ -280,7 +284,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         }
         if (failure is ForbiddenFailure &&
             failure.code == AuthErrorCodes.accountDisabled) {
-          emit(AuthError(failure.message, code: AuthErrorCodes.accountDisabled));
+          emit(
+            AuthError(failure.message, code: AuthErrorCodes.accountDisabled),
+          );
           return;
         }
         emit(AuthError(failure.message));
@@ -319,20 +325,29 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         // to a generic AuthError, which the UI surfaces via Snackbar.
         if (failure is ConflictFailure &&
             failure.code == AuthErrorCodes.phoneAlreadyExists) {
-          emit(const AuthError(
-            'This phone number is already associated with an existing '
-            'account. Please sign in or use a different phone number.',
-            code: AuthErrorCodes.phoneAlreadyExists,
-          ));
+          emit(
+            const AuthError(
+              'This phone number is already associated with an existing '
+              'account. Please sign in or use a different phone number.',
+              code: AuthErrorCodes.phoneAlreadyExists,
+            ),
+          );
         } else if (failure is ConflictFailure &&
             failure.code == AuthErrorCodes.emailAlreadyExists) {
-          emit(const AuthError(
-            'This email address is already associated with an existing '
-            'account. Please sign in or use a different email.',
-            code: AuthErrorCodes.emailAlreadyExists,
-          ));
+          emit(
+            const AuthError(
+              'This email address is already associated with an existing '
+              'account. Please sign in or use a different email.',
+              code: AuthErrorCodes.emailAlreadyExists,
+            ),
+          );
         } else {
-          emit(AuthError(failure.message, code: failure is ConflictFailure ? failure.code : null));
+          emit(
+            AuthError(
+              failure.message,
+              code: failure is ConflictFailure ? failure.code : null,
+            ),
+          );
         }
       },
       (_) async {

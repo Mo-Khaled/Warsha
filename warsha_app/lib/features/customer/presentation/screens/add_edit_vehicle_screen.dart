@@ -864,23 +864,23 @@ class _GlowSaveButton extends StatelessWidget {
         child: AnimatedSwitcher(
           duration: Duration(milliseconds: 200),
           child: isSuccess
-              ? Icon(
+              ? const Icon(
                   Icons.check_rounded,
                   key: ValueKey('success'),
-                  color: context.appColors.textPrimary,
+                  color: Colors.white,
                   size: 26,
                 )
               : isLoading
-              ? TireLoadingIndicator(
+              ? const TireLoadingIndicator(
                   key: ValueKey('loading'),
                   size: 22,
-                  color: context.appColors.textPrimary,
+                  color: Colors.white,
                 )
               : Text(
                   text,
-                  key: ValueKey('label'),
-                  style: TextStyle(
-                    color: context.appColors.textPrimary,
+                  key: const ValueKey('label'),
+                  style: const TextStyle(
+                    color: Colors.white,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),

@@ -19,6 +19,7 @@ import 'package:warsha_app/core/widgets/notification_bell.dart';
 import 'package:warsha_app/core/router/route_observer.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
 import 'package:warsha_app/core/widgets/status_badge.dart';
+import 'package:warsha_app/core/widgets/user_avatar.dart';
 import 'package:warsha_app/core/widgets/vehicle_image_fallback.dart';
 import 'package:warsha_app/features/announcement/presentation/bloc/announcement_cubit.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
@@ -83,36 +84,36 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: EdgeInsets.fromLTRB(20, 18, 20, bottomInset + 96),
               child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 840),
-                child: BlocProvider(
-                  create: (_) => sl<AnnouncementCubit>()..loadAll(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _DashboardHeader(user: user),
-                      const SizedBox(height: 20),
-                      const WarshaNewsSection(),
-                      const SizedBox(height: 24),
-                      _SectionLabel(label: l10n.yourFleetLabel),
-                      const SizedBox(height: 12),
-                      const _VehicleHeroSection(),
-                      const SizedBox(height: 24),
-                      _SectionLabel(label: l10n.upcomingLabel),
-                      const SizedBox(height: 12),
-                      const _UpcomingBookingSection(),
-                      const SizedBox(height: 24),
-                      _SectionLabel(label: l10n.dashboardPromotionsLabel),
-                      const SizedBox(height: 12),
-                      const PromotionsSection(),
-                      const SizedBox(height: 24),
-                      _SectionLabel(label: l10n.featuredWorkshopLabel),
-                      const SizedBox(height: 12),
-                      const FeaturedWorkshopSection(),
-                    ],
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 840),
+                  child: BlocProvider(
+                    create: (_) => sl<AnnouncementCubit>()..loadAll(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _DashboardHeader(user: user),
+                        const SizedBox(height: 20),
+                        const WarshaNewsSection(),
+                        const SizedBox(height: 24),
+                        _SectionLabel(label: l10n.yourFleetLabel),
+                        const SizedBox(height: 12),
+                        const _VehicleHeroSection(),
+                        const SizedBox(height: 24),
+                        _SectionLabel(label: l10n.upcomingLabel),
+                        const SizedBox(height: 12),
+                        const _UpcomingBookingSection(),
+                        const SizedBox(height: 24),
+                        _SectionLabel(label: l10n.dashboardPromotionsLabel),
+                        const SizedBox(height: 12),
+                        const PromotionsSection(),
+                        const SizedBox(height: 24),
+                        _SectionLabel(label: l10n.featuredWorkshopLabel),
+                        const SizedBox(height: 12),
+                        const FeaturedWorkshopSection(),
+                      ],
+                    ),
                   ),
                 ),
-              ),
               ),
             ),
           );
@@ -180,7 +181,6 @@ class _DashboardHeader extends StatelessWidget {
     final name = currentUser == null
         ? null
         : displayName(context, currentUser.fullName, currentUser.nameAr);
-    final initials = _initials(name ?? 'W');
     final greeting = _greeting(l10n);
 
     return Row(
@@ -191,37 +191,7 @@ class _DashboardHeader extends StatelessWidget {
             scaleTo: 0.97,
             child: Row(
               children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [context.appColors.glowBlue, const Color(0xFF1E40AF)],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: context.appColors.glowBlue.withValues(
-                          alpha: 0.35,
-                        ),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: Text(
-                      initials,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ),
-                ),
+                UserAvatar(photoUrl: currentUser?.photoUrl, name: name ?? 'W'),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -235,7 +205,7 @@ class _DashboardHeader extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        name ?? 'Warsha',
+                        name ?? l10n.guestUserFallback,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -275,14 +245,6 @@ class _DashboardHeader extends StatelessWidget {
     if (hour < 12) return l10n.greetingMorning;
     if (hour < 17) return l10n.greetingAfternoon;
     return l10n.greetingEvening;
-  }
-
-  String _initials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty || parts.first.isEmpty) return 'W';
-    if (parts.length == 1) return parts.first.characters.first.toUpperCase();
-    return '${parts.first.characters.first}${parts.last.characters.first}'
-        .toUpperCase();
   }
 }
 
@@ -522,8 +484,8 @@ class _HeroVehicleCard extends StatelessWidget {
                             alignment: Alignment.center,
                             child: Text(
                               l10n.findAWorkshop,
-                              style: TextStyle(
-                                color: context.appColors.textPrimary,
+                              style: const TextStyle(
+                                color: Colors.white,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 13,
                               ),
@@ -657,12 +619,12 @@ class _AddFirstVehicleCardState extends State<_AddFirstVehicleCard>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.add, color: context.appColors.textPrimary, size: 16),
+                const Icon(Icons.add, color: Colors.white, size: 16),
                 const SizedBox(width: 6),
                 Text(
                   S.of(context)!.addVehicle,
-                  style: TextStyle(
-                    color: context.appColors.textPrimary,
+                  style: const TextStyle(
+                    color: Colors.white,
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
                   ),
@@ -872,7 +834,10 @@ class _UpcomingBookingCard extends StatelessWidget {
               GestureDetector(
                 onTap: () => _confirmCancel(context),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: context.appColors.error.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(8),

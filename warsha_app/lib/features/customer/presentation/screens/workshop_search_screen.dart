@@ -384,7 +384,7 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
 
       final position = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
+          accuracy: LocationAccuracy.high,
         ),
       );
       if (!mounted) return false;
@@ -1404,7 +1404,7 @@ class _FiltersSheetState extends State<_FiltersSheet> {
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: context.appColors.glowBlue,
-                  foregroundColor: context.appColors.textPrimary,
+                  foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
                   ),
@@ -1664,8 +1664,8 @@ class _WorkshopCard extends StatelessWidget {
                       alignment: Alignment.center,
                       child: Text(
                         l10n.quickBook,
-                        style: TextStyle(
-                          color: context.appColors.textPrimary,
+                        style: const TextStyle(
+                          color: Colors.white,
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
                         ),

@@ -33,7 +33,7 @@ class BrandModelsScreen extends StatelessWidget {
       ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: context.appColors.glowBlue,
-        foregroundColor: context.appColors.textPrimary,
+        foregroundColor: Colors.white,
         elevation: 4,
         onPressed: () => _showAddDialog(context),
         child: Icon(Icons.add_rounded),

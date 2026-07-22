@@ -15,7 +15,7 @@ Future<Position?> captureCurrentPosition() async {
     if (!await Geolocator.isLocationServiceEnabled()) return null;
     return await Geolocator.getCurrentPosition(
       locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.medium,
+        accuracy: LocationAccuracy.high,
       ),
     );
   } catch (_) {

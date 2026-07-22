@@ -217,6 +217,24 @@ abstract class S {
   /// **'التالي'**
   String get next;
 
+  /// No description provided for @skip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطي'**
+  String get skip;
+
+  /// No description provided for @signInToContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول للمتابعة'**
+  String get signInToContinue;
+
+  /// No description provided for @guestUserFallback.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستخدم'**
+  String get guestUserFallback;
+
   /// No description provided for @alreadyHaveAccount.
   ///
   /// In ar, this message translates to:

@@ -151,7 +151,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           EntranceFadeSlide(
                             delay: Duration(milliseconds: 90),
                             child: Text(
-                              'Sign in to continue',
+                              l10n.signInToContinue,
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: context.appColors.textTertiary,
