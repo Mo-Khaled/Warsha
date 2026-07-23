@@ -11,6 +11,7 @@ public class VehicleBrandConfiguration : IEntityTypeConfiguration<VehicleBrand>
         builder.ToTable("vehicle_brands");
         builder.HasKey(b => b.Id);
         builder.Property(b => b.Name).IsRequired().HasMaxLength(100);
+        builder.Property(b => b.NameAr).HasMaxLength(100);
         builder.Property(b => b.LogoUrl).HasMaxLength(500);
         builder.HasIndex(b => b.Name).IsUnique();
     }

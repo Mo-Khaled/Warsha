@@ -93,7 +93,7 @@ public class AdminLookupController : ControllerBase
     {
         var items = await _context.VehicleBrands
             .OrderBy(b => b.Name == "Other" ? 1 : 0).ThenBy(b => b.Name)
-            .Select(b => new { b.Id, b.Name, b.LogoUrl }).ToListAsync();
+            .Select(b => new { b.Id, b.Name, b.NameAr, b.LogoUrl }).ToListAsync();
         return Ok(items);
     }
 
@@ -103,12 +103,12 @@ public class AdminLookupController : ControllerBase
         if (await _context.VehicleBrands.AnyAsync(b => b.Name == request.Name))
             throw new InvalidOperationException("Brand already exists.");
 
-        var brand = new VehicleBrand { Name = request.Name };
+        var brand = new VehicleBrand { Name = request.Name, NameAr = request.NameAr };
         _context.VehicleBrands.Add(brand);
         await _context.SaveChangesAsync();
         await InvalidateLookupCacheAsync();
         await NotifyLookupChangedAsync(LookupChangeTypes.Brands, LookupChangeActions.Created, brand.Id);
-        return Ok(new { brand.Id, brand.Name });
+        return Ok(new { brand.Id, brand.Name, brand.NameAr });
     }
 
     [HttpPut("brands/{id}")]
@@ -117,6 +117,7 @@ public class AdminLookupController : ControllerBase
         var brand = await _context.VehicleBrands.FindAsync(id)
             ?? throw new KeyNotFoundException("Brand not found.");
         brand.Name = request.Name;
+        brand.NameAr = request.NameAr;
         await _context.SaveChangesAsync();
         await InvalidateLookupCacheAsync();
         await NotifyLookupChangedAsync(LookupChangeTypes.Brands, LookupChangeActions.Updated, brand.Id);
@@ -225,7 +226,7 @@ public class AdminLookupController : ControllerBase
     {
         var items = await _context.VehicleModels.Where(m => m.BrandId == brandId)
             .OrderBy(m => m.Name == "Other" ? 1 : 0).ThenBy(m => m.Name)
-            .Select(m => new { m.Id, m.BrandId, m.Name, m.ImageUrl }).ToListAsync();
+            .Select(m => new { m.Id, m.BrandId, m.Name, m.NameAr, m.ImageUrl }).ToListAsync();
         return Ok(items);
     }
 
@@ -238,12 +239,12 @@ public class AdminLookupController : ControllerBase
         if (await _context.VehicleModels.AnyAsync(m => m.BrandId == brandId && m.Name == request.Name))
             throw new InvalidOperationException("Model already exists for this brand.");
 
-        var model = new VehicleModel { BrandId = brandId, Name = request.Name };
+        var model = new VehicleModel { BrandId = brandId, Name = request.Name, NameAr = request.NameAr };
         _context.VehicleModels.Add(model);
         await _context.SaveChangesAsync();
         await InvalidateLookupCacheAsync(brandId);
         await NotifyLookupChangedAsync(LookupChangeTypes.Models, LookupChangeActions.Created, model.Id, brandId);
-        return Ok(new { model.Id, model.BrandId, model.Name });
+        return Ok(new { model.Id, model.BrandId, model.Name, model.NameAr });
     }
 
     [HttpPut("models/{id}")]
@@ -253,6 +254,7 @@ public class AdminLookupController : ControllerBase
             ?? throw new KeyNotFoundException("Model not found.");
         var brandId = model.BrandId;
         model.Name = request.Name;
+        model.NameAr = request.NameAr;
         await _context.SaveChangesAsync();
         await InvalidateLookupCacheAsync(brandId);
         await NotifyLookupChangedAsync(LookupChangeTypes.Models, LookupChangeActions.Updated, model.Id, brandId);
