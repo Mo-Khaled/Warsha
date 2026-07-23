@@ -20,6 +20,8 @@ from __future__ import annotations
 
 import argparse
 import getpass
+import os
+import time
 import sys
 from pathlib import Path
 from typing import Optional
@@ -378,6 +380,9 @@ def parse_models_file(filename: str) -> list[tuple[str, Optional[str]]]:
     return list(seen.values())
 
 
+MAX_TRANSIENT_RETRIES = 3
+
+
 class ApiClient:
     def __init__(self, base_url: str, token: str):
         self.base_url = base_url
@@ -385,20 +390,41 @@ class ApiClient:
         self.session.headers["Authorization"] = f"Bearer {token}"
 
     def post(self, path: str, **kwargs):
-        resp = self.session.post(f"{self.base_url}{path}", **kwargs)
-        resp.raise_for_status()
-        return resp.json() if resp.content else None
+        files = kwargs.get("files")
+        for attempt in range(1, MAX_TRANSIENT_RETRIES + 1):
+            if attempt > 1 and files:
+                for _, fileobj, *_ in files.values():
+                    fileobj.seek(0)
+            try:
+                resp = self.session.post(f"{self.base_url}{path}", **kwargs)
+                resp.raise_for_status()
+                return resp.json() if resp.content else None
+            except (
+                requests.ConnectionError,
+                requests.exceptions.ChunkedEncodingError,
+                requests.Timeout,
+            ):
+                if attempt == MAX_TRANSIENT_RETRIES:
+                    raise
+                time.sleep(2 * attempt)
 
 
-def login(email: str, password: str) -> str:
+class OtpRequired(Exception):
+    """Raised when login succeeded but a mailed OTP code is still needed."""
+
+
+def login(email: str, password: str, otp_code: Optional[str] = None) -> str:
     resp = requests.post(f"{API_BASE}/Auth/login", json={"email": email, "password": password})
     resp.raise_for_status()
     data = resp.json()
 
     if data.get("requiresOtp"):
-        code = input(f"Enter the login OTP code emailed to {email}: ").strip()
+        if not otp_code:
+            raise OtpRequired(
+                f"A login OTP code was emailed to {email}. Re-run with --otp-code <code>."
+            )
         resp = requests.post(
-            f"{API_BASE}/Auth/verify-login-otp", json={"email": email, "code": code}
+            f"{API_BASE}/Auth/verify-login-otp", json={"email": email, "code": otp_code}
         )
         resp.raise_for_status()
         data = resp.json()
@@ -407,6 +433,46 @@ def login(email: str, password: str) -> str:
     if not token:
         raise SystemExit(f"Login did not return an access token: {data}")
     return token
+
+
+def bootstrap_session_token(db_url: str, api_base: str, admin_email: str) -> str:
+    """Get an access token without the emailed-OTP dance.
+
+    Inserts a user_sessions row directly (the same shape IssueAuthResponseAsync
+    creates for a normal login) and exchanges it via the existing
+    POST /Auth/refresh endpoint. Equivalent to a real login session, just
+    seeded from the DB side instead of via email OTP.
+    """
+    import hashlib
+    import secrets
+    import uuid
+
+    plaintext_token = secrets.token_hex(32)
+    token_hash = hashlib.sha256(plaintext_token.encode("utf-8")).hexdigest()
+
+    with psycopg2.connect(db_url) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                'SELECT "Id" FROM "users" WHERE lower("Email") = lower(%s)', (admin_email,)
+            )
+            row = cur.fetchone()
+            if not row:
+                raise SystemExit(f"No user found with email {admin_email}")
+            user_id = row[0]
+
+            cur.execute(
+                """
+                INSERT INTO "user_sessions"
+                    ("Id", "UserId", "RefreshToken", "ExpiresAt", "IsRevoked", "CreatedAt", "UpdatedAt")
+                VALUES (%s, %s, %s, now() + interval '1 day', false, now(), now())
+                """,
+                (str(uuid.uuid4()), user_id, token_hash),
+            )
+        conn.commit()
+
+    resp = requests.post(f"{api_base}/Auth/refresh", json={"refreshToken": plaintext_token})
+    resp.raise_for_status()
+    return resp.json()["accessToken"]
 
 
 def wipe_existing_catalog(db_url: str) -> None:
@@ -450,7 +516,7 @@ def seed_brands_and_models(api: ApiClient) -> dict:
             brand = api.post("/Admin/brands", json={"name": name, "nameAr": name_ar})
             brand_id = brand["id"]
             report["brands_created"] += 1
-        except requests.HTTPError as exc:
+        except requests.RequestException as exc:
             report["failures"].append(f"brand '{name}': {exc}")
             continue
 
@@ -458,7 +524,7 @@ def seed_brands_and_models(api: ApiClient) -> dict:
         if logo_file and (LOGOS_DIR / logo_file).exists():
             try:
                 upload_logo(api, brand_id, LOGOS_DIR / logo_file)
-            except requests.HTTPError as exc:
+            except requests.RequestException as exc:
                 report["failures"].append(f"logo for '{name}': {exc}")
         else:
             report["brands_missing_logo"].append(name)
@@ -475,7 +541,7 @@ def seed_brands_and_models(api: ApiClient) -> dict:
                     json={"name": model_name, "nameAr": model_name_ar},
                 )
                 report["models_created"] += 1
-            except requests.HTTPError as exc:
+            except requests.RequestException as exc:
                 report["failures"].append(f"model '{model_name}' for '{name}': {exc}")
 
     return report
@@ -487,7 +553,7 @@ def seed_colors(api: ApiClient) -> dict:
         try:
             api.post("/Admin/colors", json={"name": name, "hexValue": HEX_BY_COLOR.get(name)})
             report["colors_created"] += 1
-        except requests.HTTPError as exc:
+        except requests.RequestException as exc:
             report["failures"].append(f"color '{name}': {exc}")
     return report
 
@@ -516,14 +582,27 @@ def print_report(brand_report: dict, color_report: dict) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--admin-email", required=True)
+    parser.add_argument("--otp-code", help="Login OTP code, once emailed (second run)")
+    parser.add_argument(
+        "--bootstrap-session",
+        action="store_true",
+        help="Skip email/password/OTP login; seed a session directly in the DB "
+        "and exchange it via /Auth/refresh instead.",
+    )
     parser.add_argument("--api-base", default=API_BASE)
     parser.add_argument("--db-url", default=PUBLIC_DB_URL)
     args = parser.parse_args()
 
-    password = getpass.getpass(f"Password for {args.admin_email}: ")
+    if args.bootstrap_session:
+        print("Bootstrapping session via DB + /Auth/refresh...")
+        token = bootstrap_session_token(args.db_url, args.api_base, args.admin_email)
+    else:
+        password = os.environ.get("SEED_ADMIN_PASSWORD") or getpass.getpass(
+            f"Password for {args.admin_email}: "
+        )
+        print("Logging in...")
+        token = login(args.admin_email, password, args.otp_code)
 
-    print("Logging in...")
-    token = login(args.admin_email, password)
     api = ApiClient(args.api_base, token)
 
     print("\nChecking existing catalog before wipe:")
@@ -541,6 +620,9 @@ def main() -> None:
 if __name__ == "__main__":
     try:
         main()
+    except OtpRequired as exc:
+        print(str(exc))
+        sys.exit(2)
     except requests.HTTPError as exc:
         print(f"Request failed: {exc}\nResponse body: {exc.response.text}", file=sys.stderr)
         sys.exit(1)
