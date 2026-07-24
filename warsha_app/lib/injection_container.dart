@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warsha_app/core/network/dio_client.dart';
 import 'package:warsha_app/core/realtime/lookup_realtime_sync_service.dart';
 import 'package:warsha_app/core/storage/secure_storage.dart';
+import 'package:warsha_app/core/state/domain_refresh_notifier.dart';
 import 'package:warsha_app/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:warsha_app/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
@@ -45,6 +46,7 @@ import 'package:warsha_app/features/notification/presentation/bloc/notification_
 import 'package:warsha_app/features/support/data/datasources/support_ticket_remote_data_source.dart';
 import 'package:warsha_app/features/support/data/repositories/support_ticket_repository.dart';
 import 'package:warsha_app/features/support/presentation/bloc/support_ticket_cubit.dart';
+import 'package:warsha_app/features/support/presentation/bloc/support_ticket_detail_cubit.dart';
 import 'package:warsha_app/features/announcement/data/datasources/announcement_remote_data_source.dart';
 import 'package:warsha_app/features/announcement/data/repositories/announcement_repository.dart';
 import 'package:warsha_app/features/announcement/presentation/bloc/announcement_cubit.dart';
@@ -78,6 +80,7 @@ Future<void> initDependencies() async {
   // â”€â”€ Core â”€â”€
   sl.registerLazySingleton(() => SecureStorage());
   sl.registerLazySingleton(() => DioClient(secureStorage: sl()));
+  sl.registerLazySingleton(() => DomainRefreshNotifier());
 
   // â”€â”€ Auth â”€â”€
   sl.registerLazySingleton<AuthRemoteDataSource>(
@@ -91,7 +94,9 @@ Future<void> initDependencies() async {
     () => UserRemoteDataSourceImpl(dioClient: sl()),
   );
   sl.registerLazySingleton(() => UserRepository(remoteDataSource: sl()));
-  sl.registerFactory(() => UserCubit(userRepository: sl()));
+  sl.registerFactory(
+    () => UserCubit(userRepository: sl(), refreshNotifier: sl()),
+  );
 
   // â”€â”€ Lookup â”€â”€
   sl.registerLazySingleton<LookupRemoteDataSource>(
@@ -107,8 +112,12 @@ Future<void> initDependencies() async {
   );
   sl.registerLazySingleton(() => VehicleRepository(remoteDataSource: sl()));
   sl.registerFactory(() => VehicleListCubit(vehicleRepository: sl()));
-  sl.registerFactory(() => VehicleDetailCubit(vehicleRepository: sl()));
-  sl.registerFactory(() => VehicleFormCubit(vehicleRepository: sl()));
+  sl.registerFactory(
+    () => VehicleDetailCubit(vehicleRepository: sl(), refreshNotifier: sl()),
+  );
+  sl.registerFactory(
+    () => VehicleFormCubit(vehicleRepository: sl(), refreshNotifier: sl()),
+  );
 
   // â”€â”€ Workshop â”€â”€
   sl.registerLazySingleton<WorkshopRemoteDataSource>(
@@ -124,9 +133,13 @@ Future<void> initDependencies() async {
     () => BookingRemoteDataSourceImpl(dioClient: sl()),
   );
   sl.registerLazySingleton(() => BookingRepository(remoteDataSource: sl()));
-  sl.registerFactory(() => BookingListCubit(bookingRepository: sl()));
+  sl.registerFactory(
+    () => BookingListCubit(bookingRepository: sl(), refreshNotifier: sl()),
+  );
   sl.registerFactory(() => BookingDetailCubit(bookingRepository: sl()));
-  sl.registerFactory(() => CreateBookingCubit(bookingRepository: sl()));
+  sl.registerFactory(
+    () => CreateBookingCubit(bookingRepository: sl(), refreshNotifier: sl()),
+  );
   sl.registerFactory(() => BookingRequestsCubit(bookingRepository: sl()));
 
   // â”€â”€ Job â”€â”€
@@ -160,7 +173,18 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton(
     () => SupportTicketRepository(remoteDataSource: sl()),
   );
-  sl.registerFactory(() => SupportTicketCubit(supportTicketRepository: sl()));
+  sl.registerFactory(
+    () => SupportTicketCubit(
+      supportTicketRepository: sl(),
+      refreshNotifier: sl(),
+    ),
+  );
+  sl.registerFactory(
+    () => SupportTicketDetailCubit(
+      supportTicketRepository: sl(),
+      refreshNotifier: sl(),
+    ),
+  );
 
   // â”€â”€ Announcement â”€â”€
   sl.registerLazySingleton<AnnouncementRemoteDataSource>(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,6 +19,7 @@ import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
 import 'package:warsha_app/core/widgets/monogram_avatar.dart';
 import 'package:warsha_app/core/widgets/notification_bell.dart';
 import 'package:warsha_app/core/router/route_observer.dart';
+import 'package:warsha_app/core/state/domain_refresh_notifier.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
 import 'package:warsha_app/core/widgets/status_badge.dart';
 import 'package:warsha_app/core/widgets/user_avatar.dart';
@@ -40,6 +43,33 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
+  late final StreamSubscription<RefreshDomain> _refreshSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshSubscription = sl<DomainRefreshNotifier>().changes.listen(
+      _handleRefresh,
+    );
+  }
+
+  void _handleRefresh(RefreshDomain domain) {
+    if (!mounted) return;
+    switch (domain) {
+      case RefreshDomain.vehicles:
+        context.read<CustomerDashboardCubit>().loadDashboard();
+        context.read<VehicleListCubit>().loadVehicles();
+        return;
+      case RefreshDomain.bookings:
+        context.read<CustomerDashboardCubit>().loadDashboard();
+        context.read<BookingListCubit>().loadMyBookings();
+        return;
+      case RefreshDomain.profile:
+      case RefreshDomain.support:
+        return;
+    }
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -49,6 +79,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
 
   @override
   void dispose() {
+    _refreshSubscription.cancel();
     appRouteObserver.unsubscribe(this);
     super.dispose();
   }

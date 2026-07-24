@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -6,7 +8,6 @@ import 'package:warsha_app/core/error/auth_error_codes.dart';
 import 'package:warsha_app/core/localization/arabic_digits.dart';
 import 'package:warsha_app/core/localization/display_name.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
-import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/empty_state.dart';
@@ -17,6 +18,7 @@ import 'package:warsha_app/features/ai/data/models/ai_models.dart';
 import 'package:warsha_app/features/ai/presentation/bloc/ai_chat_cubit.dart';
 import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_list_cubit.dart';
+import 'package:warsha_app/features/subscription/presentation/bloc/subscription_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 
 class AiChatScreen extends StatefulWidget {
@@ -29,6 +31,7 @@ class AiChatScreen extends StatefulWidget {
 class _AiChatScreenState extends State<AiChatScreen> {
   final _controller = TextEditingController();
   final _scrollController = ScrollController();
+  bool _refreshQuotaAfterResponse = false;
 
   @override
   void dispose() {
@@ -52,6 +55,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
     final question = (text ?? _controller.text).trim();
     if (question.isEmpty) return;
     _controller.clear();
+    _refreshQuotaAfterResponse = true;
     context.read<AiChatCubit>().sendMessage(question);
   }
 
@@ -138,6 +142,12 @@ class _AiChatScreenState extends State<AiChatScreen> {
       body: BlocConsumer<AiChatCubit, AiChatState>(
         listener: (context, state) {
           if (state is AiChatLoaded) _scrollToBottom();
+          if (state is AiChatLoaded &&
+              !state.isSending &&
+              _refreshQuotaAfterResponse) {
+            _refreshQuotaAfterResponse = false;
+            context.read<SubscriptionCubit>().refresh();
+          }
         },
         builder: (context, state) {
           if (state is AiChatInitial) {
@@ -164,6 +174,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
               vehicleLabel: state.vehicleLabel,
               messages: const [],
               isSending: state.isSending,
+              pendingQuestion: state.pendingQuestion,
               controller: _controller,
               scrollController: _scrollController,
               onSend: _onSend,
@@ -175,6 +186,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
               vehicleLabel: state.conversation.vehicleInfo,
               messages: state.conversation.messages,
               isSending: state.isSending,
+              pendingQuestion: state.pendingQuestion,
               controller: _controller,
               scrollController: _scrollController,
               onSend: _onSend,
@@ -369,6 +381,7 @@ class _ChatBody extends StatelessWidget {
   final String? vehicleLabel;
   final List<AiMessageModel> messages;
   final bool isSending;
+  final String? pendingQuestion;
   final TextEditingController controller;
   final ScrollController scrollController;
   final void Function([String? text]) onSend;
@@ -381,6 +394,7 @@ class _ChatBody extends StatelessWidget {
     required this.vehicleLabel,
     required this.messages,
     required this.isSending,
+    required this.pendingQuestion,
     required this.controller,
     required this.scrollController,
     required this.onSend,
@@ -393,8 +407,9 @@ class _ChatBody extends StatelessWidget {
     return Column(
       children: [
         _VehicleContextBar(vehicleLabel: vehicleLabel),
+        _AiQuotaLabel(),
         Expanded(
-          child: messages.isEmpty
+          child: messages.isEmpty && pendingQuestion == null
               ? _EmptyTranscript(
                   vehicleLabel: vehicleLabel,
                   onSuggestionTap: (text) => onSend(text),
@@ -420,7 +435,7 @@ class _ChatBody extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 10),
-                const _TypingIndicator(),
+                const _ThinkingLabel(),
               ],
             ),
           ),
@@ -438,8 +453,19 @@ class _ChatBody extends StatelessWidget {
     final list = ListView.builder(
       controller: scrollController,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      itemCount: messages.length,
+      itemCount: messages.length + (pendingQuestion == null ? 0 : 1),
       itemBuilder: (context, index) {
+        if (index == messages.length) {
+          return _MessageBubble(
+            message: AiMessageModel(
+              id: 'pending',
+              role: 'USER',
+              message: pendingQuestion!,
+              createdAt: DateTime.now(),
+            ),
+            showTimestamp: true,
+          );
+        }
         final message = messages[index];
         final isLastOfRun =
             index == messages.length - 1 ||
@@ -448,8 +474,7 @@ class _ChatBody extends StatelessWidget {
           message: message,
           showTimestamp: isLastOfRun,
         );
-        if (message.role == 'USER') return bubble;
-        return EntranceFadeSlide(child: bubble);
+        return bubble;
       },
     );
     if (onRefresh == null) return list;
@@ -683,7 +708,10 @@ class _MessageBubble extends StatelessWidget {
                 right: _isUser ? 4 : 0,
               ),
               child: Text(
-                timeago.format(message.createdAt, locale: Localizations.localeOf(context).languageCode),
+                timeago.format(
+                  message.createdAt,
+                  locale: Localizations.localeOf(context).languageCode,
+                ),
                 style: TextStyle(
                   color: context.appColors.textTertiary,
                   fontSize: 10,
@@ -696,55 +724,61 @@ class _MessageBubble extends StatelessWidget {
   }
 }
 
-class _TypingIndicator extends StatefulWidget {
-  const _TypingIndicator();
+class _ThinkingLabel extends StatefulWidget {
+  const _ThinkingLabel();
 
   @override
-  State<_TypingIndicator> createState() => _TypingIndicatorState();
+  State<_ThinkingLabel> createState() => _ThinkingLabelState();
 }
 
-class _TypingIndicatorState extends State<_TypingIndicator>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
+class _ThinkingLabelState extends State<_ThinkingLabel> {
+  static const _messages = [
+    'Checking the basics…',
+    'Putting that into simple steps…',
+    'Looking for the safest next check…',
+  ];
+  Timer? _timer;
+  int _index = 0;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    )..repeat();
+    _timer = Timer.periodic(const Duration(seconds: 2), (_) {
+      if (mounted) setState(() => _index = (_index + 1) % _messages.length);
+    });
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _timer?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (_, _) {
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: List.generate(3, (i) {
-            final delay = i * 0.3;
-            final t = (_controller.value - delay).clamp(0.0, 1.0);
-            final opacity = (t < 0.5 ? t * 2 : (1 - t) * 2).clamp(0.3, 1.0);
-            return Container(
-              margin: const EdgeInsets.symmetric(horizontal: 2),
-              width: 6,
-              height: 6,
-              decoration: BoxDecoration(
-                color: context.appColors.glowBlue.withValues(alpha: opacity),
-                shape: BoxShape.circle,
-              ),
-            );
-          }),
-        );
-      },
+    return Text(
+      _messages[_index],
+      style: TextStyle(color: context.appColors.textMuted, fontSize: 13),
+    );
+  }
+}
+
+class _AiQuotaLabel extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<SubscriptionCubit>().state;
+    if (state is! SubscriptionLoaded) return const SizedBox.shrink();
+    final remaining = state.features.remainingAiMessages;
+    final value = remaining == 2147483647 ? 'Unlimited' : '$remaining left';
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+        child: Text(
+          value,
+          style: TextStyle(color: context.appColors.textTertiary, fontSize: 11),
+        ),
+      ),
     );
   }
 }

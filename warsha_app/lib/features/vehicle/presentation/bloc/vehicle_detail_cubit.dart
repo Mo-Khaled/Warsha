@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:warsha_app/core/state/domain_refresh_notifier.dart';
 import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
 import 'package:warsha_app/features/vehicle/data/repositories/vehicle_repository.dart';
 
@@ -29,10 +30,14 @@ class VehicleDetailError extends VehicleDetailState {
 
 class VehicleDetailCubit extends Cubit<VehicleDetailState> {
   final VehicleRepository _vehicleRepository;
+  final DomainRefreshNotifier _refreshNotifier;
 
-  VehicleDetailCubit({required VehicleRepository vehicleRepository})
-      : _vehicleRepository = vehicleRepository,
-        super(VehicleDetailInitial());
+  VehicleDetailCubit({
+    required VehicleRepository vehicleRepository,
+    required DomainRefreshNotifier refreshNotifier,
+  }) : _vehicleRepository = vehicleRepository,
+       _refreshNotifier = refreshNotifier,
+       super(VehicleDetailInitial());
 
   Future<void> loadVehicle(String id) async {
     emit(VehicleDetailLoading());
@@ -57,6 +62,9 @@ class VehicleDetailCubit extends Cubit<VehicleDetailState> {
   /// Returns null on success, or an error message on failure.
   Future<String?> deleteVehicle(String id) async {
     final result = await _vehicleRepository.deleteVehicle(id);
-    return result.fold((failure) => failure.message, (_) => null);
+    return result.fold((failure) => failure.message, (_) {
+      _refreshNotifier.notify(RefreshDomain.vehicles);
+      return null;
+    });
   }
 }

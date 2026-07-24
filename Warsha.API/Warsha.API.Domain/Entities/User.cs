@@ -24,6 +24,7 @@ public class User : BaseEntity
     public Guid RoleId { get; set; }
     public bool IsActive { get; set; } = true;
     public DateTime? DeletionRequestedAt { get; set; }
+    public DateTime? AccountClosedAt { get; set; }
 
     public Role Role { get; set; } = null!;
     public UserPreference? Preference { get; set; }

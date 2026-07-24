@@ -1645,6 +1645,45 @@ class SAr extends S {
   String get ticketSubmitted => 'تم إرسال تذكرتك.';
 
   @override
+  String get settingsAccount => 'الحساب';
+  @override
+  String get settingsServices => 'الخدمات';
+  @override
+  String get settingsPreferences => 'التفضيلات';
+  @override
+  String get settingsSupport => 'الدعم';
+  @override
+  String get settingsLegal => 'قانوني';
+  @override
+  String get ticketDetails => 'تفاصيل التذكرة';
+  @override
+  String get yourRequest => 'طلبك';
+  @override
+  String get supportResponse => 'رد الدعم';
+  @override
+  String get underReview => 'نحن نراجع طلبك.';
+  @override
+  String get wasThisSolved => 'هل تم حل المشكلة؟';
+  @override
+  String get yes => 'نعم';
+  @override
+  String get no => 'لا';
+  @override
+  String get rateSupportExperience => 'قيّم تجربة الدعم';
+  @override
+  String get whatStillNeedsHelp => 'ما الذي ما زال يحتاج إلى مساعدة؟';
+  @override
+  String get sendFeedback => 'إرسال الملاحظات';
+  @override
+  String get unlimited => 'غير محدود';
+  @override
+  String aiMessagesLeft(int count) => 'متبقي $count';
+  @override
+  String get accountClosureNotice =>
+      'سيتم إغلاق حسابك فوراً وتسجيل خروجك. لن تتمكن من تسجيل الدخول مرة أخرى. سيحتفظ المسؤولون المعتمدون بملفك وسجل نشاطك؛ هذا إغلاق للحساب وليس محوًا للبيانات الشخصية.';
+  @override
+  String get confirmAccountClosure => 'إغلاق الحساب الآن';
+
   String recommendedForService(String service) {
     return 'موصى بها لـ \"$service\"';
   }

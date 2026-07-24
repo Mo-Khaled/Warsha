@@ -22,23 +22,35 @@ class AiChatDraft extends AiChatState {
   final String? vehicleId;
   final String? vehicleLabel;
   final bool isSending;
+  final String? pendingQuestion;
 
   const AiChatDraft({
     this.vehicleId,
     this.vehicleLabel,
     this.isSending = false,
+    this.pendingQuestion,
   });
 
   @override
-  List<Object?> get props => [vehicleId, vehicleLabel, isSending];
+  List<Object?> get props => [
+    vehicleId,
+    vehicleLabel,
+    isSending,
+    pendingQuestion,
+  ];
 }
 
 class AiChatLoaded extends AiChatState {
   final AiConversationModel conversation;
   final bool isSending;
-  const AiChatLoaded(this.conversation, {this.isSending = false});
+  final String? pendingQuestion;
+  const AiChatLoaded(
+    this.conversation, {
+    this.isSending = false,
+    this.pendingQuestion,
+  });
   @override
-  List<Object?> get props => [conversation, isSending];
+  List<Object?> get props => [conversation, isSending, pendingQuestion];
 }
 
 class AiChatError extends AiChatState {
@@ -94,11 +106,18 @@ class AiChatCubit extends Cubit<AiChatState> {
           vehicleId: currentState.vehicleId,
           vehicleLabel: currentState.vehicleLabel,
           isSending: true,
+          pendingQuestion: question,
         ),
       );
       vehicleId = currentState.vehicleId;
     } else if (currentState is AiChatLoaded) {
-      emit(AiChatLoaded(currentState.conversation, isSending: true));
+      emit(
+        AiChatLoaded(
+          currentState.conversation,
+          isSending: true,
+          pendingQuestion: question,
+        ),
+      );
       conversationId = currentState.conversation.id;
     } else {
       return;

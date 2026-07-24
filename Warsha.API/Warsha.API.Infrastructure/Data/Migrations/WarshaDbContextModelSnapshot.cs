@@ -1516,6 +1516,16 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<bool?>("CustomerConfirmedSolved")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("CustomerFeedback")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime?>("CustomerFeedbackAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1529,6 +1539,12 @@ namespace Warsha.API.Infrastructure.Data.Migrations
 
                     b.Property<Guid?>("ResolvedByAdminId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ReopenedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("SatisfactionRating")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -1610,6 +1626,9 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletionRequestedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("AccountClosedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Email")

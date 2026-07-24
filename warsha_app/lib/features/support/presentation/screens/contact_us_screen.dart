@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
@@ -36,11 +37,6 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
   String _category = _categories.first.$1;
 
   @override
-  void initState() {
-    super.initState();
-    context.read<SupportTicketCubit>().loadMyTickets();
-  }
-
   @override
   void dispose() {
     _subjectController.dispose();
@@ -51,10 +47,10 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     context.read<SupportTicketCubit>().submitTicket(
-          category: _category,
-          subject: _subjectController.text.trim(),
-          message: _messageController.text.trim(),
-        );
+      category: _category,
+      subject: _subjectController.text.trim(),
+      message: _messageController.text.trim(),
+    );
   }
 
   @override
@@ -72,11 +68,18 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
               SnackBar(
                 content: Text(l10n.ticketSubmitted),
                 backgroundColor: context.appColors.success,
+                action: SnackBarAction(
+                  label: l10n.myTickets,
+                  onPressed: () => context.push('/support/tickets'),
+                ),
               ),
             );
           } else if (state is SupportTicketError) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message), backgroundColor: context.appColors.error),
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: context.appColors.error,
+              ),
             );
           }
         },
@@ -86,21 +89,38 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
           return ListView(
             padding: EdgeInsets.fromLTRB(20, 8, 20, 100),
             children: [
+              Text(
+                l10n.howCanWeHelp,
+                style: TextStyle(
+                  color: context.appColors.textPrimary,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Choose a topic and tell us what happened. The support team can reply in My Tickets.',
+                style: TextStyle(
+                  color: context.appColors.textMuted,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 16),
               GlassCard(
+                enableBlur: false,
                 child: Form(
                   key: _formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        l10n.howCanWeHelp,
+                        'What is this about?',
                         style: TextStyle(
-                          color: context.appColors.textPrimary,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                          color: context.appColors.textMuted,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      SizedBox(height: 12),
+                      SizedBox(height: 10),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
@@ -111,14 +131,18 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                             avatar: Icon(
                               c.$2,
                               size: 16,
-                              color: selected ? context.appColors.textPrimary : context.appColors.textMuted,
+                              color: selected
+                                  ? context.appColors.textPrimary
+                                  : context.appColors.textMuted,
                             ),
                             selected: selected,
                             onSelected: (_) => setState(() => _category = c.$1),
                             selectedColor: context.appColors.glowBlue,
                             backgroundColor: context.appColors.cardHighlight,
                             labelStyle: TextStyle(
-                              color: selected ? context.appColors.textPrimary : context.appColors.textMuted,
+                              color: selected
+                                  ? context.appColors.textPrimary
+                                  : context.appColors.textMuted,
                               fontWeight: FontWeight.w600,
                             ),
                           );
@@ -128,17 +152,22 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                       AppTextField(
                         controller: _subjectController,
                         label: l10n.subject,
+                        hint: 'A short summary helps us route this quickly',
                         prefixIcon: const Icon(Icons.short_text_rounded),
-                        validator: (v) =>
-                            v == null || v.trim().isEmpty ? l10n.subjectRequired : null,
+                        validator: (v) => v == null || v.trim().isEmpty
+                            ? l10n.subjectRequired
+                            : null,
                       ),
                       const SizedBox(height: 16),
                       AppTextField(
                         controller: _messageController,
                         label: l10n.message,
+                        hint:
+                            'Include what you tried, any message you saw, and when it happened.',
                         maxLines: 5,
-                        validator: (v) =>
-                            v == null || v.trim().isEmpty ? l10n.messageRequired : null,
+                        validator: (v) => v == null || v.trim().isEmpty
+                            ? l10n.messageRequired
+                            : null,
                       ),
                       const SizedBox(height: 20),
                       AppButton(

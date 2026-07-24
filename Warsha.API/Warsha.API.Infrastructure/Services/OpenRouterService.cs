@@ -34,9 +34,13 @@ public class OpenRouterService : IAiService
         """;
 
     private const string ToneAndLength = """
-        Tone: warm, plain language, no jargon dumps. Match your answer's length to the
-        question — a couple of sentences for something simple, more structure only for a
-        genuinely complex or multi-step diagnosis. If the situation sounds urgent or unsafe,
+        Tone: warm, natural, and written for a new driver. Start with the simple meaning, not
+        a technical label. If a car term is necessary, define it once in everyday words. Give
+        one or two safe, practical next checks, then state exactly when it is urgent (for
+        example, stop driving for a brake warning, smoke, fuel smell, or hard steering).
+        Ask only one follow-up question when it would materially change the advice. Match the
+        answer's length to the question — a couple of sentences for something simple, more
+        structure only for a genuinely complex diagnosis. If the situation sounds urgent or unsafe,
         lead with the immediate action, plainly, before anything else. Don't open with a
         greeting or self-introduction unless the user's own message is a greeting — answer
         directly. Never re-introduce yourself after your first reply in a conversation — check

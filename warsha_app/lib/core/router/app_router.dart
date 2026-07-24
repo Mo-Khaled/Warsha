@@ -77,9 +77,11 @@ import 'package:warsha_app/features/subscription/presentation/screens/subscripti
 import 'package:warsha_app/features/subscription/presentation/screens/my_subscription_screen.dart';
 import 'package:warsha_app/features/legal/presentation/screens/privacy_screen.dart';
 import 'package:warsha_app/features/support/presentation/bloc/support_ticket_cubit.dart';
+import 'package:warsha_app/features/support/presentation/bloc/support_ticket_detail_cubit.dart';
 import 'package:warsha_app/features/support/presentation/screens/account_disabled_screen.dart';
 import 'package:warsha_app/features/support/presentation/screens/contact_us_screen.dart';
 import 'package:warsha_app/features/support/presentation/screens/my_tickets_screen.dart';
+import 'package:warsha_app/features/support/presentation/screens/ticket_detail_screen.dart';
 import 'package:warsha_app/features/admin/presentation/screens/admin_dashboard_screen.dart';
 import 'package:warsha_app/features/admin/presentation/screens/users_management_screen.dart';
 import 'package:warsha_app/features/admin/presentation/screens/workshops_management_screen.dart';
@@ -246,6 +248,10 @@ class AppRouter {
                       BlocProvider(
                         create: (_) => sl<VehicleListCubit>()..loadVehicles(),
                       ),
+                      BlocProvider(
+                        create: (_) =>
+                            sl<SubscriptionCubit>()..loadAll('CUSTOMER'),
+                      ),
                     ],
                     child: const AiChatScreen(),
                   ),
@@ -257,8 +263,17 @@ class AppRouter {
                   final id = state.pathParameters['id'] ?? '';
                   return _slideFadePage(
                     state,
-                    BlocProvider(
-                      create: (_) => sl<AiChatCubit>()..loadConversation(id),
+                    MultiBlocProvider(
+                      providers: [
+                        BlocProvider(
+                          create: (_) =>
+                              sl<AiChatCubit>()..loadConversation(id),
+                        ),
+                        BlocProvider(
+                          create: (_) =>
+                              sl<SubscriptionCubit>()..loadAll('CUSTOMER'),
+                        ),
+                      ],
                       child: const AiChatScreen(),
                     ),
                   );
@@ -659,6 +674,16 @@ class AppRouter {
           BlocProvider(
             create: (_) => sl<SupportTicketCubit>(),
             child: const MyTicketsScreen(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/support/tickets/:id',
+        pageBuilder: (_, state) => _slideFadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<SupportTicketDetailCubit>(),
+            child: TicketDetailScreen(ticketId: state.pathParameters['id']!),
           ),
         ),
       ),

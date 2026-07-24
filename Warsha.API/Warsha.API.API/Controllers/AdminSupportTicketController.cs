@@ -83,6 +83,11 @@ public class AdminSupportTicketController : ControllerBase
         {
             ticket.ResolvedByAdminId = _currentUser.UserId;
             ticket.ResolvedAt = DateTime.UtcNow;
+            ticket.CustomerConfirmedSolved = null;
+            ticket.SatisfactionRating = null;
+            ticket.CustomerFeedback = null;
+            ticket.CustomerFeedbackAt = null;
+            ticket.ReopenedAt = null;
         }
 
         await _context.SaveChangesAsync();
@@ -104,6 +109,9 @@ public class AdminSupportTicketController : ControllerBase
         Id = t.Id, UserId = t.UserId, UserName = t.User.FullName, UserEmail = t.User.Email,
         Category = t.Category.ToString(), Subject = t.Subject, Message = t.Message,
         Status = t.Status.ToString(), AdminResponse = t.AdminResponse,
-        ResolvedAt = t.ResolvedAt, CreatedAt = t.CreatedAt
+        ResolvedAt = t.ResolvedAt, CustomerConfirmedSolved = t.CustomerConfirmedSolved,
+        SatisfactionRating = t.SatisfactionRating, CustomerFeedback = t.CustomerFeedback,
+        CustomerFeedbackAt = t.CustomerFeedbackAt, ReopenedAt = t.ReopenedAt,
+        CreatedAt = t.CreatedAt
     };
 }

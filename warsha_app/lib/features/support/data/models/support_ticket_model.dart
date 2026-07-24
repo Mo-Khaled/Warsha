@@ -14,6 +14,11 @@ class SupportTicketModel {
   final String status;
   final String? adminResponse;
   final DateTime? resolvedAt;
+  final bool? customerConfirmedSolved;
+  final int? satisfactionRating;
+  final String? customerFeedback;
+  final DateTime? customerFeedbackAt;
+  final DateTime? reopenedAt;
   final DateTime createdAt;
 
   const SupportTicketModel({
@@ -27,6 +32,11 @@ class SupportTicketModel {
     required this.status,
     this.adminResponse,
     this.resolvedAt,
+    this.customerConfirmedSolved,
+    this.satisfactionRating,
+    this.customerFeedback,
+    this.customerFeedbackAt,
+    this.reopenedAt,
     required this.createdAt,
   });
 

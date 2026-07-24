@@ -19,6 +19,7 @@ import 'package:warsha_app/core/widgets/page_back_button.dart';
 import 'package:warsha_app/core/widgets/rating_stars.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
 import 'package:warsha_app/features/customer/presentation/widgets/dashboard_extra_sections.dart';
+import 'package:warsha_app/features/booking/presentation/utils/booking_launch_guard.dart';
 import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
 import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_list_cubit.dart';
 import 'package:warsha_app/features/workshop/data/models/workshop_model.dart';
@@ -506,31 +507,6 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
-    final vehicleState = context.watch<VehicleListCubit>().state;
-    if (vehicleState is VehicleListLoaded && vehicleState.vehicles.isEmpty) {
-      return Scaffold(
-        backgroundColor: context.appColors.background,
-        body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
-                child: Row(children: [PageBackButton()]),
-              ),
-              Expanded(
-                child: EmptyState(
-                  icon: Icons.directions_car_outlined,
-                  message: S.of(context)!.addVehicleFirstToSearch,
-                  actionLabel: S.of(context)!.addVehicle,
-                  onAction: () => context.push('/customer/vehicles/add'),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
     final lookupState = context.watch<LookupCubit>().state;
     final categories = lookupState.serviceCategories;
     final servicesByCategory = <String, Set<String>>{};
@@ -635,7 +611,9 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                       child: Row(
                         children: [
                           Padding(
-                            padding: const EdgeInsetsDirectional.only(start: 24),
+                            padding: const EdgeInsetsDirectional.only(
+                              start: 24,
+                            ),
                             child: _FilterButton(
                               activeCount: _activeFilterCount,
                               onTap: _openFiltersSheet,
@@ -644,7 +622,9 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                           const SizedBox(width: 14),
                           Expanded(
                             child: ListView.separated(
-                              padding: const EdgeInsetsDirectional.only(end: 24),
+                              padding: const EdgeInsetsDirectional.only(
+                                end: 24,
+                              ),
                               scrollDirection: Axis.horizontal,
                               itemCount: categories.length,
                               separatorBuilder: (_, _) =>
@@ -777,10 +757,11 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                                           onTap: () => context.push(
                                             '/customer/workshops/${workshop.id}',
                                           ),
-                                          onQuickBook: () => context.push(
-                                            '/customer/bookings/create',
-                                            extra: workshop.id,
-                                          ),
+                                          onQuickBook: () =>
+                                              BookingLaunchGuard.start(
+                                                context,
+                                                workshop.id,
+                                              ),
                                         ),
                                       );
                                     },

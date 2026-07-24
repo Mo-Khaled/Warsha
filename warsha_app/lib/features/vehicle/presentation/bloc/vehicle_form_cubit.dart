@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:warsha_app/core/state/domain_refresh_notifier.dart';
 import 'package:warsha_app/features/vehicle/data/models/create_vehicle_request_model.dart';
 import 'package:warsha_app/features/vehicle/data/models/update_vehicle_request_model.dart';
 import 'package:warsha_app/features/vehicle/data/models/vehicle_model.dart';
@@ -34,10 +35,14 @@ class VehicleFormError extends VehicleFormState {
 
 class VehicleFormCubit extends Cubit<VehicleFormState> {
   final VehicleRepository _vehicleRepository;
+  final DomainRefreshNotifier _refreshNotifier;
 
-  VehicleFormCubit({required VehicleRepository vehicleRepository})
-    : _vehicleRepository = vehicleRepository,
-      super(VehicleFormInitial());
+  VehicleFormCubit({
+    required VehicleRepository vehicleRepository,
+    required DomainRefreshNotifier refreshNotifier,
+  }) : _vehicleRepository = vehicleRepository,
+       _refreshNotifier = refreshNotifier,
+       super(VehicleFormInitial());
 
   Future<void> createVehicle(
     CreateVehicleRequestModel request, {
@@ -80,6 +85,7 @@ class VehicleFormCubit extends Cubit<VehicleFormState> {
     bool removePhoto = false,
   }) async {
     if (imageFile == null && !removePhoto) {
+      _refreshNotifier.notify(RefreshDomain.vehicles);
       emit(VehicleFormSuccess(vehicle));
       return;
     }
@@ -88,9 +94,14 @@ class VehicleFormCubit extends Cubit<VehicleFormState> {
         ? await _vehicleRepository.uploadPhoto(vehicle.id, imageFile)
         : await _vehicleRepository.deletePhoto(vehicle.id);
     photoResult.fold(
-      (failure) =>
-          emit(VehicleFormSuccess(vehicle, warningMessage: failure.message)),
-      (updatedVehicle) => emit(VehicleFormSuccess(updatedVehicle)),
+      (failure) {
+        _refreshNotifier.notify(RefreshDomain.vehicles);
+        emit(VehicleFormSuccess(vehicle, warningMessage: failure.message));
+      },
+      (updatedVehicle) {
+        _refreshNotifier.notify(RefreshDomain.vehicles);
+        emit(VehicleFormSuccess(updatedVehicle));
+      },
     );
   }
 }

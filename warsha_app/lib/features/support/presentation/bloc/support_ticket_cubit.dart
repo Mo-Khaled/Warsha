@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:warsha_app/core/state/domain_refresh_notifier.dart';
 import 'package:warsha_app/features/support/data/models/support_ticket_model.dart';
 import 'package:warsha_app/features/support/data/repositories/support_ticket_repository.dart';
 
@@ -10,6 +11,7 @@ abstract class SupportTicketState extends Equatable {
 }
 
 class SupportTicketInitial extends SupportTicketState {}
+
 class SupportTicketLoading extends SupportTicketState {}
 
 class SupportTicketListLoaded extends SupportTicketState {
@@ -35,10 +37,14 @@ class SupportTicketError extends SupportTicketState {
 
 class SupportTicketCubit extends Cubit<SupportTicketState> {
   final SupportTicketRepository _supportTicketRepository;
+  final DomainRefreshNotifier _refreshNotifier;
 
-  SupportTicketCubit({required SupportTicketRepository supportTicketRepository})
-      : _supportTicketRepository = supportTicketRepository,
-        super(SupportTicketInitial());
+  SupportTicketCubit({
+    required SupportTicketRepository supportTicketRepository,
+    required DomainRefreshNotifier refreshNotifier,
+  }) : _supportTicketRepository = supportTicketRepository,
+       _refreshNotifier = refreshNotifier,
+       super(SupportTicketInitial());
 
   Future<void> loadMyTickets() async {
     emit(SupportTicketLoading());
@@ -60,9 +66,11 @@ class SupportTicketCubit extends Cubit<SupportTicketState> {
       subject: subject,
       message: message,
     );
-    result.fold(
-      (failure) => emit(SupportTicketError(failure.message)),
-      (ticket) => emit(SupportTicketSubmitted(ticket)),
-    );
+    result.fold((failure) => emit(SupportTicketError(failure.message)), (
+      ticket,
+    ) {
+      _refreshNotifier.notify(RefreshDomain.support);
+      emit(SupportTicketSubmitted(ticket));
+    });
   }
 }

@@ -93,20 +93,27 @@ public class UserController : ControllerBase
         Role = user.Role.Name,
         EmailVerified = user.EmailVerified,
         IsActive = user.IsActive,
+        AccountClosedAt = user.AccountClosedAt,
         CreatedAt = user.CreatedAt
     };
 
-    // Deletion is not instant: it's queued for an admin to review, then the
-    // admin actually deactivates the account (see AdminUserController). This
-    // keeps IsActive reserved for admin ban/disable, so the two states never
-    // collide.
+    // Account closure immediately revokes access while retaining the profile
+    // and historical activity for authorised administrators.
     [HttpDelete("account")]
     public async Task<IActionResult> DeleteAccount()
     {
         var user = await _context.Users.FindAsync(_currentUser.UserId)
             ?? throw new KeyNotFoundException("User not found.");
 
-        user.DeletionRequestedAt = DateTime.UtcNow;
+        var closedAt = DateTime.UtcNow;
+        user.IsActive = false;
+        user.AccountClosedAt = closedAt;
+        user.DeletionRequestedAt = closedAt; // legacy admin clients
+        await _context.UserSessions
+            .Where(session => session.UserId == user.Id && !session.IsRevoked)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(
+                session => session.IsRevoked,
+                true));
         await _context.SaveChangesAsync();
         return NoContent();
     }

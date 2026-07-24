@@ -17,6 +17,7 @@ import 'package:warsha_app/core/widgets/skeleton_loader.dart';
 import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/features/announcement/data/models/announcement_model.dart';
 import 'package:warsha_app/features/announcement/presentation/bloc/announcement_cubit.dart';
+import 'package:warsha_app/features/booking/presentation/utils/booking_launch_guard.dart';
 import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
 import 'package:warsha_app/features/review/data/models/review_model.dart';
 import 'package:warsha_app/features/review/data/repositories/review_repository.dart';
@@ -127,80 +128,80 @@ class _WorkshopDetailScreenState extends State<WorkshopDetailScreen> {
       onRefresh: () =>
           context.read<WorkshopDetailCubit>().loadWorkshop(widget.workshopId),
       child: SingleChildScrollView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _CoverGallery(
-            photos: w.photos,
-            isPremium: w.isPremium == true,
-            isFavorite: _isFavorite,
-            onToggleFavorite: _toggleFavorite,
-          ),
-          const SizedBox(height: 20),
-          EntranceFadeSlide(child: _Header(workshop: w)),
-          const SizedBox(height: 14),
-          EntranceFadeSlide(
-            delay: const Duration(milliseconds: 60),
-            child: _QuickActions(workshop: w),
-          ),
-          if ((w.description?.trim().isNotEmpty ?? false) ||
-              (w.services?.isNotEmpty ?? false)) ...[
-            const SizedBox(height: 18),
-            EntranceFadeSlide(
-              delay: const Duration(milliseconds: 100),
-              child: _AboutServicesCard(
-                description: w.description,
-                services: w.services,
-              ),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _CoverGallery(
+              photos: w.photos,
+              isPremium: w.isPremium == true,
+              isFavorite: _isFavorite,
+              onToggleFavorite: _toggleFavorite,
             ),
-          ],
-          const SizedBox(height: 16),
-          const EntranceFadeSlide(
-            delay: Duration(milliseconds: 140),
-            child: _WorkshopPromotionsSection(),
-          ),
-          if (w.workingHours != null && w.workingHours!.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            EntranceFadeSlide(child: _Header(workshop: w)),
+            const SizedBox(height: 14),
+            EntranceFadeSlide(
+              delay: const Duration(milliseconds: 60),
+              child: _QuickActions(workshop: w),
+            ),
+            if ((w.description?.trim().isNotEmpty ?? false) ||
+                (w.services?.isNotEmpty ?? false)) ...[
+              const SizedBox(height: 18),
+              EntranceFadeSlide(
+                delay: const Duration(milliseconds: 100),
+                child: _AboutServicesCard(
+                  description: w.description,
+                  services: w.services,
+                ),
+              ),
+            ],
+            const SizedBox(height: 16),
+            const EntranceFadeSlide(
+              delay: Duration(milliseconds: 140),
+              child: _WorkshopPromotionsSection(),
+            ),
+            if (w.workingHours != null && w.workingHours!.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              EntranceFadeSlide(
+                delay: const Duration(milliseconds: 180),
+                child: _SectionCard(
+                  icon: Icons.schedule_rounded,
+                  label: S.of(context)!.workingHoursLabel,
+                  child: Column(
+                    children: w.workingHours!
+                        .map(
+                          (h) => _WorkingHoursRow(
+                            hours: h,
+                            isLast: w.workingHours!.last == h,
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             EntranceFadeSlide(
-              delay: const Duration(milliseconds: 180),
+              delay: const Duration(milliseconds: 220),
               child: _SectionCard(
-                icon: Icons.schedule_rounded,
-                label: S.of(context)!.workingHoursLabel,
-                child: Column(
-                  children: w.workingHours!
-                      .map(
-                        (h) => _WorkingHoursRow(
-                          hours: h,
-                          isLast: w.workingHours!.last == h,
-                        ),
-                      )
-                      .toList(),
+                icon: Icons.star_rounded,
+                label: S.of(context)!.reviewsLabel,
+                child: _ReviewsSection(
+                  reviewsFuture: _reviewsFuture,
+                  ratingAverage: w.ratingAverage,
+                  reviewCount: w.reviewCount,
                 ),
               ),
             ),
-          ],
-          const SizedBox(height: 16),
-          EntranceFadeSlide(
-            delay: const Duration(milliseconds: 220),
-            child: _SectionCard(
-              icon: Icons.star_rounded,
-              label: S.of(context)!.reviewsLabel,
-              child: _ReviewsSection(
-                reviewsFuture: _reviewsFuture,
-                ratingAverage: w.ratingAverage,
-                reviewCount: w.reviewCount,
-              ),
+            const SizedBox(height: 32),
+            EntranceFadeSlide(
+              delay: const Duration(milliseconds: 260),
+              child: _BookServiceButton(workshopId: w.id),
             ),
-          ),
-          const SizedBox(height: 32),
-          EntranceFadeSlide(
-            delay: const Duration(milliseconds: 260),
-            child: _BookServiceButton(workshopId: w.id),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }
@@ -1039,7 +1040,7 @@ class _BookServiceButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PressScale(
-      onTap: () => context.push('/customer/bookings/create', extra: workshopId),
+      onTap: () => BookingLaunchGuard.start(context, workshopId),
       scaleTo: 0.97,
       child: Container(
         width: double.infinity,

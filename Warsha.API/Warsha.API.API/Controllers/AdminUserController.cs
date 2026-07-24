@@ -28,11 +28,13 @@ public class AdminUserController : ControllerBase
 
     [HttpGet("users")]
     public async Task<ActionResult<List<UserDto>>> ListUsers(
-        [FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] bool? pendingDeletion = null)
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 20,
+        [FromQuery] bool? pendingDeletion = null, [FromQuery] bool? closed = null)
     {
         var query = _context.Users
             .Include(u => u.Role)
-            .Where(u => pendingDeletion != true || u.DeletionRequestedAt != null)
+            .Where(u => pendingDeletion != true || u.AccountClosedAt != null)
+            .Where(u => closed != true || u.AccountClosedAt != null)
             .OrderByDescending(u => u.CreatedAt);
 
         var totalCount = await query.CountAsync();
@@ -46,7 +48,8 @@ public class AdminUserController : ControllerBase
                 Phone = u.Phone, ProfileImage = u.ProfileImage,
                 Role = u.Role.Name, EmailVerified = u.EmailVerified,
                 IsActive = u.IsActive, CreatedAt = u.CreatedAt,
-                DeletionRequestedAt = u.DeletionRequestedAt
+                DeletionRequestedAt = u.DeletionRequestedAt,
+                AccountClosedAt = u.AccountClosedAt
             }).ToListAsync();
 
         Response.Headers["X-Total-Count"] = totalCount.ToString();
@@ -64,18 +67,14 @@ public class AdminUserController : ControllerBase
         return NoContent();
     }
 
-    // Finalizes a self-requested account deletion (see UserController.DeleteAccount):
-    // the account was only flagged for review, this is what actually deactivates it.
+    [Obsolete("Accounts are closed immediately by the customer. This route is retained for API compatibility.")]
     [HttpPost("users/{id}/approve-deletion")]
     public async Task<IActionResult> ApproveDeletion(Guid id)
     {
         var user = await _context.Users.FindAsync(id)
             ?? throw new KeyNotFoundException("User not found.");
-        if (user.DeletionRequestedAt == null)
-            throw new InvalidOperationException("This user has no pending deletion request.");
-        user.IsActive = false;
-        await _context.SaveChangesAsync();
-        await _audit.LogAsync("ApproveDeletion", "User", id);
+        if (user.AccountClosedAt == null)
+            throw new InvalidOperationException("This account has not been closed by its owner.");
         return NoContent();
     }
 

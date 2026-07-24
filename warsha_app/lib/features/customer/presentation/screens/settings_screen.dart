@@ -80,14 +80,20 @@ class SettingsScreen extends StatelessWidget {
                               final user = state is UserLoaded
                                   ? state.user
                                   : null;
-                              return GoProBanner(role: user?.role ?? 'CUSTOMER');
+                              return GoProBanner(
+                                role: user?.role ?? 'CUSTOMER',
+                              );
                             },
                           ),
                           SizedBox(height: 20),
+                          _SectionLabel(label: l10n.settingsAccount),
+                          SizedBox(height: 8),
                           _AccountRow(
                             onTap: () => context.push('/customer/profile'),
                           ),
                           SizedBox(height: 20),
+                          _SectionLabel(label: l10n.settingsServices),
+                          SizedBox(height: 8),
                           GlassCard(
                             padding: EdgeInsets.zero,
                             child: Column(
@@ -96,8 +102,7 @@ class SettingsScreen extends StatelessWidget {
                                   icon: Icons.workspace_premium_rounded,
                                   color: context.appColors.purple,
                                   label: l10n.mySubscription,
-                                  onTap: () =>
-                                      context.push('/subscription/my'),
+                                  onTap: () => context.push('/subscription/my'),
                                 ),
                                 _divider(context),
                                 _SettingsTile(
@@ -107,6 +112,9 @@ class SettingsScreen extends StatelessWidget {
                                   onTap: () => context.push('/customer/jobs'),
                                 ),
                                 _divider(context),
+                                _InlineSectionLabel(
+                                  label: l10n.settingsPreferences,
+                                ),
                                 _SettingsTile(
                                   icon: Icons.notifications_rounded,
                                   color: context.appColors.glowBlue,
@@ -139,6 +147,8 @@ class SettingsScreen extends StatelessWidget {
                             ),
                           ),
                           SizedBox(height: 20),
+                          _SectionLabel(label: l10n.settingsSupport),
+                          SizedBox(height: 8),
                           GlassCard(
                             padding: EdgeInsets.zero,
                             child: Column(
@@ -147,21 +157,21 @@ class SettingsScreen extends StatelessWidget {
                                   icon: Icons.support_agent_rounded,
                                   color: context.appColors.success,
                                   label: l10n.contactUs,
-                                  onTap: () =>
-                                      context.push('/support/contact'),
+                                  onTap: () => context.push('/support/contact'),
                                 ),
                                 _divider(context),
                                 _SettingsTile(
                                   icon: Icons.confirmation_number_rounded,
                                   color: context.appColors.glowBlue,
                                   label: l10n.myTickets,
-                                  onTap: () =>
-                                      context.push('/support/tickets'),
+                                  onTap: () => context.push('/support/tickets'),
                                 ),
                               ],
                             ),
                           ),
                           SizedBox(height: 20),
+                          _SectionLabel(label: l10n.settingsLegal),
+                          SizedBox(height: 8),
                           GlassCard(
                             padding: EdgeInsets.zero,
                             child: Column(
@@ -247,7 +257,7 @@ class SettingsScreen extends StatelessWidget {
               ),
               SizedBox(height: 12),
               ListTile(
-                leading: Text('🇬🇧', style: TextStyle(fontSize: 22)),
+                leading: _LanguageCodeBadge(code: 'US'),
                 title: Text(
                   l10n.english,
                   style: TextStyle(color: context.appColors.textPrimary),
@@ -255,7 +265,7 @@ class SettingsScreen extends StatelessWidget {
                 onTap: () => _selectLanguage(sheetContext, 'en'),
               ),
               ListTile(
-                leading: Text('🇪🇬', style: TextStyle(fontSize: 22)),
+                leading: _LanguageCodeBadge(code: 'AR'),
                 title: Text(
                   l10n.arabic,
                   style: TextStyle(color: context.appColors.textPrimary),
@@ -440,6 +450,58 @@ class _AccountRow extends StatelessWidget {
       },
     );
   }
+}
+
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    label.toUpperCase(),
+    style: TextStyle(
+      color: context.appColors.textTertiary,
+      fontSize: 11,
+      fontWeight: FontWeight.w800,
+      letterSpacing: 1.1,
+    ),
+  );
+}
+
+class _InlineSectionLabel extends StatelessWidget {
+  const _InlineSectionLabel({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+    child: _SectionLabel(label: label),
+  );
+}
+
+class _LanguageCodeBadge extends StatelessWidget {
+  const _LanguageCodeBadge({required this.code});
+  final String code;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 34,
+    height: 24,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: context.appColors.cardHighlight,
+      borderRadius: BorderRadius.circular(7),
+      border: Border.all(color: context.appColors.border),
+    ),
+    child: Text(
+      code,
+      style: TextStyle(
+        color: context.appColors.textPrimary,
+        fontSize: 11,
+        fontWeight: FontWeight.w800,
+      ),
+    ),
+  );
 }
 
 class _SettingsTile extends StatelessWidget {

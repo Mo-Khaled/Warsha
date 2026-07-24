@@ -20,7 +20,10 @@ class DeleteAccountScreen extends StatelessWidget {
           context.read<AuthBloc>().add(LogoutRequested());
         } else if (state is UserError) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message), backgroundColor: context.appColors.error),
+            SnackBar(
+              content: Text(state.message),
+              backgroundColor: context.appColors.error,
+            ),
           );
         }
       },
@@ -39,7 +42,11 @@ class DeleteAccountScreen extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: Icon(Icons.warning_amber_rounded, color: context.appColors.error, size: 32),
+                child: Icon(
+                  Icons.warning_amber_rounded,
+                  color: context.appColors.error,
+                  size: 32,
+                ),
               ),
               const SizedBox(height: 20),
               Container(
@@ -62,7 +69,7 @@ class DeleteAccountScreen extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        l10n.deleteAccountReviewNotice,
+                        l10n.accountClosureNotice,
                         style: TextStyle(
                           color: context.appColors.textPrimary,
                           fontSize: 14,
@@ -79,12 +86,12 @@ class DeleteAccountScreen extends StatelessWidget {
                 builder: (context, state) {
                   final isSubmitting = state is UserLoading;
                   return AppButton(
-                    text: l10n.deleteAccount,
+                    text: l10n.confirmAccountClosure,
                     isLoading: isSubmitting,
                     backgroundColor: context.appColors.error,
                     onPressed: isSubmitting
                         ? null
-                        : () => context.read<UserCubit>().deleteAccount(),
+                        : () => _confirmClosure(context, l10n),
                   );
                 },
               ),
@@ -93,5 +100,31 @@ class DeleteAccountScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _confirmClosure(BuildContext context, S l10n) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.confirmAccountClosure),
+        content: Text(l10n.accountClosureNotice),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: dialogContext.appColors.error,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.confirmAccountClosure),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && context.mounted) {
+      context.read<UserCubit>().deleteAccount();
+    }
   }
 }

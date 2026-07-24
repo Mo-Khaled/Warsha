@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:warsha_app/core/error/failures.dart';
+import 'package:warsha_app/core/state/domain_refresh_notifier.dart';
 import 'package:warsha_app/features/booking/data/models/booking_model.dart';
 import 'package:warsha_app/features/booking/data/models/create_booking_request_model.dart';
 import 'package:warsha_app/features/booking/data/repositories/booking_repository.dart';
@@ -44,8 +45,10 @@ void main() {
     mockRepo = MockBookingRepository();
   });
 
-  CreateBookingCubit buildCubit() =>
-      CreateBookingCubit(bookingRepository: mockRepo);
+  CreateBookingCubit buildCubit() => CreateBookingCubit(
+    bookingRepository: mockRepo,
+    refreshNotifier: DomainRefreshNotifier(),
+  );
 
   group('CreateBookingCubit', () {
     test('initial state is CreateBookingInitial', () {
@@ -56,8 +59,9 @@ void main() {
       'emits [CreateBookingSubmitting, CreateBookingSuccess] on success',
       build: buildCubit,
       act: (cubit) {
-        when(() => mockRepo.createBooking(any()))
-            .thenAnswer((_) async => Right(_fakeBooking));
+        when(
+          () => mockRepo.createBooking(any()),
+        ).thenAnswer((_) async => Right(_fakeBooking));
         cubit.createBooking(_fakeRequest);
       },
       expect: () => [
@@ -93,28 +97,24 @@ void main() {
       'emits [CreateBookingSubmitting, CreateBookingError] on network failure',
       build: buildCubit,
       act: (cubit) {
-        when(() => mockRepo.createBooking(any()))
-            .thenAnswer((_) async => const Left(NetworkFailure()));
+        when(
+          () => mockRepo.createBooking(any()),
+        ).thenAnswer((_) async => const Left(NetworkFailure()));
         cubit.createBooking(_fakeRequest);
       },
-      expect: () => [
-        isA<CreateBookingSubmitting>(),
-        isA<CreateBookingError>(),
-      ],
+      expect: () => [isA<CreateBookingSubmitting>(), isA<CreateBookingError>()],
     );
 
     blocTest<CreateBookingCubit, CreateBookingState>(
       'emits [CreateBookingSubmitting, CreateBookingError] on unauthorized failure',
       build: buildCubit,
       act: (cubit) {
-        when(() => mockRepo.createBooking(any()))
-            .thenAnswer((_) async => const Left(UnauthorizedFailure()));
+        when(
+          () => mockRepo.createBooking(any()),
+        ).thenAnswer((_) async => const Left(UnauthorizedFailure()));
         cubit.createBooking(_fakeRequest);
       },
-      expect: () => [
-        isA<CreateBookingSubmitting>(),
-        isA<CreateBookingError>(),
-      ],
+      expect: () => [isA<CreateBookingSubmitting>(), isA<CreateBookingError>()],
     );
   });
 }

@@ -12,5 +12,10 @@ public class SupportTicketDto
     public string Status { get; set; } = string.Empty;
     public string? AdminResponse { get; set; }
     public DateTime? ResolvedAt { get; set; }
+    public bool? CustomerConfirmedSolved { get; set; }
+    public int? SatisfactionRating { get; set; }
+    public string? CustomerFeedback { get; set; }
+    public DateTime? CustomerFeedbackAt { get; set; }
+    public DateTime? ReopenedAt { get; set; }
     public DateTime CreatedAt { get; set; }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,6 +9,7 @@ import 'package:warsha_app/core/constants/app_constants.dart';
 import 'package:warsha_app/core/localization/arabic_digits.dart';
 import 'package:warsha_app/core/localization/display_name.dart';
 import 'package:warsha_app/core/localization/lookup_localizations.dart';
+import 'package:warsha_app/core/state/domain_refresh_notifier.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/color_swatch.dart';
 import 'package:warsha_app/core/utils/plate_format.dart';
@@ -32,6 +35,7 @@ class MyVehiclesScreen extends StatefulWidget {
 
 class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
   String? _primaryVehicleId;
+  late final StreamSubscription<RefreshDomain> _refreshSubscription;
 
   @override
   void initState() {
@@ -39,6 +43,17 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
     _primaryVehicleId = sl<SharedPreferences>().getString(
       AppConstants.primaryVehicleIdKey,
     );
+    _refreshSubscription = sl<DomainRefreshNotifier>().changes
+        .where((domain) => domain == RefreshDomain.vehicles)
+        .listen((_) {
+          if (mounted) context.read<VehicleListCubit>().loadVehicles();
+        });
+  }
+
+  @override
+  void dispose() {
+    _refreshSubscription.cancel();
+    super.dispose();
   }
 
   Future<void> _setPrimary(String vehicleId) async {
@@ -162,9 +177,7 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
                       child: BlocBuilder<VehicleListCubit, VehicleListState>(
                         builder: (context, state) => CustomScrollView(
                           physics: const AlwaysScrollableScrollPhysics(),
-                          slivers: [
-                            _buildVehicleSliver(context, state, l10n),
-                          ],
+                          slivers: [_buildVehicleSliver(context, state, l10n)],
                         ),
                       ),
                     ),
@@ -212,32 +225,30 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
     ),
   );
 
-  Widget _errorSliver(
-    BuildContext context,
-    VehicleListError state,
-    S l10n,
-  ) => SliverFillRemaining(
-    hasScrollBody: false,
-    child: Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            state.message,
-            style: TextStyle(color: context.appColors.error),
+  Widget _errorSliver(BuildContext context, VehicleListError state, S l10n) =>
+      SliverFillRemaining(
+        hasScrollBody: false,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                state.message,
+                style: TextStyle(color: context.appColors.error),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () =>
+                    context.read<VehicleListCubit>().loadVehicles(),
+                child: Text(
+                  l10n.retry,
+                  style: TextStyle(color: context.appColors.glowBlue),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
-          TextButton(
-            onPressed: () => context.read<VehicleListCubit>().loadVehicles(),
-            child: Text(
-              l10n.retry,
-              style: TextStyle(color: context.appColors.glowBlue),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 
   Widget _emptySliver(BuildContext context, S l10n) => SliverFillRemaining(
     hasScrollBody: false,

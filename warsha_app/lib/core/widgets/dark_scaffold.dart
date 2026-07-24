@@ -46,7 +46,13 @@ class DarkScaffold extends StatelessWidget {
             ),
           ),
           Positioned.fill(
-            child: CustomPaint(painter: DotGridPainter(context.appColors.gridDot)),
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: DotGridPainter(context.appColors.gridDot),
+                isComplex: true,
+                willChange: false,
+              ),
+            ),
           ),
           SafeArea(bottom: false, child: _buildContent(context)),
         ],
@@ -113,4 +119,3 @@ class _TopBar extends StatelessWidget {
     );
   }
 }
-

@@ -15,6 +15,7 @@ public class SupportTicketConfiguration : IEntityTypeConfiguration<SupportTicket
         builder.Property(t => t.Subject).IsRequired().HasMaxLength(200);
         builder.Property(t => t.Message).IsRequired().HasMaxLength(2000);
         builder.Property(t => t.AdminResponse).HasMaxLength(2000);
+        builder.Property(t => t.CustomerFeedback).HasMaxLength(1000);
 
         builder.HasIndex(t => new { t.Status, t.CreatedAt });
 

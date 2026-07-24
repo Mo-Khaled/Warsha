@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:warsha_app/core/state/domain_refresh_notifier.dart';
 import 'package:warsha_app/features/booking/data/models/booking_model.dart';
 import 'package:warsha_app/features/booking/data/repositories/booking_repository.dart';
 
@@ -10,6 +11,7 @@ abstract class BookingListState extends Equatable {
 }
 
 class BookingListInitial extends BookingListState {}
+
 class BookingListLoading extends BookingListState {}
 
 class BookingListLoaded extends BookingListState {
@@ -28,10 +30,14 @@ class BookingListError extends BookingListState {
 
 class BookingListCubit extends Cubit<BookingListState> {
   final BookingRepository _bookingRepository;
+  final DomainRefreshNotifier _refreshNotifier;
 
-  BookingListCubit({required BookingRepository bookingRepository})
-      : _bookingRepository = bookingRepository,
-        super(BookingListInitial());
+  BookingListCubit({
+    required BookingRepository bookingRepository,
+    required DomainRefreshNotifier refreshNotifier,
+  }) : _bookingRepository = bookingRepository,
+       _refreshNotifier = refreshNotifier,
+       super(BookingListInitial());
 
   Future<void> loadMyBookings() async {
     emit(BookingListLoading());
@@ -46,7 +52,10 @@ class BookingListCubit extends Cubit<BookingListState> {
     final result = await _bookingRepository.cancelBooking(id);
     await result.fold(
       (failure) async => emit(BookingListError(failure.message)),
-      (_) async => await loadMyBookings(),
+      (_) async {
+        _refreshNotifier.notify(RefreshDomain.bookings);
+        await loadMyBookings();
+      },
     );
   }
 }

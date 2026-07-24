@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:warsha_app/core/state/domain_refresh_notifier.dart';
 import 'package:warsha_app/core/models/user_model.dart';
 import 'package:warsha_app/features/user/data/models/update_profile_request_model.dart';
 import 'package:warsha_app/features/user/data/repositories/user_repository_impl.dart';
@@ -39,18 +40,21 @@ class UserAccountDeletionRequested extends UserState {}
 
 class UserCubit extends Cubit<UserState> {
   final UserRepository _userRepository;
+  final DomainRefreshNotifier _refreshNotifier;
 
-  UserCubit({required UserRepository userRepository})
-      : _userRepository = userRepository,
-        super(UserInitial());
+  UserCubit({
+    required UserRepository userRepository,
+    required DomainRefreshNotifier refreshNotifier,
+  }) : _userRepository = userRepository,
+       _refreshNotifier = refreshNotifier,
+       super(UserInitial());
 
   Future<void> loadUser() async {
     emit(UserLoading());
     final result = await _userRepository.getMe();
-    result.fold(
-      (failure) => emit(UserError(failure.message)),
-      (user) => emit(UserLoaded(user)),
-    );
+    result.fold((failure) => emit(UserError(failure.message)), (user) {
+      emit(UserLoaded(user));
+    });
   }
 
   Future<void> updateProfile({
@@ -66,10 +70,10 @@ class UserCubit extends Cubit<UserState> {
         profileImage: profileImage,
       ),
     );
-    result.fold(
-      (failure) => emit(UserError(failure.message)),
-      (user) => emit(UserLoaded(user)),
-    );
+    result.fold((failure) => emit(UserError(failure.message)), (user) {
+      _refreshNotifier.notify(RefreshDomain.profile);
+      emit(UserLoaded(user));
+    });
   }
 
   Future<void> uploadProfilePhoto(File imageFile) async {
@@ -79,7 +83,10 @@ class UserCubit extends Cubit<UserState> {
     final result = await _userRepository.uploadProfilePhoto(imageFile);
     result.fold(
       (failure) => emit(UserError(failure.message)),
-      (user) => emit(UserLoaded(user)),
+      (user) {
+        _refreshNotifier.notify(RefreshDomain.profile);
+        emit(UserLoaded(user));
+      },
     );
   }
 

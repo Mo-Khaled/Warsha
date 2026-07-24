@@ -3240,6 +3240,26 @@ abstract class S {
   /// In ar, this message translates to:
   /// **'موصى بها لـ \"{service}\"'**
   String recommendedForService(String service);
+
+  String get settingsAccount;
+  String get settingsServices;
+  String get settingsPreferences;
+  String get settingsSupport;
+  String get settingsLegal;
+  String get ticketDetails;
+  String get yourRequest;
+  String get supportResponse;
+  String get underReview;
+  String get wasThisSolved;
+  String get yes;
+  String get no;
+  String get rateSupportExperience;
+  String get whatStillNeedsHelp;
+  String get sendFeedback;
+  String get unlimited;
+  String aiMessagesLeft(int count);
+  String get accountClosureNotice;
+  String get confirmAccountClosure;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

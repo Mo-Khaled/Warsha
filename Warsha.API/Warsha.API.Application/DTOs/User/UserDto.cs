@@ -13,4 +13,5 @@ public class UserDto
     public bool IsActive { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? DeletionRequestedAt { get; set; }
+    public DateTime? AccountClosedAt { get; set; }
 }

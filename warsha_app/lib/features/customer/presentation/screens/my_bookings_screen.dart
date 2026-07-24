@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:warsha_app/core/localization/lookup_localizations.dart';
+import 'package:warsha_app/core/state/domain_refresh_notifier.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/action_button.dart';
 import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
@@ -16,6 +19,7 @@ import 'package:warsha_app/core/widgets/status_badge.dart';
 import 'package:warsha_app/features/booking/data/models/booking_model.dart';
 import 'package:warsha_app/features/booking/presentation/bloc/booking_list_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
+import 'package:warsha_app/injection_container.dart';
 
 class MyBookingsScreen extends StatefulWidget {
   const MyBookingsScreen({super.key});
@@ -34,6 +38,23 @@ const _bookingStatusFilters = [
 
 class _MyBookingsScreenState extends State<MyBookingsScreen> {
   String? _statusFilter;
+  late final StreamSubscription<RefreshDomain> _refreshSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshSubscription = sl<DomainRefreshNotifier>().changes
+        .where((domain) => domain == RefreshDomain.bookings)
+        .listen((_) {
+          if (mounted) context.read<BookingListCubit>().loadMyBookings();
+        });
+  }
+
+  @override
+  void dispose() {
+    _refreshSubscription.cancel();
+    super.dispose();
+  }
 
   String _statusLabel(S l10n, String status) {
     switch (status) {
@@ -223,6 +244,7 @@ class _BookingCard extends StatelessWidget {
     final l10n = S.of(context)!;
 
     return GlassCard(
+      enableBlur: false,
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

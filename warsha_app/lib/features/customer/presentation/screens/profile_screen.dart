@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warsha_app/app.dart';
 import 'package:warsha_app/core/constants/app_constants.dart';
+import 'package:warsha_app/core/state/domain_refresh_notifier.dart';
 import 'package:warsha_app/core/localization/display_name.dart';
 import 'package:warsha_app/core/models/user_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
@@ -31,23 +34,30 @@ class _ProfileScreenState extends State<ProfileScreen>
   late final AnimationController _controller;
   late final Animation<double> _fadeScale;
   late final Animation<Offset> _slideUp;
+  late final StreamSubscription<RefreshDomain> _refreshSubscription;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 180),
     )..forward();
     _fadeScale = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
     _slideUp = Tween(
       begin: Offset(0, 0.08),
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+    _refreshSubscription = sl<DomainRefreshNotifier>().changes
+        .where((domain) => domain == RefreshDomain.profile)
+        .listen((_) {
+          if (mounted) context.read<UserCubit>().loadUser();
+        });
   }
 
   @override
   void dispose() {
+    _refreshSubscription.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -81,8 +91,10 @@ class _ProfileScreenState extends State<ProfileScreen>
                 ),
               ),
               Positioned.fill(
-                child: CustomPaint(
-                  painter: _DotGridPainter(context.appColors.gridDot),
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    painter: _DotGridPainter(context.appColors.gridDot),
+                  ),
                 ),
               ),
               Positioned.fill(
