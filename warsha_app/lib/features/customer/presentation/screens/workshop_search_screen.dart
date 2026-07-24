@@ -21,7 +21,6 @@ import 'package:warsha_app/core/widgets/skeleton_loader.dart';
 import 'package:warsha_app/features/customer/presentation/widgets/dashboard_extra_sections.dart';
 import 'package:warsha_app/features/booking/presentation/utils/booking_launch_guard.dart';
 import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
-import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_list_cubit.dart';
 import 'package:warsha_app/features/workshop/data/models/workshop_model.dart';
 import 'package:warsha_app/features/workshop/data/repositories/workshop_repository.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/workshop_search_cubit.dart';
