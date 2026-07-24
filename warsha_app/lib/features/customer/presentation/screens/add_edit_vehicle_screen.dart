@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:share_plus/share_plus.dart';
 import 'package:warsha_app/core/localization/arabic_digits.dart';
+import 'package:warsha_app/core/localization/display_name.dart';
 import 'package:warsha_app/core/localization/lookup_localizations.dart';
 import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
@@ -366,12 +367,12 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
       context,
       title: l10n.selectItem(l10n.brand),
       items: brands,
-      labelOf: (b) => b.name,
+      labelOf: (b) => displayName(context, b.name, b.nameAr),
     );
     if (selected == null || !mounted) return;
     setState(() {
       _brandId = selected.id;
-      _brandName = selected.name;
+      _brandName = displayName(context, selected.name, selected.nameAr);
       _modelId = null;
       _modelName = null;
     });
@@ -384,12 +385,12 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
       context,
       title: l10n.selectItem(l10n.model),
       items: models,
-      labelOf: (m) => m.name,
+      labelOf: (m) => displayName(context, m.name, m.nameAr),
     );
     if (selected == null) return;
     setState(() {
       _modelId = selected.id;
-      _modelName = selected.name;
+      _modelName = displayName(context, selected.name, selected.nameAr);
     });
   }
 
@@ -1105,7 +1106,10 @@ class _ImmutableVehicleSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = '${vehicle.brandName ?? ''} ${vehicle.modelName ?? ''}'.trim();
+    final name =
+        '${displayName(context, vehicle.brandName ?? '', vehicle.brandNameAr)} '
+                '${displayName(context, vehicle.modelName ?? '', vehicle.modelNameAr)}'
+            .trim();
     // Stored as "letters numbers" (see _buildPlateFields) — split back into
     // the two parts EgyptianPlateWidget needs to render the same plate
     // graphic shown during creation, instead of raw mixed-direction text.

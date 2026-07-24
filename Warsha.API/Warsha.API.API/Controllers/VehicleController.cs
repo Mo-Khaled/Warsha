@@ -236,8 +236,8 @@ public class VehicleController : ControllerBase
         .Select(v => new VehicleDto
         {
             Id = v.Id, OwnerId = v.OwnerId,
-            BrandId = v.BrandId, BrandName = v.Brand.Name,
-            ModelId = v.ModelId, ModelName = v.Model.Name,
+            BrandId = v.BrandId, BrandName = v.Brand.Name, BrandNameAr = v.Brand.NameAr,
+            ModelId = v.ModelId, ModelName = v.Model.Name, ModelNameAr = v.Model.NameAr,
             Year = v.Year, PlateNumber = v.PlateNumber,
             ColorId = v.ColorId,
             ColorName = v.Color != null ? v.Color.Name : null,

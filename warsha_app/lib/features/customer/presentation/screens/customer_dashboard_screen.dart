@@ -296,7 +296,7 @@ class _HeroVehicleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
-    final name = _vehicleName(vehicle);
+    final name = _vehicleName(context, vehicle);
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
@@ -348,7 +348,11 @@ class _HeroVehicleCard extends StatelessWidget {
                     children: [
                       if (vehicle.brandName != null) ...[
                         BrandLogo(
-                          brandName: vehicle.brandName!,
+                          brandName: displayName(
+                            context,
+                            vehicle.brandName!,
+                            vehicle.brandNameAr,
+                          ),
                           brandId: vehicle.brandId,
                           size: 28,
                           borderRadius: BorderRadius.circular(999),
@@ -683,9 +687,19 @@ class _VehicleGallery extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              vehicle.modelName ??
-                                  vehicle.brandName ??
-                                  S.of(context)!.vehicle,
+                              vehicle.modelName != null
+                                  ? displayName(
+                                      context,
+                                      vehicle.modelName!,
+                                      vehicle.modelNameAr,
+                                    )
+                                  : vehicle.brandName != null
+                                  ? displayName(
+                                      context,
+                                      vehicle.brandName!,
+                                      vehicle.brandNameAr,
+                                    )
+                                  : S.of(context)!.vehicle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -1021,6 +1035,8 @@ class _ScheduleServiceCard extends StatelessWidget {
   }
 }
 
-String _vehicleName(VehicleModel vehicle) {
-  return '${vehicle.brandName ?? ''} ${vehicle.modelName ?? ''}'.trim();
+String _vehicleName(BuildContext context, VehicleModel vehicle) {
+  return '${displayName(context, vehicle.brandName ?? '', vehicle.brandNameAr)} '
+          '${displayName(context, vehicle.modelName ?? '', vehicle.modelNameAr)}'
+      .trim();
 }

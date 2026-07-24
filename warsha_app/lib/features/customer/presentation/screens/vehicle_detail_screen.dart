@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/localization/arabic_digits.dart';
+import 'package:warsha_app/core/localization/display_name.dart';
 import 'package:warsha_app/core/localization/lookup_localizations.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/share_helper.dart';
@@ -26,7 +27,10 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
   bool _isDeleting = false;
 
   void _shareVehicle(VehicleModel vehicle) {
-    final name = '${vehicle.brandName ?? ''} ${vehicle.modelName ?? ''}'.trim();
+    final name =
+        '${displayName(context, vehicle.brandName ?? '', vehicle.brandNameAr)} '
+                '${displayName(context, vehicle.modelName ?? '', vehicle.modelNameAr)}'
+            .trim();
     final plateLine = vehicle.plateNumber != null
         ? '\n${vehicle.plateNumber}'
         : '';
@@ -42,7 +46,8 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
     return BlocBuilder<VehicleDetailCubit, VehicleDetailState>(
       builder: (context, state) {
         final title = state is VehicleDetailLoaded
-            ? '${state.vehicle.brandName ?? ''} ${state.vehicle.modelName ?? ''}'
+            ? '${displayName(context, state.vehicle.brandName ?? '', state.vehicle.brandNameAr)} '
+                      '${displayName(context, state.vehicle.modelName ?? '', state.vehicle.modelNameAr)}'
                   .trim()
             : l10n.vehicleDetailsTitle;
 
@@ -207,7 +212,9 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
             ),
             SizedBox(height: 20),
             Text(
-              '${v.brandName ?? ''} ${v.modelName ?? ''}'.trim(),
+              '${displayName(context, v.brandName ?? '', v.brandNameAr)} '
+                      '${displayName(context, v.modelName ?? '', v.modelNameAr)}'
+                  .trim(),
               style: TextStyle(
                 color: context.appColors.textPrimary,
                 fontSize: 24,

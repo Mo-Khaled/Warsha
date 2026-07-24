@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:warsha_app/core/error/auth_error_codes.dart';
 import 'package:warsha_app/core/localization/arabic_digits.dart';
+import 'package:warsha_app/core/localization/display_name.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
@@ -189,7 +190,10 @@ class _AiChatScreenState extends State<AiChatScreen> {
 }
 
 String _vehicleLabel(BuildContext context, VehicleModel vehicle) {
-  final name = '${vehicle.brandName ?? ''} ${vehicle.modelName ?? ''}'.trim();
+  final name =
+      '${displayName(context, vehicle.brandName ?? '', vehicle.brandNameAr)} '
+              '${displayName(context, vehicle.modelName ?? '', vehicle.modelNameAr)}'
+          .trim();
   final label = name.isEmpty ? S.of(context)!.vehicle : name;
   return '$label ${localizeYear(context, vehicle.year)}';
 }

@@ -6,8 +6,10 @@ public class VehicleDto
     public Guid OwnerId { get; set; }
     public Guid BrandId { get; set; }
     public string BrandName { get; set; } = string.Empty;
+    public string? BrandNameAr { get; set; }
     public Guid ModelId { get; set; }
     public string ModelName { get; set; } = string.Empty;
+    public string? ModelNameAr { get; set; }
     public int Year { get; set; }
     public string? PlateNumber { get; set; }
     public Guid? ColorId { get; set; }

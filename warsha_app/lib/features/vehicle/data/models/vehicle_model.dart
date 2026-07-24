@@ -8,8 +8,10 @@ class VehicleModel {
   final String ownerId;
   final String? brandId;
   final String? brandName;
+  final String? brandNameAr;
   final String? modelId;
   final String? modelName;
+  final String? modelNameAr;
   final int year;
   final String? plateNumber;
   final String? plateType;
@@ -27,8 +29,10 @@ class VehicleModel {
     required this.ownerId,
     this.brandId,
     this.brandName,
+    this.brandNameAr,
     this.modelId,
     this.modelName,
+    this.modelNameAr,
     required this.year,
     this.plateNumber,
     this.plateType,

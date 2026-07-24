@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warsha_app/core/constants/app_constants.dart';
 import 'package:warsha_app/core/localization/arabic_digits.dart';
+import 'package:warsha_app/core/localization/display_name.dart';
 import 'package:warsha_app/core/localization/lookup_localizations.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/color_swatch.dart';
@@ -159,80 +160,12 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
                       onRefresh: () =>
                           context.read<VehicleListCubit>().loadVehicles(),
                       child: BlocBuilder<VehicleListCubit, VehicleListState>(
-                        builder: (context, state) {
-                          if (state is VehicleListLoading) {
-                            return ListView.separated(
-                              padding: EdgeInsets.fromLTRB(24, 12, 24, 112),
-                              itemCount: 4,
-                              separatorBuilder: (_, _) => SizedBox(height: 16),
-                              itemBuilder: (_, _) => SkeletonVehicleCard(),
-                            );
-                          }
-                          if (state is VehicleListError) {
-                            return Center(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    state.message,
-                                    style: TextStyle(
-                                      color: context.appColors.error,
-                                    ),
-                                  ),
-                                  SizedBox(height: 8),
-                                  TextButton(
-                                    onPressed: () => context
-                                        .read<VehicleListCubit>()
-                                        .loadVehicles(),
-                                    child: Text(
-                                      l10n.retry,
-                                      style: TextStyle(
-                                        color: context.appColors.glowBlue,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          }
-                          if (state is VehicleListLoaded) {
-                            if (state.vehicles.isEmpty) {
-                              return EmptyState(
-                                icon: Icons.directions_car_outlined,
-                                message: l10n.noVehiclesAddedYet,
-                                actionLabel: l10n.addVehicle,
-                                onAction: () => _openAddVehicle(context),
-                              );
-                            }
-                            if (state.vehicles.length == 1) {
-                              return SingleChildScrollView(
-                                padding: const EdgeInsets.fromLTRB(
-                                  24,
-                                  12,
-                                  24,
-                                  112,
-                                ),
-                                child: _VehicleCard(
-                                  vehicle: state.vehicles.first,
-                                  isPrimary: false,
-                                  showPrimaryBadge: false,
-                                  onTap: () => _openDetail(
-                                    context,
-                                    state.vehicles.first.id,
-                                  ),
-                                  onSetPrimary: null,
-                                ),
-                              );
-                            }
-                            return _VehicleSwiper(
-                              vehicles: state.vehicles,
-                              primaryVehicleId: _primaryVehicleId,
-                              onSetPrimary: _setPrimary,
-                              onOpenDetail: (id) => _openDetail(context, id),
-                            );
-                          }
-                          return const SizedBox.shrink();
-                        },
+                        builder: (context, state) => CustomScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          slivers: [
+                            _buildVehicleSliver(context, state, l10n),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -244,6 +177,104 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
       ),
     );
   }
+
+  Widget _buildVehicleSliver(
+    BuildContext context,
+    VehicleListState state,
+    S l10n,
+  ) {
+    if (state is VehicleListLoading) return _loadingSliver();
+    if (state is VehicleListError) return _errorSliver(context, state, l10n);
+    if (state is VehicleListLoaded) {
+      return _loadedVehiclesSliver(context, state.vehicles, l10n);
+    }
+    return const SliverFillRemaining(hasScrollBody: false);
+  }
+
+  Widget _loadedVehiclesSliver(
+    BuildContext context,
+    List<VehicleModel> vehicles,
+    S l10n,
+  ) {
+    if (vehicles.isEmpty) return _emptySliver(context, l10n);
+    if (vehicles.length == 1) {
+      return _singleVehicleSliver(context, vehicles.first);
+    }
+    return _vehicleSwiperSliver(context, vehicles);
+  }
+
+  Widget _loadingSliver() => SliverPadding(
+    padding: const EdgeInsets.fromLTRB(24, 12, 24, 112),
+    sliver: SliverList.separated(
+      itemCount: 4,
+      itemBuilder: (_, _) => SkeletonVehicleCard(),
+      separatorBuilder: (_, _) => const SizedBox(height: 16),
+    ),
+  );
+
+  Widget _errorSliver(
+    BuildContext context,
+    VehicleListError state,
+    S l10n,
+  ) => SliverFillRemaining(
+    hasScrollBody: false,
+    child: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            state.message,
+            style: TextStyle(color: context.appColors.error),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: () => context.read<VehicleListCubit>().loadVehicles(),
+            child: Text(
+              l10n.retry,
+              style: TextStyle(color: context.appColors.glowBlue),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _emptySliver(BuildContext context, S l10n) => SliverFillRemaining(
+    hasScrollBody: false,
+    child: EmptyState(
+      icon: Icons.directions_car_outlined,
+      message: l10n.noVehiclesAddedYet,
+      actionLabel: l10n.addVehicle,
+      onAction: () => _openAddVehicle(context),
+    ),
+  );
+
+  Widget _singleVehicleSliver(BuildContext context, VehicleModel vehicle) =>
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(24, 12, 24, 112),
+        sliver: SliverToBoxAdapter(
+          child: _VehicleCard(
+            vehicle: vehicle,
+            isPrimary: false,
+            showPrimaryBadge: false,
+            onTap: () => _openDetail(context, vehicle.id),
+            onSetPrimary: null,
+          ),
+        ),
+      );
+
+  Widget _vehicleSwiperSliver(
+    BuildContext context,
+    List<VehicleModel> vehicles,
+  ) => SliverFillRemaining(
+    hasScrollBody: false,
+    child: _VehicleSwiper(
+      vehicles: vehicles,
+      primaryVehicleId: _primaryVehicleId,
+      onSetPrimary: _setPrimary,
+      onOpenDetail: (id) => _openDetail(context, id),
+    ),
+  );
 }
 
 // ── Horizontal swiper for multiple vehicles ─────────────────────────────────
@@ -289,14 +320,12 @@ class _VehicleSwiperState extends State<_VehicleSwiper> {
               final vehicle = widget.vehicles[index];
               return Padding(
                 padding: EdgeInsets.fromLTRB(24, 12, 8, 12),
-                child: SingleChildScrollView(
-                  child: _VehicleCard(
-                    vehicle: vehicle,
-                    isPrimary: vehicle.id == widget.primaryVehicleId,
-                    showPrimaryBadge: true,
-                    onTap: () => widget.onOpenDetail(vehicle.id),
-                    onSetPrimary: () => widget.onSetPrimary(vehicle.id),
-                  ),
+                child: _VehicleCard(
+                  vehicle: vehicle,
+                  isPrimary: vehicle.id == widget.primaryVehicleId,
+                  showPrimaryBadge: true,
+                  onTap: () => widget.onOpenDetail(vehicle.id),
+                  onSetPrimary: () => widget.onSetPrimary(vehicle.id),
                 ),
               );
             },
@@ -349,7 +378,10 @@ class _VehicleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
-    final name = '${vehicle.brandName ?? ''} ${vehicle.modelName ?? ''}'.trim();
+    final name =
+        '${displayName(context, vehicle.brandName ?? '', vehicle.brandNameAr)} '
+                '${displayName(context, vehicle.modelName ?? '', vehicle.modelNameAr)}'
+            .trim();
 
     return PressScale(
       onTap: onTap,
@@ -408,7 +440,11 @@ class _VehicleCard extends StatelessWidget {
                       children: [
                         if (vehicle.brandName != null) ...[
                           BrandLogo(
-                            brandName: vehicle.brandName!,
+                            brandName: displayName(
+                              context,
+                              vehicle.brandName!,
+                              vehicle.brandNameAr,
+                            ),
                             brandId: vehicle.brandId,
                             size: 28,
                             borderRadius: BorderRadius.circular(999),
@@ -474,7 +510,10 @@ class _VehicleCard extends StatelessWidget {
                               ),
                             if (vehicle.colorName != null)
                               _Tag(
-                                label: localizeColor(context, vehicle.colorName),
+                                label: localizeColor(
+                                  context,
+                                  vehicle.colorName,
+                                ),
                                 swatchColor: swatch,
                               ),
                           ],

@@ -7,6 +7,9 @@ class LookupModel {
   final String id;
   final String name;
 
+  // Populated only for brands; null for every other lookup type.
+  final String? nameAr;
+
   // Populated only for brands (logo) and colors (swatch hex); null for
   // every other lookup type.
   final String? logoUrl;
@@ -15,6 +18,7 @@ class LookupModel {
   const LookupModel({
     required this.id,
     required this.name,
+    this.nameAr,
     this.logoUrl,
     this.hexValue,
   });
@@ -30,12 +34,14 @@ class VehicleModelLookup {
   final String id;
   final String brandId;
   final String name;
+  final String? nameAr;
   final String? imageUrl;
 
   const VehicleModelLookup({
     required this.id,
     required this.brandId,
     required this.name,
+    this.nameAr,
     this.imageUrl,
   });
 
