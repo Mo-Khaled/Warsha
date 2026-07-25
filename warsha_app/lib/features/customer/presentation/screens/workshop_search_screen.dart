@@ -18,7 +18,6 @@ import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
 import 'package:warsha_app/core/widgets/page_back_button.dart';
 import 'package:warsha_app/core/widgets/rating_stars.dart';
 import 'package:warsha_app/core/widgets/skeleton_loader.dart';
-import 'package:warsha_app/features/customer/presentation/widgets/dashboard_extra_sections.dart';
 import 'package:warsha_app/features/booking/presentation/utils/booking_launch_guard.dart';
 import 'package:warsha_app/features/lookup/presentation/bloc/lookup_cubit.dart';
 import 'package:warsha_app/features/workshop/data/models/workshop_model.dart';
@@ -473,7 +472,9 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
     }
     if (_filters.minRating && w.ratingAverage < 4.5) return false;
     if (_filters.openNow && !w.isOpen) return false;
-    if (_filters.premium && w.isPremium != true) return false;
+    if (_filters.premium && w.isPremium != true && w.isFeatured != true) {
+      return false;
+    }
     if (_filters.favoritesOnly && !_favoriteIds.contains(w.id)) return false;
     if (_filters.nearby) {
       final distance = _distanceKmTo(w);
@@ -651,12 +652,6 @@ class _WorkshopSearchScreenState extends State<WorkshopSearchScreen> {
                       ),
                     ),
                   ),
-                  if (_query.isEmpty) ...[
-                    EntranceFadeSlide(
-                      delay: const Duration(milliseconds: 180),
-                      child: _FeaturedWorkshopsRow(workshops: loadedWorkshops),
-                    ),
-                  ],
                   if (_locationIssue != null)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
@@ -1110,54 +1105,6 @@ class _LocationIssueBanner extends StatelessWidget {
 /// the same [WorkshopSearchCubit] results already loaded for this screen —
 /// no separate API call. Renders nothing while browsing without any
 /// featured workshops in the current result set.
-class _FeaturedWorkshopsRow extends StatelessWidget {
-  final List<WorkshopModel> workshops;
-
-  const _FeaturedWorkshopsRow({required this.workshops});
-
-  @override
-  Widget build(BuildContext context) {
-    final featured = workshops.where((w) => w.isFeatured == true).toList();
-    if (featured.isEmpty) return const SizedBox.shrink();
-
-    final l10n = S.of(context)!;
-    return Padding(
-      padding: const EdgeInsets.only(top: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Text(
-              l10n.featuredWorkshopLabel,
-              style: TextStyle(
-                color: context.appColors.textPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.2,
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          SizedBox(
-            height: 92,
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              scrollDirection: Axis.horizontal,
-              itemCount: featured.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (context, index) => SizedBox(
-                width: 300,
-                child: FeaturedWorkshopCard(workshop: featured[index]),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 // ── Explicit search trigger ──────────────────────────────────────────────────
 
 class _SearchButton extends StatelessWidget {
@@ -1517,7 +1464,7 @@ class _WorkshopCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (workshop.isPremium == true)
+                  if (workshop.isPremium == true || workshop.isFeatured == true)
                     const Positioned(top: 10, left: 10, child: _PremiumBadge()),
                 ],
               ),
@@ -1667,30 +1614,26 @@ class _PremiumBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: context.appColors.glowBlue,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.verified_rounded,
-            size: 12,
-            color: context.appColors.textPrimary,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            S.of(context)!.premiumLabel,
-            style: TextStyle(
-              color: context.appColors.textPrimary,
-              fontSize: 10,
-              fontWeight: FontWeight.w800,
+    return Semantics(
+      label: S.of(context)!.premiumLabel,
+      child: Container(
+        width: 28,
+        height: 28,
+        alignment: Alignment.center,
+        decoration: const BoxDecoration(
+          color: Color(0xFFEAB308),
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x55000000),
+              blurRadius: 6,
+              offset: Offset(0, 2),
             ),
-          ),
-        ],
+          ],
+        ),
+        child: const ExcludeSemantics(
+          child: Icon(Icons.star_rounded, size: 18, color: Colors.white),
+        ),
       ),
     );
   }

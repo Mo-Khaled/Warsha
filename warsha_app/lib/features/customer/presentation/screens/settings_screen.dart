@@ -111,10 +111,16 @@ class SettingsScreen extends StatelessWidget {
                                   label: l10n.myJobs,
                                   onTap: () => context.push('/customer/jobs'),
                                 ),
-                                _divider(context),
-                                _InlineSectionLabel(
-                                  label: l10n.settingsPreferences,
-                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: 20),
+                          _SectionLabel(label: l10n.settingsPreferences),
+                          SizedBox(height: 8),
+                          GlassCard(
+                            padding: EdgeInsets.zero,
+                            child: Column(
+                              children: [
                                 _SettingsTile(
                                   icon: Icons.notifications_rounded,
                                   color: context.appColors.glowBlue,
@@ -465,17 +471,6 @@ class _SectionLabel extends StatelessWidget {
       fontWeight: FontWeight.w800,
       letterSpacing: 1.1,
     ),
-  );
-}
-
-class _InlineSectionLabel extends StatelessWidget {
-  const _InlineSectionLabel({required this.label});
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-    child: _SectionLabel(label: label),
   );
 }
 

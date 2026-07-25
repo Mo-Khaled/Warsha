@@ -1668,41 +1668,61 @@ class SEn extends S {
 
   @override
   String get settingsAccount => 'Account';
+
   @override
   String get settingsServices => 'Services';
+
   @override
   String get settingsPreferences => 'Preferences';
+
   @override
   String get settingsSupport => 'Support';
+
   @override
   String get settingsLegal => 'Legal';
+
   @override
   String get ticketDetails => 'Ticket details';
+
   @override
   String get yourRequest => 'Your request';
+
   @override
   String get supportResponse => 'Support response';
+
   @override
   String get underReview => 'We are reviewing your request.';
+
   @override
   String get wasThisSolved => 'Was this solved?';
+
   @override
   String get yes => 'Yes';
+
   @override
   String get no => 'No';
+
   @override
   String get rateSupportExperience => 'Rate your support experience';
+
   @override
   String get whatStillNeedsHelp => 'What still needs help?';
+
   @override
   String get sendFeedback => 'Send feedback';
+
   @override
   String get unlimited => 'Unlimited';
+
   @override
-  String aiMessagesLeft(int count) => '$count left';
+  String aiMessagesLeft(int count) {
+    return '$count left';
+  }
+
   @override
   String get accountClosureNotice =>
       'This closes your account immediately and signs you out. You will no longer be able to sign in. Your profile and activity history are retained for authorised administration; this is account closure, not personal-data erasure.';
+
   @override
   String get confirmAccountClosure => 'Close account now';
 }

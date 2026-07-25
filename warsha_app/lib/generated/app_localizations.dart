@@ -3241,24 +3241,118 @@ abstract class S {
   /// **'موصى بها لـ \"{service}\"'**
   String recommendedForService(String service);
 
+  /// No description provided for @settingsAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
   String get settingsAccount;
+
+  /// No description provided for @settingsServices.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخدمات'**
   String get settingsServices;
+
+  /// No description provided for @settingsPreferences.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفضيلات'**
   String get settingsPreferences;
+
+  /// No description provided for @settingsSupport.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعم'**
   String get settingsSupport;
+
+  /// No description provided for @settingsLegal.
+  ///
+  /// In ar, this message translates to:
+  /// **'قانوني'**
   String get settingsLegal;
+
+  /// No description provided for @ticketDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل التذكرة'**
   String get ticketDetails;
+
+  /// No description provided for @yourRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك'**
   String get yourRequest;
+
+  /// No description provided for @supportResponse.
+  ///
+  /// In ar, this message translates to:
+  /// **'رد الدعم'**
   String get supportResponse;
+
+  /// No description provided for @underReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحن نراجع طلبك.'**
   String get underReview;
+
+  /// No description provided for @wasThisSolved.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تم حل المشكلة؟'**
   String get wasThisSolved;
+
+  /// No description provided for @yes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم'**
   String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا'**
   String get no;
+
+  /// No description provided for @rateSupportExperience.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيّم تجربة الدعم'**
   String get rateSupportExperience;
+
+  /// No description provided for @whatStillNeedsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما الذي ما زال يحتاج إلى مساعدة؟'**
   String get whatStillNeedsHelp;
+
+  /// No description provided for @sendFeedback.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الملاحظات'**
   String get sendFeedback;
+
+  /// No description provided for @unlimited.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير محدود'**
   String get unlimited;
+
+  /// No description provided for @aiMessagesLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقي {count}'**
   String aiMessagesLeft(int count);
+
+  /// No description provided for @accountClosureNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم إغلاق حسابك فوراً وتسجيل خروجك. لن تتمكن من تسجيل الدخول مرة أخرى. سيحتفظ المسؤولون المعتمدون بملفك وسجل نشاطك؛ هذا إغلاق للحساب وليس محوًا للبيانات الشخصية.'**
   String get accountClosureNotice;
+
+  /// No description provided for @confirmAccountClosure.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق الحساب الآن'**
   String get confirmAccountClosure;
 }
 
