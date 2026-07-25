@@ -7,7 +7,7 @@ public class LookupRequest
     [Required, StringLength(200, MinimumLength = 1)]
     public string Name { get; set; } = string.Empty;
 
-    // Only used by brand/model create/update; ignored for every other lookup type.
+    // Used by localized lookup entries such as brands, models, and colors.
     [StringLength(100)]
     public string? NameAr { get; set; }
 

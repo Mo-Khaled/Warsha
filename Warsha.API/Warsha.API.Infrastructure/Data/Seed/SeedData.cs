@@ -66,27 +66,27 @@ public static class SeedData
     private static void SeedVehicleColors(ModelBuilder modelBuilder)
     {
         var now = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        var colors = new (string Name, string? HexValue)[]
+        var colors = new (string Name, string NameAr, string? HexValue)[]
         {
-            ("White", "#FFFFFF"),
-            ("Black", "#000000"),
-            ("Silver", "#C0C0C0"),
-            ("Gray", "#808080"),
-            ("Blue", "#1E3A8A"),
-            ("Red", "#DC2626"),
-            ("Green", "#16A34A"),
-            ("Brown", "#78350F"),
-            ("Gold", "#D4AF37"),
-            ("Orange", "#F97316"),
-            ("Yellow", "#EAB308"),
-            ("Other", null),
+            ("White", "أبيض", "#FFFFFF"),
+            ("Black", "أسود", "#000000"),
+            ("Silver", "فضي", "#C0C0C0"),
+            ("Gray", "رمادي", "#808080"),
+            ("Blue", "أزرق", "#1E3A8A"),
+            ("Red", "أحمر", "#DC2626"),
+            ("Green", "أخضر", "#16A34A"),
+            ("Brown", "بني", "#78350F"),
+            ("Gold", "ذهبي", "#D4AF37"),
+            ("Orange", "برتقالي", "#F97316"),
+            ("Yellow", "أصفر", "#EAB308"),
+            ("Other", "أخرى", null),
         };
         var counter = 1;
         modelBuilder.Entity<VehicleColor>().HasData(
             colors.Select(c => new VehicleColor
             {
                 Id = Guid.Parse($"50000000-0000-0000-0000-{counter++:D12}"),
-                Name = c.Name, HexValue = c.HexValue, CreatedAt = now, UpdatedAt = now
+                Name = c.Name, NameAr = c.NameAr, HexValue = c.HexValue, CreatedAt = now, UpdatedAt = now
             }).ToArray()
         );
     }

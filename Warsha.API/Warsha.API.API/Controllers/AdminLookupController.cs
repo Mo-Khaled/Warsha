@@ -411,23 +411,35 @@ public class AdminLookupController : ControllerBase
     [HttpPost("colors")]
     public async Task<IActionResult> CreateColor([FromBody] LookupRequest request)
     {
+        if (string.IsNullOrWhiteSpace(request.NameAr))
+            throw new ArgumentException("Arabic color name is required.");
+
         if (await _context.VehicleColors.AnyAsync(c => c.Name == request.Name))
             throw new InvalidOperationException("Color already exists.");
 
-        var color = new VehicleColor { Name = request.Name, HexValue = request.HexValue };
+        var color = new VehicleColor
+        {
+            Name = request.Name,
+            NameAr = request.NameAr.Trim(),
+            HexValue = request.HexValue
+        };
         _context.VehicleColors.Add(color);
         await _context.SaveChangesAsync();
         await InvalidateLookupCacheAsync();
         await NotifyLookupChangedAsync(LookupChangeTypes.Colors, LookupChangeActions.Created, color.Id);
-        return Ok(new { color.Id, color.Name, color.HexValue });
+        return Ok(new { color.Id, color.Name, color.NameAr, color.HexValue });
     }
 
     [HttpPut("colors/{id}")]
     public async Task<IActionResult> UpdateColor(Guid id, [FromBody] LookupRequest request)
     {
+        if (string.IsNullOrWhiteSpace(request.NameAr))
+            throw new ArgumentException("Arabic color name is required.");
+
         var color = await _context.VehicleColors.FindAsync(id)
             ?? throw new KeyNotFoundException("Color not found.");
         color.Name = request.Name;
+        color.NameAr = request.NameAr.Trim();
         color.HexValue = request.HexValue;
         await _context.SaveChangesAsync();
         await InvalidateLookupCacheAsync();
@@ -602,4 +614,3 @@ public class AdminLookupController : ControllerBase
             HttpContext.RequestAborted);
     }
 }
-

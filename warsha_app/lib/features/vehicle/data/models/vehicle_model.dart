@@ -17,6 +17,7 @@ class VehicleModel {
   final String? plateType;
   final String? colorId;
   final String? colorName;
+  final String? colorNameAr;
   final String? colorHexValue;
   final String? transmissionTypeId;
   final String? transmissionTypeName;
@@ -38,6 +39,7 @@ class VehicleModel {
     this.plateType,
     this.colorId,
     this.colorName,
+    this.colorNameAr,
     this.colorHexValue,
     this.transmissionTypeId,
     this.transmissionTypeName,

@@ -12,6 +12,7 @@ abstract class AdminLookupsState extends Equatable {
 }
 
 class AdminLookupsInitial extends AdminLookupsState {}
+
 class AdminLookupsLoading extends AdminLookupsState {}
 
 class AdminLookupsLoaded extends AdminLookupsState {
@@ -42,9 +43,9 @@ class AdminLookupsCubit extends Cubit<AdminLookupsState> {
   AdminLookupsCubit({
     required AdminRepository adminRepository,
     required LookupRepository lookupRepository,
-  })  : _adminRepository = adminRepository,
-        _lookupRepository = lookupRepository,
-        super(AdminLookupsInitial());
+  }) : _adminRepository = adminRepository,
+       _lookupRepository = lookupRepository,
+       super(AdminLookupsInitial());
 
   Future<void> loadBrands() async {
     emit(AdminLookupsLoading());
@@ -73,7 +74,10 @@ class AdminLookupsCubit extends Cubit<AdminLookupsState> {
     );
   }
 
-  Future<void> updateServiceRequiresMileage(ServiceModel service, bool requiresMileage) async {
+  Future<void> updateServiceRequiresMileage(
+    ServiceModel service,
+    bool requiresMileage,
+  ) async {
     final result = await _adminRepository.updateService(
       service.id,
       AdminServiceRequestModel(
@@ -90,8 +94,9 @@ class AdminLookupsCubit extends Cubit<AdminLookupsState> {
   }
 
   Future<void> createBrand(String name) async {
-    final result = await _adminRepository
-        .createBrand(AdminLookupRequestModel(name: name));
+    final result = await _adminRepository.createBrand(
+      AdminLookupRequestModel(name: name),
+    );
     await result.fold(
       (failure) async => emit(AdminLookupsError(failure.message)),
       (_) async => await loadBrands(),
@@ -106,9 +111,10 @@ class AdminLookupsCubit extends Cubit<AdminLookupsState> {
     );
   }
 
-  Future<void> createColor(String name) async {
-    final result = await _adminRepository
-        .createColor(AdminLookupRequestModel(name: name));
+  Future<void> createColor(String name, String nameAr) async {
+    final result = await _adminRepository.createColor(
+      AdminLookupRequestModel(name: name, nameAr: nameAr),
+    );
     await result.fold(
       (failure) async => emit(AdminLookupsError(failure.message)),
       (_) async => await loadColors(),
@@ -132,15 +138,21 @@ class AdminLookupsCubit extends Cubit<AdminLookupsState> {
   }
 
   Future<void> updateBrand(String id, String name) async {
-    final result = await _adminRepository.updateBrand(id, AdminLookupRequestModel(name: name));
+    final result = await _adminRepository.updateBrand(
+      id,
+      AdminLookupRequestModel(name: name),
+    );
     await result.fold(
       (failure) async => emit(AdminLookupsError(failure.message)),
       (_) async => await loadBrands(),
     );
   }
 
-  Future<void> updateColor(String id, String name) async {
-    final result = await _adminRepository.updateColor(id, AdminLookupRequestModel(name: name));
+  Future<void> updateColor(String id, String name, String nameAr) async {
+    final result = await _adminRepository.updateColor(
+      id,
+      AdminLookupRequestModel(name: name, nameAr: nameAr),
+    );
     await result.fold(
       (failure) async => emit(AdminLookupsError(failure.message)),
       (_) async => await loadColors(),
@@ -148,7 +160,9 @@ class AdminLookupsCubit extends Cubit<AdminLookupsState> {
   }
 
   Future<void> createTransmissionType(String name) async {
-    final result = await _adminRepository.createTransmissionType(AdminLookupRequestModel(name: name));
+    final result = await _adminRepository.createTransmissionType(
+      AdminLookupRequestModel(name: name),
+    );
     await result.fold(
       (failure) async => emit(AdminLookupsError(failure.message)),
       (_) async => await _reloadTransmissionTypes(),
@@ -156,7 +170,10 @@ class AdminLookupsCubit extends Cubit<AdminLookupsState> {
   }
 
   Future<void> updateTransmissionType(String id, String name) async {
-    final result = await _adminRepository.updateTransmissionType(id, AdminLookupRequestModel(name: name));
+    final result = await _adminRepository.updateTransmissionType(
+      id,
+      AdminLookupRequestModel(name: name),
+    );
     await result.fold(
       (failure) async => emit(AdminLookupsError(failure.message)),
       (_) async => await _reloadTransmissionTypes(),
@@ -172,7 +189,9 @@ class AdminLookupsCubit extends Cubit<AdminLookupsState> {
   }
 
   Future<void> createReminderType(String name) async {
-    final result = await _adminRepository.createReminderType(AdminLookupRequestModel(name: name));
+    final result = await _adminRepository.createReminderType(
+      AdminLookupRequestModel(name: name),
+    );
     await result.fold(
       (failure) async => emit(AdminLookupsError(failure.message)),
       (_) async => await _reloadReminderTypes(),
@@ -180,7 +199,10 @@ class AdminLookupsCubit extends Cubit<AdminLookupsState> {
   }
 
   Future<void> updateReminderType(String id, String name) async {
-    final result = await _adminRepository.updateReminderType(id, AdminLookupRequestModel(name: name));
+    final result = await _adminRepository.updateReminderType(
+      id,
+      AdminLookupRequestModel(name: name),
+    );
     await result.fold(
       (failure) async => emit(AdminLookupsError(failure.message)),
       (_) async => await _reloadReminderTypes(),

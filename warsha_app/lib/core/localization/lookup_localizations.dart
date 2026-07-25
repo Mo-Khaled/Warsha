@@ -26,6 +26,19 @@ const Map<String, String> _colorAr = {
   'gold': 'ذهبي',
   'orange': 'برتقالي',
   'yellow': 'أصفر',
+  'beige': 'بيج',
+  'bronze': 'برونزي',
+  'champagne': 'شامبانيا',
+  'cyan': 'سماوي',
+  'dark blue': 'أزرق داكن',
+  'dark green': 'أخضر داكن',
+  'dark grey': 'رمادي داكن',
+  'dark red': 'أحمر داكن',
+  'eggplant': 'باذنجاني',
+  'mocha': 'موكا',
+  'olive': 'زيتوني',
+  'petroleum': 'بترولي',
+  'purple': 'بنفسجي',
   'other': 'أخرى',
 };
 
@@ -116,7 +129,11 @@ const Map<String, String> _subscriptionTierAr = {
 
 /// Returns the Arabic rendering of [englishName] when the active locale is
 /// Arabic and the value is mapped; otherwise returns [englishName] unchanged.
-String _localize(BuildContext context, String? englishName, Map<String, String> map) {
+String _localize(
+  BuildContext context,
+  String? englishName,
+  Map<String, String> map,
+) {
   if (englishName == null || englishName.isEmpty) return englishName ?? '';
   if (Localizations.localeOf(context).languageCode != 'ar') return englishName;
   return map[englishName.toLowerCase()] ?? englishName;
@@ -125,8 +142,13 @@ String _localize(BuildContext context, String? englishName, Map<String, String> 
 String localizeServiceCategory(BuildContext context, String? name) =>
     _localize(context, name, _serviceCategoryAr);
 
-String localizeColor(BuildContext context, String? name) =>
-    _localize(context, name, _colorAr);
+String localizeColor(BuildContext context, String? name, [String? nameAr]) {
+  if (Localizations.localeOf(context).languageCode == 'ar' &&
+      (nameAr?.isNotEmpty ?? false)) {
+    return nameAr!;
+  }
+  return _localize(context, name, _colorAr);
+}
 
 String localizeTransmission(BuildContext context, String? name) =>
     _localize(context, name, _transmissionAr);

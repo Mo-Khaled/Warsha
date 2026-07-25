@@ -59,7 +59,7 @@ public class LookupController : ControllerBase
     {
         var result = await _cache.GetOrSetAsync("lookup:colors",
             () => _context.VehicleColors.OrderBy(c => c.Name == "Other" ? 1 : 0).ThenBy(c => c.Name)
-                .Select(c => new LookupDto { Id = c.Id, Name = c.Name, HexValue = c.HexValue }).ToListAsync(),
+                .Select(c => new LookupDto { Id = c.Id, Name = c.Name, NameAr = c.NameAr, HexValue = c.HexValue }).ToListAsync(),
             LookupCacheDuration);
         return Ok(result);
     }

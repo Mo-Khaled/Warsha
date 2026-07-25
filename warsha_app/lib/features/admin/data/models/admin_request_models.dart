@@ -23,8 +23,9 @@ class AdminBroadcastRequestModel {
 @JsonSerializable()
 class AdminLookupRequestModel {
   final String name;
+  final String? nameAr;
 
-  const AdminLookupRequestModel({required this.name});
+  const AdminLookupRequestModel({required this.name, this.nameAr});
 
   factory AdminLookupRequestModel.fromJson(Map<String, dynamic> json) =>
       _$AdminLookupRequestModelFromJson(json);

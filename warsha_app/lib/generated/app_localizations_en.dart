@@ -902,6 +902,12 @@ class SEn extends S {
   String get colorName => 'Color name';
 
   @override
+  String get arabicColorName => 'Color name (Arabic)';
+
+  @override
+  String get editColor => 'Edit Color';
+
+  @override
   String get noBrandsYet => 'No brands yet';
 
   @override

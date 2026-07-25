@@ -99,6 +99,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
   String? _modelName;
   String? _colorId;
   String? _colorName;
+  String? _colorNameAr;
   String? _transmissionTypeId;
   String? _transmissionTypeName;
   EgyptianPlateType _plateType = EgyptianPlateType.private;
@@ -137,6 +138,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
       _editingVehicle = extra;
       _colorId = extra.colorId;
       _colorName = extra.colorName;
+      _colorNameAr = extra.colorNameAr;
       _transmissionTypeId = extra.transmissionTypeId;
       _transmissionTypeName = extra.transmissionTypeName;
       _mileageController.text = NumberFormat('#,##0').format(extra.mileage);
@@ -289,9 +291,9 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
               const SizedBox(height: 16),
               _PickerField(
                 label: l10n.color,
-                value: localizeColor(context, _colorName).isEmpty
+                value: localizeColor(context, _colorName, _colorNameAr).isEmpty
                     ? null
-                    : localizeColor(context, _colorName),
+                    : localizeColor(context, _colorName, _colorNameAr),
                 icon: Icons.palette_outlined,
                 onTap: () => _pickColor(lookupState.colors),
               ),
@@ -400,7 +402,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
       context,
       title: l10n.selectItem(l10n.color),
       items: colors,
-      labelOf: (c) => localizeColor(context, c.name),
+      labelOf: (c) => localizeColor(context, c.name, c.nameAr),
       leadingOf: (c) {
         // Falls back to a neutral gray dot when the lookup has no hex value
         // set yet, so the row still reads as "this is a color" instead of
@@ -424,6 +426,7 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
     setState(() {
       _colorId = selected.id;
       _colorName = selected.name;
+      _colorNameAr = selected.nameAr;
     });
   }
 

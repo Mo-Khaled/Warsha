@@ -13,6 +13,7 @@ import 'package:warsha_app/core/utils/color_swatch.dart';
 import 'package:warsha_app/core/utils/plate_format.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/brand_logo.dart';
+import 'package:warsha_app/core/widgets/brand_logo_preloader.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
@@ -305,6 +306,9 @@ class _VehicleHeroSection extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              BrandLogoPreloader(
+                brandIds: state.vehicles.map((vehicle) => vehicle.brandId),
+              ),
               _HeroVehicleCard(vehicle: vehicle),
               if (state.vehicles.length > 1) ...[
                 const SizedBox(height: 14),
@@ -489,7 +493,11 @@ class _HeroVehicleCard extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
-                                      localizeColor(context, vehicle.colorName),
+                                      localizeColor(
+                                        context,
+                                        vehicle.colorName,
+                                        vehicle.colorNameAr,
+                                      ),
                                       style: TextStyle(
                                         fontSize: 11,
                                         color: context.appColors.textPrimary,

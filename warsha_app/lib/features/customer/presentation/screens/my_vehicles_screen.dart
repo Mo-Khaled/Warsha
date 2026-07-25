@@ -15,6 +15,7 @@ import 'package:warsha_app/core/utils/color_swatch.dart';
 import 'package:warsha_app/core/utils/plate_format.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/brand_logo.dart';
+import 'package:warsha_app/core/widgets/brand_logo_preloader.dart';
 import 'package:warsha_app/core/widgets/empty_state.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
@@ -177,7 +178,17 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
                       child: BlocBuilder<VehicleListCubit, VehicleListState>(
                         builder: (context, state) => CustomScrollView(
                           physics: const AlwaysScrollableScrollPhysics(),
-                          slivers: [_buildVehicleSliver(context, state, l10n)],
+                          slivers: [
+                            if (state is VehicleListLoaded)
+                              SliverToBoxAdapter(
+                                child: BrandLogoPreloader(
+                                  brandIds: state.vehicles.map(
+                                    (vehicle) => vehicle.brandId,
+                                  ),
+                                ),
+                              ),
+                            _buildVehicleSliver(context, state, l10n),
+                          ],
                         ),
                       ),
                     ),
@@ -524,6 +535,7 @@ class _VehicleCard extends StatelessWidget {
                                 label: localizeColor(
                                   context,
                                   vehicle.colorName,
+                                  vehicle.colorNameAr,
                                 ),
                                 swatchColor: swatch,
                               ),

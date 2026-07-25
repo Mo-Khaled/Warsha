@@ -47,6 +47,10 @@ class _WarshaAppState extends State<WarshaApp> {
     _loadLocale();
     _loadThemeMode();
     _authBloc.add(AuthCheckRequested());
+    // Brand logos are resolved from the shared lookup catalogue. Load it once
+    // at startup so dashboard and vehicle cards receive their logo URLs
+    // without waiting for the user to visit a lookup-dependent form.
+    unawaited(_lookupCubit.loadAll());
     unawaited(_lookupRealtimeSyncService.start());
     unawaited(_checkPlatformStatus());
     unawaited(PushNotificationService.instance.initialize(_appRouter.router));
@@ -156,14 +160,16 @@ class WarshaThemeScope extends InheritedWidget {
   final Future<void> Function(ThemeMode themeMode) setThemeMode;
 
   static WarshaThemeScope of(BuildContext context) {
-    final scope = context.dependOnInheritedWidgetOfExactType<WarshaThemeScope>();
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<WarshaThemeScope>();
     assert(scope != null, 'WarshaThemeScope not found');
     return scope!;
   }
 
   @override
   bool updateShouldNotify(WarshaThemeScope oldWidget) =>
-      themeMode != oldWidget.themeMode || setThemeMode != oldWidget.setThemeMode;
+      themeMode != oldWidget.themeMode ||
+      setThemeMode != oldWidget.setThemeMode;
 }
 
 class WarshaLocaleScope extends InheritedWidget {

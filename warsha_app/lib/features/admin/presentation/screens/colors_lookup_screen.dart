@@ -35,7 +35,7 @@ class ColorsLookupScreen extends StatelessWidget {
         backgroundColor: context.appColors.purple,
         foregroundColor: context.appColors.textPrimary,
         elevation: 4,
-        onPressed: () => _showAddDialog(context),
+        onPressed: () => _showColorDialog(context),
         child: Icon(Icons.add_rounded),
       ),
       body: Stack(
@@ -81,6 +81,10 @@ class ColorsLookupScreen extends StatelessWidget {
                       separatorBuilder: (_, _) => SizedBox(height: 10),
                       itemBuilder: (context, index) => _ColorTile(
                         item: state.items[index],
+                        onEdit: () => _showColorDialog(
+                          context,
+                          existing: state.items[index],
+                        ),
                         onDelete: () => context
                             .read<AdminLookupsCubit>()
                             .deleteColor(state.items[index].id),
@@ -97,46 +101,40 @@ class ColorsLookupScreen extends StatelessWidget {
     );
   }
 
-  void _showAddDialog(BuildContext context) {
+  void _showColorDialog(BuildContext context, {LookupModel? existing}) {
     final l10n = S.of(context)!;
-    final controller = TextEditingController();
+    final nameController = TextEditingController(text: existing?.name);
+    final nameArController = TextEditingController(text: existing?.nameAr);
+    final isEditing = existing != null;
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: context.appColors.card,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
-          l10n.addColor,
+          isEditing ? l10n.editColor : l10n.addColor,
           style: TextStyle(
             color: context.appColors.textPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          style: TextStyle(color: context.appColors.textPrimary),
-          decoration: InputDecoration(
-            hintText: l10n.colorName,
-            hintStyle: TextStyle(color: context.appColors.textDisabled),
-            filled: true,
-            fillColor: context.appColors.background,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: context.appColors.border),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameController,
+              autofocus: true,
+              style: TextStyle(color: context.appColors.textPrimary),
+              decoration: _colorInputDecoration(context, l10n.colorName),
             ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: context.appColors.border),
+            const SizedBox(height: 12),
+            TextField(
+              controller: nameArController,
+              textDirection: TextDirection.rtl,
+              style: TextStyle(color: context.appColors.textPrimary),
+              decoration: _colorInputDecoration(context, l10n.arabicColorName),
             ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(
-                color: context.appColors.purple,
-                width: 1.5,
-              ),
-            ),
-          ),
+          ],
         ),
         actions: [
           TextButton(
@@ -148,15 +146,22 @@ class ColorsLookupScreen extends StatelessWidget {
           ),
           TextButton(
             onPressed: () {
+              final name = nameController.text.trim();
+              final nameAr = nameArController.text.trim();
+              if (name.isEmpty || nameAr.isEmpty) return;
               Navigator.pop(ctx);
-              if (controller.text.trim().isNotEmpty) {
-                context.read<AdminLookupsCubit>().createColor(
-                  controller.text.trim(),
+              if (isEditing) {
+                context.read<AdminLookupsCubit>().updateColor(
+                  existing.id,
+                  name,
+                  nameAr,
                 );
+              } else {
+                context.read<AdminLookupsCubit>().createColor(name, nameAr);
               }
             },
             child: Text(
-              'Add',
+              isEditing ? l10n.save : l10n.addColor,
               style: TextStyle(
                 color: context.appColors.purple,
                 fontWeight: FontWeight.w700,
@@ -167,13 +172,38 @@ class ColorsLookupScreen extends StatelessWidget {
       ),
     );
   }
+
+  InputDecoration _colorInputDecoration(BuildContext context, String hint) =>
+      InputDecoration(
+        hintText: hint,
+        hintStyle: TextStyle(color: context.appColors.textDisabled),
+        filled: true,
+        fillColor: context.appColors.background,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: context.appColors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: context.appColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: context.appColors.purple, width: 1.5),
+        ),
+      );
 }
 
 class _ColorTile extends StatelessWidget {
   final LookupModel item;
+  final VoidCallback onEdit;
   final VoidCallback onDelete;
 
-  const _ColorTile({required this.item, required this.onDelete});
+  const _ColorTile({
+    required this.item,
+    required this.onEdit,
+    required this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -195,15 +225,45 @@ class _ColorTile extends StatelessWidget {
           ),
           SizedBox(width: 12),
           Expanded(
-            child: Text(
-              item.name,
-              style: TextStyle(
-                color: context.appColors.textPrimary,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.name,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                if (item.nameAr?.isNotEmpty ?? false)
+                  Text(
+                    item.nameAr!,
+                    style: TextStyle(
+                      color: context.appColors.textMuted,
+                      fontSize: 12,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          GestureDetector(
+            onTap: onEdit,
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: context.appColors.purple.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.edit_outlined,
+                size: 16,
+                color: context.appColors.purple,
               ),
             ),
           ),
+          const SizedBox(width: 8),
           GestureDetector(
             onTap: onDelete,
             child: Container(

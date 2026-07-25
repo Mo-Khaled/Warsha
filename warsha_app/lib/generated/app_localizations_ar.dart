@@ -897,6 +897,12 @@ class SAr extends S {
   String get colorName => 'اسم اللون';
 
   @override
+  String get arabicColorName => 'اسم اللون بالعربية';
+
+  @override
+  String get editColor => 'تعديل اللون';
+
+  @override
   String get noBrandsYet => 'لا توجد ماركات بعد';
 
   @override

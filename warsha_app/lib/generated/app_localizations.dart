@@ -1837,6 +1837,18 @@ abstract class S {
   /// **'اسم اللون'**
   String get colorName;
 
+  /// No description provided for @arabicColorName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم اللون بالعربية'**
+  String get arabicColorName;
+
+  /// No description provided for @editColor.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل اللون'**
+  String get editColor;
+
   /// No description provided for @noBrandsYet.
   ///
   /// In ar, this message translates to:

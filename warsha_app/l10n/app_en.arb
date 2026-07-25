@@ -301,6 +301,8 @@
   "brandName": "Brand name",
   "addColor": "Add Color",
   "colorName": "Color name",
+  "arabicColorName": "Color name (Arabic)",
+  "editColor": "Edit Color",
   "noBrandsYet": "No brands yet",
   "noColorsYet": "No colors yet",
   "noServicesYet": "No services yet",

@@ -68,6 +68,50 @@ public class AdminLookupRealtimeTests
         Assert.Empty(notifier.Changes);
     }
 
+    [Fact]
+    public async Task CreateColor_PersistsArabicNameAndBroadcastsLookupChange()
+    {
+        using var context = CreateContext();
+        var cache = new RecordingCacheService();
+        var notifier = new RecordingLookupChangeNotifier();
+        var controller = CreateController(context, cache, notifier);
+
+        await controller.CreateColor(new LookupRequest
+        {
+            Name = "Dark Green",
+            NameAr = "أخضر داكن",
+            HexValue = "#006400"
+        });
+
+        var color = await context.VehicleColors.SingleAsync();
+        Assert.Equal("أخضر داكن", color.NameAr);
+        Assert.Contains("lookup:colors", cache.RemovedKeys);
+        var change = Assert.Single(notifier.Changes);
+        Assert.Equal("colors", change.Type);
+        Assert.Equal("created", change.Action);
+        Assert.Equal(color.Id, change.EntityId);
+    }
+
+    [Fact]
+    public async Task GetColors_ReturnsArabicName()
+    {
+        using var context = CreateContext();
+        context.VehicleColors.Add(new VehicleColor
+        {
+            Name = "Dark Green",
+            NameAr = "أخضر داكن",
+            HexValue = "#006400"
+        });
+        await context.SaveChangesAsync();
+
+        var result = await new LookupController(context, new RecordingCacheService())
+            .GetColors();
+
+        var response = Assert.IsType<OkObjectResult>(result.Result);
+        var colors = Assert.IsAssignableFrom<List<LookupDto>>(response.Value);
+        Assert.Equal("أخضر داكن", Assert.Single(colors).NameAr);
+    }
+
     private static AdminLookupController CreateController(
         WarshaDbContext context,
         ICacheService cache,

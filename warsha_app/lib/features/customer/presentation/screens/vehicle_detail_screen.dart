@@ -5,8 +5,11 @@ import 'package:warsha_app/core/localization/arabic_digits.dart';
 import 'package:warsha_app/core/localization/display_name.dart';
 import 'package:warsha_app/core/localization/lookup_localizations.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
+import 'package:warsha_app/core/utils/color_swatch.dart';
 import 'package:warsha_app/core/utils/share_helper.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
+import 'package:warsha_app/core/widgets/brand_logo.dart';
+import 'package:warsha_app/core/widgets/brand_logo_preloader.dart';
 import 'package:warsha_app/core/widgets/egyptian_plate_widget.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/loaders/tire_loading_indicator.dart';
@@ -184,94 +187,128 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
     if (state is VehicleDetailLoaded) {
       final v = state.vehicle;
       final plateParts = v.plateNumber?.split(' ');
-      final plateLetters = plateParts != null && plateParts.isNotEmpty ? plateParts[0] : '';
-      final plateNumbers = plateParts != null && plateParts.length > 1 ? plateParts[1] : '';
+      final plateLetters = plateParts != null && plateParts.isNotEmpty
+          ? plateParts[0]
+          : '';
+      final plateNumbers = plateParts != null && plateParts.length > 1
+          ? plateParts[1]
+          : '';
       return TirePullToRefresh(
         onRefresh: () => context.read<VehicleDetailCubit>().loadVehicle(v.id),
         child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(20, 8, 20, 40),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ── Vehicle image / fallback ─────────────────────────────
-            ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: SizedBox(
-                width: double.infinity,
-                height: 200,
-                child: v.imageUrl != null
-                    ? Image.network(
-                        v.imageUrl!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) =>
-                            _VehicleFallback(v.brandName),
-                      )
-                    : _VehicleFallback(v.brandName),
-              ),
-            ),
-            SizedBox(height: 20),
-            Text(
-              '${displayName(context, v.brandName ?? '', v.brandNameAr)} '
-                      '${displayName(context, v.modelName ?? '', v.modelNameAr)}'
-                  .trim(),
-              style: TextStyle(
-                color: context.appColors.textPrimary,
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            if (v.plateNumber != null) ...[
-              SizedBox(height: 16),
-              Center(
-                child: EgyptianPlateWidget(
-                  letters: plateLetters,
-                  numbers: plateNumbers,
-                  type: EgyptianPlateTypeX.fromApiKey(v.plateType),
-                  width: 150,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(20, 8, 20, 40),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              BrandLogoPreloader(brandIds: [v.brandId]),
+              // ── Vehicle image / fallback ─────────────────────────────
+              ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 200,
+                  child: v.imageUrl != null
+                      ? Image.network(
+                          v.imageUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const _VehicleFallback(),
+                        )
+                      : const _VehicleFallback(),
                 ),
               ),
-            ],
-            SizedBox(height: 20),
-            GlassCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              SizedBox(height: 20),
+              Row(
                 children: [
-                  Text(
-                    S.of(context)!.specifications,
-                    style: TextStyle(
-                      color: context.appColors.textTertiary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.0,
+                  Expanded(
+                    child: Text(
+                      '${displayName(context, v.brandName ?? '', v.brandNameAr)} '
+                              '${displayName(context, v.modelName ?? '', v.modelNameAr)}'
+                          .trim(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: context.appColors.textPrimary,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  _DetailRow(
-                    icon: Icons.calendar_today_outlined,
-                    label: S.of(context)!.year,
-                    value: localizeYear(context, v.year),
+                  if (v.brandName != null && v.brandName!.isNotEmpty) ...[
+                    const SizedBox(width: 10),
+                    BrandLogo(
+                      brandName: displayName(
+                        context,
+                        v.brandName!,
+                        v.brandNameAr,
+                      ),
+                      brandId: v.brandId,
+                      size: 26,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ],
+                ],
+                ),
+              if (v.plateNumber != null) ...[
+                SizedBox(height: 16),
+                Center(
+                  child: EgyptianPlateWidget(
+                    letters: plateLetters,
+                    numbers: plateNumbers,
+                    type: EgyptianPlateTypeX.fromApiKey(v.plateType),
+                    width: 150,
                   ),
+                ),
+              ],
+              SizedBox(height: 20),
+              GlassCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      S.of(context)!.specifications,
+                      style: TextStyle(
+                        color: context.appColors.textTertiary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    _DetailRow(
+                      icon: Icons.calendar_today_outlined,
+                      label: S.of(context)!.year,
+                      value: localizeYear(context, v.year),
+                    ),
                   _DetailRow(
                     icon: Icons.palette_outlined,
                     label: S.of(context)!.color,
                     value: v.colorName == null
                         ? '—'
-                        : localizeColor(context, v.colorName),
+                        : localizeColor(
+                            context,
+                            v.colorName,
+                            v.colorNameAr,
+                          ),
+                    colorSwatch: parseHexColor(v.colorHexValue),
+                    showColorSwatch: v.colorName != null,
                   ),
-                  _DetailRow(
-                    icon: Icons.settings_outlined,
-                    label: S.of(context)!.transmissionType,
-                    value: v.transmissionTypeName == null
-                        ? '—'
-                        : localizeTransmission(context, v.transmissionTypeName),
-                    isLast: true,
-                  ),
-                ],
+                    _DetailRow(
+                      icon: Icons.settings_outlined,
+                      label: S.of(context)!.transmissionType,
+                      value: v.transmissionTypeName == null
+                          ? '—'
+                          : localizeTransmission(
+                              context,
+                              v.transmissionTypeName,
+                            ),
+                      isLast: true,
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
         ),
       );
     }
@@ -280,8 +317,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
 }
 
 class _VehicleFallback extends StatelessWidget {
-  final String? brandName;
-  const _VehicleFallback(this.brandName);
+  const _VehicleFallback();
 
   @override
   Widget build(BuildContext context) {
@@ -307,12 +343,16 @@ class _DetailRow extends StatelessWidget {
   final String label;
   final String value;
   final bool isLast;
+  final Color? colorSwatch;
+  final bool showColorSwatch;
 
   const _DetailRow({
     required this.icon,
     required this.label,
     required this.value,
     this.isLast = false,
+    this.colorSwatch,
+    this.showColorSwatch = false,
   });
 
   @override
@@ -333,6 +373,22 @@ class _DetailRow extends StatelessWidget {
                 ),
               ),
               Spacer(),
+              if (showColorSwatch) ...[
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: colorSwatch ?? context.appColors.textTertiary,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: context.appColors.textPrimary.withValues(
+                        alpha: 0.15,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 6),
+              ],
               Text(
                 value,
                 style: TextStyle(

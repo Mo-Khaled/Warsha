@@ -241,6 +241,7 @@ public class VehicleController : ControllerBase
             Year = v.Year, PlateNumber = v.PlateNumber,
             ColorId = v.ColorId,
             ColorName = v.Color != null ? v.Color.Name : null,
+            ColorNameAr = v.Color != null ? v.Color.NameAr : null,
             ColorHexValue = v.Color != null ? v.Color.HexValue : null,
             TransmissionTypeId = v.TransmissionTypeId, TransmissionTypeName = v.TransmissionType.Name,
             Mileage = v.Mileage, ImageUrl = v.ImageUrl, CreatedAt = v.CreatedAt

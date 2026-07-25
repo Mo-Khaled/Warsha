@@ -301,6 +301,8 @@
   "brandName": "اسم الماركة",
   "addColor": "إضافة لون",
   "colorName": "اسم اللون",
+  "arabicColorName": "اسم اللون بالعربية",
+  "editColor": "تعديل اللون",
   "noBrandsYet": "لا توجد ماركات بعد",
   "noColorsYet": "لا توجد ألوان بعد",
   "noServicesYet": "لا توجد خدمات بعد",
