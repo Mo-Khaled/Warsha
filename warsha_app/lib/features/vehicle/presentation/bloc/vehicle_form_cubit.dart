@@ -84,8 +84,9 @@ class VehicleFormCubit extends Cubit<VehicleFormState> {
     File? imageFile,
     bool removePhoto = false,
   }) async {
+    _refreshNotifier.notify(RefreshDomain.vehicles);
+
     if (imageFile == null && !removePhoto) {
-      _refreshNotifier.notify(RefreshDomain.vehicles);
       emit(VehicleFormSuccess(vehicle));
       return;
     }
@@ -94,14 +95,9 @@ class VehicleFormCubit extends Cubit<VehicleFormState> {
         ? await _vehicleRepository.uploadPhoto(vehicle.id, imageFile)
         : await _vehicleRepository.deletePhoto(vehicle.id);
     photoResult.fold(
-      (failure) {
-        _refreshNotifier.notify(RefreshDomain.vehicles);
-        emit(VehicleFormSuccess(vehicle, warningMessage: failure.message));
-      },
-      (updatedVehicle) {
-        _refreshNotifier.notify(RefreshDomain.vehicles);
-        emit(VehicleFormSuccess(updatedVehicle));
-      },
+      (failure) =>
+          emit(VehicleFormSuccess(vehicle, warningMessage: failure.message)),
+      (updatedVehicle) => emit(VehicleFormSuccess(updatedVehicle)),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:warsha_app/core/widgets/brand_logo.dart';
@@ -34,7 +35,9 @@ class _BrandLogoPreloaderState extends State<BrandLogoPreloader> {
   @override
   void didUpdateWidget(covariant BrandLogoPreloader oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _preload();
+    if (!setEquals(oldWidget.brandIds.toSet(), widget.brandIds.toSet())) {
+      _preload();
+    }
   }
 
   void _preload() {

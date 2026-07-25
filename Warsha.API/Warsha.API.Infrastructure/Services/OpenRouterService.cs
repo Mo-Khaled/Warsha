@@ -128,6 +128,10 @@ public class OpenRouterService : IAiService
     private const int MaxAttempts = 3;
     private static readonly TimeSpan RetryDelay = TimeSpan.FromMilliseconds(500);
 
+    // The continuation only needs to finish an already-started answer, not
+    // start a new one, so it gets a smaller budget than any EstimateMaxTokens tier.
+    private const int ContinuationMaxTokens = 700;
+
     private readonly ILogger<OpenRouterService> _logger;
     private readonly ICacheService _cache;
     private readonly HttpClient _httpClient;
@@ -347,7 +351,7 @@ public class OpenRouterService : IAiService
                 ? "أكمل الإجابة من حيث توقفت وأنهِها بإيجاز دون تكرار."
                 : "Continue exactly where you stopped and finish concisely without repeating."
         });
-        var continuation = await RequestCompletionAsync(messages, apiKey, 700, ct);
+        var continuation = await RequestCompletionAsync(messages, apiKey, ContinuationMaxTokens, ct);
         if (continuation.FinishReason is "length" or "content_filter")
             throw new InvalidOperationException(UnavailableMessage);
 
@@ -360,7 +364,7 @@ public class OpenRouterService : IAiService
         };
     }
 
-    private static ProviderCompletion ParseCompletion(string body)
+    private ProviderCompletion ParseCompletion(string body)
     {
         try
         {
@@ -389,6 +393,7 @@ public class OpenRouterService : IAiService
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or ArgumentOutOfRangeException)
         {
+            _logger.LogError(ex, "Failed to parse OpenRouter completion response.");
             throw new InvalidOperationException(UnavailableMessage, ex);
         }
     }
@@ -399,11 +404,9 @@ public class OpenRouterService : IAiService
             || annotations.ValueKind != JsonValueKind.Array)
             return [];
 
-        var sources = new List<AiSource>(3);
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var candidates = new List<AiSource>();
         foreach (var annotation in annotations.EnumerateArray())
         {
-            if (sources.Count == 3) break;
             if (!annotation.TryGetProperty("type", out var type)
                 || type.GetString() != "url_citation"
                 || !annotation.TryGetProperty("url_citation", out var citation)
@@ -412,9 +415,7 @@ public class OpenRouterService : IAiService
 
             var rawUrl = urlElement.GetString();
             if (!Uri.TryCreate(rawUrl, UriKind.Absolute, out var uri)
-                || uri.Scheme != Uri.UriSchemeHttps
-                || uri.AbsoluteUri.Length > 2048
-                || !seen.Add(uri.AbsoluteUri))
+                || uri.Scheme != Uri.UriSchemeHttps)
                 continue;
 
             var title = citation.TryGetProperty("title", out var titleElement)
@@ -422,12 +423,10 @@ public class OpenRouterService : IAiService
                 : null;
             var safeTitle = string.IsNullOrWhiteSpace(title) ? uri.Host : title;
             if (safeTitle.Length > 300) safeTitle = safeTitle[..300];
-            sources.Add(new AiSource(
-                safeTitle,
-                uri.AbsoluteUri));
+            candidates.Add(new AiSource(safeTitle, uri.AbsoluteUri));
         }
 
-        return sources;
+        return AiSourceSanitizer.Sanitize(candidates);
     }
 
     /// <summary>

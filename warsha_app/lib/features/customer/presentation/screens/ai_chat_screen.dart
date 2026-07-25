@@ -22,6 +22,10 @@ import 'package:warsha_app/features/vehicle/presentation/bloc/vehicle_list_cubit
 import 'package:warsha_app/features/subscription/presentation/bloc/subscription_cubit.dart';
 import 'package:warsha_app/generated/app_localizations.dart';
 
+/// Sentinel the backend uses for an unlimited daily quota (see
+/// `SubscriptionPlan.MaxAiMessagesPerDay` / `int.MaxValue` in the API).
+const kUnlimitedAiMessageQuota = 2147483647;
+
 class AiChatScreen extends StatefulWidget {
   const AiChatScreen({super.key});
 
@@ -210,10 +214,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
 }
 
 String _vehicleLabel(BuildContext context, VehicleModel vehicle) {
-  final name =
-      '${displayName(context, vehicle.brandName ?? '', vehicle.brandNameAr)} '
-              '${displayName(context, vehicle.modelName ?? '', vehicle.modelNameAr)}'
-          .trim();
+  final name = vehicleDisplayName(context, vehicle);
   final label = name.isEmpty ? S.of(context)!.vehicle : name;
   return '$label ${localizeYear(context, vehicle.year)}';
 }
@@ -897,7 +898,7 @@ class AiQuotaText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
-    final value = remaining == 2147483647
+    final value = remaining == kUnlimitedAiMessageQuota
         ? l10n.unlimited
         : localizeDigits(context, l10n.aiMessagesLeft(remaining));
     return Text(

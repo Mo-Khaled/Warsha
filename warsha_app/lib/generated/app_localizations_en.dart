@@ -15,6 +15,9 @@ class SEn extends S {
   String get login => 'Login';
 
   @override
+  String get rememberMe => 'Remember Me';
+
+  @override
   String get register => 'Register';
 
   @override
@@ -1722,7 +1725,7 @@ class SEn extends S {
 
   @override
   String aiMessagesLeft(int count) {
-    return '$count left';
+    return '$count messages remaining';
   }
 
   @override

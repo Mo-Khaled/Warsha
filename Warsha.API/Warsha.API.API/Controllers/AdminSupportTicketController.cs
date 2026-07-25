@@ -83,11 +83,7 @@ public class AdminSupportTicketController : ControllerBase
         {
             ticket.ResolvedByAdminId = _currentUser.UserId;
             ticket.ResolvedAt = DateTime.UtcNow;
-            ticket.CustomerConfirmedSolved = null;
-            ticket.SatisfactionRating = null;
-            ticket.CustomerFeedback = null;
-            ticket.CustomerFeedbackAt = null;
-            ticket.ReopenedAt = null;
+            ticket.ResetCustomerFeedback();
         }
 
         await _context.SaveChangesAsync();

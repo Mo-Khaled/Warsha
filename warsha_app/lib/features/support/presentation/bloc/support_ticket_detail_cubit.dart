@@ -15,9 +15,14 @@ class SupportTicketDetailLoading extends SupportTicketDetailState {}
 class SupportTicketDetailLoaded extends SupportTicketDetailState {
   final SupportTicketModel ticket;
   final bool isSubmitting;
-  const SupportTicketDetailLoaded(this.ticket, {this.isSubmitting = false});
+  final String? feedbackError;
+  const SupportTicketDetailLoaded(
+    this.ticket, {
+    this.isSubmitting = false,
+    this.feedbackError,
+  });
   @override
-  List<Object?> get props => [ticket, isSubmitting];
+  List<Object?> get props => [ticket, isSubmitting, feedbackError];
 }
 
 class SupportTicketDetailError extends SupportTicketDetailState {
@@ -61,11 +66,17 @@ class SupportTicketDetailCubit extends Cubit<SupportTicketDetailState> {
       rating: rating,
       comment: comment,
     );
-    result.fold((failure) => emit(SupportTicketDetailError(failure.message)), (
-      ticket,
-    ) {
-      _refreshNotifier.notify(RefreshDomain.support);
-      emit(SupportTicketDetailLoaded(ticket));
-    });
+    result.fold(
+      (failure) => emit(
+        SupportTicketDetailLoaded(
+          current.ticket,
+          feedbackError: failure.message,
+        ),
+      ),
+      (ticket) {
+        _refreshNotifier.notify(RefreshDomain.support);
+        emit(SupportTicketDetailLoaded(ticket));
+      },
+    );
   }
 }

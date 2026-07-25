@@ -67,17 +67,6 @@ public class AdminUserController : ControllerBase
         return NoContent();
     }
 
-    [Obsolete("Accounts are closed immediately by the customer. This route is retained for API compatibility.")]
-    [HttpPost("users/{id}/approve-deletion")]
-    public async Task<IActionResult> ApproveDeletion(Guid id)
-    {
-        var user = await _context.Users.FindAsync(id)
-            ?? throw new KeyNotFoundException("User not found.");
-        if (user.AccountClosedAt == null)
-            throw new InvalidOperationException("This account has not been closed by its owner.");
-        return NoContent();
-    }
-
     [HttpPost("users/{id}/enable")]
     public async Task<IActionResult> EnableUser(Guid id)
     {

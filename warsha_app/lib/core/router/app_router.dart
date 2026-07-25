@@ -248,10 +248,7 @@ class AppRouter {
                       BlocProvider(
                         create: (_) => sl<VehicleListCubit>()..loadVehicles(),
                       ),
-                      BlocProvider(
-                        create: (_) =>
-                            sl<SubscriptionCubit>()..loadAll('CUSTOMER'),
-                      ),
+                      _customerSubscriptionProvider(),
                     ],
                     child: const AiChatScreen(),
                   ),
@@ -269,10 +266,7 @@ class AppRouter {
                           create: (_) =>
                               sl<AiChatCubit>()..loadConversation(id),
                         ),
-                        BlocProvider(
-                          create: (_) =>
-                              sl<SubscriptionCubit>()..loadAll('CUSTOMER'),
-                        ),
+                        _customerSubscriptionProvider(),
                       ],
                       child: const AiChatScreen(),
                     ),
@@ -731,6 +725,12 @@ class GoRouterRefreshStream extends ChangeNotifier {
     super.dispose();
   }
 }
+
+const _customerRole = 'CUSTOMER';
+
+BlocProvider<SubscriptionCubit> _customerSubscriptionProvider() => BlocProvider(
+  create: (_) => sl<SubscriptionCubit>()..loadAll(_customerRole),
+);
 
 Page<void> _slideFadePage(GoRouterState state, Widget child) =>
     CustomTransitionPage<void>(

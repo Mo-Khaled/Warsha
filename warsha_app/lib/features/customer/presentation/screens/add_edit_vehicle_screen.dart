@@ -300,7 +300,8 @@ class _AddEditVehicleScreenState extends State<AddEditVehicleScreen> {
               const SizedBox(height: 16),
               _PickerField(
                 label: l10n.transmissionType,
-                value: localizeTransmission(context, _transmissionTypeName).isEmpty
+                value:
+                    localizeTransmission(context, _transmissionTypeName).isEmpty
                     ? null
                     : localizeTransmission(context, _transmissionTypeName),
                 icon: Icons.settings_outlined,
@@ -1109,16 +1110,17 @@ class _ImmutableVehicleSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name =
-        '${displayName(context, vehicle.brandName ?? '', vehicle.brandNameAr)} '
-                '${displayName(context, vehicle.modelName ?? '', vehicle.modelNameAr)}'
-            .trim();
+    final name = vehicleDisplayName(context, vehicle);
     // Stored as "letters numbers" (see _buildPlateFields) — split back into
     // the two parts EgyptianPlateWidget needs to render the same plate
     // graphic shown during creation, instead of raw mixed-direction text.
     final plateParts = vehicle.plateNumber?.split(' ');
-    final plateLetters = plateParts != null && plateParts.isNotEmpty ? plateParts[0] : '';
-    final plateNumbers = plateParts != null && plateParts.length > 1 ? plateParts[1] : '';
+    final plateLetters = plateParts != null && plateParts.isNotEmpty
+        ? plateParts[0]
+        : '';
+    final plateNumbers = plateParts != null && plateParts.length > 1
+        ? plateParts[1]
+        : '';
 
     return Container(
       padding: EdgeInsets.all(16),

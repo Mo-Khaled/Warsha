@@ -400,10 +400,7 @@ class _VehicleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
-    final name =
-        '${displayName(context, vehicle.brandName ?? '', vehicle.brandNameAr)} '
-                '${displayName(context, vehicle.modelName ?? '', vehicle.modelNameAr)}'
-            .trim();
+    final name = vehicleDisplayName(context, vehicle);
 
     return PressScale(
       onTap: onTap,

@@ -332,7 +332,7 @@ class _HeroVehicleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
-    final name = _vehicleName(context, vehicle);
+    final name = vehicleDisplayName(context, vehicle);
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
@@ -1073,10 +1073,4 @@ class _ScheduleServiceCard extends StatelessWidget {
       ),
     );
   }
-}
-
-String _vehicleName(BuildContext context, VehicleModel vehicle) {
-  return '${displayName(context, vehicle.brandName ?? '', vehicle.brandNameAr)} '
-          '${displayName(context, vehicle.modelName ?? '', vehicle.modelNameAr)}'
-      .trim();
 }

@@ -147,7 +147,7 @@ public class AiController : ControllerBase
                 priorTurns,
                 request.UiLanguage));
 
-        var safeSources = SanitizeSources(aiResponse.Sources);
+        var safeSources = AiSourceSanitizer.Sanitize(aiResponse.Sources);
         var assistantMessage = new AiMessage
         {
             ConversationId = conversation.Id,
@@ -176,21 +176,6 @@ public class AiController : ControllerBase
                 .Select(source => new AiSourceDto { Title = source.Title, Url = source.Url })
                 .ToList()
         });
-    }
-
-    private static IReadOnlyList<AiSource> SanitizeSources(
-        IReadOnlyList<AiSource> sources)
-    {
-        var seenUrls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        return sources
-            .Where(source =>
-                source.Title.Length is > 0 and <= 300
-                && source.Url.Length <= 2048
-                && Uri.TryCreate(source.Url, UriKind.Absolute, out var uri)
-                && uri.Scheme == Uri.UriSchemeHttps
-                && seenUrls.Add(uri.AbsoluteUri))
-            .Take(3)
-            .ToList();
     }
 
     /// <summary>

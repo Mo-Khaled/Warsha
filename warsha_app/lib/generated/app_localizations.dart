@@ -109,6 +109,12 @@ abstract class S {
   /// **'تسجيل الدخول'**
   String get login;
 
+  /// No description provided for @rememberMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكرني'**
+  String get rememberMe;
+
   /// No description provided for @register.
   ///
   /// In ar, this message translates to:
@@ -3352,7 +3358,7 @@ abstract class S {
   /// No description provided for @aiMessagesLeft.
   ///
   /// In ar, this message translates to:
-  /// **'متبقي {count}'**
+  /// **'{count} رسائل متبقية'**
   String aiMessagesLeft(int count);
 
   /// No description provided for @thinkingCheckingBasics.

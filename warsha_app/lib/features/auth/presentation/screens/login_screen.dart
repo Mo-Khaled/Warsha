@@ -230,7 +230,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                     SizedBox(width: 8),
                                     Text(
-                                      'Remember Me',
+                                      l10n.rememberMe,
                                       style: TextStyle(
                                         color: context.appColors.textMuted,
                                         fontSize: 13,

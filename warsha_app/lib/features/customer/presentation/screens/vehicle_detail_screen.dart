@@ -30,10 +30,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
   bool _isDeleting = false;
 
   void _shareVehicle(VehicleModel vehicle) {
-    final name =
-        '${displayName(context, vehicle.brandName ?? '', vehicle.brandNameAr)} '
-                '${displayName(context, vehicle.modelName ?? '', vehicle.modelNameAr)}'
-            .trim();
+    final name = vehicleDisplayName(context, vehicle);
     final plateLine = vehicle.plateNumber != null
         ? '\n${vehicle.plateNumber}'
         : '';
@@ -49,9 +46,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
     return BlocBuilder<VehicleDetailCubit, VehicleDetailState>(
       builder: (context, state) {
         final title = state is VehicleDetailLoaded
-            ? '${displayName(context, state.vehicle.brandName ?? '', state.vehicle.brandNameAr)} '
-                      '${displayName(context, state.vehicle.modelName ?? '', state.vehicle.modelNameAr)}'
-                  .trim()
+            ? vehicleDisplayName(context, state.vehicle)
             : l10n.vehicleDetailsTitle;
 
         return DarkScaffold(
@@ -222,9 +217,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      '${displayName(context, v.brandName ?? '', v.brandNameAr)} '
-                              '${displayName(context, v.modelName ?? '', v.modelNameAr)}'
-                          .trim(),
+                      vehicleDisplayName(context, v),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -248,7 +241,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                     ),
                   ],
                 ],
-                ),
+              ),
               if (v.plateNumber != null) ...[
                 SizedBox(height: 16),
                 Center(
@@ -280,19 +273,15 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                       label: S.of(context)!.year,
                       value: localizeYear(context, v.year),
                     ),
-                  _DetailRow(
-                    icon: Icons.palette_outlined,
-                    label: S.of(context)!.color,
-                    value: v.colorName == null
-                        ? '—'
-                        : localizeColor(
-                            context,
-                            v.colorName,
-                            v.colorNameAr,
-                          ),
-                    colorSwatch: parseHexColor(v.colorHexValue),
-                    showColorSwatch: v.colorName != null,
-                  ),
+                    _DetailRow(
+                      icon: Icons.palette_outlined,
+                      label: S.of(context)!.color,
+                      value: v.colorName == null
+                          ? '—'
+                          : localizeColor(context, v.colorName, v.colorNameAr),
+                      colorSwatch: parseHexColor(v.colorHexValue),
+                      showColorSwatch: v.colorName != null,
+                    ),
                     _DetailRow(
                       icon: Icons.settings_outlined,
                       label: S.of(context)!.transmissionType,

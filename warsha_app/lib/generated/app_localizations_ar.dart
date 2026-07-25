@@ -15,6 +15,9 @@ class SAr extends S {
   String get login => 'تسجيل الدخول';
 
   @override
+  String get rememberMe => 'تذكرني';
+
+  @override
   String get register => 'إنشاء حساب';
 
   @override
@@ -1705,7 +1708,7 @@ class SAr extends S {
 
   @override
   String aiMessagesLeft(int count) {
-    return 'متبقي $count';
+    return '$count رسائل متبقية';
   }
 
   @override

@@ -49,7 +49,7 @@ void main() {
   ) async {
     await pumpChatLabels(tester, locale: const Locale('ar'), remaining: 4);
 
-    expect(find.text('متبقي ٤'), findsOneWidget);
+    expect(find.text('٤ رسائل متبقية'), findsOneWidget);
     expect(find.text('أراجع المعلومات الأساسية…'), findsOneWidget);
     expect(find.text('المصادر'), findsOneWidget);
     expect(find.text('BYD'), findsOneWidget);
@@ -58,7 +58,17 @@ void main() {
     expect(find.text('أبسطها لك في خطوات…'), findsOneWidget);
   });
 
-  testWidgets('English chat chrome remains English and supports unlimited', (
+  testWidgets('English chat chrome shows a complete remaining quota', (
+    tester,
+  ) async {
+    await pumpChatLabels(tester, locale: const Locale('en'), remaining: 5);
+
+    expect(find.text('5 messages remaining'), findsOneWidget);
+    expect(find.text('Checking the basics…'), findsOneWidget);
+    expect(find.text('Sources'), findsOneWidget);
+  });
+
+  testWidgets('Unlimited plans retain the unlimited label', (
     tester,
   ) async {
     await pumpChatLabels(

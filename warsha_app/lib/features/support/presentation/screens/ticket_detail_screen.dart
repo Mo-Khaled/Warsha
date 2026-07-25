@@ -40,7 +40,18 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
   Widget build(BuildContext context) {
     return DarkScaffold(
       title: S.of(context)!.ticketDetails,
-      body: BlocBuilder<SupportTicketDetailCubit, SupportTicketDetailState>(
+      body: BlocConsumer<SupportTicketDetailCubit, SupportTicketDetailState>(
+        listener: (context, state) {
+          if (state is SupportTicketDetailLoaded &&
+              state.feedbackError != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.feedbackError!),
+                backgroundColor: context.appColors.error,
+              ),
+            );
+          }
+        },
         builder: (context, state) {
           if (state is SupportTicketDetailLoading)
             return const LoadingIndicator();

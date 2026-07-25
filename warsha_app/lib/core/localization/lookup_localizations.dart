@@ -14,6 +14,9 @@ const Map<String, String> _transmissionAr = {
   'manual': 'مانيوال',
 };
 
+// Legacy fallback for color rows from before the API started returning an
+// Arabic name directly (see localizeColor) — kept in case any such rows
+// still exist without a backfilled NameAr.
 const Map<String, String> _colorAr = {
   'white': 'أبيض',
   'black': 'أسود',

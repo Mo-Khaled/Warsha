@@ -1099,12 +1099,6 @@ class _LocationIssueBanner extends StatelessWidget {
   }
 }
 
-// ── Featured workshops row ───────────────────────────────────────────────────
-
-/// Horizontal strip of admin/subscription-featured workshops, sourced from
-/// the same [WorkshopSearchCubit] results already loaded for this screen —
-/// no separate API call. Renders nothing while browsing without any
-/// featured workshops in the current result set.
 // ── Explicit search trigger ──────────────────────────────────────────────────
 
 class _SearchButton extends StatelessWidget {

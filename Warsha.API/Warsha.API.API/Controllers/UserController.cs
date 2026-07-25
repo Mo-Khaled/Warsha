@@ -108,7 +108,6 @@ public class UserController : ControllerBase
         var closedAt = DateTime.UtcNow;
         user.IsActive = false;
         user.AccountClosedAt = closedAt;
-        user.DeletionRequestedAt = closedAt; // legacy admin clients
         await _context.UserSessions
             .Where(session => session.UserId == user.Id && !session.IsRevoked)
             .ExecuteUpdateAsync(setters => setters.SetProperty(

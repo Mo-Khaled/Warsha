@@ -20,4 +20,14 @@ public class SupportTicket : BaseEntity
     public DateTime? ReopenedAt { get; set; }
 
     public User User { get; set; } = null!;
+
+    /// <summary>Clears prior customer feedback so a re-resolved ticket can collect fresh feedback.</summary>
+    public void ResetCustomerFeedback()
+    {
+        CustomerConfirmedSolved = null;
+        SatisfactionRating = null;
+        CustomerFeedback = null;
+        CustomerFeedbackAt = null;
+        ReopenedAt = null;
+    }
 }

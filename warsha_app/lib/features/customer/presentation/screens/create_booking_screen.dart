@@ -316,8 +316,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                                 (v) => DropdownMenuEntry(
                                   value: v.id,
                                   label:
-                                      '${displayName(context, v.brandName ?? '', v.brandNameAr)} '
-                                      '${displayName(context, v.modelName ?? '', v.modelNameAr)} '
+                                      '${vehicleDisplayName(context, v)} '
                                       '(${localizeYear(context, v.year)})',
                                 ),
                               )
@@ -348,7 +347,10 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                               .map(
                                 (c) => DropdownMenuEntry(
                                   value: c.id,
-                                  label: localizeServiceCategory(context, c.name),
+                                  label: localizeServiceCategory(
+                                    context,
+                                    c.name,
+                                  ),
                                 ),
                               )
                               .toList(),
@@ -552,7 +554,10 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
     }
 
     if (_serviceRequiresMileage && mileage != null) {
-      final mileageResult = await sl<VehicleRepository>().updateMileage(_vehicleId!, mileage);
+      final mileageResult = await sl<VehicleRepository>().updateMileage(
+        _vehicleId!,
+        mileage,
+      );
       if (!mounted) return;
       final failed = mileageResult.fold((_) => true, (_) => false);
       if (failed) {
@@ -614,7 +619,8 @@ class _BookingProgressOverlayState extends State<_BookingProgressOverlay> {
     _timer = Timer.periodic(Duration(milliseconds: 900), (_) {
       setState(() {
         _captionIndex =
-            (_captionIndex + 1) % _bookingProgressCaptions(S.of(context)!).length;
+            (_captionIndex + 1) %
+            _bookingProgressCaptions(S.of(context)!).length;
       });
     });
   }
@@ -709,7 +715,11 @@ class _SelectedWorkshopBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          WorkshopAvatar(name: workshop.name, photos: workshop.photos, size: 44),
+          WorkshopAvatar(
+            name: workshop.name,
+            photos: workshop.photos,
+            size: 44,
+          ),
           SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -771,9 +781,11 @@ class _WorkshopPickerSection extends StatelessWidget {
         Padding(
           padding: EdgeInsets.only(bottom: 10),
           child: Text(
-            S.of(context)!.recommendedForService(
-              localizeServiceName(context, serviceName),
-            ),
+            S
+                .of(context)!
+                .recommendedForService(
+                  localizeServiceName(context, serviceName),
+                ),
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -797,12 +809,19 @@ class _WorkshopPickerSection extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(Icons.info_outline, color: context.appColors.textTertiary, size: 18),
+                Icon(
+                  Icons.info_outline,
+                  color: context.appColors.textTertiary,
+                  size: 18,
+                ),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'No workshops found for this service. You can still proceed by selecting a workshop from the Workshops tab.',
-                    style: TextStyle(color: context.appColors.textMuted, fontSize: 12),
+                    style: TextStyle(
+                      color: context.appColors.textMuted,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ],
@@ -846,13 +865,19 @@ class _WorkshopOptionCard extends StatelessWidget {
           color: context.appColors.card,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? context.appColors.glowBlue : context.appColors.border,
+            color: isSelected
+                ? context.appColors.glowBlue
+                : context.appColors.border,
             width: isSelected ? 2 : 1,
           ),
         ),
         child: Row(
           children: [
-            WorkshopAvatar(name: workshop.name, photos: workshop.photos, size: 40),
+            WorkshopAvatar(
+              name: workshop.name,
+              photos: workshop.photos,
+              size: 40,
+            ),
             SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -945,21 +970,27 @@ class _PickerTile extends StatelessWidget {
           color: context.appColors.card,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: hasError ? context.appColors.error : context.appColors.border,
+            color: hasError
+                ? context.appColors.error
+                : context.appColors.border,
           ),
         ),
         child: Row(
           children: [
             Icon(
               icon,
-              color: hasError ? context.appColors.error : context.appColors.glowBlue,
+              color: hasError
+                  ? context.appColors.error
+                  : context.appColors.glowBlue,
               size: 20,
             ),
             SizedBox(width: 12),
             Text(
               label,
               style: TextStyle(
-                color: placeholder ? context.appColors.textTertiary : context.appColors.textPrimary,
+                color: placeholder
+                    ? context.appColors.textTertiary
+                    : context.appColors.textPrimary,
                 fontSize: 14,
               ),
             ),
