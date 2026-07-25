@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:warsha_app/core/localization/arabic_digits.dart';
+import 'package:warsha_app/core/localization/display_name.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
@@ -102,7 +104,8 @@ class _ConversationCard extends StatelessWidget {
     required this.onDelete,
   });
 
-  bool get _isVehicleScoped => conversation.vehicleInfo != null;
+  bool get _isVehicleScoped =>
+      conversation.vehicleInfo != null || conversation.vehicleInfoAr != null;
 
   @override
   Widget build(BuildContext context) {
@@ -147,7 +150,7 @@ class _ConversationCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    conversation.vehicleInfo ?? S.of(context)!.generalQuestion,
+                    _localizedVehicleInfo(context),
                     style: TextStyle(
                       color: context.appColors.textPrimary,
                       fontSize: 14,
@@ -174,7 +177,10 @@ class _ConversationCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  timeago.format(conversation.createdAt, locale: Localizations.localeOf(context).languageCode),
+                  timeago.format(
+                    conversation.createdAt,
+                    locale: Localizations.localeOf(context).languageCode,
+                  ),
                   style: TextStyle(
                     color: context.appColors.textTertiary,
                     fontSize: 11,
@@ -190,6 +196,18 @@ class _ConversationCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  String _localizedVehicleInfo(BuildContext context) {
+    if (!_isVehicleScoped) return S.of(context)!.generalQuestion;
+    return localizeDigits(
+      context,
+      displayName(
+        context,
+        conversation.vehicleInfo ?? '',
+        conversation.vehicleInfoAr,
       ),
     );
   }

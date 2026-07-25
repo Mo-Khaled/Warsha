@@ -95,7 +95,7 @@ class AiChatCubit extends Cubit<AiChatState> {
     );
   }
 
-  Future<void> sendMessage(String question) async {
+  Future<void> sendMessage(String question, {String? uiLanguage}) async {
     final currentState = state;
     String? vehicleId;
     String? conversationId;
@@ -127,6 +127,7 @@ class AiChatCubit extends Cubit<AiChatState> {
       question,
       vehicleId: vehicleId,
       conversationId: conversationId,
+      uiLanguage: uiLanguage,
     );
     await result.fold(
       (failure) async => emit(_toError(failure)),

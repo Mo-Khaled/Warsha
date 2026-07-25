@@ -311,9 +311,9 @@ class AppRouter {
       ),
       GoRoute(
         path: '/customer/profile',
-        pageBuilder: (_, state) => _opaqueSlidePage(
-          state,
-          BlocProvider(
+        pageBuilder: (_, state) => CustomerProfilePage(
+          key: state.pageKey,
+          child: BlocProvider(
             create: (_) => sl<UserCubit>()..loadUser(),
             child: const ProfileScreen(),
           ),
@@ -750,30 +750,9 @@ Page<void> _slideFadePage(GoRouterState state, Widget child) =>
       ),
     );
 
-/// Slides a page over an opaque surface so the previous route never shows
-/// through while the destination is entering.
-Page<void> _opaqueSlidePage(GoRouterState state, Widget child) =>
-    CustomTransitionPage<void>(
-      key: state.pageKey,
-      child: child,
-      opaque: true,
-      transitionDuration: const Duration(milliseconds: 220),
-      reverseTransitionDuration: const Duration(milliseconds: 180),
-      transitionsBuilder: (context, animation, _, child) {
-        final curvedAnimation = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOut,
-        );
-
-        return ColoredBox(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0.04, 0),
-              end: Offset.zero,
-            ).animate(curvedAnimation),
-            child: child,
-          ),
-        );
-      },
-    );
+/// Mounts the customer Profile surface immediately. Profile owns its subtle
+/// content animation, so the previous route is never exposed by a route-level
+/// transition.
+class CustomerProfilePage extends NoTransitionPage<void> {
+  const CustomerProfilePage({required super.key, required super.child});
+}

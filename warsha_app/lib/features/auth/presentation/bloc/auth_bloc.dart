@@ -199,11 +199,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<ForgotPasswordRequested>(_onForgotPassword);
     on<ResetPasswordRequested>(_onResetPassword);
     on<LogoutRequested>(_onLogout);
-    on<AuthUserRefreshed>((event, emit) {
-      if (state is Authenticated) {
-        emit(Authenticated(AuthUser.fromUserModel(event.user)));
-      }
-    });
+    on<AuthUserRefreshed>(_onAuthUserRefreshed);
     on<_AuthExpired>((_, emit) => emit(Unauthenticated()));
 
     // React to token expiry triggered by the auth interceptor so the router
@@ -265,9 +261,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   Future<void> _refreshUserInBackground() async {
     final result = await _authRepository.getMe();
     await result.fold((_) async {}, (user) async {
-      await _secureStorage.saveUserInfo(jsonEncode(user.toJson()));
       add(AuthUserRefreshed(user));
     });
+  }
+
+  Future<void> _onAuthUserRefreshed(
+    AuthUserRefreshed event,
+    Emitter<AuthState> emit,
+  ) async {
+    if (state is! Authenticated) return;
+
+    await _secureStorage.saveUserInfo(jsonEncode(event.user.toJson()));
+    emit(Authenticated(AuthUser.fromUserModel(event.user)));
   }
 
   Future<void> _onLogin(LoginRequested event, Emitter<AuthState> emit) async {

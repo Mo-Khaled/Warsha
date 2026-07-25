@@ -66,7 +66,12 @@ class _ProfileScreenState extends State<ProfileScreen>
   Widget build(BuildContext context) {
     final l10n = S.of(context)!;
 
-    return BlocBuilder<UserCubit, UserState>(
+    return BlocConsumer<UserCubit, UserState>(
+      listener: (context, state) {
+        if (state is UserLoaded) {
+          context.read<AuthBloc>().add(AuthUserRefreshed(state.user));
+        }
+      },
       builder: (context, state) {
         final user = state is UserLoaded ? state.user : null;
         final isCustomer = user?.role == 'CUSTOMER';

@@ -7,6 +7,7 @@ class AiConversationSummaryModel {
   final String id;
   final String? vehicleId;
   final String? vehicleInfo;
+  final String? vehicleInfoAr;
   final String? lastMessage;
   final DateTime createdAt;
 
@@ -14,6 +15,7 @@ class AiConversationSummaryModel {
     required this.id,
     this.vehicleId,
     this.vehicleInfo,
+    this.vehicleInfoAr,
     this.lastMessage,
     required this.createdAt,
   });
@@ -29,12 +31,14 @@ class AiConversationModel {
   final String id;
   final String? vehicleId;
   final String? vehicleInfo;
+  final String? vehicleInfoAr;
   final List<AiMessageModel> messages;
 
   const AiConversationModel({
     required this.id,
     this.vehicleId,
     this.vehicleInfo,
+    this.vehicleInfoAr,
     required this.messages,
   });
 
@@ -50,12 +54,15 @@ class AiMessageModel {
   final String role;
   final String message;
   final DateTime createdAt;
+  @JsonKey(defaultValue: [])
+  final List<AiSourceModel> sources;
 
   const AiMessageModel({
     required this.id,
     required this.role,
     required this.message,
     required this.createdAt,
+    this.sources = const [],
   });
 
   factory AiMessageModel.fromJson(Map<String, dynamic> json) =>
@@ -65,15 +72,31 @@ class AiMessageModel {
 }
 
 @JsonSerializable()
+class AiSourceModel {
+  final String title;
+  final String url;
+
+  const AiSourceModel({required this.title, required this.url});
+
+  factory AiSourceModel.fromJson(Map<String, dynamic> json) =>
+      _$AiSourceModelFromJson(json);
+
+  Map<String, dynamic> toJson() => _$AiSourceModelToJson(this);
+}
+
+@JsonSerializable()
 class AiResponseModel {
   final String conversationId;
   final String response;
   final String? disclaimer;
+  @JsonKey(defaultValue: [])
+  final List<AiSourceModel> sources;
 
   const AiResponseModel({
     required this.conversationId,
     required this.response,
     this.disclaimer,
+    this.sources = const [],
   });
 
   factory AiResponseModel.fromJson(Map<String, dynamic> json) =>

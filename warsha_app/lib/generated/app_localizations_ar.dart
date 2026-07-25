@@ -1709,6 +1709,23 @@ class SAr extends S {
   }
 
   @override
+  String get thinkingCheckingBasics => 'أراجع المعلومات الأساسية…';
+
+  @override
+  String get thinkingSimpleSteps => 'أبسطها لك في خطوات…';
+
+  @override
+  String get thinkingSafestCheck => 'أبحث عن أكثر فحص آمن…';
+
+  @override
+  String get sources => 'المصادر';
+
+  @override
+  String openSource(String title) {
+    return 'فتح المصدر: $title';
+  }
+
+  @override
   String get accountClosureNotice =>
       'سيتم إغلاق حسابك فوراً وتسجيل خروجك. لن تتمكن من تسجيل الدخول مرة أخرى. سيحتفظ المسؤولون المعتمدون بملفك وسجل نشاطك؛ هذا إغلاق للحساب وليس محوًا للبيانات الشخصية.';
 

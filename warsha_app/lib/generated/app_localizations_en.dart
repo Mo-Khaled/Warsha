@@ -1726,6 +1726,23 @@ class SEn extends S {
   }
 
   @override
+  String get thinkingCheckingBasics => 'Checking the basics…';
+
+  @override
+  String get thinkingSimpleSteps => 'Putting that into simple steps…';
+
+  @override
+  String get thinkingSafestCheck => 'Looking for the safest next check…';
+
+  @override
+  String get sources => 'Sources';
+
+  @override
+  String openSource(String title) {
+    return 'Open source: $title';
+  }
+
+  @override
   String get accountClosureNotice =>
       'This closes your account immediately and signs you out. You will no longer be able to sign in. Your profile and activity history are retained for authorised administration; this is account closure, not personal-data erasure.';
 

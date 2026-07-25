@@ -56,6 +56,7 @@ public class WarshaDbContext : DbContext
 
     public DbSet<AiConversation> AiConversations => Set<AiConversation>();
     public DbSet<AiMessage> AiMessages => Set<AiMessage>();
+    public DbSet<AiMessageSource> AiMessageSources => Set<AiMessageSource>();
 
     public DbSet<EmailOtp> EmailOtps => Set<EmailOtp>();
 

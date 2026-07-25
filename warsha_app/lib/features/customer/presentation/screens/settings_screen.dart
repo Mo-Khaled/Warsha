@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warsha_app/app.dart';
 import 'package:warsha_app/core/constants/app_constants.dart';
 import 'package:warsha_app/core/localization/display_name.dart';
+import 'package:warsha_app/core/router/customer_navigation.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/duotone_icon_badge.dart';
@@ -89,7 +90,7 @@ class SettingsScreen extends StatelessWidget {
                           _SectionLabel(label: l10n.settingsAccount),
                           SizedBox(height: 8),
                           _AccountRow(
-                            onTap: () => context.push('/customer/profile'),
+                            onTap: () => replaceWithCustomerProfile(context),
                           ),
                           SizedBox(height: 20),
                           _SectionLabel(label: l10n.settingsServices),

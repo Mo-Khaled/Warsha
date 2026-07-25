@@ -13,6 +13,7 @@ abstract class AiRemoteDataSource {
     String question, {
     String? vehicleId,
     String? conversationId,
+    String? uiLanguage,
   });
   Future<List<AiConversationSummaryModel>> getConversations();
   Future<AiConversationModel> getConversation(String id);
@@ -30,6 +31,7 @@ class AiRemoteDataSourceImpl implements AiRemoteDataSource {
     String question, {
     String? vehicleId,
     String? conversationId,
+    String? uiLanguage,
   }) async {
     final response = await _dioClient.dio.post(
       ApiConstants.aiAsk,
@@ -37,6 +39,7 @@ class AiRemoteDataSourceImpl implements AiRemoteDataSource {
         'question': question,
         'vehicleId': ?vehicleId,
         'conversationId': ?conversationId,
+        'uiLanguage': ?uiLanguage,
       },
       options: Options(
         sendTimeout: _aiAskTimeout,

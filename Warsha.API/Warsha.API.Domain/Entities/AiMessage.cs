@@ -21,4 +21,5 @@ public class AiMessage : BaseEntity
     public bool HandledLocally { get; set; }
 
     public AiConversation Conversation { get; set; } = null!;
+    public ICollection<AiMessageSource> Sources { get; set; } = new List<AiMessageSource>();
 }

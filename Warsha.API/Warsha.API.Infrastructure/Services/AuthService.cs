@@ -441,6 +441,7 @@ public class AuthService : IAuthService
         Id = user.Id,
         Email = user.Email,
         FullName = user.FullName,
+        NameAr = user.NameAr,
         Phone = user.Phone,
         ProfileImage = user.ProfileImage,
         Role = roleName,

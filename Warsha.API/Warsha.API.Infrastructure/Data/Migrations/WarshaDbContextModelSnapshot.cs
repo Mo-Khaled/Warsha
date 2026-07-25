@@ -89,6 +89,41 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.ToTable("ai_messages", (string)null);
                 });
 
+            modelBuilder.Entity("Warsha.API.Domain.Entities.AiMessageSource", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MessageId", "SortOrder");
+
+                    b.ToTable("ai_message_sources", (string)null);
+                });
+
             modelBuilder.Entity("Warsha.API.Domain.Entities.Announcement", b =>
                 {
                     b.Property<Guid>("Id")
@@ -6416,6 +6451,17 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Navigation("Conversation");
                 });
 
+            modelBuilder.Entity("Warsha.API.Domain.Entities.AiMessageSource", b =>
+                {
+                    b.HasOne("Warsha.API.Domain.Entities.AiMessage", "Message")
+                        .WithMany("Sources")
+                        .HasForeignKey("MessageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Message");
+                });
+
             modelBuilder.Entity("Warsha.API.Domain.Entities.Announcement", b =>
                 {
                     b.HasOne("Warsha.API.Domain.Entities.Workshop", "Workshop")
@@ -6933,6 +6979,11 @@ namespace Warsha.API.Infrastructure.Data.Migrations
             modelBuilder.Entity("Warsha.API.Domain.Entities.AiConversation", b =>
                 {
                     b.Navigation("Messages");
+                });
+
+            modelBuilder.Entity("Warsha.API.Domain.Entities.AiMessage", b =>
+                {
+                    b.Navigation("Sources");
                 });
 
             modelBuilder.Entity("Warsha.API.Domain.Entities.Booking", b =>

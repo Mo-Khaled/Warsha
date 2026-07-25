@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:timeago/timeago.dart' as timeago;
+import 'package:url_launcher/url_launcher.dart';
 import 'package:warsha_app/core/error/auth_error_codes.dart';
 import 'package:warsha_app/core/localization/arabic_digits.dart';
 import 'package:warsha_app/core/localization/display_name.dart';
@@ -56,7 +57,10 @@ class _AiChatScreenState extends State<AiChatScreen> {
     if (question.isEmpty) return;
     _controller.clear();
     _refreshQuotaAfterResponse = true;
-    context.read<AiChatCubit>().sendMessage(question);
+    context.read<AiChatCubit>().sendMessage(
+      question,
+      uiLanguage: Localizations.localeOf(context).languageCode,
+    );
   }
 
   void _onVehiclePicked(VehicleModel? vehicle) {
@@ -183,7 +187,11 @@ class _AiChatScreenState extends State<AiChatScreen> {
           if (state is AiChatLoaded) {
             final conversationId = state.conversation.id;
             return _ChatBody(
-              vehicleLabel: state.conversation.vehicleInfo,
+              vehicleLabel: _localizedConversationVehicleInfo(
+                context,
+                state.conversation.vehicleInfo,
+                state.conversation.vehicleInfoAr,
+              ),
               messages: state.conversation.messages,
               isSending: state.isSending,
               pendingQuestion: state.pendingQuestion,
@@ -208,6 +216,15 @@ String _vehicleLabel(BuildContext context, VehicleModel vehicle) {
           .trim();
   final label = name.isEmpty ? S.of(context)!.vehicle : name;
   return '$label ${localizeYear(context, vehicle.year)}';
+}
+
+String? _localizedConversationVehicleInfo(
+  BuildContext context,
+  String? name,
+  String? nameAr,
+) {
+  if (name == null && nameAr == null) return null;
+  return localizeDigits(context, displayName(context, name ?? '', nameAr));
 }
 
 // ── Vehicle resolution (shown while state is AiChatInitial) ─────────────────
@@ -435,7 +452,7 @@ class _ChatBody extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 10),
-                const _ThinkingLabel(),
+                const AiThinkingStatusText(),
               ],
             ),
           ),
@@ -456,7 +473,7 @@ class _ChatBody extends StatelessWidget {
       itemCount: messages.length + (pendingQuestion == null ? 0 : 1),
       itemBuilder: (context, index) {
         if (index == messages.length) {
-          return _MessageBubble(
+          return AiChatMessageBubble(
             message: AiMessageModel(
               id: 'pending',
               role: 'USER',
@@ -470,7 +487,7 @@ class _ChatBody extends StatelessWidget {
         final isLastOfRun =
             index == messages.length - 1 ||
             messages[index + 1].role != message.role;
-        final bubble = _MessageBubble(
+        final bubble = AiChatMessageBubble(
           message: message,
           showTimestamp: isLastOfRun,
         );
@@ -626,10 +643,14 @@ class _SuggestionChip extends StatelessWidget {
   }
 }
 
-class _MessageBubble extends StatelessWidget {
+class AiChatMessageBubble extends StatelessWidget {
   final AiMessageModel message;
   final bool showTimestamp;
-  const _MessageBubble({required this.message, required this.showTimestamp});
+  const AiChatMessageBubble({
+    super.key,
+    required this.message,
+    required this.showTimestamp,
+  });
 
   bool get _isUser => message.role == 'USER';
 
@@ -685,13 +706,40 @@ class _MessageBubble extends StatelessWidget {
                       ? null
                       : Border.all(color: context.appColors.border),
                 ),
-                child: Text(
-                  message.message,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: context.appColors.textPrimary,
-                    height: 1.5,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      message.message,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: context.appColors.textPrimary,
+                        height: 1.5,
+                      ),
+                    ),
+                    if (!_isUser && message.sources.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Divider(height: 1, color: context.appColors.border),
+                      const SizedBox(height: 8),
+                      Text(
+                        S.of(context)!.sources,
+                        style: TextStyle(
+                          color: context.appColors.textMuted,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (final source in message.sources)
+                            _SourceChip(source: source),
+                        ],
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],
@@ -724,19 +772,75 @@ class _MessageBubble extends StatelessWidget {
   }
 }
 
-class _ThinkingLabel extends StatefulWidget {
-  const _ThinkingLabel();
+class _SourceChip extends StatelessWidget {
+  const _SourceChip({required this.source});
+
+  final AiSourceModel source;
+
+  Future<void> _open() async {
+    final uri = Uri.tryParse(source.url);
+    if (uri == null || uri.scheme != 'https') return;
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
 
   @override
-  State<_ThinkingLabel> createState() => _ThinkingLabelState();
+  Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
+    return Semantics(
+      button: true,
+      link: true,
+      label: l10n.openSource(source.title),
+      child: PressScale(
+        onTap: _open,
+        haptic: false,
+        scaleTo: 0.97,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 190),
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+          decoration: BoxDecoration(
+            color: context.appColors.glowBlue.withValues(alpha: 0.09),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: context.appColors.glowBlue.withValues(alpha: 0.25),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.open_in_new_rounded,
+                size: 12,
+                color: context.appColors.glowBlue,
+              ),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  source.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: context.appColors.textSecondary,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-class _ThinkingLabelState extends State<_ThinkingLabel> {
-  static const _messages = [
-    'Checking the basics…',
-    'Putting that into simple steps…',
-    'Looking for the safest next check…',
-  ];
+class AiThinkingStatusText extends StatefulWidget {
+  const AiThinkingStatusText({super.key});
+
+  @override
+  State<AiThinkingStatusText> createState() => _AiThinkingStatusTextState();
+}
+
+class _AiThinkingStatusTextState extends State<AiThinkingStatusText> {
   Timer? _timer;
   int _index = 0;
 
@@ -744,7 +848,7 @@ class _ThinkingLabelState extends State<_ThinkingLabel> {
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 2), (_) {
-      if (mounted) setState(() => _index = (_index + 1) % _messages.length);
+      if (mounted) setState(() => _index = (_index + 1) % 3);
     });
   }
 
@@ -756,8 +860,14 @@ class _ThinkingLabelState extends State<_ThinkingLabel> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
+    final messages = [
+      l10n.thinkingCheckingBasics,
+      l10n.thinkingSimpleSteps,
+      l10n.thinkingSafestCheck,
+    ];
     return Text(
-      _messages[_index],
+      messages[_index],
       style: TextStyle(color: context.appColors.textMuted, fontSize: 13),
     );
   }
@@ -769,16 +879,30 @@ class _AiQuotaLabel extends StatelessWidget {
     final state = context.watch<SubscriptionCubit>().state;
     if (state is! SubscriptionLoaded) return const SizedBox.shrink();
     final remaining = state.features.remainingAiMessages;
-    final value = remaining == 2147483647 ? 'Unlimited' : '$remaining left';
     return Align(
       alignment: Alignment.centerRight,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-        child: Text(
-          value,
-          style: TextStyle(color: context.appColors.textTertiary, fontSize: 11),
-        ),
+        child: AiQuotaText(remaining: remaining),
       ),
+    );
+  }
+}
+
+class AiQuotaText extends StatelessWidget {
+  const AiQuotaText({super.key, required this.remaining});
+
+  final int remaining;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = S.of(context)!;
+    final value = remaining == 2147483647
+        ? l10n.unlimited
+        : localizeDigits(context, l10n.aiMessagesLeft(remaining));
+    return Text(
+      value,
+      style: TextStyle(color: context.appColors.textTertiary, fontSize: 11),
     );
   }
 }

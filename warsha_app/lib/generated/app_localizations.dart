@@ -3355,6 +3355,36 @@ abstract class S {
   /// **'متبقي {count}'**
   String aiMessagesLeft(int count);
 
+  /// No description provided for @thinkingCheckingBasics.
+  ///
+  /// In ar, this message translates to:
+  /// **'أراجع المعلومات الأساسية…'**
+  String get thinkingCheckingBasics;
+
+  /// No description provided for @thinkingSimpleSteps.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبسطها لك في خطوات…'**
+  String get thinkingSimpleSteps;
+
+  /// No description provided for @thinkingSafestCheck.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبحث عن أكثر فحص آمن…'**
+  String get thinkingSafestCheck;
+
+  /// No description provided for @sources.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصادر'**
+  String get sources;
+
+  /// No description provided for @openSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح المصدر: {title}'**
+  String openSource(String title);
+
   /// No description provided for @accountClosureNotice.
   ///
   /// In ar, this message translates to:

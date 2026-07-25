@@ -577,6 +577,12 @@
   "unlimited": "غير محدود",
   "aiMessagesLeft": "متبقي {count}",
   "@aiMessagesLeft": { "placeholders": { "count": { "type": "int" } } },
+  "thinkingCheckingBasics": "أراجع المعلومات الأساسية…",
+  "thinkingSimpleSteps": "أبسطها لك في خطوات…",
+  "thinkingSafestCheck": "أبحث عن أكثر فحص آمن…",
+  "sources": "المصادر",
+  "openSource": "فتح المصدر: {title}",
+  "@openSource": { "placeholders": { "title": { "type": "String" } } },
   "accountClosureNotice": "سيتم إغلاق حسابك فوراً وتسجيل خروجك. لن تتمكن من تسجيل الدخول مرة أخرى. سيحتفظ المسؤولون المعتمدون بملفك وسجل نشاطك؛ هذا إغلاق للحساب وليس محوًا للبيانات الشخصية.",
   "confirmAccountClosure": "إغلاق الحساب الآن"
 }

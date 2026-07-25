@@ -14,11 +14,13 @@ class AiRepository with BaseRepository {
     String question, {
     String? vehicleId,
     String? conversationId,
+    String? uiLanguage,
   }) => call(
     () => _remoteDataSource.askAi(
       question,
       vehicleId: vehicleId,
       conversationId: conversationId,
+      uiLanguage: uiLanguage,
     ),
   );
 

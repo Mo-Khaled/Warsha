@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:warsha_app/core/localization/arabic_digits.dart';
 import 'package:warsha_app/core/localization/display_name.dart';
+import 'package:warsha_app/core/router/customer_navigation.dart';
 import 'package:warsha_app/core/localization/lookup_localizations.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/color_swatch.dart';
@@ -219,7 +220,7 @@ class _DashboardHeader extends StatelessWidget {
       children: [
         Expanded(
           child: PressScale(
-            onTap: () => context.push('/customer/profile'),
+            onTap: () => pushCustomerProfile(context),
             scaleTo: 0.97,
             child: Row(
               children: [

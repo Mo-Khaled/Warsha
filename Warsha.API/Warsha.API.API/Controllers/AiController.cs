@@ -91,7 +91,8 @@ public class AiController : ControllerBase
             return Ok(new AiResponseDto
             {
                 ConversationId = conversation.Id,
-                Response = cannedReply
+                Response = cannedReply,
+                Sources = []
             });
         }
 
@@ -134,27 +135,62 @@ public class AiController : ControllerBase
             await _cache.UnlockAsync(quotaLockKey);
         }
 
-        var (vehicleContext, historyDigest) = await BuildVehicleContextAsync(conversation.VehicleId, request.Question);
+        var (vehicleContext, vehicle, historyDigest) =
+            await BuildVehicleContextAsync(conversation.VehicleId, request.Question);
 
         var aiResponse = await _aiService.AskAsync(
-            new AiAskContext(request.Question, vehicleContext, historyDigest, priorTurns));
+            new AiAskContext(
+                request.Question,
+                vehicleContext,
+                vehicle,
+                historyDigest,
+                priorTurns,
+                request.UiLanguage));
 
-        _context.AiMessages.Add(new AiMessage
+        var safeSources = SanitizeSources(aiResponse.Sources);
+        var assistantMessage = new AiMessage
         {
             ConversationId = conversation.Id,
             Role = AiMessageRole.ASSISTANT,
             Message = aiResponse.Text,
             TotalTokens = aiResponse.TotalTokens,
-            CostUsd = aiResponse.CostUsd
-        });
+            CostUsd = aiResponse.CostUsd,
+            Sources = safeSources
+                .Select((source, index) => new AiMessageSource
+                {
+                    Title = source.Title,
+                    Url = source.Url,
+                    SortOrder = index
+                })
+                .ToList()
+        };
+        _context.AiMessages.Add(assistantMessage);
 
         await _context.SaveChangesAsync();
 
         return Ok(new AiResponseDto
         {
             ConversationId = conversation.Id,
-            Response = aiResponse.Text
+            Response = aiResponse.Text,
+            Sources = safeSources
+                .Select(source => new AiSourceDto { Title = source.Title, Url = source.Url })
+                .ToList()
         });
+    }
+
+    private static IReadOnlyList<AiSource> SanitizeSources(
+        IReadOnlyList<AiSource> sources)
+    {
+        var seenUrls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        return sources
+            .Where(source =>
+                source.Title.Length is > 0 and <= 300
+                && source.Url.Length <= 2048
+                && Uri.TryCreate(source.Url, UriKind.Absolute, out var uri)
+                && uri.Scheme == Uri.UriSchemeHttps
+                && seenUrls.Add(uri.AbsoluteUri))
+            .Take(3)
+            .ToList();
     }
 
     /// <summary>
@@ -213,23 +249,44 @@ public class AiController : ControllerBase
     /// short digest of its own recent booking history, for use as the AI's
     /// "RAG" grounding — a plain scoped SQL query, not a vector store.
     /// </summary>
-    private async Task<(string? VehicleContext, string? HistoryDigest)> BuildVehicleContextAsync(Guid? vehicleId, string question)
+    private async Task<(string? VehicleContext, AiVehicleContext? Vehicle, string? HistoryDigest)>
+        BuildVehicleContextAsync(Guid? vehicleId, string question)
     {
-        if (vehicleId is null) return (null, null);
+        if (vehicleId is null) return (null, null, null);
 
         var vehicle = await _context.Vehicles
             .Where(v => v.Id == vehicleId.Value)
-            .Select(v => new { v.Brand.Name, ModelName = v.Model.Name, v.Year, v.Mileage })
+            .Select(v => new
+            {
+                v.BrandId,
+                v.ModelId,
+                BrandName = v.Brand.Name,
+                BrandNameAr = v.Brand.NameAr,
+                ModelName = v.Model.Name,
+                ModelNameAr = v.Model.NameAr,
+                v.Year,
+                v.Mileage
+            })
             .FirstOrDefaultAsync();
-        if (vehicle is null) return (null, null);
+        if (vehicle is null) return (null, null, null);
 
-        var vehicleContext = $"{vehicle.Name} {vehicle.ModelName} ({vehicle.Year}), {vehicle.Mileage:N0} km on the odometer";
+        var identity = new AiVehicleContext(
+            vehicle.BrandId,
+            vehicle.ModelId,
+            vehicle.BrandName,
+            string.IsNullOrWhiteSpace(vehicle.BrandNameAr) ? vehicle.BrandName : vehicle.BrandNameAr,
+            vehicle.ModelName,
+            string.IsNullOrWhiteSpace(vehicle.ModelNameAr) ? vehicle.ModelName : vehicle.ModelNameAr,
+            vehicle.Year,
+            vehicle.Mileage);
+        var vehicleContext =
+            $"{identity.BrandName} {identity.ModelName} ({identity.Year}), {identity.Mileage:N0} km on the odometer";
 
         // Skip the booking-history query/tokens entirely unless the question
         // actually looks maintenance/history-related — no point grounding
         // "why does my steering wheel shake" in unrelated service history.
         var isHistoryRelevant = HistoryRelevantKeywords.Any(k => question.Contains(k, StringComparison.OrdinalIgnoreCase));
-        if (!isHistoryRelevant) return (vehicleContext, null);
+        if (!isHistoryRelevant) return (vehicleContext, identity, null);
 
         var recentBookings = await _context.Bookings
             .Where(b => b.VehicleId == vehicleId.Value)
@@ -249,7 +306,7 @@ public class AiController : ControllerBase
             : string.Join("\n", recentBookings.Select(b =>
                 $"{b.BookingDate:yyyy-MM-dd}: {b.ServiceName} at {b.WorkshopName} ({b.Status})"));
 
-        return (vehicleContext, historyDigest);
+        return (vehicleContext, identity, historyDigest);
     }
 
     [HttpGet("conversations")]
@@ -265,7 +322,20 @@ public class AiController : ControllerBase
             {
                 Id = c.Id,
                 VehicleId = c.VehicleId,
-                VehicleInfo = c.Vehicle != null ? c.Vehicle.Brand.Name + " " + c.Vehicle.Model.Name : null,
+                VehicleInfo = c.Vehicle != null
+                    ? c.Vehicle.Brand.Name + " " + c.Vehicle.Model.Name + " " + c.Vehicle.Year
+                    : null,
+                VehicleInfoAr = c.Vehicle != null
+                    ? (string.IsNullOrEmpty(c.Vehicle.Brand.NameAr)
+                        ? c.Vehicle.Brand.Name
+                        : c.Vehicle.Brand.NameAr)
+                      + " "
+                      + (string.IsNullOrEmpty(c.Vehicle.Model.NameAr)
+                          ? c.Vehicle.Model.Name
+                          : c.Vehicle.Model.NameAr)
+                      + " "
+                      + c.Vehicle.Year
+                    : null,
                 LastMessage = c.Messages.OrderByDescending(m => m.CreatedAt).Select(m => m.Message).FirstOrDefault(),
                 CreatedAt = c.CreatedAt
             }).ToListAsync();
@@ -280,6 +350,7 @@ public class AiController : ControllerBase
             .Include(c => c.Vehicle).ThenInclude(v => v!.Brand)
             .Include(c => c.Vehicle).ThenInclude(v => v!.Model)
             .Include(c => c.Messages.OrderBy(m => m.CreatedAt))
+                .ThenInclude(m => m.Sources.OrderBy(source => source.SortOrder))
             .FirstOrDefaultAsync(c => c.Id == id && c.UserId == _currentUser.UserId)
             ?? throw new KeyNotFoundException("Conversation not found.");
 
@@ -288,11 +359,30 @@ public class AiController : ControllerBase
             Id = conversation.Id,
             VehicleId = conversation.VehicleId,
             VehicleInfo = conversation.Vehicle != null
-                ? conversation.Vehicle.Brand.Name + " " + conversation.Vehicle.Model.Name
+                ? conversation.Vehicle.Brand.Name + " " + conversation.Vehicle.Model.Name + " " + conversation.Vehicle.Year
+                : null,
+            VehicleInfoAr = conversation.Vehicle != null
+                ? (string.IsNullOrWhiteSpace(conversation.Vehicle.Brand.NameAr)
+                    ? conversation.Vehicle.Brand.Name
+                    : conversation.Vehicle.Brand.NameAr)
+                  + " "
+                  + (string.IsNullOrWhiteSpace(conversation.Vehicle.Model.NameAr)
+                      ? conversation.Vehicle.Model.Name
+                      : conversation.Vehicle.Model.NameAr)
+                  + " "
+                  + conversation.Vehicle.Year
                 : null,
             Messages = conversation.Messages.Select(m => new AiMessageDto
             {
-                Id = m.Id, Role = m.Role.ToString(), Message = m.Message, CreatedAt = m.CreatedAt
+                Id = m.Id,
+                Role = m.Role.ToString(),
+                Message = m.Message,
+                CreatedAt = m.CreatedAt,
+                Sources = m.Sources
+                    .OrderBy(source => source.SortOrder)
+                    .Take(3)
+                    .Select(source => new AiSourceDto { Title = source.Title, Url = source.Url })
+                    .ToList()
             }).ToList(),
             CreatedAt = conversation.CreatedAt
         });

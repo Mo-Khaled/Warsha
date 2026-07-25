@@ -577,6 +577,12 @@
   "unlimited": "Unlimited",
   "aiMessagesLeft": "{count} left",
   "@aiMessagesLeft": { "placeholders": { "count": { "type": "int" } } },
+  "thinkingCheckingBasics": "Checking the basics…",
+  "thinkingSimpleSteps": "Putting that into simple steps…",
+  "thinkingSafestCheck": "Looking for the safest next check…",
+  "sources": "Sources",
+  "openSource": "Open source: {title}",
+  "@openSource": { "placeholders": { "title": { "type": "String" } } },
   "accountClosureNotice": "This closes your account immediately and signs you out. You will no longer be able to sign in. Your profile and activity history are retained for authorised administration; this is account closure, not personal-data erasure.",
   "confirmAccountClosure": "Close account now"
 }

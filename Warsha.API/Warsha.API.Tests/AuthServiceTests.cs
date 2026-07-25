@@ -26,6 +26,7 @@ public class AuthServiceTests
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
             Provider = AuthProvider.EMAIL,
             FullName = "Test User",
+            NameAr = "مستخدم تجريبي",
             Role = role,
             IsActive = true
         });
@@ -45,6 +46,7 @@ public class AuthServiceTests
 
         Assert.False(response.RequiresOtp);
         Assert.Equal("user@example.com", response.User?.Email);
+        Assert.Equal("مستخدم تجريبي", response.User?.NameAr);
         Assert.Equal("CUSTOMER", response.User?.Role);
     }
 
