@@ -5,6 +5,7 @@ part 'register_request_model.g.dart';
 @JsonSerializable(includeIfNull: false)
 class RegisterRequestModel {
   final String fullName;
+  final String? nameAr;
   final String email;
   final String password;
   final String? phone;
@@ -12,6 +13,7 @@ class RegisterRequestModel {
 
   const RegisterRequestModel({
     required this.fullName,
+    this.nameAr,
     required this.email,
     required this.password,
     this.phone,

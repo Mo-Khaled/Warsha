@@ -7,6 +7,7 @@ import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/empty_state.dart';
 import 'package:warsha_app/core/widgets/error_view.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
+import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/features/announcement/data/models/announcement_model.dart';
 import 'package:warsha_app/features/announcement/data/models/workshop_announcement_request_model.dart';
@@ -59,7 +60,8 @@ class _OwnerPromotionsScreenState extends State<OwnerPromotionsScreen> {
       ],
       body: BlocBuilder<OwnerPromotionsCubit, OwnerPromotionsState>(
         builder: (context, state) {
-          if (state is OwnerPromotionsLoading || state is OwnerPromotionsInitial) {
+          if (state is OwnerPromotionsLoading ||
+              state is OwnerPromotionsInitial) {
             return const LoadingIndicator();
           }
           if (state is OwnerPromotionsError) {
@@ -70,25 +72,29 @@ class _OwnerPromotionsScreenState extends State<OwnerPromotionsScreen> {
             );
           }
           final promotions = (state as OwnerPromotionsLoaded).promotions;
-          if (promotions.isEmpty) {
-            return const EmptyState(
-              icon: Icons.campaign_outlined,
-              message:
-                  'No promotions yet. Tap + to create one for customers to see.',
-            );
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
-            itemCount: promotions.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (context, index) => _PromotionCard(
-              key: ValueKey(promotions[index].id),
-              promotion: promotions[index],
-              onEdit: () => _openForm(existing: promotions[index]),
-              onDelete: () => context
-                  .read<OwnerPromotionsCubit>()
-                  .deletePromotion(promotions[index].id),
-            ),
+          return TirePullToRefresh(
+            onRefresh: () =>
+                context.read<OwnerPromotionsCubit>().loadMyPromotions(),
+            child: promotions.isEmpty
+                ? const EmptyState(
+                    icon: Icons.campaign_outlined,
+                    message:
+                        'No promotions yet. Tap + to create one for customers to see.',
+                  )
+                : ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+                    itemCount: promotions.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) => _PromotionCard(
+                      key: ValueKey(promotions[index].id),
+                      promotion: promotions[index],
+                      onEdit: () => _openForm(existing: promotions[index]),
+                      onDelete: () => context
+                          .read<OwnerPromotionsCubit>()
+                          .deletePromotion(promotions[index].id),
+                    ),
+                  ),
           );
         },
       ),
@@ -127,17 +133,21 @@ class _PromotionCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding:
-                    EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: (promotion.isActive ? context.appColors.success : context.appColors.textMuted)
-                      .withValues(alpha: 0.15),
+                  color:
+                      (promotion.isActive
+                              ? context.appColors.success
+                              : context.appColors.textMuted)
+                          .withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
                   promotion.isActive ? 'Active' : 'Hidden',
                   style: TextStyle(
-                    color: promotion.isActive ? context.appColors.success : context.appColors.textMuted,
+                    color: promotion.isActive
+                        ? context.appColors.success
+                        : context.appColors.textMuted,
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
                   ),
@@ -148,13 +158,20 @@ class _PromotionCard extends StatelessWidget {
           SizedBox(height: 6),
           Text(
             promotion.body,
-            style: TextStyle(color: context.appColors.textMuted, fontSize: 13, height: 1.4),
+            style: TextStyle(
+              color: context.appColors.textMuted,
+              fontSize: 13,
+              height: 1.4,
+            ),
           ),
           if (promotion.validUntil != null) ...[
             SizedBox(height: 8),
             Text(
               'Valid until ${DateFormat.yMMMd().format(promotion.validUntil!)}',
-              style: TextStyle(color: context.appColors.textTertiary, fontSize: 12),
+              style: TextStyle(
+                color: context.appColors.textTertiary,
+                fontSize: 12,
+              ),
             ),
           ],
           SizedBox(height: 10),
@@ -163,11 +180,17 @@ class _PromotionCard extends StatelessWidget {
             children: [
               TextButton(
                 onPressed: onEdit,
-                child: Text('Edit', style: TextStyle(color: context.appColors.glowBlue)),
+                child: Text(
+                  'Edit',
+                  style: TextStyle(color: context.appColors.glowBlue),
+                ),
               ),
               TextButton(
                 onPressed: onDelete,
-                child: Text('Delete', style: TextStyle(color: context.appColors.error)),
+                child: Text(
+                  'Delete',
+                  style: TextStyle(color: context.appColors.error),
+                ),
               ),
             ],
           ),
@@ -189,10 +212,12 @@ class _PromotionForm extends StatefulWidget {
 
 class _PromotionFormState extends State<_PromotionForm> {
   final _formKey = GlobalKey<FormState>();
-  late final _titleController =
-      TextEditingController(text: widget.existing?.title);
-  late final _bodyController =
-      TextEditingController(text: widget.existing?.body);
+  late final _titleController = TextEditingController(
+    text: widget.existing?.title,
+  );
+  late final _bodyController = TextEditingController(
+    text: widget.existing?.body,
+  );
   late DateTime? _validUntil = widget.existing?.validUntil;
   late bool _isActive = widget.existing?.isActive ?? true;
 
@@ -253,7 +278,8 @@ class _PromotionFormState extends State<_PromotionForm> {
               controller: _titleController,
               label: 'Title',
               hint: 'e.g. "20% Off Brake Service This Week"',
-              validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+              validator: (v) =>
+                  v == null || v.trim().isEmpty ? 'Required' : null,
             ),
             SizedBox(height: 16),
             AppTextField(
@@ -262,7 +288,8 @@ class _PromotionFormState extends State<_PromotionForm> {
               hint:
                   'Mention the discount, deadline, and any conditions customers should know.',
               maxLines: 3,
-              validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+              validator: (v) =>
+                  v == null || v.trim().isEmpty ? 'Required' : null,
             ),
             SizedBox(height: 16),
             Row(
@@ -281,7 +308,9 @@ class _PromotionFormState extends State<_PromotionForm> {
                 SizedBox(width: 12),
                 Switch(
                   value: _isActive,
-                  activeTrackColor: context.appColors.glowBlue.withValues(alpha: 0.5),
+                  activeTrackColor: context.appColors.glowBlue.withValues(
+                    alpha: 0.5,
+                  ),
                   activeThumbColor: context.appColors.glowBlue,
                   onChanged: (v) => setState(() => _isActive = v),
                 ),

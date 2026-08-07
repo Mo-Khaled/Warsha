@@ -2,7 +2,14 @@ import 'dart:async';
 
 /// Publishes narrowly-scoped data changes so visible consumers can refresh
 /// without reloading unrelated customer data.
-enum RefreshDomain { vehicles, bookings, profile, support }
+enum RefreshDomain {
+  vehicles,
+  bookings,
+  profile,
+  support,
+  workshop,
+  notifications,
+}
 
 class DomainRefreshNotifier {
   final StreamController<RefreshDomain> _changes =

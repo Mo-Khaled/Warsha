@@ -87,15 +87,17 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
   final Color statusWaiting;
 
   // Primary hue is a deep teal-petrol rather than a default SaaS blue —
-  // reads as automotive/instrument-panel, and pairs with the warm orange
-  // `secondary` (kept from the old palette, now actually used — see the
-  // workshop-owner screens, which read their accent from `secondary`).
+  // reads as automotive/instrument-panel. `secondary` is a vibrant pink,
+  // chosen (via ui-ux-pro-max) to replace an earlier orange that read as
+  // too "traffic cone" — pink pairs cleanly with teal without colliding
+  // with the existing amber/purple/success/error tokens. Used as the
+  // workshop-owner screens' accent (see call sites of `context.appColors.secondary`).
   static const light = AppColorTokens(
     primary: Color(0xFF0E7C7B),
     primaryLight: Color(0xFF14B8AA),
     primaryDark: Color(0xFF0B5E5D),
-    secondary: Color(0xFFF97316),
-    secondaryLight: Color(0xFFFB923C),
+    secondary: Color(0xFFEC4899),
+    secondaryLight: Color(0xFFF472B6),
     background: Color(0xFFF8FAFC),
     surface: Color(0xFFFFFFFF),
     card: Color(0xFFFFFFFF),
@@ -135,8 +137,8 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     primary: Color(0xFF14B8AA),
     primaryLight: Color(0xFF5EEAD4),
     primaryDark: Color(0xFF0F766E),
-    secondary: Color(0xFFF97316),
-    secondaryLight: Color(0xFFFB923C),
+    secondary: Color(0xFFEC4899),
+    secondaryLight: Color(0xFFF472B6),
     background: Color(0xFF0D1117),
     surface: Color(0xFF161B22),
     card: Color(0xFF1C2333),

@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/location_capture.dart';
+import 'package:warsha_app/core/utils/reverse_geocode.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
+import 'package:warsha_app/core/widgets/duotone_icon_badge.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
+import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
 import 'package:warsha_app/core/widgets/loading_indicator.dart';
 import 'package:warsha_app/features/workshop/data/models/workshop_branch_model.dart';
 import 'package:warsha_app/features/workshop/presentation/bloc/my_workshop_cubit.dart';
@@ -36,11 +40,41 @@ class _ManageBranchesScreenState extends State<ManageBranchesScreen> {
         },
         builder: (context, state) {
           if (state is MyWorkshopLoading || state is MyWorkshopInitial) {
-            return const DarkScaffold(title: 'Branches', body: LoadingIndicator());
+            return const DarkScaffold(
+              title: 'Branches',
+              body: LoadingIndicator(),
+            );
           }
 
           final workshop = state is MyWorkshopLoaded ? state.workshop : null;
-          final branches = workshop?.branches ?? const <WorkshopBranchModel>[];
+          // The workshop's own address (set at creation/edit time) isn't a
+          // `WorkshopBranchModel` in the API — it lives directly on
+          // `WorkshopModel`. Build a synthetic branch-shaped entry for it so
+          // it shows up here as "the main branch" instead of looking like the
+          // workshop has no location at all until an extra branch is added.
+          final mainBranch = workshop == null
+              ? null
+              : WorkshopBranchModel(
+                  id: workshop.id,
+                  name: workshop.name,
+                  city: workshop.city,
+                  street: workshop.street,
+                  postalCode: workshop.postalCode,
+                  landmark: workshop.landmark,
+                  mapsUrl: workshop.mapsUrl,
+                  latitude: workshop.latitude,
+                  longitude: workshop.longitude,
+                  phoneNumber: workshop.phoneNumbers?.isNotEmpty ?? false
+                      ? workshop.phoneNumbers!.first.number
+                      : null,
+                  isActive: workshop.isActive,
+                );
+          final extraBranches =
+              workshop?.branches ?? const <WorkshopBranchModel>[];
+          final branches = [
+            if (mainBranch != null) mainBranch,
+            ...extraBranches,
+          ];
 
           return DarkScaffold(
             title: 'Branches',
@@ -49,32 +83,47 @@ class _ManageBranchesScreenState extends State<ManageBranchesScreen> {
                 : Column(
                     children: [
                       Expanded(
-                        child: branches.isEmpty
-                            ? const _EmptyBranches()
-                            : ListView.builder(
-                                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                                itemCount: branches.length,
-                                itemBuilder: (context, index) => Padding(
-                                  padding: const EdgeInsets.only(bottom: 10),
-                                  child: _BranchTile(
-                                    branch: branches[index],
-                                    onEdit: () => _openForm(
-                                      context,
-                                      workshopId: workshop.id,
-                                      branch: branches[index],
-                                    ),
-                                    onDelete: () => context
-                                        .read<MyWorkshopCubit>()
-                                        .deleteBranch(workshop.id, branches[index].id),
-                                  ),
+                        child: TirePullToRefresh(
+                          onRefresh: () =>
+                              context.read<MyWorkshopCubit>().loadMyWorkshop(),
+                          child: ListView.builder(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                            itemCount: branches.length,
+                            itemBuilder: (context, index) {
+                              final isMain = index == 0;
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: _BranchTile(
+                                  branch: branches[index],
+                                  isMain: isMain,
+                                  onEdit: () => isMain
+                                      ? context.push('/workshop/setup')
+                                      : _openForm(
+                                          context,
+                                          workshopId: workshop.id,
+                                          branch: branches[index],
+                                        ),
+                                  onDelete: isMain
+                                      ? null
+                                      : () => context
+                                            .read<MyWorkshopCubit>()
+                                            .deleteBranch(
+                                              workshop.id,
+                                              branches[index].id,
+                                            ),
                                 ),
-                              ),
+                              );
+                            },
+                          ),
+                        ),
                       ),
                       Padding(
                         padding: EdgeInsets.fromLTRB(20, 0, 20, 24),
                         child: AppButton(
                           text: 'Add Branch',
-                          onPressed: () => _openForm(context, workshopId: workshop.id),
+                          onPressed: () =>
+                              _openForm(context, workshopId: workshop.id),
                         ),
                       ),
                     ],
@@ -106,61 +155,17 @@ class _ManageBranchesScreenState extends State<ManageBranchesScreen> {
   }
 }
 
-class _EmptyBranches extends StatelessWidget {
-  const _EmptyBranches();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: context.appColors.glowBlue.withValues(alpha: 0.13),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.storefront_outlined,
-                size: 34,
-                color: context.appColors.glowBlue,
-              ),
-            ),
-            SizedBox(height: 16),
-            Text(
-              'No branches yet',
-              style: TextStyle(
-                color: context.appColors.textPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            SizedBox(height: 6),
-            Text(
-              'Add extra locations so nearby customers can find the closest one.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: context.appColors.textMuted, fontSize: 13),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _BranchTile extends StatelessWidget {
   final WorkshopBranchModel branch;
+  final bool isMain;
   final VoidCallback onEdit;
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete;
 
   const _BranchTile({
     required this.branch,
+    this.isMain = false,
     required this.onEdit,
-    required this.onDelete,
+    this.onDelete,
   });
 
   @override
@@ -169,6 +174,14 @@ class _BranchTile extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          DuotoneIconBadge(
+            icon: isMain ? Icons.storefront_rounded : Icons.location_on_rounded,
+            color: isMain
+                ? context.appColors.secondary
+                : context.appColors.glowBlue,
+            size: 40,
+          ),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,11 +198,49 @@ class _BranchTile extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (isMain)
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        margin: EdgeInsets.only(right: 6),
+                        decoration: BoxDecoration(
+                          color: context.appColors.secondary.withValues(
+                            alpha: 0.15,
+                          ),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.star_rounded,
+                              size: 11,
+                              color: context.appColors.secondary,
+                            ),
+                            SizedBox(width: 3),
+                            Text(
+                              'Primary',
+                              style: TextStyle(
+                                color: context.appColors.secondary,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     if (!branch.isActive)
                       Container(
-                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
-                          color: context.appColors.error.withValues(alpha: 0.15),
+                          color: context.appColors.error.withValues(
+                            alpha: 0.15,
+                          ),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -206,26 +257,41 @@ class _BranchTile extends StatelessWidget {
                 SizedBox(height: 4),
                 Text(
                   branch.displayAddress ?? 'No address set',
-                  style: TextStyle(color: context.appColors.textMuted, fontSize: 13),
+                  style: TextStyle(
+                    color: context.appColors.textMuted,
+                    fontSize: 13,
+                  ),
                 ),
                 if (branch.phoneNumber != null) ...[
                   SizedBox(height: 2),
                   Text(
                     branch.phoneNumber!,
-                    style: TextStyle(color: context.appColors.textMuted, fontSize: 13),
+                    style: TextStyle(
+                      color: context.appColors.textMuted,
+                      fontSize: 13,
+                    ),
                   ),
                 ],
               ],
             ),
           ),
           IconButton(
-            icon: Icon(Icons.edit_outlined, size: 18, color: context.appColors.glowBlue),
+            icon: Icon(
+              Icons.edit_outlined,
+              size: 18,
+              color: context.appColors.glowBlue,
+            ),
             onPressed: onEdit,
           ),
-          IconButton(
-            icon: Icon(Icons.delete_outline_rounded, size: 18, color: context.appColors.error),
-            onPressed: () => _confirmDelete(context),
-          ),
+          if (onDelete != null)
+            IconButton(
+              icon: Icon(
+                Icons.delete_outline_rounded,
+                size: 18,
+                color: context.appColors.error,
+              ),
+              onPressed: () => _confirmDelete(context),
+            ),
         ],
       ),
     );
@@ -239,7 +305,10 @@ class _BranchTile extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           'Delete branch',
-          style: TextStyle(color: context.appColors.textPrimary, fontWeight: FontWeight.w800),
+          style: TextStyle(
+            color: context.appColors.textPrimary,
+            fontWeight: FontWeight.w800,
+          ),
         ),
         content: Text(
           'Remove "${branch.name}" from your workshop?',
@@ -248,16 +317,22 @@ class _BranchTile extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: TextStyle(color: context.appColors.textPrimary)),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: context.appColors.textPrimary),
+            ),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
-              onDelete();
+              onDelete!();
             },
             child: Text(
               'Delete',
-              style: TextStyle(color: context.appColors.error, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                color: context.appColors.error,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -278,19 +353,28 @@ class _BranchFormSheet extends StatefulWidget {
 
 class _BranchFormSheetState extends State<_BranchFormSheet> {
   final _formKey = GlobalKey<FormState>();
-  late final _nameController =
-      TextEditingController(text: widget.branch?.name ?? '');
-  late final _cityController =
-      TextEditingController(text: widget.branch?.city ?? '');
-  late final _streetController =
-      TextEditingController(text: widget.branch?.street ?? '');
-  late final _mapsUrlController =
-      TextEditingController(text: widget.branch?.mapsUrl ?? '');
-  late final _phoneController =
-      TextEditingController(text: widget.branch?.phoneNumber ?? '');
+  late final _nameController = TextEditingController(
+    text: widget.branch?.name ?? '',
+  );
+  late final _cityController = TextEditingController(
+    text: widget.branch?.city ?? '',
+  );
+  late final _streetController = TextEditingController(
+    text: widget.branch?.street ?? '',
+  );
+  late final _landmarkController = TextEditingController(
+    text: widget.branch?.landmark ?? '',
+  );
+  late final _mapsUrlController = TextEditingController(
+    text: widget.branch?.mapsUrl ?? '',
+  );
+  late final _phoneController = TextEditingController(
+    text: widget.branch?.phoneNumber ?? '',
+  );
 
   double? _latitude;
   double? _longitude;
+  String? _resolvedAddress;
   bool _locating = false;
   String? _locationError;
 
@@ -306,6 +390,7 @@ class _BranchFormSheetState extends State<_BranchFormSheet> {
     _nameController.dispose();
     _cityController.dispose();
     _streetController.dispose();
+    _landmarkController.dispose();
     _mapsUrlController.dispose();
     _phoneController.dispose();
     super.dispose();
@@ -318,14 +403,20 @@ class _BranchFormSheetState extends State<_BranchFormSheet> {
     });
     final position = await captureCurrentPosition();
     if (!mounted) return;
+    if (position == null) {
+      setState(() {
+        _locating = false;
+        _locationError = 'Could not detect your location. Please try again.';
+      });
+      return;
+    }
+    final address = await reverseGeocode(position.latitude, position.longitude);
+    if (!mounted) return;
     setState(() {
       _locating = false;
-      if (position != null) {
-        _latitude = position.latitude;
-        _longitude = position.longitude;
-      } else {
-        _locationError = 'Could not detect your location. Please try again.';
-      }
+      _latitude = position.latitude;
+      _longitude = position.longitude;
+      _resolvedAddress = address;
     });
   }
 
@@ -334,10 +425,19 @@ class _BranchFormSheetState extends State<_BranchFormSheet> {
 
     final cubit = context.read<MyWorkshopCubit>();
     final name = _nameController.text.trim();
-    final city = _cityController.text.trim().isEmpty ? null : _cityController.text.trim();
-    final street = _streetController.text.trim().isEmpty ? null : _streetController.text.trim();
-    final mapsUrl = _mapsUrlController.text.trim().isEmpty ? null : _mapsUrlController.text.trim();
-    final phone = _phoneController.text.trim().isEmpty ? null : _phoneController.text.trim();
+    final city = _cityController.text.trim().isEmpty
+        ? null
+        : _cityController.text.trim();
+    final street = _streetController.text.trim().isEmpty
+        ? null
+        : _streetController.text.trim();
+    final landmark = _landmarkController.text.trim().isEmpty
+        ? null
+        : _landmarkController.text.trim();
+    final mapsUrl = _mapsUrlController.text.trim().isEmpty
+        ? null
+        : _mapsUrlController.text.trim();
+    final phone = _phoneController.text.trim();
 
     if (widget.branch == null) {
       cubit.createBranch(
@@ -346,6 +446,7 @@ class _BranchFormSheetState extends State<_BranchFormSheet> {
           name: name,
           city: city,
           street: street,
+          landmark: landmark,
           mapsUrl: mapsUrl,
           latitude: _latitude,
           longitude: _longitude,
@@ -360,6 +461,7 @@ class _BranchFormSheetState extends State<_BranchFormSheet> {
           name: name,
           city: city,
           street: street,
+          landmark: landmark,
           mapsUrl: mapsUrl,
           latitude: _latitude,
           longitude: _longitude,
@@ -414,6 +516,12 @@ class _BranchFormSheetState extends State<_BranchFormSheet> {
               ),
               SizedBox(height: 16),
               AppTextField(
+                controller: _landmarkController,
+                label: 'Near / Landmark (optional)',
+                prefixIcon: Icon(Icons.flag_outlined),
+              ),
+              SizedBox(height: 16),
+              AppTextField(
                 controller: _mapsUrlController,
                 label: 'Google Maps link (optional)',
                 prefixIcon: Icon(Icons.map_outlined),
@@ -422,9 +530,11 @@ class _BranchFormSheetState extends State<_BranchFormSheet> {
               SizedBox(height: 16),
               AppTextField(
                 controller: _phoneController,
-                label: 'Phone (optional)',
+                label: 'Phone',
                 prefixIcon: Icon(Icons.call_outlined),
                 keyboardType: TextInputType.phone,
+                validator: (v) =>
+                    v == null || v.trim().isEmpty ? 'Required' : null,
               ),
               SizedBox(height: 8),
               Align(
@@ -444,7 +554,8 @@ class _BranchFormSheetState extends State<_BranchFormSheet> {
                         ),
                   label: Text(
                     _latitude != null && _longitude != null
-                        ? '${_latitude!.toStringAsFixed(5)}, ${_longitude!.toStringAsFixed(5)}'
+                        ? (_resolvedAddress ??
+                              '${_latitude!.toStringAsFixed(5)}, ${_longitude!.toStringAsFixed(5)}')
                         : 'Use my current location',
                     style: TextStyle(
                       color: context.appColors.glowBlue,
@@ -458,7 +569,10 @@ class _BranchFormSheetState extends State<_BranchFormSheet> {
                   padding: EdgeInsets.only(bottom: 8),
                   child: Text(
                     _locationError!,
-                    style: TextStyle(color: context.appColors.error, fontSize: 12),
+                    style: TextStyle(
+                      color: context.appColors.error,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               const SizedBox(height: 8),

@@ -28,6 +28,6 @@ public class CreateWorkshopBranchRequest
     [Range(-180, 180)]
     public double? Longitude { get; set; }
 
-    [StringLength(20)]
-    public string? PhoneNumber { get; set; }
+    [Required, StringLength(20)]
+    public string PhoneNumber { get; set; } = string.Empty;
 }

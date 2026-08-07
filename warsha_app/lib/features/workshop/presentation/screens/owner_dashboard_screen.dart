@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dartz/dartz.dart' hide State;
@@ -5,9 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:warsha_app/core/error/failures.dart';
+import 'package:warsha_app/core/state/domain_refresh_notifier.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/csv_export_helper.dart';
 import 'package:warsha_app/core/widgets/animations/entrance_fade_slide.dart';
+import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
 import 'package:warsha_app/core/widgets/error_view.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
@@ -31,6 +34,29 @@ class OwnerDashboardScreen extends StatefulWidget {
 
 class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
     with RouteAware {
+  late final StreamSubscription<RefreshDomain> _refreshSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    // Creating a workshop happens on '/workshop/setup', a top-level route
+    // outside this shell — its Navigator is a different one from this
+    // screen's, so RouteAware's didPopNext() below never fires for it.
+    // DomainRefreshNotifier sidesteps that entirely. Also used to refresh
+    // this screen's own NotificationBell after marking notifications read
+    // on a route with its own separate NotificationCubit instance.
+    _refreshSubscription = sl<DomainRefreshNotifier>().changes.listen((domain) {
+      if (!mounted) return;
+      switch (domain) {
+        case RefreshDomain.workshop:
+          context.read<MyWorkshopCubit>().loadMyWorkshop();
+        case RefreshDomain.notifications:
+          context.read<NotificationCubit>().loadNotifications();
+        default:
+      }
+    });
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -40,6 +66,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
 
   @override
   void dispose() {
+    _refreshSubscription.cancel();
     appRouteObserver.unsubscribe(this);
     super.dispose();
   }
@@ -87,43 +114,81 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
 
     if (state is MyWorkshopNotFound) {
       return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                color: context.appColors.secondary.withValues(alpha: 0.13),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.store_outlined,
-                size: 40,
-                color: context.appColors.secondary,
-              ),
-            ),
-            SizedBox(height: 20),
-            Text(
-              l10n.noWorkshopYet,
-              style: TextStyle(
-                color: context.appColors.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () => context.push('/workshop/setup'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: context.appColors.secondary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              EntranceFadeSlide(
+                delay: Duration.zero,
+                child: Container(
+                  width: 96,
+                  height: 96,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        context.appColors.secondary.withValues(alpha: 0.22),
+                        context.appColors.secondary.withValues(alpha: 0.06),
+                      ],
+                    ),
+                    border: Border.all(
+                      color: context.appColors.secondary.withValues(
+                        alpha: 0.25,
+                      ),
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.store_outlined,
+                    size: 44,
+                    color: context.appColors.secondary,
+                  ),
                 ),
               ),
-              child: Text(l10n.createWorkshop),
-            ),
-          ],
+              const SizedBox(height: 24),
+              EntranceFadeSlide(
+                delay: const Duration(milliseconds: 80),
+                child: Text(
+                  l10n.noWorkshopYet,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              EntranceFadeSlide(
+                delay: const Duration(milliseconds: 140),
+                child: Text(
+                  l10n.noWorkshopYetSubtitle,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: context.appColors.textMuted,
+                    fontSize: 14,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 28),
+              EntranceFadeSlide(
+                delay: const Duration(milliseconds: 200),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: AppButton(
+                    text: l10n.createWorkshop,
+                    icon: Icons.add_business_rounded,
+                    backgroundColor: context.appColors.secondary,
+                    onPressed: () => context.push('/workshop/setup'),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -133,191 +198,197 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
       return TirePullToRefresh(
         onRefresh: () => context.read<MyWorkshopCubit>().loadMyWorkshop(),
         child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(24, 20, 24, 100),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ── Greeting ────────────────────────────────────────────
-            EntranceFadeSlide(
-              delay: Duration.zero,
-              child: Text(
-                '${l10n.welcomeOwner} ${w.ownerName ?? ''}',
-                style: TextStyle(
-                  color: context.appColors.textPrimary,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.48,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(24, 20, 24, 100),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ── Greeting ────────────────────────────────────────────
+              EntranceFadeSlide(
+                delay: Duration.zero,
+                child: Text(
+                  '${l10n.welcomeOwner} ${w.ownerName ?? ''}',
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.48,
+                  ),
                 ),
               ),
-            ),
-            SizedBox(height: 6),
-            // ── Status row ──────────────────────────────────────────
-            EntranceFadeSlide(
-              delay: Duration(milliseconds: 80),
-              child: Row(
-                children: [
-                  Text(
-                    w.name,
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: context.appColors.textMuted,
-                    ),
-                  ),
-                  SizedBox(width: 10),
-                  _StatusPill(isOpen: w.isOpen),
-                  SizedBox(width: 6),
-                  Switch(
-                    value: w.isOpen,
-                    activeTrackColor: context.appColors.secondary.withValues(alpha: 0.5),
-                    activeThumbColor: context.appColors.secondary,
-                    inactiveTrackColor: context.appColors.border,
-                    onChanged: (_) =>
-                        context.read<MyWorkshopCubit>().toggleOpen(w.id),
-                  ),
-                ],
-              ),
-            ),
-            // ── Approval-status banner ───────────────────────────────
-            if (w.approvalStatus != 'APPROVED') ...[
-              SizedBox(height: 16),
+              SizedBox(height: 6),
+              // ── Status row ──────────────────────────────────────────
               EntranceFadeSlide(
-                delay: Duration(milliseconds: 120),
-                child: _StatusBanner(
-                  workshopId: w.id,
-                  status: w.approvalStatus,
-                  notes: w.latestApprovalNotes,
-                  pendingMessage: l10n.workshopPendingApprovalMessage,
-                ),
-              ),
-            ],
-            if (w.latitude == null ||
-                w.longitude == null ||
-                (w.mapsUrl?.trim().isEmpty ?? true)) ...[
-              SizedBox(height: 16),
-              EntranceFadeSlide(
-                delay: Duration(milliseconds: 140),
-                child: Container(
-                  padding: EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: context.appColors.pendingAmber.withValues(alpha: 0.1),
-                    border: Border.all(
-                      color: context.appColors.pendingAmber.withValues(alpha: 0.4),
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        Icons.location_off_outlined,
-                        size: 18,
-                        color: context.appColors.pendingAmber,
+                delay: Duration(milliseconds: 80),
+                child: Row(
+                  children: [
+                    Text(
+                      w.name,
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: context.appColors.textMuted,
                       ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          l10n.missingLocationBanner,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: context.appColors.pendingAmber,
-                          ),
+                    ),
+                    SizedBox(width: 10),
+                    _StatusPill(isOpen: w.isOpen),
+                    SizedBox(width: 6),
+                    Switch(
+                      value: w.isOpen,
+                      activeTrackColor: context.appColors.secondary.withValues(
+                        alpha: 0.5,
+                      ),
+                      activeThumbColor: context.appColors.secondary,
+                      inactiveTrackColor: context.appColors.border,
+                      onChanged: (_) =>
+                          context.read<MyWorkshopCubit>().toggleOpen(w.id),
+                    ),
+                  ],
+                ),
+              ),
+              // ── Approval-status banner ───────────────────────────────
+              if (w.approvalStatus != 'APPROVED') ...[
+                SizedBox(height: 16),
+                EntranceFadeSlide(
+                  delay: Duration(milliseconds: 120),
+                  child: _StatusBanner(
+                    workshopId: w.id,
+                    status: w.approvalStatus,
+                    notes: w.latestApprovalNotes,
+                    pendingMessage: l10n.workshopPendingApprovalMessage,
+                  ),
+                ),
+              ],
+              if (w.latitude == null ||
+                  w.longitude == null ||
+                  (w.mapsUrl?.trim().isEmpty ?? true)) ...[
+                SizedBox(height: 16),
+                EntranceFadeSlide(
+                  delay: Duration(milliseconds: 140),
+                  child: Container(
+                    padding: EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: context.appColors.pendingAmber.withValues(
+                        alpha: 0.1,
+                      ),
+                      border: Border.all(
+                        color: context.appColors.pendingAmber.withValues(
+                          alpha: 0.4,
                         ),
                       ),
-                    ],
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.location_off_outlined,
+                          size: 18,
+                          color: context.appColors.pendingAmber,
+                        ),
+                        SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            l10n.missingLocationBanner,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: context.appColors.pendingAmber,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                ),
+              ],
+              SizedBox(height: 24),
+              // ── Stats row ────────────────────────────────────────────
+              EntranceFadeSlide(
+                delay: Duration(milliseconds: 180),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _StatCard(
+                        value: w.ratingAverage.toStringAsFixed(1),
+                        label: l10n.avgRating,
+                        icon: Icons.star_rounded,
+                        color: context.appColors.amber,
+                      ),
+                    ),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: _StatCard(
+                        value: '${w.reviewCount}',
+                        label: l10n.reviews,
+                        icon: Icons.chat_bubble_outline_rounded,
+                        color: context.appColors.secondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 24),
+              // ── Quick actions ────────────────────────────────────────
+              EntranceFadeSlide(
+                delay: Duration(milliseconds: 240),
+                child: SectionHeader(label: l10n.quickActions),
+              ),
+              SizedBox(height: 12),
+              ...[
+                (
+                  Icons.edit_outlined,
+                  l10n.editWorkshop,
+                  context.appColors.secondary,
+                  '/workshop/setup',
+                ),
+                (
+                  Icons.access_time_rounded,
+                  l10n.workingHours,
+                  context.appColors.purple,
+                  '/workshop/working-hours',
+                ),
+                (
+                  Icons.storefront_outlined,
+                  'Manage Branches',
+                  context.appColors.secondary,
+                  '/workshop/branches',
+                ),
+                (
+                  Icons.star_outline_rounded,
+                  l10n.reviews,
+                  context.appColors.amber,
+                  '/workshop/reviews',
+                ),
+                (
+                  Icons.campaign_outlined,
+                  'Promotions',
+                  context.appColors.secondary,
+                  '/workshop/promotions',
+                ),
+              ].indexed.map(
+                (e) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: EntranceFadeSlide(
+                    delay: Duration(milliseconds: 280 + e.$1 * 60),
+                    child: _QuickAction(
+                      icon: e.$2.$1,
+                      label: e.$2.$2,
+                      color: e.$2.$3,
+                      onTap: () => context.push(e.$2.$4),
+                    ),
+                  ),
+                ),
+              ),
+              EntranceFadeSlide(
+                delay: Duration(milliseconds: 580),
+                child: _QuickAction(
+                  icon: Icons.ios_share_rounded,
+                  label: 'Export Data',
+                  color: context.appColors.success,
+                  onTap: () => _showExportMenu(context),
                 ),
               ),
             ],
-            SizedBox(height: 24),
-            // ── Stats row ────────────────────────────────────────────
-            EntranceFadeSlide(
-              delay: Duration(milliseconds: 180),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _StatCard(
-                      value: w.ratingAverage.toStringAsFixed(1),
-                      label: l10n.avgRating,
-                      icon: Icons.star_rounded,
-                      color: context.appColors.amber,
-                    ),
-                  ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: _StatCard(
-                      value: '${w.reviewCount}',
-                      label: l10n.reviews,
-                      icon: Icons.chat_bubble_outline_rounded,
-                      color: context.appColors.secondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: 24),
-            // ── Quick actions ────────────────────────────────────────
-            EntranceFadeSlide(
-              delay: Duration(milliseconds: 240),
-              child: SectionHeader(label: l10n.quickActions),
-            ),
-            SizedBox(height: 12),
-            ...[
-              (
-                Icons.edit_outlined,
-                l10n.editWorkshop,
-                context.appColors.secondary,
-                '/workshop/setup',
-              ),
-              (
-                Icons.access_time_rounded,
-                l10n.workingHours,
-                context.appColors.purple,
-                '/workshop/working-hours',
-              ),
-              (
-                Icons.storefront_outlined,
-                'Manage Branches',
-                context.appColors.secondary,
-                '/workshop/branches',
-              ),
-              (
-                Icons.star_outline_rounded,
-                l10n.reviews,
-                context.appColors.amber,
-                '/workshop/reviews',
-              ),
-              (
-                Icons.campaign_outlined,
-                'Promotions',
-                context.appColors.secondary,
-                '/workshop/promotions',
-              ),
-            ].indexed.map(
-              (e) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: EntranceFadeSlide(
-                  delay: Duration(milliseconds: 280 + e.$1 * 60),
-                  child: _QuickAction(
-                    icon: e.$2.$1,
-                    label: e.$2.$2,
-                    color: e.$2.$3,
-                    onTap: () => context.push(e.$2.$4),
-                  ),
-                ),
-              ),
-            ),
-            EntranceFadeSlide(
-              delay: Duration(milliseconds: 580),
-              child: _QuickAction(
-                icon: Icons.ios_share_rounded,
-                label: 'Export Data',
-                color: context.appColors.success,
-                onTap: () => _showExportMenu(context),
-              ),
-            ),
-          ],
-        ),
+          ),
         ),
       );
     }
@@ -337,24 +408,42 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: Icon(Icons.calendar_today_rounded, color: context.appColors.secondary),
-              title: Text('Bookings CSV', style: TextStyle(color: context.appColors.textPrimary)),
+              leading: Icon(
+                Icons.calendar_today_rounded,
+                color: context.appColors.secondary,
+              ),
+              title: Text(
+                'Bookings CSV',
+                style: TextStyle(color: context.appColors.textPrimary),
+              ),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _exportData(context, (r) => r.exportBookings(), 'bookings.csv');
               },
             ),
             ListTile(
-              leading: Icon(Icons.build_rounded, color: context.appColors.secondary),
-              title: Text('Jobs CSV', style: TextStyle(color: context.appColors.textPrimary)),
+              leading: Icon(
+                Icons.build_rounded,
+                color: context.appColors.secondary,
+              ),
+              title: Text(
+                'Jobs CSV',
+                style: TextStyle(color: context.appColors.textPrimary),
+              ),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _exportData(context, (r) => r.exportJobs(), 'jobs.csv');
               },
             ),
             ListTile(
-              leading: Icon(Icons.star_outline_rounded, color: context.appColors.secondary),
-              title: Text('Reviews CSV', style: TextStyle(color: context.appColors.textPrimary)),
+              leading: Icon(
+                Icons.star_outline_rounded,
+                color: context.appColors.secondary,
+              ),
+              title: Text(
+                'Reviews CSV',
+                style: TextStyle(color: context.appColors.textPrimary),
+              ),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _exportData(context, (r) => r.exportReviews(), 'reviews.csv');
@@ -375,7 +464,10 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
     if (!context.mounted) return;
     await result.fold(
       (failure) async => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.message), backgroundColor: context.appColors.error),
+        SnackBar(
+          content: Text(failure.message),
+          backgroundColor: context.appColors.error,
+        ),
       ),
       (bytes) async => shareCsv(bytes, filename),
     );
@@ -401,29 +493,30 @@ class _StatusBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final (icon, color, message, action) = switch (status) {
       'REJECTED' => (
-          Icons.cancel_outlined,
-          context.appColors.error,
-          notes ?? 'Your workshop registration was rejected by an admin.',
-          _BannerAction.contactUs,
-        ),
+        Icons.cancel_outlined,
+        context.appColors.error,
+        notes ?? 'Your workshop registration was rejected by an admin.',
+        _BannerAction.contactUs,
+      ),
       'SUSPENDED' => (
-          Icons.block_rounded,
-          context.appColors.error,
-          notes ?? 'Your workshop has been suspended by an admin.',
-          _BannerAction.contactUs,
-        ),
+        Icons.block_rounded,
+        context.appColors.error,
+        notes ?? 'Your workshop has been suspended by an admin.',
+        _BannerAction.contactUs,
+      ),
       'NEEDS_CHANGES' => (
-          Icons.edit_note_rounded,
-          context.appColors.pendingAmber,
-          notes ?? 'An admin requested changes to your workshop before it can be approved.',
-          _BannerAction.editAndResubmit,
-        ),
+        Icons.edit_note_rounded,
+        context.appColors.pendingAmber,
+        notes ??
+            'An admin requested changes to your workshop before it can be approved.',
+        _BannerAction.editAndResubmit,
+      ),
       _ => (
-          Icons.warning_amber_rounded,
-          context.appColors.pendingAmber,
-          pendingMessage,
-          _BannerAction.none,
-        ),
+        Icons.warning_amber_rounded,
+        context.appColors.pendingAmber,
+        pendingMessage,
+        _BannerAction.none,
+      ),
     };
 
     return Column(
@@ -471,7 +564,10 @@ class _EditAndResubmitButtons extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onResubmit;
 
-  const _EditAndResubmitButtons({required this.onEdit, required this.onResubmit});
+  const _EditAndResubmitButtons({
+    required this.onEdit,
+    required this.onResubmit,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -536,7 +632,9 @@ class _ContactUsGlowButton extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             color: context.appColors.secondary.withValues(alpha: 0.12),
-            border: Border.all(color: context.appColors.secondary.withValues(alpha: 0.5)),
+            border: Border.all(
+              color: context.appColors.secondary.withValues(alpha: 0.5),
+            ),
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
@@ -549,7 +647,11 @@ class _ContactUsGlowButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.support_agent_rounded, size: 18, color: context.appColors.secondary),
+              Icon(
+                Icons.support_agent_rounded,
+                size: 18,
+                color: context.appColors.secondary,
+              ),
               SizedBox(width: 8),
               Text(
                 'Contact Us',
@@ -624,7 +726,10 @@ class _StatCard extends StatelessWidget {
           SizedBox(height: 2),
           Text(
             label,
-            style: TextStyle(fontSize: 12, color: context.appColors.textTertiary),
+            style: TextStyle(
+              fontSize: 12,
+              color: context.appColors.textTertiary,
+            ),
           ),
         ],
       ),

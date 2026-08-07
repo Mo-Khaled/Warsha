@@ -33,19 +33,21 @@ class LoginRequested extends AuthEvent {
 
 class RegisterRequested extends AuthEvent {
   final String fullName;
+  final String? nameAr;
   final String email;
   final String? phone;
   final String password;
   final String role;
   const RegisterRequested({
     required this.fullName,
+    this.nameAr,
     required this.email,
     this.phone,
     required this.password,
     required this.role,
   });
   @override
-  List<Object?> get props => [fullName, email, phone, password, role];
+  List<Object?> get props => [fullName, nameAr, email, phone, password, role];
 }
 
 class VerifyOtpRequested extends AuthEvent {
@@ -317,6 +319,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     final result = await _authRepository.register(
       RegisterRequestModel(
         fullName: event.fullName,
+        nameAr: event.nameAr,
         email: event.email,
         password: event.password,
         phone: event.phone,

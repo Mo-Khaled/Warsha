@@ -66,8 +66,14 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
         context.read<CustomerDashboardCubit>().loadDashboard();
         context.read<BookingListCubit>().loadMyBookings();
         return;
+      case RefreshDomain.notifications:
+        // The bell badge here reads CustomerDashboardCubit's own
+        // unreadNotifications stat, not NotificationCubit directly.
+        context.read<CustomerDashboardCubit>().loadDashboard();
+        return;
       case RefreshDomain.profile:
       case RefreshDomain.support:
+      case RefreshDomain.workshop:
         return;
     }
   }

@@ -6,10 +6,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:warsha_app/core/constants/api_constants.dart';
+import 'package:warsha_app/core/constants/brand_origin_map.dart';
 import 'package:warsha_app/core/models/lookup_model.dart';
 import 'package:warsha_app/core/network/dio_client.dart';
 import 'package:warsha_app/core/theme/app_colors.dart';
 import 'package:warsha_app/core/utils/location_capture.dart';
+import 'package:warsha_app/core/utils/reverse_geocode.dart';
 import 'package:warsha_app/core/widgets/app_button.dart';
 import 'package:warsha_app/core/widgets/app_text_field.dart';
 import 'package:warsha_app/core/widgets/dark_scaffold.dart';
@@ -80,7 +82,9 @@ class _PhoneEntryRow extends StatelessWidget {
                         entry.type = t.$1;
                         onChanged();
                       },
-                      selectedColor: context.appColors.primary.withValues(alpha: 0.22),
+                      selectedColor: context.appColors.primary.withValues(
+                        alpha: 0.22,
+                      ),
                       labelStyle: TextStyle(
                         color: selected
                             ? context.appColors.primaryLight
@@ -120,7 +124,10 @@ class _PhoneEntryRow extends StatelessWidget {
                         .map(
                           (code) => DropdownMenuItem(
                             value: code,
-                            child: Text(code, style: const TextStyle(fontSize: 13)),
+                            child: Text(
+                              code,
+                              style: const TextStyle(fontSize: 13),
+                            ),
                           ),
                         )
                         .toList(),
@@ -138,8 +145,7 @@ class _PhoneEntryRow extends StatelessWidget {
                   controller: entry.numberController,
                   label: isLandline ? 'Local number' : 'Number',
                   keyboardType: TextInputType.phone,
-                  validator: (v) =>
-                      v == null || v.isEmpty ? 'Required' : null,
+                  validator: (v) => v == null || v.isEmpty ? 'Required' : null,
                 ),
               ),
             ],
@@ -177,6 +183,11 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
   String? _existingId;
   bool _locationWarning = false;
   bool _updatingLocation = false;
+  double? _detectedLatitude;
+  double? _detectedLongitude;
+  String? _detectedAddress;
+  bool _detectingLocation = false;
+  String? _detectLocationError;
   final Set<String> _selectedServiceIds = {};
   final Set<String> _selectedBrandIds = {};
   bool _servesAllBrands = false;
@@ -195,8 +206,8 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
   Future<void> _loadLandlineAreaCodes() async {
     try {
       final response = await sl<DioClient>().dio.get(
-            ApiConstants.landlineAreaCodes,
-          );
+        ApiConstants.landlineAreaCodes,
+      );
       if (!mounted) return;
       setState(
         () => _landlineAreaCodes = (response.data as List).cast<String>(),
@@ -229,281 +240,382 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<MyWorkshopCubit, MyWorkshopState>(
-        listener: (context, state) {
-          if (state is MyWorkshopLoaded && _initialized) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(S.of(context)!.workshopSaved),
-                backgroundColor: context.appColors.success,
-              ),
-            );
-            context.pop();
-          } else if (state is MyWorkshopError) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message),
-                backgroundColor: context.appColors.error,
-              ),
-            );
-          }
-        },
-        builder: (context, state) {
-          if (state is MyWorkshopLoaded && !_initialized) {
-            final w = state.workshop;
-            _nameController.text = w.name;
-            _descriptionController.text = w.description ?? '';
-            _cityController.text = w.city ?? '';
-            _streetController.text = w.street ?? '';
-            _postalCodeController.text = w.postalCode ?? '';
-            _landmarkController.text = w.landmark ?? '';
-            _mapsUrlController.text = w.mapsUrl ?? '';
-            _existingPhotoUrl = (w.photos ?? const []).isNotEmpty
-                ? w.photos!.first
-                : null;
-            final existingPhones = w.phoneNumbers ?? const [];
-            if (existingPhones.isNotEmpty) {
-              _phoneEntries
-                ..clear()
-                ..addAll(
-                  existingPhones.map((p) {
-                    final entry = _PhoneEntry(type: p.type);
-                    entry.numberController.text = p.number;
-                    return entry;
-                  }),
-                );
-            }
-            _selectedServiceIds
-              ..clear()
-              ..addAll(w.serviceIds ?? []);
-            _selectedBrandIds
-              ..clear()
-              ..addAll(w.brandIds ?? []);
-            _servesAllBrands = w.servesAllBrands ?? false;
-            _existingId = w.id;
-            _initialized = true;
-          }
-
-          final l10n = S.of(context)!;
-          return DarkScaffold(
-            title: _existingId != null ? l10n.editWorkshop : l10n.createWorkshop,
-            body: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(20, 8, 20, 40),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (_locationWarning && _existingId == null) ...[
-                      Container(
-                        padding: EdgeInsets.all(12),
-                        margin: EdgeInsets.only(bottom: 16),
-                        decoration: BoxDecoration(
-                          color: context.appColors.pendingBackground.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: context.appColors.pendingBackground.withValues(alpha: 0.4),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.location_off_outlined,
-                              size: 16,
-                              color: context.appColors.pendingAmber,
-                            ),
-                            SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                l10n.locationUnavailable,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: context.appColors.pendingAmber,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                    AppTextField(
-                      controller: _nameController,
-                      label: l10n.workshopName,
-                      prefixIcon: Icon(Icons.store_outlined),
-                      focusNode: _nameFocus,
-                      textInputAction: TextInputAction.next,
-                      onFieldSubmitted: (_) =>
-                          FocusScope.of(context).requestFocus(_descriptionFocus),
-                      validator: (v) =>
-                          v == null || v.isEmpty ? l10n.required : null,
-                    ),
-                    SizedBox(height: 16),
-                    AppTextField(
-                      controller: _descriptionController,
-                      label: l10n.workshopDescription,
-                      maxLines: 3,
-                      focusNode: _descriptionFocus,
-                      textInputAction: TextInputAction.next,
-                      onFieldSubmitted: (_) =>
-                          FocusScope.of(context).requestFocus(_cityFocus),
-                    ),
-                    SizedBox(height: 24),
-                    Text(
-                      'Phone Numbers',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: context.appColors.textSecondary,
-                        letterSpacing: 0.4,
-                      ),
-                    ),
-                    SizedBox(height: 10),
-                    ..._phoneEntries.asMap().entries.map(
-                      (e) => Padding(
-                        padding: EdgeInsets.only(bottom: 12),
-                        child: _PhoneEntryRow(
-                          entry: e.value,
-                          areaCodes: _landlineAreaCodes,
-                          onRemove: _phoneEntries.length > 1
-                              ? () => setState(() {
-                                  _phoneEntries[e.key].dispose();
-                                  _phoneEntries.removeAt(e.key);
-                                })
-                              : null,
-                          onChanged: () => setState(() {}),
-                        ),
-                      ),
-                    ),
-                    TextButton.icon(
-                      onPressed: () =>
-                          setState(() => _phoneEntries.add(_PhoneEntry())),
-                      icon: Icon(
-                        Icons.add_rounded,
-                        size: 18,
-                        color: context.appColors.glowBlue,
-                      ),
-                      label: Text(
-                        'Add another number',
-                        style: TextStyle(
-                          color: context.appColors.glowBlue,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    AppTextField(
-                      controller: _cityController,
-                      label: 'City',
-                      prefixIcon: const Icon(Icons.location_city_outlined),
-                      focusNode: _cityFocus,
-                      textInputAction: TextInputAction.next,
-                      onFieldSubmitted: (_) =>
-                          FocusScope.of(context).requestFocus(_streetFocus),
-                      validator: (v) =>
-                          v == null || v.isEmpty ? l10n.required : null,
-                    ),
-                    const SizedBox(height: 16),
-                    AppTextField(
-                      controller: _streetController,
-                      label: 'Street',
-                      prefixIcon: const Icon(Icons.location_on_outlined),
-                      focusNode: _streetFocus,
-                      textInputAction: TextInputAction.next,
-                      validator: (v) =>
-                          v == null || v.isEmpty ? l10n.required : null,
-                    ),
-                    const SizedBox(height: 16),
-                    AppTextField(
-                      controller: _postalCodeController,
-                      label: 'Postal Code (optional)',
-                      keyboardType: TextInputType.number,
-                    ),
-                    SizedBox(height: 16),
-                    AppTextField(
-                      controller: _landmarkController,
-                      label: 'Near / Landmark (optional)',
-                      prefixIcon: Icon(Icons.flag_outlined),
-                    ),
-                    SizedBox(height: 16),
-                    AppTextField(
-                      controller: _mapsUrlController,
-                      label: 'Google Maps Link (optional)',
-                      prefixIcon: Icon(Icons.map_outlined),
-                      keyboardType: TextInputType.url,
-                      onFieldSubmitted: (_) => _onSave(),
-                    ),
-                    if (_existingId != null) ...[
-                      SizedBox(height: 8),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          onPressed: _updatingLocation ? null : _updateLocation,
-                          icon: _updatingLocation
-                              ? SizedBox(
-                                  width: 14,
-                                  height: 14,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : Icon(
-                                  Icons.my_location_rounded,
-                                  size: 18,
-                                  color: context.appColors.glowBlue,
-                                ),
-                          label: Text(
-                            l10n.updateLocation,
-                            style: TextStyle(
-                              color: context.appColors.glowBlue,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 16),
-                    _WorkshopPhotoPicker(
-                      selectedImageFile: _selectedPhotoFile,
-                      currentImageUrl: _existingPhotoUrl,
-                      onPick: _pickWorkshopPhoto,
-                      onClear: _selectedPhotoFile == null
-                          ? null
-                          : () => setState(() => _selectedPhotoFile = null),
-                    ),
-                    const SizedBox(height: 24),
-                    // ── Services selector ────────────────────────────────
-                    _ServicesSelector(
-                      selectedIds: _selectedServiceIds,
-                      onChanged: (updated) => setState(() {
-                        _selectedServiceIds
-                          ..clear()
-                          ..addAll(updated);
-                      }),
-                    ),
-                    const SizedBox(height: 24),
-                    // ── Brands selector ───────────────────────────────────
-                    _BrandsSelector(
-                      selectedBrandIds: _selectedBrandIds,
-                      servesAllBrands: _servesAllBrands,
-                      onBrandsChanged: (updated) => setState(() {
-                        _selectedBrandIds
-                          ..clear()
-                          ..addAll(updated);
-                      }),
-                      onServesAllBrandsChanged: (value) =>
-                          setState(() => _servesAllBrands = value),
-                    ),
-                    SizedBox(height: 32),
-                    AppButton(
-                      text: _existingId != null
-                          ? l10n.saveChanges
-                          : l10n.createWorkshop,
-                      onPressed: state is MyWorkshopLoading ? null : _onSave,
-                      isLoading: state is MyWorkshopLoading,
-                    ),
-                  ],
-                ),
-              ),
+      listener: (context, state) {
+        if (state is MyWorkshopLoaded && _initialized) {
+          final wasCreate = _existingId == null;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(S.of(context)!.workshopSaved),
+              backgroundColor: context.appColors.success,
             ),
           );
-        },
+          if (wasCreate) {
+            _promptSetWorkingHours(context);
+          } else {
+            context.pop();
+          }
+        } else if (state is MyWorkshopError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.message),
+              backgroundColor: context.appColors.error,
+            ),
+          );
+        }
+      },
+      builder: (context, state) {
+        if (state is MyWorkshopLoaded && !_initialized) {
+          final w = state.workshop;
+          _nameController.text = w.name;
+          _descriptionController.text = w.description ?? '';
+          _cityController.text = w.city ?? '';
+          _streetController.text = w.street ?? '';
+          _postalCodeController.text = w.postalCode ?? '';
+          _landmarkController.text = w.landmark ?? '';
+          _mapsUrlController.text = w.mapsUrl ?? '';
+          _existingPhotoUrl = (w.photos ?? const []).isNotEmpty
+              ? w.photos!.first
+              : null;
+          final existingPhones = w.phoneNumbers ?? const [];
+          if (existingPhones.isNotEmpty) {
+            _phoneEntries
+              ..clear()
+              ..addAll(
+                existingPhones.map((p) {
+                  final entry = _PhoneEntry(type: p.type);
+                  entry.numberController.text = p.number;
+                  return entry;
+                }),
+              );
+          }
+          _selectedServiceIds
+            ..clear()
+            ..addAll(w.serviceIds ?? []);
+          _selectedBrandIds
+            ..clear()
+            ..addAll(w.brandIds ?? []);
+          _servesAllBrands = w.servesAllBrands ?? false;
+          _existingId = w.id;
+          _initialized = true;
+        }
+
+        final l10n = S.of(context)!;
+        return DarkScaffold(
+          title: _existingId != null ? l10n.editWorkshop : l10n.createWorkshop,
+          body: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(20, 8, 20, 40),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_locationWarning && _existingId == null) ...[
+                    Container(
+                      padding: EdgeInsets.all(12),
+                      margin: EdgeInsets.only(bottom: 16),
+                      decoration: BoxDecoration(
+                        color: context.appColors.pendingBackground.withValues(
+                          alpha: 0.1,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: context.appColors.pendingBackground.withValues(
+                            alpha: 0.4,
+                          ),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.location_off_outlined,
+                            size: 16,
+                            color: context.appColors.pendingAmber,
+                          ),
+                          SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              l10n.locationUnavailable,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: context.appColors.pendingAmber,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  AppTextField(
+                    controller: _nameController,
+                    label: l10n.workshopName,
+                    prefixIcon: Icon(Icons.store_outlined),
+                    focusNode: _nameFocus,
+                    textInputAction: TextInputAction.next,
+                    onFieldSubmitted: (_) =>
+                        FocusScope.of(context).requestFocus(_descriptionFocus),
+                    validator: (v) =>
+                        v == null || v.isEmpty ? l10n.required : null,
+                  ),
+                  SizedBox(height: 16),
+                  AppTextField(
+                    controller: _descriptionController,
+                    label: l10n.workshopDescription,
+                    maxLines: 3,
+                    focusNode: _descriptionFocus,
+                    textInputAction: TextInputAction.next,
+                    onFieldSubmitted: (_) =>
+                        FocusScope.of(context).requestFocus(_cityFocus),
+                  ),
+                  SizedBox(height: 24),
+                  Text(
+                    'Phone Numbers',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: context.appColors.textSecondary,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                  SizedBox(height: 10),
+                  ..._phoneEntries.asMap().entries.map(
+                    (e) => Padding(
+                      padding: EdgeInsets.only(bottom: 12),
+                      child: _PhoneEntryRow(
+                        entry: e.value,
+                        areaCodes: _landlineAreaCodes,
+                        onRemove: _phoneEntries.length > 1
+                            ? () => setState(() {
+                                _phoneEntries[e.key].dispose();
+                                _phoneEntries.removeAt(e.key);
+                              })
+                            : null,
+                        onChanged: () => setState(() {}),
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () =>
+                        setState(() => _phoneEntries.add(_PhoneEntry())),
+                    icon: Icon(
+                      Icons.add_rounded,
+                      size: 18,
+                      color: context.appColors.glowBlue,
+                    ),
+                    label: Text(
+                      'Add another number',
+                      style: TextStyle(
+                        color: context.appColors.glowBlue,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  AppTextField(
+                    controller: _cityController,
+                    label: 'City',
+                    prefixIcon: const Icon(Icons.location_city_outlined),
+                    focusNode: _cityFocus,
+                    textInputAction: TextInputAction.next,
+                    onFieldSubmitted: (_) =>
+                        FocusScope.of(context).requestFocus(_streetFocus),
+                    validator: (v) =>
+                        v == null || v.isEmpty ? l10n.required : null,
+                  ),
+                  const SizedBox(height: 16),
+                  AppTextField(
+                    controller: _streetController,
+                    label: 'Street',
+                    prefixIcon: const Icon(Icons.location_on_outlined),
+                    focusNode: _streetFocus,
+                    textInputAction: TextInputAction.next,
+                    validator: (v) =>
+                        v == null || v.isEmpty ? l10n.required : null,
+                  ),
+                  const SizedBox(height: 16),
+                  AppTextField(
+                    controller: _postalCodeController,
+                    label: 'Postal Code (optional)',
+                    keyboardType: TextInputType.number,
+                  ),
+                  SizedBox(height: 16),
+                  AppTextField(
+                    controller: _landmarkController,
+                    label: 'Near / Landmark (optional)',
+                    prefixIcon: Icon(Icons.flag_outlined),
+                  ),
+                  SizedBox(height: 16),
+                  AppTextField(
+                    controller: _mapsUrlController,
+                    label: 'Google Maps Link (optional)',
+                    prefixIcon: Icon(Icons.map_outlined),
+                    keyboardType: TextInputType.url,
+                    onFieldSubmitted: (_) => _onSave(),
+                  ),
+                  if (_existingId != null) ...[
+                    SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: _updatingLocation ? null : _updateLocation,
+                        icon: _updatingLocation
+                            ? SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : Icon(
+                                Icons.my_location_rounded,
+                                size: 18,
+                                color: context.appColors.glowBlue,
+                              ),
+                        label: Text(
+                          l10n.updateLocation,
+                          style: TextStyle(
+                            color: context.appColors.glowBlue,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ] else ...[
+                    SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: _detectingLocation ? null : _detectLocation,
+                        icon: _detectingLocation
+                            ? SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : Icon(
+                                Icons.my_location_rounded,
+                                size: 18,
+                                color: context.appColors.glowBlue,
+                              ),
+                        label: Text(
+                          _detectedLatitude != null &&
+                                  _detectedLongitude != null
+                              ? '${l10n.locationDetected}: '
+                                    '${_detectedAddress ?? '${_detectedLatitude!.toStringAsFixed(5)}, ${_detectedLongitude!.toStringAsFixed(5)}'}'
+                              : l10n.detectMyLocation,
+                          style: TextStyle(
+                            color: context.appColors.glowBlue,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (_detectLocationError != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          _detectLocationError!,
+                          style: TextStyle(
+                            color: context.appColors.error,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                  ],
+                  const SizedBox(height: 16),
+                  _WorkshopPhotoPicker(
+                    selectedImageFile: _selectedPhotoFile,
+                    currentImageUrl: _existingPhotoUrl,
+                    onPick: _pickWorkshopPhoto,
+                    onClear: _selectedPhotoFile == null
+                        ? null
+                        : () => setState(() => _selectedPhotoFile = null),
+                  ),
+                  const SizedBox(height: 24),
+                  // ── Services selector ────────────────────────────────
+                  _ServicesSelector(
+                    selectedIds: _selectedServiceIds,
+                    onChanged: (updated) => setState(() {
+                      _selectedServiceIds
+                        ..clear()
+                        ..addAll(updated);
+                    }),
+                  ),
+                  const SizedBox(height: 24),
+                  // ── Brands selector ───────────────────────────────────
+                  _BrandsSelector(
+                    selectedBrandIds: _selectedBrandIds,
+                    servesAllBrands: _servesAllBrands,
+                    onBrandsChanged: (updated) => setState(() {
+                      _selectedBrandIds
+                        ..clear()
+                        ..addAll(updated);
+                    }),
+                    onServesAllBrandsChanged: (value) =>
+                        setState(() => _servesAllBrands = value),
+                  ),
+                  SizedBox(height: 32),
+                  AppButton(
+                    text: _existingId != null
+                        ? l10n.saveChanges
+                        : l10n.createWorkshop,
+                    onPressed: state is MyWorkshopLoading ? null : _onSave,
+                    isLoading: state is MyWorkshopLoading,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
+  }
+
+  Future<void> _promptSetWorkingHours(BuildContext context) async {
+    final l10n = S.of(context)!;
+    final setNow = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.appColors.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          l10n.setWorkingHoursPromptTitle,
+          style: TextStyle(
+            color: context.appColors.textPrimary,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        content: Text(
+          l10n.setWorkingHoursPromptMessage,
+          style: TextStyle(color: context.appColors.textMuted, height: 1.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              l10n.skip,
+              style: TextStyle(
+                color: context.appColors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              l10n.setWorkingHoursNow,
+              style: TextStyle(
+                color: context.appColors.secondary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (!context.mounted) return;
+    context.pop();
+    if (setNow == true) context.push('/workshop/working-hours');
   }
 
   void _onSave() {
@@ -596,23 +708,52 @@ class _EditWorkshopScreenState extends State<EditWorkshopScreen> {
     }
 
     context.read<MyWorkshopCubit>().updateWorkshop(
-          _existingId!,
-          UpdateWorkshopRequestModel(
-            latitude: position.latitude,
-            longitude: position.longitude,
-          ),
-        );
+      _existingId!,
+      UpdateWorkshopRequestModel(
+        latitude: position.latitude,
+        longitude: position.longitude,
+      ),
+    );
+  }
+
+  Future<void> _detectLocation() async {
+    setState(() {
+      _detectingLocation = true;
+      _detectLocationError = null;
+    });
+    final position = await captureCurrentPosition();
+    if (!mounted) return;
+    if (position == null) {
+      setState(() {
+        _detectingLocation = false;
+        _detectLocationError = S.of(context)!.locationUpdateFailed;
+      });
+      return;
+    }
+    final address = await reverseGeocode(position.latitude, position.longitude);
+    if (!mounted) return;
+    setState(() {
+      _detectingLocation = false;
+      _detectedLatitude = position.latitude;
+      _detectedLongitude = position.longitude;
+      _detectedAddress = address;
+    });
   }
 
   Future<void> _createWithLocation(MyWorkshopCubit cubit) async {
     double lat = 0;
     double lng = 0;
-    final position = await captureCurrentPosition();
-    if (position != null) {
-      lat = position.latitude;
-      lng = position.longitude;
+    if (_detectedLatitude != null && _detectedLongitude != null) {
+      lat = _detectedLatitude!;
+      lng = _detectedLongitude!;
     } else {
-      if (mounted) setState(() => _locationWarning = true);
+      final position = await captureCurrentPosition();
+      if (position != null) {
+        lat = position.latitude;
+        lng = position.longitude;
+      } else {
+        if (mounted) setState(() => _locationWarning = true);
+      }
     }
 
     cubit.createWorkshop(
@@ -696,7 +837,10 @@ class _WorkshopPhotoPicker extends StatelessWidget {
                 SizedBox(height: 4),
                 Text(
                   'JPEG, PNG or WebP up to 5 MB',
-                  style: TextStyle(color: context.appColors.textMuted, fontSize: 12),
+                  style: TextStyle(
+                    color: context.appColors.textMuted,
+                    fontSize: 12,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Wrap(
@@ -785,7 +929,9 @@ class _PhotoActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isDestructive ? context.appColors.error : context.appColors.glowBlue;
+    final color = isDestructive
+        ? context.appColors.error
+        : context.appColors.glowBlue;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -821,7 +967,7 @@ class _PhotoActionButton extends StatelessWidget {
 // under it) rather than making the owner pick from ~27 granular services one
 // by one — that level of detail was causing owners to abandon registration.
 
-class _BrandsSelector extends StatelessWidget {
+class _BrandsSelector extends StatefulWidget {
   const _BrandsSelector({
     required this.selectedBrandIds,
     required this.servesAllBrands,
@@ -835,11 +981,27 @@ class _BrandsSelector extends StatelessWidget {
   final void Function(bool value) onServesAllBrandsChanged;
 
   @override
+  State<_BrandsSelector> createState() => _BrandsSelectorState();
+}
+
+class _BrandsSelectorState extends State<_BrandsSelector> {
+  // null == "All" origins, no filtering.
+  String? _originFilter;
+
+  @override
   Widget build(BuildContext context) {
     return BlocBuilder<LookupCubit, LookupState>(
       buildWhen: (prev, curr) =>
           prev.brands != curr.brands || prev.isLoading != curr.isLoading,
       builder: (context, state) {
+        final origins =
+            state.brands.map((b) => originFor(b.name)).toSet().toList()..sort();
+        final visibleBrands = _originFilter == null
+            ? state.brands
+            : state.brands
+                  .where((b) => originFor(b.name) == _originFilter)
+                  .toList();
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -854,21 +1016,29 @@ class _BrandsSelector extends StatelessWidget {
             SizedBox(height: 4),
             Text(
               'Pick the car brands this workshop works with, or mark it as a general workshop.',
-              style: TextStyle(fontSize: 12, color: context.appColors.textMuted),
+              style: TextStyle(
+                fontSize: 12,
+                color: context.appColors.textMuted,
+              ),
             ),
             SizedBox(height: 12),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(
                 'General workshop — works with all car brands',
-                style: TextStyle(fontSize: 13, color: context.appColors.textPrimary),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: context.appColors.textPrimary,
+                ),
               ),
-              value: servesAllBrands,
-              activeTrackColor: context.appColors.primary.withValues(alpha: 0.5),
+              value: widget.servesAllBrands,
+              activeTrackColor: context.appColors.primary.withValues(
+                alpha: 0.5,
+              ),
               activeThumbColor: context.appColors.primary,
-              onChanged: onServesAllBrandsChanged,
+              onChanged: widget.onServesAllBrandsChanged,
             ),
-            if (!servesAllBrands) ...[
+            if (!widget.servesAllBrands) ...[
               const SizedBox(height: 8),
               if (state.isLoading)
                 Center(
@@ -881,19 +1051,46 @@ class _BrandsSelector extends StatelessWidget {
                     ),
                   ),
                 )
-              else
+              else ...[
+                if (origins.length > 1) ...[
+                  DropdownButtonFormField<String?>(
+                    initialValue: _originFilter,
+                    decoration: InputDecoration(
+                      labelText: 'Filter by origin',
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    items: [
+                      const DropdownMenuItem(value: null, child: Text('All')),
+                      for (final origin in origins)
+                        DropdownMenuItem(value: origin, child: Text(origin)),
+                    ],
+                    onChanged: (value) => setState(() => _originFilter = value),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: state.brands.map((brand) {
-                    final selected = selectedBrandIds.contains(brand.id);
+                  children: visibleBrands.map((brand) {
+                    final selected = widget.selectedBrandIds.contains(brand.id);
                     return FilterChip(
                       label: Text(brand.name),
                       selected: selected,
                       onSelected: (_) {
-                        final updated = Set<String>.from(selectedBrandIds);
-                        selected ? updated.remove(brand.id) : updated.add(brand.id);
-                        onBrandsChanged(updated);
+                        final updated = Set<String>.from(
+                          widget.selectedBrandIds,
+                        );
+                        selected
+                            ? updated.remove(brand.id)
+                            : updated.add(brand.id);
+                        widget.onBrandsChanged(updated);
                       },
                       showCheckmark: false,
                       avatar: selected
@@ -903,16 +1100,24 @@ class _BrandsSelector extends StatelessWidget {
                               color: context.appColors.primaryLight,
                             )
                           : null,
-                      selectedColor: context.appColors.primary.withValues(alpha: 0.18),
+                      selectedColor: context.appColors.primary.withValues(
+                        alpha: 0.18,
+                      ),
                       labelStyle: TextStyle(
                         fontSize: 13,
-                        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                        color: selected ? context.appColors.primaryLight : context.appColors.textSecondary,
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                        color: selected
+                            ? context.appColors.primaryLight
+                            : context.appColors.textSecondary,
                       ),
                       side: BorderSide(
                         color: selected
                             ? context.appColors.primary
-                            : context.appColors.textSecondary.withValues(alpha: 0.25),
+                            : context.appColors.textSecondary.withValues(
+                                alpha: 0.25,
+                              ),
                         width: selected ? 1.2 : 1,
                       ),
                       backgroundColor: context.appColors.card,
@@ -928,6 +1133,7 @@ class _BrandsSelector extends StatelessWidget {
                     );
                   }).toList(),
                 ),
+              ],
             ],
           ],
         );
@@ -937,10 +1143,7 @@ class _BrandsSelector extends StatelessWidget {
 }
 
 class _ServicesSelector extends StatelessWidget {
-  const _ServicesSelector({
-    required this.selectedIds,
-    required this.onChanged,
-  });
+  const _ServicesSelector({required this.selectedIds, required this.onChanged});
 
   final Set<String> selectedIds;
   final void Function(Set<String> updatedIds) onChanged;
@@ -1013,7 +1216,10 @@ class _ServicesSelector extends StatelessWidget {
             SizedBox(height: 4),
             Text(
               'Pick the broad categories you work with — no need to list every service.',
-              style: TextStyle(fontSize: 12, color: context.appColors.textMuted),
+              style: TextStyle(
+                fontSize: 12,
+                color: context.appColors.textMuted,
+              ),
             ),
             const SizedBox(height: 12),
             if (state.isLoading)
@@ -1035,7 +1241,8 @@ class _ServicesSelector extends StatelessWidget {
                   final categoryServiceIds = (servicesByCategory[cat.id] ?? [])
                       .map((s) => s.id)
                       .toSet();
-                  final selected = categoryServiceIds.isNotEmpty &&
+                  final selected =
+                      categoryServiceIds.isNotEmpty &&
                       categoryServiceIds.every(selectedIds.contains);
 
                   return FilterChip(
@@ -1056,16 +1263,22 @@ class _ServicesSelector extends StatelessWidget {
                             color: context.appColors.primaryLight,
                           )
                         : null,
-                    selectedColor: context.appColors.primary.withValues(alpha: 0.18),
+                    selectedColor: context.appColors.primary.withValues(
+                      alpha: 0.18,
+                    ),
                     labelStyle: TextStyle(
                       fontSize: 13,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                      color: selected ? context.appColors.primaryLight : context.appColors.textSecondary,
+                      color: selected
+                          ? context.appColors.primaryLight
+                          : context.appColors.textSecondary,
                     ),
                     side: BorderSide(
                       color: selected
                           ? context.appColors.primary
-                          : context.appColors.textSecondary.withValues(alpha: 0.25),
+                          : context.appColors.textSecondary.withValues(
+                              alpha: 0.25,
+                            ),
                       width: selected ? 1.2 : 1,
                     ),
                     backgroundColor: context.appColors.card,

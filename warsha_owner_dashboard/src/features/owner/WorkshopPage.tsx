@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ownerApi, type WorkshopBranchPayload } from '@/features/shared/api';
+import { reverseGeocode } from '@/features/shared/reverseGeocode';
 import type { WorkingHours, Workshop, WorkshopBranch } from '@/features/shared/types';
 import { Card, ErrorState, PageHeader } from './components/common';
+import { originFor } from './brandOrigin';
 import { queryKeys } from './queryKeys';
 
 export function WorkshopPage() {
@@ -16,6 +18,7 @@ export function WorkshopPage() {
     latitude: null,
     longitude: null,
   });
+  const [resolvedAddress, setResolvedAddress] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
 
@@ -58,6 +61,7 @@ export function WorkshopPage() {
     setBrandIds(workshop.brandIds);
     setServesAllBrands(workshop.servesAllBrands);
     setCoords({ latitude: null, longitude: null });
+    setResolvedAddress(null);
     setLocationError(null);
     setIsEditing(true);
   }
@@ -70,8 +74,10 @@ export function WorkshopPage() {
     setLocating(true);
     setLocationError(null);
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setCoords({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        setCoords({ latitude, longitude });
+        setResolvedAddress(await reverseGeocode(latitude, longitude));
         setLocating(false);
       },
       () => {
@@ -80,6 +86,8 @@ export function WorkshopPage() {
       },
     );
   }
+
+  const workingHoursUnset = workshop.workingHours.length === 0 || workshop.workingHours.every((h) => h.isClosed);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -115,6 +123,12 @@ export function WorkshopPage() {
           </p>
         </Card>
       )}
+      {workingHoursUnset && (
+        <Card className="notice">
+          <strong>Working hours not set</strong>
+          <p>Let customers know when you&rsquo;re open so they can book with confidence.</p>
+        </Card>
+      )}
       <div className="profile-grid">
         <Card>
           <form onSubmit={submit} className="profile-form">
@@ -144,9 +158,7 @@ export function WorkshopPage() {
                     {locating ? 'Detecting…' : 'Use my current location'}
                   </button>
                   {coords.latitude != null && coords.longitude != null && (
-                    <span>
-                      {coords.latitude.toFixed(5)}, {coords.longitude.toFixed(5)}
-                    </span>
+                    <span>{resolvedAddress ?? `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`}</span>
                   )}
                   {coords.latitude == null && workshop.latitude != null && workshop.longitude != null && (
                     <span>
@@ -245,11 +257,16 @@ function BrandsField({
   onBrandsChange(ids: string[]): void;
   onServesAllBrandsChange(value: boolean): void;
 }) {
+  const [originFilter, setOriginFilter] = useState<string>('All');
+
   function toggleBrand(id: string) {
     onBrandsChange(
       selectedIds.includes(id) ? selectedIds.filter((existing) => existing !== id) : [...selectedIds, id],
     );
   }
+
+  const origins = Array.from(new Set(brands.map((b) => originFor(b.name)))).sort();
+  const visibleBrands = originFilter === 'All' ? brands : brands.filter((b) => originFor(b.name) === originFilter);
 
   return (
     <div className="form-field">
@@ -264,19 +281,34 @@ function BrandsField({
         General workshop — works with all car brands
       </label>
       {!servesAllBrands && (
-        <div className="brand-checkbox-grid">
-          {brands.map((brand) => (
-            <label className="checkbox-row" key={brand.id}>
-              <input
-                type="checkbox"
-                checked={selectedIds.includes(brand.id)}
-                disabled={disabled}
-                onChange={() => toggleBrand(brand.id)}
-              />
-              {brand.name}
+        <>
+          {origins.length > 1 && (
+            <label className="form-field">
+              Filter by origin
+              <select value={originFilter} onChange={(event) => setOriginFilter(event.target.value)}>
+                <option value="All">All</option>
+                {origins.map((origin) => (
+                  <option key={origin} value={origin}>
+                    {origin}
+                  </option>
+                ))}
+              </select>
             </label>
-          ))}
-        </div>
+          )}
+          <div className="brand-checkbox-grid">
+            {visibleBrands.map((brand) => (
+              <label className="checkbox-row" key={brand.id}>
+                <input
+                  type="checkbox"
+                  checked={selectedIds.includes(brand.id)}
+                  disabled={disabled}
+                  onChange={() => toggleBrand(brand.id)}
+                />
+                {brand.name}
+              </label>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );
@@ -358,11 +390,13 @@ function BranchesEditor({ workshopId, branches }: { workshopId: string; branches
   const queryClient = useQueryClient();
   const [editingId, setEditingId] = useState<string | 'new' | null>(null);
   const [form, setForm] = useState<WorkshopBranchPayload>(emptyBranchForm);
+  const [resolvedAddress, setResolvedAddress] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
 
   function startAdding() {
     setForm(emptyBranchForm);
+    setResolvedAddress(null);
     setLocationError(null);
     setEditingId('new');
   }
@@ -380,6 +414,7 @@ function BranchesEditor({ workshopId, branches }: { workshopId: string; branches
       longitude: branch.longitude ?? null,
       isActive: branch.isActive,
     });
+    setResolvedAddress(null);
     setLocationError(null);
     setEditingId(branch.id);
   }
@@ -392,12 +427,10 @@ function BranchesEditor({ workshopId, branches }: { workshopId: string; branches
     setLocating(true);
     setLocationError(null);
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setForm((current) => ({
-          ...current,
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        }));
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        setForm((current) => ({ ...current, latitude, longitude }));
+        setResolvedAddress(await reverseGeocode(latitude, longitude));
         setLocating(false);
       },
       () => {
@@ -461,6 +494,7 @@ function BranchesEditor({ workshopId, branches }: { workshopId: string; branches
               setForm={setForm}
               locating={locating}
               locationError={locationError}
+              resolvedAddress={resolvedAddress}
               onUseCurrentLocation={useCurrentLocation}
               onCancel={() => setEditingId(null)}
               onSubmit={submit}
@@ -501,6 +535,7 @@ function BranchesEditor({ workshopId, branches }: { workshopId: string; branches
             setForm={setForm}
             locating={locating}
             locationError={locationError}
+            resolvedAddress={resolvedAddress}
             onUseCurrentLocation={useCurrentLocation}
             onCancel={() => setEditingId(null)}
             onSubmit={submit}
@@ -518,6 +553,7 @@ function BranchForm({
   setForm,
   locating,
   locationError,
+  resolvedAddress,
   onUseCurrentLocation,
   onCancel,
   onSubmit,
@@ -528,6 +564,7 @@ function BranchForm({
   setForm(update: (current: WorkshopBranchPayload) => WorkshopBranchPayload): void;
   locating: boolean;
   locationError: string | null;
+  resolvedAddress: string | null;
   onUseCurrentLocation(): void;
   onCancel(): void;
   onSubmit(event: FormEvent<HTMLFormElement>): void;
@@ -546,8 +583,12 @@ function BranchForm({
           <input value={form.name ?? ''} onChange={(event) => setField('name', event.target.value)} required />
         </label>
         <label className="form-field">
-          Phone (optional)
-          <input value={form.phoneNumber ?? ''} onChange={(event) => setField('phoneNumber', event.target.value)} />
+          Phone
+          <input
+            value={form.phoneNumber ?? ''}
+            onChange={(event) => setField('phoneNumber', event.target.value)}
+            required
+          />
         </label>
       </div>
       <div className="form-grid">
@@ -561,6 +602,10 @@ function BranchForm({
         </label>
       </div>
       <label className="form-field">
+        Landmark (optional)
+        <input value={form.landmark ?? ''} onChange={(event) => setField('landmark', event.target.value)} />
+      </label>
+      <label className="form-field">
         Google Maps link (optional)
         <input value={form.mapsUrl ?? ''} onChange={(event) => setField('mapsUrl', event.target.value)} />
       </label>
@@ -571,9 +616,7 @@ function BranchForm({
             {locating ? 'Detecting…' : 'Use my current location'}
           </button>
           {form.latitude != null && form.longitude != null && (
-            <span>
-              {form.latitude.toFixed(5)}, {form.longitude.toFixed(5)}
-            </span>
+            <span>{resolvedAddress ?? `${form.latitude.toFixed(5)}, ${form.longitude.toFixed(5)}`}</span>
           )}
         </div>
         {locationError && <p className="form-error">{locationError}</p>}

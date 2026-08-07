@@ -7,6 +7,9 @@ public class RegisterRequest
     [Required, StringLength(100, MinimumLength = 2)]
     public string FullName { get; set; } = string.Empty;
 
+    [StringLength(100, MinimumLength = 2)]
+    public string? NameAr { get; set; }
+
     [Required, EmailAddress, StringLength(256)]
     public string Email { get; set; } = string.Empty;
 

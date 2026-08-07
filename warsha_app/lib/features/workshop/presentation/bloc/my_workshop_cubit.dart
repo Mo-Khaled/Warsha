@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:warsha_app/core/error/failures.dart';
+import 'package:warsha_app/core/state/domain_refresh_notifier.dart';
 import 'package:warsha_app/features/workshop/data/models/create_workshop_request_model.dart';
 import 'package:warsha_app/features/workshop/data/models/set_working_hours_request_model.dart';
 import 'package:warsha_app/features/workshop/data/models/update_workshop_request_model.dart';
@@ -40,10 +41,14 @@ class MyWorkshopError extends MyWorkshopState {
 
 class MyWorkshopCubit extends Cubit<MyWorkshopState> {
   final WorkshopRepository _workshopRepository;
+  final DomainRefreshNotifier _refreshNotifier;
 
-  MyWorkshopCubit({required WorkshopRepository workshopRepository})
-      : _workshopRepository = workshopRepository,
-        super(MyWorkshopInitial());
+  MyWorkshopCubit({
+    required WorkshopRepository workshopRepository,
+    required DomainRefreshNotifier refreshNotifier,
+  }) : _workshopRepository = workshopRepository,
+       _refreshNotifier = refreshNotifier,
+       super(MyWorkshopInitial());
 
   Future<void> loadMyWorkshop() async {
     emit(MyWorkshopLoading());
@@ -57,8 +62,9 @@ class MyWorkshopCubit extends Cubit<MyWorkshopState> {
         }
       },
       (workshop) async {
-        final hoursResult =
-            await _workshopRepository.getWorkingHours(workshop.id);
+        final hoursResult = await _workshopRepository.getWorkingHours(
+          workshop.id,
+        );
         final hours = hoursResult.fold((_) => <WorkingHoursModel>[], (h) => h);
         emit(MyWorkshopLoaded(workshop, workingHours: hours));
       },
@@ -66,17 +72,25 @@ class MyWorkshopCubit extends Cubit<MyWorkshopState> {
   }
 
   Future<void> createWorkshop(
-      CreateWorkshopRequestModel request, {File? imageFile}) async {
+    CreateWorkshopRequestModel request, {
+    File? imageFile,
+  }) async {
     emit(MyWorkshopLoading());
     final result = await _workshopRepository.createWorkshop(request);
     await result.fold(
       (failure) async => emit(MyWorkshopError(failure.message)),
-      (workshop) async => await _uploadPhotoThenReload(workshop.id, imageFile),
+      (workshop) async {
+        _refreshNotifier.notify(RefreshDomain.workshop);
+        await _uploadPhotoThenReload(workshop.id, imageFile);
+      },
     );
   }
 
   Future<void> updateWorkshop(
-      String id, UpdateWorkshopRequestModel request, {File? imageFile}) async {
+    String id,
+    UpdateWorkshopRequestModel request, {
+    File? imageFile,
+  }) async {
     emit(MyWorkshopLoading());
     final result = await _workshopRepository.updateWorkshop(id, request);
     await result.fold(
@@ -86,21 +100,25 @@ class MyWorkshopCubit extends Cubit<MyWorkshopState> {
   }
 
   Future<void> deletePhoto(String workshopId, String photoId) async {
-    final result =
-        await _workshopRepository.deletePhoto(workshopId, photoId);
+    final result = await _workshopRepository.deletePhoto(workshopId, photoId);
     await result.fold(
       (failure) async => emit(MyWorkshopError(failure.message)),
       (_) async => await loadMyWorkshop(),
     );
   }
 
-  Future<void> _uploadPhotoThenReload(String workshopId, File? imageFile) async {
+  Future<void> _uploadPhotoThenReload(
+    String workshopId,
+    File? imageFile,
+  ) async {
     if (imageFile == null) {
       await loadMyWorkshop();
       return;
     }
-    final uploadResult =
-        await _workshopRepository.uploadPhoto(workshopId, imageFile);
+    final uploadResult = await _workshopRepository.uploadPhoto(
+      workshopId,
+      imageFile,
+    );
     await uploadResult.fold(
       (failure) async => emit(MyWorkshopError(failure.message)),
       (_) async => await loadMyWorkshop(),
@@ -125,7 +143,9 @@ class MyWorkshopCubit extends Cubit<MyWorkshopState> {
   }
 
   Future<void> saveWorkingHours(
-      String id, List<WorkingHoursModel> hours) async {
+    String id,
+    List<WorkingHoursModel> hours,
+  ) async {
     emit(MyWorkshopLoading());
     final result = await _workshopRepository.setWorkingHours(
       id,
@@ -138,7 +158,9 @@ class MyWorkshopCubit extends Cubit<MyWorkshopState> {
   }
 
   Future<void> createBranch(
-      String id, CreateWorkshopBranchRequestModel request) async {
+    String id,
+    CreateWorkshopBranchRequestModel request,
+  ) async {
     emit(MyWorkshopLoading());
     final result = await _workshopRepository.createBranch(id, request);
     await result.fold(
@@ -147,11 +169,17 @@ class MyWorkshopCubit extends Cubit<MyWorkshopState> {
     );
   }
 
-  Future<void> updateBranch(String id, String branchId,
-      UpdateWorkshopBranchRequestModel request) async {
+  Future<void> updateBranch(
+    String id,
+    String branchId,
+    UpdateWorkshopBranchRequestModel request,
+  ) async {
     emit(MyWorkshopLoading());
-    final result =
-        await _workshopRepository.updateBranch(id, branchId, request);
+    final result = await _workshopRepository.updateBranch(
+      id,
+      branchId,
+      request,
+    );
     await result.fold(
       (failure) async => emit(MyWorkshopError(failure.message)),
       (_) async => await loadMyWorkshop(),

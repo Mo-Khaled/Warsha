@@ -51,14 +51,6 @@ public class WorkshopController : ControllerBase
     private const string WorkshopEntityType = "Workshop";
     private const string WorkshopPhotoPurpose = "WorkshopPhoto";
 
-    // The client's day-of-week index is Monday-first (0=Monday..6=Sunday) while
-    // the stored WorkshopWorkingHours.DayOfWeek is a raw cast of that same index
-    // into System.DayOfWeek (which is Sunday-first) — the two conventions cancel
-    // out for round-tripping the index itself, so this name list (not
-    // DayOfWeek.ToString()) is the source of truth for a human-readable label.
-    private static readonly string[] ClientDayNames =
-        { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" };
-
     public WorkshopController(
         WarshaDbContext context,
         ICurrentUserService currentUser,
@@ -416,7 +408,7 @@ public class WorkshopController : ControllerBase
                 WorkingHours = x.Workshop.WorkingHours.OrderBy(wh => wh.DayOfWeek).Select(wh => new WorkingHoursDto
                 {
                     DayOfWeek = (int)wh.DayOfWeek,
-                    DayName = ClientDayNames[(int)wh.DayOfWeek],
+                    DayName = WorkshopDtoMapper.ClientDayNames[(int)wh.DayOfWeek],
                     IsClosed = wh.IsClosed,
                     OpenTime = wh.OpenTime.HasValue ? wh.OpenTime.Value.ToString("HH:mm") : null,
                     CloseTime = wh.CloseTime.HasValue ? wh.CloseTime.Value.ToString("HH:mm") : null
@@ -649,7 +641,7 @@ public class WorkshopController : ControllerBase
         var hours = workingHours.Select(wh => new WorkingHoursDto
         {
             DayOfWeek = (int)wh.DayOfWeek,
-            DayName = ClientDayNames[(int)wh.DayOfWeek],
+            DayName = WorkshopDtoMapper.ClientDayNames[(int)wh.DayOfWeek],
             IsClosed = wh.IsClosed,
             OpenTime = wh.OpenTime.HasValue ? wh.OpenTime.Value.ToString("HH:mm") : null,
             CloseTime = wh.CloseTime.HasValue ? wh.CloseTime.Value.ToString("HH:mm") : null
@@ -752,67 +744,7 @@ public class WorkshopController : ControllerBase
         await _cache.RemoveTrackedAsync(NearbyKeySet);
     }
 
-    private async Task<WorkshopDto> GetWorkshopDto(Guid id)
-    {
-        var w = await _context.Workshops
-            .Include(w => w.Owner)
-            .Include(w => w.WorkshopServices).ThenInclude(ws => ws.Service)
-            .Include(w => w.WorkshopBrands).ThenInclude(wb => wb.Brand)
-            .Include(w => w.Photos)
-            .Include(w => w.WorkingHours)
-            .Include(w => w.PhoneNumbers)
-            .Include(w => w.Branches)
-            .FirstOrDefaultAsync(w => w.Id == id)
-            ?? throw new KeyNotFoundException("Workshop not found.");
-
-        string? latestApprovalNotes = null;
-        if (w.ApprovalStatus is ApprovalStatus.REJECTED or ApprovalStatus.SUSPENDED or ApprovalStatus.NEEDS_CHANGES)
-        {
-            latestApprovalNotes = await _context.WorkshopApprovals
-                .Where(a => a.WorkshopId == id)
-                .OrderByDescending(a => a.CreatedAt)
-                .Select(a => a.Notes)
-                .FirstOrDefaultAsync();
-        }
-
-        return new WorkshopDto
-        {
-            Id = w.Id, OwnerId = w.OwnerId, OwnerName = w.Owner.FullName,
-            Name = w.Name, Description = w.Description,
-            City = w.City, Street = w.Street, PostalCode = w.PostalCode, Landmark = w.Landmark, MapsUrl = w.MapsUrl,
-            PhoneNumbers = w.PhoneNumbers.Select(p => new WorkshopPhoneNumberDto
-            {
-                Number = p.Number, Type = p.Type.ToString()
-            }).ToList(),
-            Latitude = w.Latitude, Longitude = w.Longitude,
-            RatingAverage = w.RatingAverage, ReviewCount = w.ReviewCount,
-            ApprovalStatus = w.ApprovalStatus.ToString(), LatestApprovalNotes = latestApprovalNotes,
-            IsActive = w.IsActive,
-            IsOpen = w.IsOpen,
-            Services = w.WorkshopServices.Select(ws => ws.Service.Name).ToList(),
-            ServiceIds = w.WorkshopServices.Select(ws => ws.ServiceId).ToList(),
-            Brands = w.WorkshopBrands.Select(wb => wb.Brand.Name).ToList(),
-            BrandIds = w.WorkshopBrands.Select(wb => wb.BrandId).ToList(),
-            ServesAllBrands = w.ServesAllBrands,
-            Photos = w.Photos.Select(p => p.Url).ToList(),
-            WorkingHours = w.WorkingHours.OrderBy(wh => wh.DayOfWeek).Select(wh => new WorkingHoursDto
-            {
-                DayOfWeek = (int)wh.DayOfWeek,
-                DayName = ClientDayNames[(int)wh.DayOfWeek],
-                IsClosed = wh.IsClosed,
-                OpenTime = wh.OpenTime.HasValue ? wh.OpenTime.Value.ToString("HH:mm") : null,
-                CloseTime = wh.CloseTime.HasValue ? wh.CloseTime.Value.ToString("HH:mm") : null
-            }).ToList(),
-            Branches = w.Branches.Select(b => new WorkshopBranchDto
-            {
-                Id = b.Id, Name = b.Name,
-                City = b.City, Street = b.Street, PostalCode = b.PostalCode, Landmark = b.Landmark, MapsUrl = b.MapsUrl,
-                Latitude = b.Latitude, Longitude = b.Longitude,
-                PhoneNumber = b.PhoneNumber, IsActive = b.IsActive
-            }).ToList(),
-            CreatedAt = w.CreatedAt, IsAdminFeatured = w.IsAdminFeatured
-        };
-    }
+    private Task<WorkshopDto> GetWorkshopDto(Guid id) => WorkshopDtoMapper.MapAsync(_context, id);
 
     private static double GetDistanceKm(double lat1, double lon1, double lat2, double lon2)
     {

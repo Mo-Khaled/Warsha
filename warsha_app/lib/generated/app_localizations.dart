@@ -1039,6 +1039,18 @@ abstract class S {
   /// **'تحديث الموقع'**
   String get updateLocation;
 
+  /// No description provided for @detectMyLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد موقعي الحالي'**
+  String get detectMyLocation;
+
+  /// No description provided for @locationDetected.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديد الموقع'**
+  String get locationDetected;
+
   /// No description provided for @locationUpdateFailed.
   ///
   /// In ar, this message translates to:
@@ -1525,6 +1537,12 @@ abstract class S {
   /// **'لا توجد ورشة بعد'**
   String get noWorkshopYet;
 
+  /// No description provided for @noWorkshopYetSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ ملف ورشتك ليتمكن العملاء من العثور عليك وحجز الخدمات وإرسال الطلبات إليك.'**
+  String get noWorkshopYetSubtitle;
+
   /// No description provided for @avgRating.
   ///
   /// In ar, this message translates to:
@@ -1566,6 +1584,24 @@ abstract class S {
   /// In ar, this message translates to:
   /// **'تم حفظ ساعات العمل'**
   String get workingHoursSaved;
+
+  /// No description provided for @setWorkingHoursPromptTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدد ساعات عملك'**
+  String get setWorkingHoursPromptTitle;
+
+  /// No description provided for @setWorkingHoursPromptMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخبر العملاء بمواعيد عملك حتى يتمكنوا من الحجز بثقة.'**
+  String get setWorkingHoursPromptMessage;
+
+  /// No description provided for @setWorkingHoursNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد ساعات العمل'**
+  String get setWorkingHoursNow;
 
   /// No description provided for @noteSaved.
   ///

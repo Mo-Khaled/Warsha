@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -35,6 +36,12 @@ class _ProfileScreenState extends State<ProfileScreen>
   late final Animation<double> _fadeScale;
   late final Animation<Offset> _slideUp;
   late final StreamSubscription<RefreshDomain> _refreshSubscription;
+  // The reveal animation only makes sense once the real, role-shaped content
+  // is ready — starting it in initState (before UserCubit has loaded) played
+  // it over an empty skeleton, then the actual content popped in unanimated
+  // once data arrived, reading as a flash-then-jump. Firing it once here
+  // instead, the first time loaded content exists, fixes that.
+  bool _hasAnimatedIn = false;
 
   @override
   void initState() {
@@ -42,7 +49,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 180),
-    )..forward();
+    );
     _fadeScale = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
     _slideUp = Tween(
       begin: Offset(0, 0.08),
@@ -73,8 +80,19 @@ class _ProfileScreenState extends State<ProfileScreen>
         }
       },
       builder: (context, state) {
+        if (state is UserLoaded && !_hasAnimatedIn) {
+          _hasAnimatedIn = true;
+          _controller.forward();
+        }
         final user = state is UserLoaded ? state.user : null;
         final isCustomer = user?.role == 'CUSTOMER';
+        final isWorkshopOwner = user?.role == 'WORKSHOP_OWNER';
+        // Workshop owners now get the same slim Account-only profile as
+        // customers, with the rest (Billing/Notifications/Preferences/
+        // Support/Legal/Logout) living in WorkshopSettingsScreen. Admins
+        // still see the full inline page below since they have no separate
+        // Settings entry point yet.
+        final showInlineSettings = !isCustomer && !isWorkshopOwner;
 
         return Scaffold(
           backgroundColor: context.appColors.background,
@@ -156,6 +174,14 @@ class _ProfileScreenState extends State<ProfileScreen>
                                     label: l10n.accountLabel,
                                     accentColor: context.appColors.glowBlue,
                                     items: [
+                                      if (isWorkshopOwner)
+                                        _ProfileItem(
+                                          icon: Icons.settings_outlined,
+                                          label: l10n.settings,
+                                          onTap: () => context.push(
+                                            '/workshop/settings',
+                                          ),
+                                        ),
                                       _ProfileItem(
                                         icon: Icons.edit_rounded,
                                         label: l10n.editProfile,
@@ -181,11 +207,12 @@ class _ProfileScreenState extends State<ProfileScreen>
                                     ],
                                   ),
                                   // Billing/Notifications/Preferences/Support/
-                                  // Legal/Logout live in the Settings screen for
-                                  // customers now; workshop/admin still see the
-                                  // full profile page since they have no
-                                  // separate Settings entry point yet.
-                                  if (!isCustomer) ...[
+                                  // Legal/Logout live in a separate Settings
+                                  // screen for customers and workshop owners;
+                                  // admin still sees the full profile page
+                                  // since it has no separate Settings entry
+                                  // point yet.
+                                  if (showInlineSettings) ...[
                                     SizedBox(height: 20),
                                     _ProfileSection(
                                       label: l10n.billingLabel,
@@ -560,9 +587,10 @@ class _AvatarHeroState extends State<_AvatarHero>
                 ),
                 child: widget.user?.profileImage != null
                     ? ClipOval(
-                        child: Image.network(
-                          widget.user!.profileImage!,
+                        child: CachedNetworkImage(
+                          imageUrl: widget.user!.profileImage!,
                           fit: BoxFit.cover,
+                          fadeInDuration: const Duration(milliseconds: 200),
                         ),
                       )
                     : Center(

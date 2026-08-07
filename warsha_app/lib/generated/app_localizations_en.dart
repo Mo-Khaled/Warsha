@@ -490,6 +490,12 @@ class SEn extends S {
   String get updateLocation => 'Update location';
 
   @override
+  String get detectMyLocation => 'Detect my current location';
+
+  @override
+  String get locationDetected => 'Location detected';
+
+  @override
   String get locationUpdateFailed =>
       'Your location could not be detected. Please try again.';
 
@@ -746,6 +752,10 @@ class SEn extends S {
   String get noWorkshopYet => 'No workshop yet';
 
   @override
+  String get noWorkshopYetSubtitle =>
+      'Set up your workshop profile so customers can find you, book services, and start sending you jobs.';
+
+  @override
   String get avgRating => 'Avg Rating';
 
   @override
@@ -765,6 +775,16 @@ class SEn extends S {
 
   @override
   String get workingHoursSaved => 'Working hours saved';
+
+  @override
+  String get setWorkingHoursPromptTitle => 'Set your working hours';
+
+  @override
+  String get setWorkingHoursPromptMessage =>
+      'Let customers know when you\'re open so they can book with confidence.';
+
+  @override
+  String get setWorkingHoursNow => 'Set Working Hours';
 
   @override
   String get noteSaved => 'Note added successfully';

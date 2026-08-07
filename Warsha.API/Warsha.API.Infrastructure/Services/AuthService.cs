@@ -53,6 +53,9 @@ public class AuthService : IAuthService
             await EnsurePhoneIsAvailableAsync(normalizedPhone, existingUser.Id);
 
             existingUser.FullName = NameFormatter.CapitalizeWords(request.FullName);
+            existingUser.NameAr = string.IsNullOrWhiteSpace(request.NameAr)
+                ? null
+                : request.NameAr.Trim();
             existingUser.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
             existingUser.Phone = normalizedPhone;
             existingUser.RoleId = role.Id;
@@ -77,6 +80,7 @@ public class AuthService : IAuthService
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
             Provider = AuthProvider.EMAIL,
             FullName = NameFormatter.CapitalizeWords(request.FullName),
+            NameAr = string.IsNullOrWhiteSpace(request.NameAr) ? null : request.NameAr.Trim(),
             Phone = normalizedPhone,
             RoleId = role.Id,
             IsActive = true

@@ -226,6 +226,20 @@ export function WorkshopDetailPage() {
                 <p className="mt-2" style={{ color: C.textMuted, fontSize: 13 }}>No services listed.</p>
               )}
 
+              {/* Brands */}
+              <h3 className="mt-6" style={{ color: C.text, fontSize: 16, fontWeight: 600 }}>Brands</h3>
+              {w.servesAllBrands ? (
+                <p className="mt-2" style={{ color: C.textSecond, fontSize: 13 }}>General workshop — works with all car brands.</p>
+              ) : w.brands.length > 0 ? (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {w.brands.map((b) => (
+                    <span key={b} className="rounded-md border px-3 py-1.5" style={{ borderColor: C.border, color: C.textSecond, fontSize: 13 }}>{b}</span>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-2" style={{ color: C.textMuted, fontSize: 13 }}>No brands listed.</p>
+              )}
+
               {/* Working hours */}
               <h3 className="mt-6" style={{ color: C.text, fontSize: 16, fontWeight: 600 }}>Working Hours</h3>
               {hoursQ.isLoading && <Skeleton w="100%" h={180} className="mt-3 rounded-xl" />}

@@ -488,6 +488,12 @@ class SAr extends S {
   String get updateLocation => 'تحديث الموقع';
 
   @override
+  String get detectMyLocation => 'تحديد موقعي الحالي';
+
+  @override
+  String get locationDetected => 'تم تحديد الموقع';
+
+  @override
   String get locationUpdateFailed =>
       'تعذّر تحديد موقعك. يرجى المحاولة مرة أخرى.';
 
@@ -741,6 +747,10 @@ class SAr extends S {
   String get noWorkshopYet => 'لا توجد ورشة بعد';
 
   @override
+  String get noWorkshopYetSubtitle =>
+      'أنشئ ملف ورشتك ليتمكن العملاء من العثور عليك وحجز الخدمات وإرسال الطلبات إليك.';
+
+  @override
   String get avgRating => 'متوسط التقييم';
 
   @override
@@ -760,6 +770,16 @@ class SAr extends S {
 
   @override
   String get workingHoursSaved => 'تم حفظ ساعات العمل';
+
+  @override
+  String get setWorkingHoursPromptTitle => 'حدد ساعات عملك';
+
+  @override
+  String get setWorkingHoursPromptMessage =>
+      'أخبر العملاء بمواعيد عملك حتى يتمكنوا من الحجز بثقة.';
+
+  @override
+  String get setWorkingHoursNow => 'تحديد ساعات العمل';
 
   @override
   String get noteSaved => 'تم إضافة الملاحظة بنجاح';

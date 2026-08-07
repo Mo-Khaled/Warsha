@@ -25,6 +25,7 @@ class _RegisterScreenState extends State<RegisterScreen>
     with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
+  final _nameArController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -54,6 +55,7 @@ class _RegisterScreenState extends State<RegisterScreen>
   @override
   void dispose() {
     _nameController.dispose();
+    _nameArController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
@@ -122,6 +124,25 @@ class _RegisterScreenState extends State<RegisterScreen>
                   prefixIcon: const Icon(Icons.person_outline_rounded),
                   validator: (v) =>
                       v == null || v.isEmpty ? l10n.fullName : null,
+                ),
+                const SizedBox(height: 16),
+                AppTextField(
+                  controller: _nameArController,
+                  label: l10n.fullNameArabic,
+                  textInputAction: TextInputAction.next,
+                  onFieldSubmitted: (_) => _emailFocusNode.requestFocus(),
+                  prefixIcon: const Icon(Icons.language_rounded),
+                ),
+                const SizedBox(height: 6),
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: Text(
+                    l10n.fullNameArabicHint,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: context.appColors.textTertiary,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 AppTextField(
@@ -338,6 +359,9 @@ class _RegisterScreenState extends State<RegisterScreen>
     context.read<AuthBloc>().add(
       RegisterRequested(
         fullName: _nameController.text.trim(),
+        nameAr: _nameArController.text.trim().isEmpty
+            ? null
+            : _nameArController.text.trim(),
         email: _emailController.text.trim(),
         phone: _phoneController.text.trim(),
         password: _passwordController.text.trim(),

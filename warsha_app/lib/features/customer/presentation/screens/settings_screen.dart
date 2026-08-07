@@ -11,6 +11,7 @@ import 'package:warsha_app/core/widgets/animations/press_scale.dart';
 import 'package:warsha_app/core/widgets/duotone_icon_badge.dart';
 import 'package:warsha_app/core/widgets/glass_card.dart';
 import 'package:warsha_app/core/widgets/go_pro_banner.dart';
+import 'package:warsha_app/core/widgets/loaders/tire_pull_to_refresh.dart';
 import 'package:warsha_app/core/widgets/page_back_button.dart';
 import 'package:warsha_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:warsha_app/features/user/presentation/bloc/user_cubit.dart';
@@ -51,177 +52,185 @@ class SettingsScreen extends StatelessWidget {
                 child: Builder(
                   builder: (context) {
                     final bottomInset = MediaQuery.paddingOf(context).bottom;
-                    return SingleChildScrollView(
-                      padding: EdgeInsets.fromLTRB(
-                        20,
-                        12,
-                        20,
-                        bottomInset + 100,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              PageBackButton(),
-                              SizedBox(width: 4),
-                              Text(
-                                l10n.settings,
+                    return TirePullToRefresh(
+                      onRefresh: () => context.read<UserCubit>().loadUser(),
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: EdgeInsets.fromLTRB(
+                          20,
+                          12,
+                          20,
+                          bottomInset + 100,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                PageBackButton(),
+                                SizedBox(width: 4),
+                                Text(
+                                  l10n.settings,
+                                  style: TextStyle(
+                                    color: context.appColors.textPrimary,
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 20),
+                            BlocBuilder<UserCubit, UserState>(
+                              builder: (context, state) {
+                                final user = state is UserLoaded
+                                    ? state.user
+                                    : null;
+                                return GoProBanner(
+                                  role: user?.role ?? 'CUSTOMER',
+                                );
+                              },
+                            ),
+                            SizedBox(height: 20),
+                            _SectionLabel(label: l10n.settingsAccount),
+                            SizedBox(height: 8),
+                            _AccountRow(
+                              onTap: () => replaceWithCustomerProfile(context),
+                            ),
+                            SizedBox(height: 20),
+                            _SectionLabel(label: l10n.settingsServices),
+                            SizedBox(height: 8),
+                            GlassCard(
+                              padding: EdgeInsets.zero,
+                              child: Column(
+                                children: [
+                                  _SettingsTile(
+                                    icon: Icons.workspace_premium_rounded,
+                                    color: context.appColors.purple,
+                                    label: l10n.mySubscription,
+                                    onTap: () =>
+                                        context.push('/subscription/my'),
+                                  ),
+                                  _divider(context),
+                                  _SettingsTile(
+                                    icon: Icons.build_rounded,
+                                    color: context.appColors.secondary,
+                                    label: l10n.myJobs,
+                                    onTap: () => context.push('/customer/jobs'),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(height: 20),
+                            _SectionLabel(label: l10n.settingsPreferences),
+                            SizedBox(height: 8),
+                            GlassCard(
+                              padding: EdgeInsets.zero,
+                              child: Column(
+                                children: [
+                                  _SettingsTile(
+                                    icon: Icons.notifications_rounded,
+                                    color: context.appColors.glowBlue,
+                                    label: l10n.notifications,
+                                    subtitle: l10n.manageInSystemSettings,
+                                    onTap: () => AppSettings.openAppSettings(
+                                      type: AppSettingsType.notification,
+                                    ),
+                                  ),
+                                  _divider(context),
+                                  _SettingsTile(
+                                    icon: Icons.language_rounded,
+                                    color: context.appColors.amber,
+                                    label: l10n.language,
+                                    onTap: () =>
+                                        _showLanguagePicker(context, l10n),
+                                  ),
+                                  _divider(context),
+                                  _SettingsTile(
+                                    icon: Icons.brightness_6_rounded,
+                                    color: context.appColors.secondary,
+                                    label: l10n.theme,
+                                    subtitle: _themeModeLabel(
+                                      l10n,
+                                      WarshaThemeScope.of(context).themeMode,
+                                    ),
+                                    onTap: () =>
+                                        _showThemePicker(context, l10n),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(height: 20),
+                            _SectionLabel(label: l10n.settingsSupport),
+                            SizedBox(height: 8),
+                            GlassCard(
+                              padding: EdgeInsets.zero,
+                              child: Column(
+                                children: [
+                                  _SettingsTile(
+                                    icon: Icons.support_agent_rounded,
+                                    color: context.appColors.success,
+                                    label: l10n.contactUs,
+                                    onTap: () =>
+                                        context.push('/support/contact'),
+                                  ),
+                                  _divider(context),
+                                  _SettingsTile(
+                                    icon: Icons.confirmation_number_rounded,
+                                    color: context.appColors.glowBlue,
+                                    label: l10n.myTickets,
+                                    onTap: () =>
+                                        context.push('/support/tickets'),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(height: 20),
+                            _SectionLabel(label: l10n.settingsLegal),
+                            SizedBox(height: 8),
+                            GlassCard(
+                              padding: EdgeInsets.zero,
+                              child: Column(
+                                children: [
+                                  _SettingsTile(
+                                    icon: Icons.description_rounded,
+                                    color: context.appColors.textMuted,
+                                    label: l10n.termsAndConditions,
+                                    onTap: () => context.push('/legal/terms'),
+                                  ),
+                                  _divider(context),
+                                  _SettingsTile(
+                                    icon: Icons.privacy_tip_rounded,
+                                    color: context.appColors.textMuted,
+                                    label: l10n.privacyPolicy,
+                                    onTap: () => context.push('/legal/privacy'),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(height: 20),
+                            GlassCard(
+                              padding: EdgeInsets.zero,
+                              child: _SettingsTile(
+                                icon: Icons.logout_rounded,
+                                color: context.appColors.error,
+                                label: l10n.logout,
+                                textColor: context.appColors.error,
+                                showChevron: false,
+                                onTap: () => _confirmLogout(context, l10n),
+                              ),
+                            ),
+                            SizedBox(height: 32),
+                            Center(
+                              child: Text(
+                                'Warsha v1.0.0',
                                 style: TextStyle(
-                                  color: context.appColors.textPrimary,
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w800,
+                                  color: context.appColors.textDisabled,
+                                  fontSize: 12,
                                 ),
                               ),
-                            ],
-                          ),
-                          SizedBox(height: 20),
-                          BlocBuilder<UserCubit, UserState>(
-                            builder: (context, state) {
-                              final user = state is UserLoaded
-                                  ? state.user
-                                  : null;
-                              return GoProBanner(
-                                role: user?.role ?? 'CUSTOMER',
-                              );
-                            },
-                          ),
-                          SizedBox(height: 20),
-                          _SectionLabel(label: l10n.settingsAccount),
-                          SizedBox(height: 8),
-                          _AccountRow(
-                            onTap: () => replaceWithCustomerProfile(context),
-                          ),
-                          SizedBox(height: 20),
-                          _SectionLabel(label: l10n.settingsServices),
-                          SizedBox(height: 8),
-                          GlassCard(
-                            padding: EdgeInsets.zero,
-                            child: Column(
-                              children: [
-                                _SettingsTile(
-                                  icon: Icons.workspace_premium_rounded,
-                                  color: context.appColors.purple,
-                                  label: l10n.mySubscription,
-                                  onTap: () => context.push('/subscription/my'),
-                                ),
-                                _divider(context),
-                                _SettingsTile(
-                                  icon: Icons.build_rounded,
-                                  color: context.appColors.secondary,
-                                  label: l10n.myJobs,
-                                  onTap: () => context.push('/customer/jobs'),
-                                ),
-                              ],
                             ),
-                          ),
-                          SizedBox(height: 20),
-                          _SectionLabel(label: l10n.settingsPreferences),
-                          SizedBox(height: 8),
-                          GlassCard(
-                            padding: EdgeInsets.zero,
-                            child: Column(
-                              children: [
-                                _SettingsTile(
-                                  icon: Icons.notifications_rounded,
-                                  color: context.appColors.glowBlue,
-                                  label: l10n.notifications,
-                                  subtitle: l10n.manageInSystemSettings,
-                                  onTap: () => AppSettings.openAppSettings(
-                                    type: AppSettingsType.notification,
-                                  ),
-                                ),
-                                _divider(context),
-                                _SettingsTile(
-                                  icon: Icons.language_rounded,
-                                  color: context.appColors.amber,
-                                  label: l10n.language,
-                                  onTap: () =>
-                                      _showLanguagePicker(context, l10n),
-                                ),
-                                _divider(context),
-                                _SettingsTile(
-                                  icon: Icons.brightness_6_rounded,
-                                  color: context.appColors.secondary,
-                                  label: l10n.theme,
-                                  subtitle: _themeModeLabel(
-                                    l10n,
-                                    WarshaThemeScope.of(context).themeMode,
-                                  ),
-                                  onTap: () => _showThemePicker(context, l10n),
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(height: 20),
-                          _SectionLabel(label: l10n.settingsSupport),
-                          SizedBox(height: 8),
-                          GlassCard(
-                            padding: EdgeInsets.zero,
-                            child: Column(
-                              children: [
-                                _SettingsTile(
-                                  icon: Icons.support_agent_rounded,
-                                  color: context.appColors.success,
-                                  label: l10n.contactUs,
-                                  onTap: () => context.push('/support/contact'),
-                                ),
-                                _divider(context),
-                                _SettingsTile(
-                                  icon: Icons.confirmation_number_rounded,
-                                  color: context.appColors.glowBlue,
-                                  label: l10n.myTickets,
-                                  onTap: () => context.push('/support/tickets'),
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(height: 20),
-                          _SectionLabel(label: l10n.settingsLegal),
-                          SizedBox(height: 8),
-                          GlassCard(
-                            padding: EdgeInsets.zero,
-                            child: Column(
-                              children: [
-                                _SettingsTile(
-                                  icon: Icons.description_rounded,
-                                  color: context.appColors.textMuted,
-                                  label: l10n.termsAndConditions,
-                                  onTap: () => context.push('/legal/terms'),
-                                ),
-                                _divider(context),
-                                _SettingsTile(
-                                  icon: Icons.privacy_tip_rounded,
-                                  color: context.appColors.textMuted,
-                                  label: l10n.privacyPolicy,
-                                  onTap: () => context.push('/legal/privacy'),
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(height: 20),
-                          GlassCard(
-                            padding: EdgeInsets.zero,
-                            child: _SettingsTile(
-                              icon: Icons.logout_rounded,
-                              color: context.appColors.error,
-                              label: l10n.logout,
-                              textColor: context.appColors.error,
-                              showChevron: false,
-                              onTap: () => _confirmLogout(context, l10n),
-                            ),
-                          ),
-                          SizedBox(height: 32),
-                          Center(
-                            child: Text(
-                              'Warsha v1.0.0',
-                              style: TextStyle(
-                                color: context.appColors.textDisabled,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     );
                   },

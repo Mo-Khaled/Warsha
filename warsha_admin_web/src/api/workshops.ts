@@ -41,6 +41,8 @@ export interface AdminWorkshop {
   isActive:       boolean;
   isOpen:         boolean;
   services:       string[];
+  brands:         string[];
+  servesAllBrands: boolean;
   photos:         string[];
   createdAt:      string;
   isAdminFeatured: boolean;
@@ -75,7 +77,7 @@ export async function getPendingWorkshops(): Promise<PendingWorkshop[]> {
 }
 
 export async function getWorkshop(id: string): Promise<AdminWorkshop> {
-  const res = await apiClient.get<AdminWorkshop>(`/Workshop/${id}`);
+  const res = await apiClient.get<AdminWorkshop>(`/Admin/workshops/${id}`);
   return res.data;
 }
 

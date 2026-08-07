@@ -91,6 +91,10 @@ public class AdminWorkshopController : ControllerBase
         return Ok(workshops);
     }
 
+    [HttpGet("workshops/{id}")]
+    public async Task<ActionResult<WorkshopDto>> GetWorkshop(Guid id) =>
+        Ok(await WorkshopDtoMapper.MapAsync(_context, id));
+
     [HttpGet("workshops/pending")]
     public async Task<ActionResult<List<WorkshopDto>>> ListPendingWorkshops()
     {

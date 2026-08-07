@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:warsha_app/core/state/domain_refresh_notifier.dart';
 import 'package:warsha_app/features/notification/data/models/notification_model.dart';
 import 'package:warsha_app/features/notification/data/repositories/notification_repository.dart';
 
@@ -10,6 +11,7 @@ abstract class NotificationState extends Equatable {
 }
 
 class NotificationInitial extends NotificationState {}
+
 class NotificationLoading extends NotificationState {}
 
 class NotificationLoaded extends NotificationState {
@@ -29,10 +31,14 @@ class NotificationError extends NotificationState {
 
 class NotificationCubit extends Cubit<NotificationState> {
   final NotificationRepository _notificationRepository;
+  final DomainRefreshNotifier _refreshNotifier;
 
-  NotificationCubit({required NotificationRepository notificationRepository})
-      : _notificationRepository = notificationRepository,
-        super(NotificationInitial());
+  NotificationCubit({
+    required NotificationRepository notificationRepository,
+    required DomainRefreshNotifier refreshNotifier,
+  }) : _notificationRepository = notificationRepository,
+       _refreshNotifier = refreshNotifier,
+       super(NotificationInitial());
 
   Future<void> loadNotifications() async {
     emit(NotificationLoading());
@@ -47,7 +53,10 @@ class NotificationCubit extends Cubit<NotificationState> {
     final result = await _notificationRepository.markRead(id);
     await result.fold(
       (failure) async => emit(NotificationError(failure.message)),
-      (_) async => await loadNotifications(),
+      (_) async {
+        _refreshNotifier.notify(RefreshDomain.notifications);
+        await loadNotifications();
+      },
     );
   }
 
@@ -55,7 +64,10 @@ class NotificationCubit extends Cubit<NotificationState> {
     final result = await _notificationRepository.markAllRead();
     await result.fold(
       (failure) async => emit(NotificationError(failure.message)),
-      (_) async => await loadNotifications(),
+      (_) async {
+        _refreshNotifier.notify(RefreshDomain.notifications);
+        await loadNotifications();
+      },
     );
   }
 }

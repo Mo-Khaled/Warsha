@@ -70,6 +70,7 @@ import 'package:warsha_app/features/workshop/presentation/screens/workshop_jobs_
 import 'package:warsha_app/features/workshop/presentation/screens/job_detail_owner_screen.dart';
 import 'package:warsha_app/features/workshop/presentation/screens/reviews_reply_screen.dart';
 import 'package:warsha_app/features/workshop/presentation/screens/owner_promotions_screen.dart';
+import 'package:warsha_app/features/workshop/presentation/screens/workshop_settings_screen.dart';
 import 'package:warsha_app/features/announcement/presentation/bloc/owner_promotions_cubit.dart';
 import 'package:warsha_app/features/announcement/presentation/bloc/announcement_cubit.dart';
 import 'package:warsha_app/features/legal/presentation/screens/terms_screen.dart';
@@ -460,11 +461,8 @@ class AppRouter {
             ),
           ),
           GoRoute(
-            path: '/workshop/profile',
-            builder: (_, _) => BlocProvider(
-              create: (_) => sl<UserCubit>()..loadUser(),
-              child: const ProfileScreen(),
-            ),
+            path: '/workshop/settings',
+            builder: (_, _) => const WorkshopSettingsScreen(),
           ),
         ],
       ),

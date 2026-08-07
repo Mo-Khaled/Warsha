@@ -126,7 +126,8 @@ class _CustomerShellScreenState extends State<CustomerShellScreen> {
     if (location == '/customer/vehicles') return 1;
     if (location == '/customer/workshops') return 2;
     if (location == '/customer/bookings') return 3;
-    if (location == '/customer/ai') return -1; // AI opens via the floating button, not a tab.
+    if (location == '/customer/ai')
+      return -1; // AI opens via the floating button, not a tab.
     return 0;
   }
 
@@ -168,7 +169,12 @@ class _FloatingGlassBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return Padding(
-      padding: EdgeInsets.fromLTRB(12, 0, 12, bottomInset > 0 ? bottomInset : 16),
+      padding: EdgeInsets.fromLTRB(
+        12,
+        0,
+        12,
+        bottomInset > 0 ? bottomInset : 16,
+      ),
       child: SizedBox(
         height: barHeight,
         child: Stack(
@@ -230,8 +236,9 @@ class _FloatingGlassBar extends StatelessWidget {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(_radius),
                             border: Border.all(
-                              color: context.appColors.border
-                                  .withValues(alpha: 0.6),
+                              color: context.appColors.border.withValues(
+                                alpha: 0.6,
+                              ),
                               width: 1,
                             ),
                           ),
@@ -257,11 +264,17 @@ class _NavTab extends StatelessWidget {
   final String label;
   final bool isActive;
 
-  const _NavTab({required this.icon, required this.label, required this.isActive});
+  const _NavTab({
+    required this.icon,
+    required this.label,
+    required this.isActive,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final color = isActive ? context.appColors.glowBlue : context.appColors.textTertiary;
+    final color = isActive
+        ? context.appColors.glowBlue
+        : context.appColors.textTertiary;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
@@ -272,7 +285,11 @@ class _NavTab extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w700),
+          style: TextStyle(
+            color: color,
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ],
     );
@@ -287,7 +304,11 @@ class _AiFab extends StatefulWidget {
   final String label;
   final VoidCallback onTap;
 
-  const _AiFab({required this.isActive, required this.label, required this.onTap});
+  const _AiFab({
+    required this.isActive,
+    required this.label,
+    required this.onTap,
+  });
 
   @override
   State<_AiFab> createState() => _AiFabState();
@@ -401,13 +422,13 @@ class WorkshopShellScreen extends StatelessWidget {
                 0 => Icons.home_rounded,
                 1 => Icons.calendar_today_rounded,
                 2 => Icons.build_rounded,
-                _ => Icons.person_rounded,
+                _ => Icons.settings_rounded,
               },
               label: switch (index) {
                 0 => l10n.home,
                 1 => l10n.bookingRequests,
                 2 => l10n.jobs,
-                _ => l10n.profile,
+                _ => l10n.settings,
               },
               isActive: isActive,
             ),
@@ -430,7 +451,7 @@ class WorkshopShellScreen extends StatelessWidget {
     final location = GoRouterState.of(context).matchedLocation;
     if (location.startsWith('/workshop/requests')) return 1;
     if (location.startsWith('/workshop/jobs')) return 2;
-    if (location.startsWith('/workshop/profile')) return 3;
+    if (location.startsWith('/workshop/settings')) return 3;
     return 0;
   }
 
@@ -443,7 +464,7 @@ class WorkshopShellScreen extends StatelessWidget {
       case 2:
         context.go('/workshop/jobs');
       case 3:
-        context.go('/workshop/profile');
+        context.go('/workshop/settings');
     }
   }
 }

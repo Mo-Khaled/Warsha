@@ -126,7 +126,9 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton(() => WorkshopRepository(remoteDataSource: sl()));
   sl.registerFactory(() => WorkshopSearchCubit(workshopRepository: sl()));
   sl.registerFactory(() => WorkshopDetailCubit(workshopRepository: sl()));
-  sl.registerFactory(() => MyWorkshopCubit(workshopRepository: sl()));
+  sl.registerFactory(
+    () => MyWorkshopCubit(workshopRepository: sl(), refreshNotifier: sl()),
+  );
 
   // â”€â”€ Booking â”€â”€
   sl.registerLazySingleton<BookingRemoteDataSource>(
@@ -164,7 +166,10 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton(
     () => NotificationRepository(remoteDataSource: sl()),
   );
-  sl.registerFactory(() => NotificationCubit(notificationRepository: sl()));
+  sl.registerFactory(
+    () =>
+        NotificationCubit(notificationRepository: sl(), refreshNotifier: sl()),
+  );
 
   // â”€â”€ Support Ticket â”€â”€
   sl.registerLazySingleton<SupportTicketRemoteDataSource>(
