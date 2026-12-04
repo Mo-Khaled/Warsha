@@ -1,22 +1,29 @@
-/** Port of login_screen.dart. */
+/**
+ * Sign in. Start-aligned plate mark and large title, email and password,
+ * remember-me and forgot-password on one row, black primary button. The
+ * bottom row switches language and says when data is shared.
+ */
 import { useRef, useState } from 'react';
 import { Pressable, View, type TextInputInstance } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
-import { MaterialIcons } from '@expo/vector-icons';
 import { isApiError } from '@warsha/api';
-import { AppButton, AppTextField, EntranceFadeSlide, PressScale, Screen, Text, toast, WarshaLogo } from '@/components/ui';
+import { AppButton, AppTextField, Icon, PressScale, Screen, Text, toast, WarshaLogo } from '@/components/ui';
+import { Check, Envelope, ShieldCheck, Translate } from '@/components/ui/icons';
 import { errorMessage } from '@/lib/errors';
+import { setLanguage } from '@/lib/language';
 import { prefs, PrefKey } from '@/lib/storage';
 import { isAccountDisabled, useAuthStore } from '@/stores/auth';
 import { useTheme } from '@/theme/ThemeProvider';
+import { raised } from '@/theme/elevation';
 import { authErrorTarget } from '../password';
 import { PasswordField } from '../components/PasswordField';
 
 export function LoginScreen() {
-  const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { t, i18n } = useTranslation();
+  const { colors, scheme } = useTheme();
+  const otherLang = i18n.language === 'ar' ? 'en' : 'ar';
   const login = useAuthStore((s) => s.login);
   const passwordRef = useRef<TextInputInstance>(null);
 
@@ -62,105 +69,117 @@ export function LoginScreen() {
   };
 
   return (
-    <Screen showBack={false} scroll padding={24}>
-      <View style={{ height: 40 }} />
-      <EntranceFadeSlide>
-        <View className="items-center">
+    <Screen showBack={false} scroll padding={20}>
+      <View style={{ alignItems: 'flex-start', marginTop: 36 }}>
+        <WarshaLogo size={76} />
+      </View>
+      <Text accessibilityRole="header" variant="title" style={{ fontSize: 32, lineHeight: 42, marginTop: 28 }}>
+        {t('welcome')}
+      </Text>
+      <Text variant="body" style={{ color: colors.textSecondary, marginTop: 4 }}>
+        {t('signInToContinue')}
+      </Text>
+
+      <View style={{ marginTop: 32, gap: 16 }}>
+        <AppTextField
+          label={t('email')}
+          value={email}
+          onChangeText={(v) => {
+            setEmail(v);
+            if (emailError) setEmailError(undefined);
+          }}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="email"
+          textContentType="username"
+          returnKeyType="next"
+          onSubmitEditing={() => passwordRef.current?.focus()}
+          error={emailError}
+          icon={Envelope}
+          testID="login-email"
+        />
+        <PasswordField
+          ref={passwordRef}
+          label={t('password')}
+          value={password}
+          onChangeText={(v) => {
+            setPassword(v);
+            if (passwordError) setPasswordError(undefined);
+          }}
+          autoComplete="current-password"
+          textContentType="password"
+          returnKeyType="done"
+          onSubmitEditing={submit}
+          error={passwordError}
+          testID="login-password"
+        />
+      </View>
+
+      <View className="flex-row items-center" style={{ marginTop: 6, marginBottom: 14 }}>
+        <Pressable
+          onPress={() => setRememberMe((v) => !v)}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: rememberMe }}
+          className="flex-row items-center"
+          style={{ gap: 10, paddingVertical: 12 }}
+        >
           <View
             style={{
-              padding: 6,
-              borderRadius: 999,
-              shadowColor: colors.glowBlue,
-              shadowOpacity: 0.45,
-              shadowRadius: 36,
-              shadowOffset: { width: 0, height: 0 },
+              width: 22,
+              height: 22,
+              borderRadius: 7,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: rememberMe ? colors.primary : 'transparent',
+              borderWidth: rememberMe ? 0 : 1.5,
+              borderColor: colors.textTertiary,
             }}
           >
-            <WarshaLogo size={96} />
+            {rememberMe ? <Icon icon={Check} size={14} color={colors.onPrimary} weight="bold" /> : null}
           </View>
-        </View>
-      </EntranceFadeSlide>
-      <EntranceFadeSlide delay={90}>
-        <Text weight={800} style={{ fontSize: 28, textAlign: 'center', marginTop: 24 }}>
-          {t('welcome')}
-        </Text>
-        <Text style={{ color: colors.textTertiary, textAlign: 'center', marginTop: 6 }}>{t('signInToContinue')}</Text>
-      </EntranceFadeSlide>
+          <Text style={{ fontSize: 15, color: colors.textSecondary }}>{t('rememberMe')}</Text>
+        </Pressable>
+        <View className="flex-1" />
+        <PressScale haptic={false} accessibilityRole="link" onPress={() => router.push('/forgot-password')} style={{ paddingVertical: 12 }}>
+          <Text weight={600} style={{ fontSize: 15 }}>
+            {t('forgotPassword')}
+          </Text>
+        </PressScale>
+      </View>
 
-      <EntranceFadeSlide delay={170}>
-        <View style={{ marginTop: 40, gap: 16 }}>
-          <AppTextField
-            label={t('email')}
-            value={email}
-            onChangeText={(v) => {
-              setEmail(v);
-              if (emailError) setEmailError(undefined);
-            }}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="email"
-            textContentType="username"
-            returnKeyType="next"
-            onSubmitEditing={() => passwordRef.current?.focus()}
-            error={emailError}
-            prefix={<MaterialIcons name="mail-outline" size={22} color={colors.textSecondary} />}
-            testID="login-email"
-          />
-          <PasswordField
-            ref={passwordRef}
-            label={t('password')}
-            value={password}
-            onChangeText={(v) => {
-              setPassword(v);
-              if (passwordError) setPasswordError(undefined);
-            }}
-            autoComplete="current-password"
-            textContentType="password"
-            returnKeyType="done"
-            onSubmitEditing={submit}
-            error={passwordError}
-            testID="login-password"
-          />
-        </View>
-        <View className="flex-row items-center" style={{ marginTop: 4 }}>
-          <Pressable
-            onPress={() => setRememberMe((v) => !v)}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: rememberMe }}
-            className="flex-row items-center"
-            style={{ gap: 8, paddingVertical: 12 }}
-          >
-            <MaterialIcons
-              name={rememberMe ? 'check-box' : 'check-box-outline-blank'}
-              size={24}
-              color={rememberMe ? colors.glowBlue : colors.textMuted}
-            />
-            <Text style={{ fontSize: 13, color: colors.textMuted }}>{t('rememberMe')}</Text>
-          </Pressable>
-          <View className="flex-1" />
-          <PressScale haptic={false} onPress={() => router.push('/forgot-password')} style={{ padding: 8 }}>
-            <Text style={{ color: colors.glowBlue }}>{t('forgotPassword')}</Text>
-          </PressScale>
-        </View>
-      </EntranceFadeSlide>
+      <AppButton text={t('login')} loading={mutation.isPending} onPress={submit} testID="login-submit" />
 
-      <EntranceFadeSlide delay={250}>
-        <View style={{ marginTop: 8 }}>
-          <AppButton text={t('login')} loading={mutation.isPending} onPress={submit} testID="login-submit" />
-        </View>
-      </EntranceFadeSlide>
+      <View className="flex-row items-center justify-center" style={{ marginTop: 18, gap: 6 }}>
+        <Text style={{ color: colors.textSecondary, fontSize: 15 }}>{t('dontHaveAccount')}</Text>
+        <PressScale haptic={false} accessibilityRole="link" onPress={() => router.push('/register')} style={{ paddingVertical: 8 }}>
+          <Text weight={700} style={{ fontSize: 15, textDecorationLine: 'underline' }}>
+            {t('register')}
+          </Text>
+        </PressScale>
+      </View>
 
-      <EntranceFadeSlide delay={320}>
-        <View className="flex-row items-center justify-center" style={{ marginTop: 20 }}>
-          <Text style={{ color: colors.textMuted }}>{t('dontHaveAccount')}</Text>
-          <PressScale haptic={false} onPress={() => router.push('/register')} style={{ padding: 8 }}>
-            <Text weight={700} style={{ color: colors.glowBlue }}>
-              {t('register')}
-            </Text>
-          </PressScale>
+      <View style={{ flex: 1, minHeight: 32 }} />
+      <View className="flex-row items-center" style={{ gap: 12 }}>
+        <PressScale
+          onPress={() => void setLanguage(otherLang)}
+          accessibilityRole="button"
+          accessibilityLabel={otherLang === 'ar' ? t('arabic') : t('english')}
+          style={[
+            { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: colors.card },
+            raised(scheme, 'control'),
+          ]}
+        >
+          <Icon icon={Translate} size={18} color={colors.accent} weight="bold" />
+          <Text weight={600} style={{ fontSize: 15, writingDirection: otherLang === 'ar' ? 'rtl' : 'ltr' }}>
+            {otherLang === 'ar' ? 'العربية' : 'English'}
+          </Text>
+        </PressScale>
+        <View className="flex-row items-center" style={{ flex: 1, gap: 6 }}>
+          <Icon icon={ShieldCheck} size={16} color={colors.success} weight="fill" />
+          <Text style={{ flex: 1, fontSize: 13, lineHeight: 18, color: colors.textSecondary }}>{t('loginPrivacyNote')}</Text>
         </View>
-      </EntranceFadeSlide>
+      </View>
     </Screen>
   );
 }
