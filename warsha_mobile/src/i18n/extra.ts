@@ -118,6 +118,7 @@ export const extraEn = {
   offlineMessage: 'No internet. Showing your last saved data.',
   close: 'Close',
   goBack: 'Go back',
+  versionLabel: 'Version {{version}}',
 };
 
 export const extraAr: typeof extraEn = {
@@ -232,4 +233,5 @@ export const extraAr: typeof extraEn = {
   offlineMessage: 'مفيش إنترنت. بنعرض آخر بيانات محفوظة.',
   close: 'إغلاق',
   goBack: 'رجوع',
+  versionLabel: 'الإصدار {{version}}',
 };
