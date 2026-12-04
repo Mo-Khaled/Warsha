@@ -77,6 +77,7 @@ export { TireIcon as Tire } from 'phosphor-react-native/src/icons/Tire';
 export { TranslateIcon as Translate } from 'phosphor-react-native/src/icons/Translate';
 export { TrashIcon as Trash } from 'phosphor-react-native/src/icons/Trash';
 export { TrayIcon as Tray } from 'phosphor-react-native/src/icons/Tray';
+export { UserIcon as User } from 'phosphor-react-native/src/icons/User';
 export { UsersIcon as Users } from 'phosphor-react-native/src/icons/Users';
 export { WarningIcon as Warning } from 'phosphor-react-native/src/icons/Warning';
 export { WarningCircleIcon as WarningCircle } from 'phosphor-react-native/src/icons/WarningCircle';

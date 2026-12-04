@@ -1,23 +1,23 @@
-/** Strength bar + checklist shown while the password field is focused. */
+/**
+ * Password rules as a checklist card, shown while the password
+ * field is focused. Met rules get a filled check and bold text; the thin bar
+ * on top shows overall strength in the status colours.
+ */
 import { View } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
-import { MaterialIcons } from '@expo/vector-icons';
-import { Text } from '@/components/ui';
+import { Icon, Text } from '@/components/ui';
+import { CheckCircle, Circle } from '@/components/ui/icons';
 import { useTheme } from '@/theme/ThemeProvider';
-import { withAlpha } from '@/theme/color';
+import { raised } from '@/theme/elevation';
 import { passwordRules, passwordScore } from '../password';
-
-const ORANGE = '#FF9800';
 
 export function PasswordStrength({ password, visible }: { password: string; visible: boolean }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   if (!visible) return null;
 
   const score = passwordScore(password);
-  const tone =
-    score <= 1 ? colors.error : score === 2 ? ORANGE : score === 3 ? colors.warning : score === 4 ? colors.primaryLight : colors.success;
+  const tone = score <= 1 ? colors.error : score <= 3 ? colors.warning : colors.success;
   const label =
     score <= 1
       ? t('passwordStrengthVeryWeak')
@@ -38,39 +38,34 @@ export function PasswordStrength({ password, visible }: { password: string; visi
   ];
 
   return (
-    <Animated.View
-      entering={FadeIn.duration(220)}
-      exiting={FadeOut.duration(150)}
-      layout={LinearTransition}
-      style={{
-        marginTop: 8,
-        padding: 16,
-        borderRadius: 12,
-        backgroundColor: colors.card,
-        shadowColor: '#000',
-        shadowOpacity: 0.25,
-        shadowRadius: 16,
-        shadowOffset: { width: 0, height: 4 },
-        elevation: 4,
-      }}
-    >
-      <View className="flex-row" style={{ gap: 4 }}>
-        {[0, 1, 2, 3, 4].map((i) => (
-          <View key={i} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: i < score ? tone : colors.border }} />
+    <View style={[{ marginTop: 10, padding: 16, borderRadius: 22, backgroundColor: colors.card }, raised(scheme)]}>
+      <View className="flex-row items-center" style={{ gap: 10 }}>
+        <View className="flex-row" style={{ flex: 1, gap: 4 }}>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < score ? tone : colors.cardHighlightStrong }} />
+          ))}
+        </View>
+        <Text variant="caption" weight={600} style={{ color: tone }}>
+          {label}
+        </Text>
+      </View>
+      <View style={{ marginTop: 12, gap: 8 }}>
+        {rows.map(([met, text]) => (
+          <View
+            key={text}
+            accessible
+            accessibilityLabel={text}
+            accessibilityState={{ checked: met }}
+            className="flex-row items-center"
+            style={{ gap: 8 }}
+          >
+            <Icon icon={met ? CheckCircle : Circle} size={18} color={met ? colors.textPrimary : colors.textTertiary} weight={met ? 'fill' : 'regular'} />
+            <Text weight={met ? 600 : 400} style={{ flex: 1, fontSize: 15, color: met ? colors.textPrimary : colors.textTertiary }}>
+              {text}
+            </Text>
+          </View>
         ))}
       </View>
-      <Text weight={600} style={{ fontSize: 12, color: tone, marginTop: 6 }}>
-        {label}
-      </Text>
-      <Text weight={500} style={{ fontSize: 12, color: withAlpha(colors.textPrimary, 0.6), marginTop: 12, marginBottom: 8 }}>
-        {t('passwordMustContain')}
-      </Text>
-      {rows.map(([met, text]) => (
-        <View key={text} className="flex-row items-center" style={{ paddingVertical: 3, gap: 8 }}>
-          <MaterialIcons name={met ? 'check' : 'close'} size={16} color={met ? colors.success : colors.textSecondary} />
-          <Text style={{ fontSize: 13, color: withAlpha(colors.textPrimary, met ? 0.9 : 0.4) }}>{text}</Text>
-        </View>
-      ))}
-    </Animated.View>
+    </View>
   );
 }

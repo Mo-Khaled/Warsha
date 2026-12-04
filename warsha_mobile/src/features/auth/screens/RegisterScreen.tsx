@@ -1,18 +1,22 @@
-/** Port of register_screen.dart. */
+/**
+ * Create an account. Plain fields with Phosphor icons, the password rules as
+ * a checklist card while the password is focused, the role picked from two
+ * raised cards, and the submit button in the floating bottom panel.
+ */
 import { useRef, useState } from 'react';
 import { View, type TextInputInstance } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
-import { MaterialIcons } from '@expo/vector-icons';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { ApiErrorCode, isApiError } from '@warsha/api';
-import { AppButton, AppTextField, PressScale, Screen, Text, toast } from '@/components/ui';
+import { AppButton, AppTextField, BottomActionBar, Icon, PressScale, Screen, Text, toast, type AppIcon } from '@/components/ui';
+import { Check, Envelope, Phone, Translate, User, Wrench } from '@/components/ui/icons';
 import { errorMessage } from '@/lib/errors';
 import { haptics } from '@/lib/haptics';
 import { useAuthStore, UserRole } from '@/stores/auth';
 import { useTheme } from '@/theme/ThemeProvider';
-import { withAlpha } from '@/theme/color';
+import { raised } from '@/theme/elevation';
 import { PasswordField } from '../components/PasswordField';
 import { PasswordStrength } from '../components/PasswordStrength';
 import { isValidEgyptianMobile, normalizePhone, validatePassword } from '../password';
@@ -116,10 +120,17 @@ export function RegisterScreen() {
     mutation.mutate();
   };
 
-  const icon = (name: keyof typeof MaterialIcons.glyphMap) => <MaterialIcons name={name} size={22} color={colors.textSecondary} />;
-
   return (
-    <Screen title={t('register')} scroll padding={24}>
+    <Screen
+      title={t('register')}
+      scroll
+      padding={20}
+      footer={
+        <BottomActionBar>
+          <AppButton text={t('register')} loading={mutation.isPending} disabled={phoneUnchangedAfterReject} onPress={submit} />
+        </BottomActionBar>
+      }
+    >
       <Animated.View style={[{ gap: 16 }, shakeStyle]}>
         <AppTextField
           label={t('fullName')}
@@ -129,7 +140,7 @@ export function RegisterScreen() {
           autoComplete="name"
           returnKeyType="next"
           onSubmitEditing={() => emailRef.current?.focus()}
-          prefix={icon('person-outline')}
+          icon={User}
         />
         <View style={{ gap: 6 }}>
           <AppTextField
@@ -138,9 +149,9 @@ export function RegisterScreen() {
             onChangeText={set('nameAr')}
             returnKeyType="next"
             onSubmitEditing={() => emailRef.current?.focus()}
-            prefix={icon('language')}
+            icon={Translate}
           />
-          <Text style={{ fontSize: 12, color: colors.textTertiary, paddingHorizontal: 4 }}>{t('fullNameArabicHint')}</Text>
+          <Text variant="caption" style={{ color: colors.textTertiary }}>{t('fullNameArabicHint')}</Text>
         </View>
         <AppTextField
           ref={emailRef}
@@ -154,7 +165,7 @@ export function RegisterScreen() {
           autoComplete="email"
           returnKeyType="next"
           onSubmitEditing={() => phoneRef.current?.focus()}
-          prefix={icon('mail-outline')}
+          icon={Envelope}
         />
         <AppTextField
           ref={phoneRef}
@@ -166,7 +177,7 @@ export function RegisterScreen() {
           autoComplete="tel"
           returnKeyType="next"
           onSubmitEditing={() => passwordRef.current?.focus()}
-          prefix={icon('phone')}
+          icon={Phone}
         />
         <View>
           <PasswordField
@@ -196,26 +207,23 @@ export function RegisterScreen() {
           onSubmitEditing={submit}
         />
 
-        <Text weight={600} style={{ fontSize: 15, marginTop: 8 }}>
+        <Text variant="subhead" weight={600} style={{ color: colors.textSecondary, marginTop: 4 }}>
           {t('registerAs')}
         </Text>
-        <View className="flex-row" style={{ gap: 12 }}>
-          <RoleCard icon="person" label={t('customer')} selected={role === UserRole.Customer} onPress={() => setRole(UserRole.Customer)} />
+        <View accessibilityRole="radiogroup" className="flex-row" style={{ gap: 12, marginTop: -8 }}>
+          <RoleCard icon={User} label={t('customer')} selected={role === UserRole.Customer} onPress={() => setRole(UserRole.Customer)} />
           <RoleCard
-            icon="build"
+            icon={Wrench}
             label={t('workshopOwner')}
             selected={role === UserRole.WorkshopOwner}
             onPress={() => setRole(UserRole.WorkshopOwner)}
           />
         </View>
 
-        <View style={{ marginTop: 8 }}>
-          <AppButton text={t('register')} loading={mutation.isPending} disabled={phoneUnchangedAfterReject} onPress={submit} />
-        </View>
-        <View className="flex-row items-center justify-center">
-          <Text style={{ color: colors.textMuted }}>{t('alreadyHaveAccount')}</Text>
-          <PressScale haptic={false} onPress={() => router.dismissTo('/login')} style={{ padding: 8 }}>
-            <Text weight={700} style={{ color: colors.glowBlue }}>
+        <View className="flex-row items-center justify-center" style={{ gap: 6 }}>
+          <Text style={{ color: colors.textSecondary, fontSize: 15 }}>{t('alreadyHaveAccount')}</Text>
+          <PressScale haptic={false} accessibilityRole="link" onPress={() => router.dismissTo('/login')} style={{ paddingVertical: 8 }}>
+            <Text weight={700} style={{ fontSize: 15, textDecorationLine: 'underline' }}>
               {t('login')}
             </Text>
           </PressScale>
@@ -225,38 +233,31 @@ export function RegisterScreen() {
   );
 }
 
-function RoleCard({
-  icon,
-  label,
-  selected,
-  onPress,
-}: {
-  icon: keyof typeof MaterialIcons.glyphMap;
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  const { colors } = useTheme();
+/** Same language as the language cards: raised, bold border and a filled check when picked. */
+function RoleCard({ icon, label, selected, onPress }: { icon: AppIcon; label: string; selected: boolean; onPress: () => void }) {
+  const { colors, scheme } = useTheme();
   return (
-    <PressScale
-      onPress={onPress}
-      style={{ flex: 1 }}
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
-      accessibilityLabel={label}
-    >
+    <PressScale profile="card" onPress={onPress} style={{ flex: 1 }} accessibilityRole="radio" accessibilityState={{ checked: selected }} accessibilityLabel={label}>
       <View
-        style={{
-          paddingVertical: 18,
-          borderRadius: 16,
-          alignItems: 'center',
-          backgroundColor: selected ? withAlpha(colors.glowBlue, 0.15) : colors.card,
-          borderWidth: selected ? 1.5 : 1,
-          borderColor: selected ? colors.glowBlue : colors.border,
-        }}
+        style={[
+          { minHeight: 104, padding: 14, borderRadius: 22, backgroundColor: colors.card, justifyContent: 'space-between' },
+          raised(scheme),
+          { borderWidth: 2, borderColor: selected ? colors.textPrimary : 'transparent' },
+        ]}
       >
-        <MaterialIcons name={icon} size={28} color={selected ? colors.glowBlue : colors.textTertiary} />
-        <Text weight={selected ? 700 : 500} style={{ fontSize: 13, marginTop: 8, color: selected ? colors.textPrimary : colors.textMuted }}>
+        <View className="flex-row items-center" style={{ justifyContent: 'space-between' }}>
+          <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: colors.cardHighlight, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon icon={icon} size={21} color={colors.textPrimary} weight={selected ? 'fill' : 'regular'} />
+          </View>
+          {selected ? (
+            <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon icon={Check} size={14} color={colors.onPrimary} weight="bold" />
+            </View>
+          ) : (
+            <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.textTertiary }} />
+          )}
+        </View>
+        <Text weight={selected ? 700 : 500} style={{ fontSize: 16, marginTop: 12, color: selected ? colors.textPrimary : colors.textSecondary }}>
           {label}
         </Text>
       </View>
