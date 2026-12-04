@@ -6,13 +6,18 @@
  * OpenAPI spec version: v1
  */
 import {
-  useMutation
+  useQuery
 } from '@tanstack/react-query';
 import type {
-  MutationFunction,
+  DataTag,
+  DefinedInitialDataOptions,
+  DefinedUseQueryResult,
   QueryClient,
-  UseMutationOptions,
-  UseMutationResult
+  QueryFunction,
+  QueryKey,
+  UndefinedInitialDataOptions,
+  UseQueryOptions,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -26,6 +31,21 @@ import type { ErrorType } from '../../../client';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K };
+  for (const key of Object.keys(query)) {
+    // The explicit queryKey always wins, matching the previous
+    // `{ ...query, queryKey }` spread where it was set last.
+    if (key === 'queryKey') continue;
+    Object.defineProperty(result, key, {
+      enumerable: true,
+      configurable: true,
+      get: () => (query as Record<string, unknown>)[key],
+    });
+  }
+  return result;
+};
 
 export const getMediaId = (
     id: string,
@@ -44,47 +64,79 @@ export const getMediaId = (
 
 
 
-export const getGetMediaIdMutationKey = () => ['getMediaId'] as const;
-
-export const getGetMediaIdMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getMediaId>>, TError,GetMediaIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getMediaId>>, TError,GetMediaIdMutationVariables, TContext> => {
-
-const mutationKey = getGetMediaIdMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getMediaId>>, GetMediaIdMutationVariables> = (props) => {
-          const {id,params} = props ?? {};
-
-          return  getMediaId(id,params,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetMediaIdMutationResult = NonNullable<Awaited<ReturnType<typeof getMediaId>>>
-
-    export type GetMediaIdMutationError = ErrorType<unknown>
-    export type GetMediaIdMutationVariables = {id: string;params?: GetMediaIdParams}
-
-    export const useGetMediaId = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getMediaId>>, TError,GetMediaIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getMediaId>>,
-        TError,
-        GetMediaIdMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetMediaIdMutationOptions(options), queryClient);
+export const getGetMediaIdQueryKey = (id: string,
+    params?: GetMediaIdParams,) => {
+    return [
+    `/Media/${id}`, ...(params ? [params] : [])
+    ] as const;
     }
+
+
+export const getGetMediaIdQueryOptions = <TData = Awaited<ReturnType<typeof getMediaId>>, TError = ErrorType<unknown>>(id: string,
+    params?: GetMediaIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMediaId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMediaIdQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMediaId>>> = ({ signal }) => getMediaId(id,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMediaId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMediaIdQueryResult = NonNullable<Awaited<ReturnType<typeof getMediaId>>>
+export type GetMediaIdQueryError = ErrorType<unknown>
+
+
+export function useGetMediaId<TData = Awaited<ReturnType<typeof getMediaId>>, TError = ErrorType<unknown>>(
+ id: string,
+    params: undefined |  GetMediaIdParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMediaId>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMediaId>>,
+          TError,
+          Awaited<ReturnType<typeof getMediaId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMediaId<TData = Awaited<ReturnType<typeof getMediaId>>, TError = ErrorType<unknown>>(
+ id: string,
+    params?: GetMediaIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMediaId>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMediaId>>,
+          TError,
+          Awaited<ReturnType<typeof getMediaId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMediaId<TData = Awaited<ReturnType<typeof getMediaId>>, TError = ErrorType<unknown>>(
+ id: string,
+    params?: GetMediaIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMediaId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMediaId<TData = Awaited<ReturnType<typeof getMediaId>>, TError = ErrorType<unknown>>(
+ id: string,
+    params?: GetMediaIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMediaId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMediaIdQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+

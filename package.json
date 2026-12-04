@@ -2,12 +2,17 @@
   "name": "warsha",
   "private": true,
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "warsha_mobile"
   ],
   "scripts": {
     "api:fetch-spec": "npm run fetch-spec -w @warsha/api",
     "api:generate": "npm run generate -w @warsha/api",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm test --workspaces --if-present"
+  },
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   }
 }

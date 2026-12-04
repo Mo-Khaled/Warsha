@@ -30,6 +30,7 @@ export const PUBLIC_AUTH_PATHS = [
   '/Auth/register',
   '/Auth/refresh',
   '/Auth/verify-otp',
+  '/Auth/verify-login-otp',
   '/Auth/resend-otp',
   '/Auth/forgot-password',
   '/Auth/reset-password',

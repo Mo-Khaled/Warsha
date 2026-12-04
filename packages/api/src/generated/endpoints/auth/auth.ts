@@ -6,18 +6,13 @@
  * OpenAPI spec version: v1
  */
 import {
-  useQuery
+  useMutation
 } from '@tanstack/react-query';
 import type {
-  DataTag,
-  DefinedInitialDataOptions,
-  DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
-  QueryFunction,
-  QueryKey,
-  UndefinedInitialDataOptions,
-  UseQueryOptions,
-  UseQueryResult
+  UseMutationOptions,
+  UseMutationResult
 } from '@tanstack/react-query';
 
 import type {
@@ -42,21 +37,6 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 
-const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
-  const result = { queryKey } as T & { queryKey: K };
-  for (const key of Object.keys(query)) {
-    // The explicit queryKey always wins, matching the previous
-    // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue;
-    Object.defineProperty(result, key, {
-      enumerable: true,
-      configurable: true,
-      get: () => (query as Record<string, unknown>)[key],
-    });
-  }
-  return result;
-};
-
 export const postAuthRegister = (
     registerRequest?: BodyType<RegisterRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -74,77 +54,51 @@ export const postAuthRegister = (
 
 
 
-export const getPostAuthRegisterQueryKey = (registerRequest?: BodyType<RegisterRequest>,) => {
-    return [
-    'POST', `/Auth/register`, registerRequest
-    ] as const;
+export const getPostAuthRegisterMutationKey = () => ['postAuthRegister'] as const;
+
+export const getPostAuthRegisterMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthRegister>>, TError,PostAuthRegisterMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAuthRegister>>, TError,PostAuthRegisterMutationVariables, TContext> => {
+
+const mutationKey = getPostAuthRegisterMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAuthRegister>>, PostAuthRegisterMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAuthRegister(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAuthRegisterMutationResult = NonNullable<Awaited<ReturnType<typeof postAuthRegister>>>
+    export type PostAuthRegisterMutationBody = BodyType<RegisterRequest> | undefined
+    export type PostAuthRegisterMutationError = ErrorType<unknown>
+    export type PostAuthRegisterMutationVariables = {data?: BodyType<RegisterRequest>}
+
+    export const usePostAuthRegister = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthRegister>>, TError,PostAuthRegisterMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAuthRegister>>,
+        TError,
+        PostAuthRegisterMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAuthRegisterMutationOptions(options), queryClient);
     }
-
-
-export const getPostAuthRegisterQueryOptions = <TData = Awaited<ReturnType<typeof postAuthRegister>>, TError = ErrorType<unknown>>(registerRequest?: BodyType<RegisterRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthRegister>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAuthRegisterQueryKey(registerRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAuthRegister>>> = ({ signal }) => postAuthRegister(registerRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAuthRegister>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAuthRegisterQueryResult = NonNullable<Awaited<ReturnType<typeof postAuthRegister>>>
-export type PostAuthRegisterQueryError = ErrorType<unknown>
-
-
-export function usePostAuthRegister<TData = Awaited<ReturnType<typeof postAuthRegister>>, TError = ErrorType<unknown>>(
- registerRequest: undefined |  BodyType<RegisterRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthRegister>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthRegister>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthRegister>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthRegister<TData = Awaited<ReturnType<typeof postAuthRegister>>, TError = ErrorType<unknown>>(
- registerRequest?: BodyType<RegisterRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthRegister>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthRegister>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthRegister>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthRegister<TData = Awaited<ReturnType<typeof postAuthRegister>>, TError = ErrorType<unknown>>(
- registerRequest?: BodyType<RegisterRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthRegister>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthRegister<TData = Awaited<ReturnType<typeof postAuthRegister>>, TError = ErrorType<unknown>>(
- registerRequest?: BodyType<RegisterRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthRegister>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAuthRegisterQueryOptions(registerRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAuthVerifyOtp = (
+    export const postAuthVerifyOtp = (
     verifyOtpRequest?: BodyType<VerifyOtpRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -161,77 +115,51 @@ export const postAuthVerifyOtp = (
 
 
 
-export const getPostAuthVerifyOtpQueryKey = (verifyOtpRequest?: BodyType<VerifyOtpRequest>,) => {
-    return [
-    'POST', `/Auth/verify-otp`, verifyOtpRequest
-    ] as const;
+export const getPostAuthVerifyOtpMutationKey = () => ['postAuthVerifyOtp'] as const;
+
+export const getPostAuthVerifyOtpMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthVerifyOtp>>, TError,PostAuthVerifyOtpMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAuthVerifyOtp>>, TError,PostAuthVerifyOtpMutationVariables, TContext> => {
+
+const mutationKey = getPostAuthVerifyOtpMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAuthVerifyOtp>>, PostAuthVerifyOtpMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAuthVerifyOtp(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAuthVerifyOtpMutationResult = NonNullable<Awaited<ReturnType<typeof postAuthVerifyOtp>>>
+    export type PostAuthVerifyOtpMutationBody = BodyType<VerifyOtpRequest> | undefined
+    export type PostAuthVerifyOtpMutationError = ErrorType<unknown>
+    export type PostAuthVerifyOtpMutationVariables = {data?: BodyType<VerifyOtpRequest>}
+
+    export const usePostAuthVerifyOtp = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthVerifyOtp>>, TError,PostAuthVerifyOtpMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAuthVerifyOtp>>,
+        TError,
+        PostAuthVerifyOtpMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAuthVerifyOtpMutationOptions(options), queryClient);
     }
-
-
-export const getPostAuthVerifyOtpQueryOptions = <TData = Awaited<ReturnType<typeof postAuthVerifyOtp>>, TError = ErrorType<unknown>>(verifyOtpRequest?: BodyType<VerifyOtpRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthVerifyOtp>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAuthVerifyOtpQueryKey(verifyOtpRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAuthVerifyOtp>>> = ({ signal }) => postAuthVerifyOtp(verifyOtpRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAuthVerifyOtp>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAuthVerifyOtpQueryResult = NonNullable<Awaited<ReturnType<typeof postAuthVerifyOtp>>>
-export type PostAuthVerifyOtpQueryError = ErrorType<unknown>
-
-
-export function usePostAuthVerifyOtp<TData = Awaited<ReturnType<typeof postAuthVerifyOtp>>, TError = ErrorType<unknown>>(
- verifyOtpRequest: undefined |  BodyType<VerifyOtpRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthVerifyOtp>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthVerifyOtp>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthVerifyOtp>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthVerifyOtp<TData = Awaited<ReturnType<typeof postAuthVerifyOtp>>, TError = ErrorType<unknown>>(
- verifyOtpRequest?: BodyType<VerifyOtpRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthVerifyOtp>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthVerifyOtp>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthVerifyOtp>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthVerifyOtp<TData = Awaited<ReturnType<typeof postAuthVerifyOtp>>, TError = ErrorType<unknown>>(
- verifyOtpRequest?: BodyType<VerifyOtpRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthVerifyOtp>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthVerifyOtp<TData = Awaited<ReturnType<typeof postAuthVerifyOtp>>, TError = ErrorType<unknown>>(
- verifyOtpRequest?: BodyType<VerifyOtpRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthVerifyOtp>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAuthVerifyOtpQueryOptions(verifyOtpRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAuthResendOtp = (
+    export const postAuthResendOtp = (
     resendOtpRequest?: BodyType<ResendOtpRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -248,77 +176,51 @@ export const postAuthResendOtp = (
 
 
 
-export const getPostAuthResendOtpQueryKey = (resendOtpRequest?: BodyType<ResendOtpRequest>,) => {
-    return [
-    'POST', `/Auth/resend-otp`, resendOtpRequest
-    ] as const;
+export const getPostAuthResendOtpMutationKey = () => ['postAuthResendOtp'] as const;
+
+export const getPostAuthResendOtpMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthResendOtp>>, TError,PostAuthResendOtpMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAuthResendOtp>>, TError,PostAuthResendOtpMutationVariables, TContext> => {
+
+const mutationKey = getPostAuthResendOtpMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAuthResendOtp>>, PostAuthResendOtpMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAuthResendOtp(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAuthResendOtpMutationResult = NonNullable<Awaited<ReturnType<typeof postAuthResendOtp>>>
+    export type PostAuthResendOtpMutationBody = BodyType<ResendOtpRequest> | undefined
+    export type PostAuthResendOtpMutationError = ErrorType<unknown>
+    export type PostAuthResendOtpMutationVariables = {data?: BodyType<ResendOtpRequest>}
+
+    export const usePostAuthResendOtp = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthResendOtp>>, TError,PostAuthResendOtpMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAuthResendOtp>>,
+        TError,
+        PostAuthResendOtpMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAuthResendOtpMutationOptions(options), queryClient);
     }
-
-
-export const getPostAuthResendOtpQueryOptions = <TData = Awaited<ReturnType<typeof postAuthResendOtp>>, TError = ErrorType<unknown>>(resendOtpRequest?: BodyType<ResendOtpRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthResendOtp>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAuthResendOtpQueryKey(resendOtpRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAuthResendOtp>>> = ({ signal }) => postAuthResendOtp(resendOtpRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAuthResendOtp>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAuthResendOtpQueryResult = NonNullable<Awaited<ReturnType<typeof postAuthResendOtp>>>
-export type PostAuthResendOtpQueryError = ErrorType<unknown>
-
-
-export function usePostAuthResendOtp<TData = Awaited<ReturnType<typeof postAuthResendOtp>>, TError = ErrorType<unknown>>(
- resendOtpRequest: undefined |  BodyType<ResendOtpRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthResendOtp>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthResendOtp>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthResendOtp>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthResendOtp<TData = Awaited<ReturnType<typeof postAuthResendOtp>>, TError = ErrorType<unknown>>(
- resendOtpRequest?: BodyType<ResendOtpRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthResendOtp>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthResendOtp>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthResendOtp>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthResendOtp<TData = Awaited<ReturnType<typeof postAuthResendOtp>>, TError = ErrorType<unknown>>(
- resendOtpRequest?: BodyType<ResendOtpRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthResendOtp>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthResendOtp<TData = Awaited<ReturnType<typeof postAuthResendOtp>>, TError = ErrorType<unknown>>(
- resendOtpRequest?: BodyType<ResendOtpRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthResendOtp>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAuthResendOtpQueryOptions(resendOtpRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAuthLogin = (
+    export const postAuthLogin = (
     loginRequest?: BodyType<LoginRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -335,77 +237,51 @@ export const postAuthLogin = (
 
 
 
-export const getPostAuthLoginQueryKey = (loginRequest?: BodyType<LoginRequest>,) => {
-    return [
-    'POST', `/Auth/login`, loginRequest
-    ] as const;
+export const getPostAuthLoginMutationKey = () => ['postAuthLogin'] as const;
+
+export const getPostAuthLoginMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthLogin>>, TError,PostAuthLoginMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAuthLogin>>, TError,PostAuthLoginMutationVariables, TContext> => {
+
+const mutationKey = getPostAuthLoginMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAuthLogin>>, PostAuthLoginMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAuthLogin(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAuthLoginMutationResult = NonNullable<Awaited<ReturnType<typeof postAuthLogin>>>
+    export type PostAuthLoginMutationBody = BodyType<LoginRequest> | undefined
+    export type PostAuthLoginMutationError = ErrorType<unknown>
+    export type PostAuthLoginMutationVariables = {data?: BodyType<LoginRequest>}
+
+    export const usePostAuthLogin = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthLogin>>, TError,PostAuthLoginMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAuthLogin>>,
+        TError,
+        PostAuthLoginMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAuthLoginMutationOptions(options), queryClient);
     }
-
-
-export const getPostAuthLoginQueryOptions = <TData = Awaited<ReturnType<typeof postAuthLogin>>, TError = ErrorType<unknown>>(loginRequest?: BodyType<LoginRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthLogin>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAuthLoginQueryKey(loginRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAuthLogin>>> = ({ signal }) => postAuthLogin(loginRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAuthLogin>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAuthLoginQueryResult = NonNullable<Awaited<ReturnType<typeof postAuthLogin>>>
-export type PostAuthLoginQueryError = ErrorType<unknown>
-
-
-export function usePostAuthLogin<TData = Awaited<ReturnType<typeof postAuthLogin>>, TError = ErrorType<unknown>>(
- loginRequest: undefined |  BodyType<LoginRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthLogin>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthLogin>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthLogin>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthLogin<TData = Awaited<ReturnType<typeof postAuthLogin>>, TError = ErrorType<unknown>>(
- loginRequest?: BodyType<LoginRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthLogin>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthLogin>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthLogin>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthLogin<TData = Awaited<ReturnType<typeof postAuthLogin>>, TError = ErrorType<unknown>>(
- loginRequest?: BodyType<LoginRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthLogin>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthLogin<TData = Awaited<ReturnType<typeof postAuthLogin>>, TError = ErrorType<unknown>>(
- loginRequest?: BodyType<LoginRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthLogin>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAuthLoginQueryOptions(loginRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAuthVerifyLoginOtp = (
+    export const postAuthVerifyLoginOtp = (
     verifyOtpRequest?: BodyType<VerifyOtpRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -422,77 +298,51 @@ export const postAuthVerifyLoginOtp = (
 
 
 
-export const getPostAuthVerifyLoginOtpQueryKey = (verifyOtpRequest?: BodyType<VerifyOtpRequest>,) => {
-    return [
-    'POST', `/Auth/verify-login-otp`, verifyOtpRequest
-    ] as const;
+export const getPostAuthVerifyLoginOtpMutationKey = () => ['postAuthVerifyLoginOtp'] as const;
+
+export const getPostAuthVerifyLoginOtpMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>, TError,PostAuthVerifyLoginOtpMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>, TError,PostAuthVerifyLoginOtpMutationVariables, TContext> => {
+
+const mutationKey = getPostAuthVerifyLoginOtpMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>, PostAuthVerifyLoginOtpMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAuthVerifyLoginOtp(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAuthVerifyLoginOtpMutationResult = NonNullable<Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>>
+    export type PostAuthVerifyLoginOtpMutationBody = BodyType<VerifyOtpRequest> | undefined
+    export type PostAuthVerifyLoginOtpMutationError = ErrorType<unknown>
+    export type PostAuthVerifyLoginOtpMutationVariables = {data?: BodyType<VerifyOtpRequest>}
+
+    export const usePostAuthVerifyLoginOtp = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>, TError,PostAuthVerifyLoginOtpMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>,
+        TError,
+        PostAuthVerifyLoginOtpMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAuthVerifyLoginOtpMutationOptions(options), queryClient);
     }
-
-
-export const getPostAuthVerifyLoginOtpQueryOptions = <TData = Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>, TError = ErrorType<unknown>>(verifyOtpRequest?: BodyType<VerifyOtpRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAuthVerifyLoginOtpQueryKey(verifyOtpRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>> = ({ signal }) => postAuthVerifyLoginOtp(verifyOtpRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAuthVerifyLoginOtpQueryResult = NonNullable<Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>>
-export type PostAuthVerifyLoginOtpQueryError = ErrorType<unknown>
-
-
-export function usePostAuthVerifyLoginOtp<TData = Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>, TError = ErrorType<unknown>>(
- verifyOtpRequest: undefined |  BodyType<VerifyOtpRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthVerifyLoginOtp<TData = Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>, TError = ErrorType<unknown>>(
- verifyOtpRequest?: BodyType<VerifyOtpRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthVerifyLoginOtp<TData = Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>, TError = ErrorType<unknown>>(
- verifyOtpRequest?: BodyType<VerifyOtpRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthVerifyLoginOtp<TData = Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>, TError = ErrorType<unknown>>(
- verifyOtpRequest?: BodyType<VerifyOtpRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthVerifyLoginOtp>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAuthVerifyLoginOtpQueryOptions(verifyOtpRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAuthForgotPassword = (
+    export const postAuthForgotPassword = (
     forgotPasswordRequest?: BodyType<ForgotPasswordRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -509,77 +359,51 @@ export const postAuthForgotPassword = (
 
 
 
-export const getPostAuthForgotPasswordQueryKey = (forgotPasswordRequest?: BodyType<ForgotPasswordRequest>,) => {
-    return [
-    'POST', `/Auth/forgot-password`, forgotPasswordRequest
-    ] as const;
+export const getPostAuthForgotPasswordMutationKey = () => ['postAuthForgotPassword'] as const;
+
+export const getPostAuthForgotPasswordMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthForgotPassword>>, TError,PostAuthForgotPasswordMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAuthForgotPassword>>, TError,PostAuthForgotPasswordMutationVariables, TContext> => {
+
+const mutationKey = getPostAuthForgotPasswordMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAuthForgotPassword>>, PostAuthForgotPasswordMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAuthForgotPassword(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAuthForgotPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof postAuthForgotPassword>>>
+    export type PostAuthForgotPasswordMutationBody = BodyType<ForgotPasswordRequest> | undefined
+    export type PostAuthForgotPasswordMutationError = ErrorType<unknown>
+    export type PostAuthForgotPasswordMutationVariables = {data?: BodyType<ForgotPasswordRequest>}
+
+    export const usePostAuthForgotPassword = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthForgotPassword>>, TError,PostAuthForgotPasswordMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAuthForgotPassword>>,
+        TError,
+        PostAuthForgotPasswordMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAuthForgotPasswordMutationOptions(options), queryClient);
     }
-
-
-export const getPostAuthForgotPasswordQueryOptions = <TData = Awaited<ReturnType<typeof postAuthForgotPassword>>, TError = ErrorType<unknown>>(forgotPasswordRequest?: BodyType<ForgotPasswordRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthForgotPassword>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAuthForgotPasswordQueryKey(forgotPasswordRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAuthForgotPassword>>> = ({ signal }) => postAuthForgotPassword(forgotPasswordRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAuthForgotPassword>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAuthForgotPasswordQueryResult = NonNullable<Awaited<ReturnType<typeof postAuthForgotPassword>>>
-export type PostAuthForgotPasswordQueryError = ErrorType<unknown>
-
-
-export function usePostAuthForgotPassword<TData = Awaited<ReturnType<typeof postAuthForgotPassword>>, TError = ErrorType<unknown>>(
- forgotPasswordRequest: undefined |  BodyType<ForgotPasswordRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthForgotPassword>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthForgotPassword>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthForgotPassword>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthForgotPassword<TData = Awaited<ReturnType<typeof postAuthForgotPassword>>, TError = ErrorType<unknown>>(
- forgotPasswordRequest?: BodyType<ForgotPasswordRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthForgotPassword>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthForgotPassword>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthForgotPassword>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthForgotPassword<TData = Awaited<ReturnType<typeof postAuthForgotPassword>>, TError = ErrorType<unknown>>(
- forgotPasswordRequest?: BodyType<ForgotPasswordRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthForgotPassword>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthForgotPassword<TData = Awaited<ReturnType<typeof postAuthForgotPassword>>, TError = ErrorType<unknown>>(
- forgotPasswordRequest?: BodyType<ForgotPasswordRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthForgotPassword>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAuthForgotPasswordQueryOptions(forgotPasswordRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAuthResetPassword = (
+    export const postAuthResetPassword = (
     resetPasswordRequest?: BodyType<ResetPasswordRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -596,77 +420,51 @@ export const postAuthResetPassword = (
 
 
 
-export const getPostAuthResetPasswordQueryKey = (resetPasswordRequest?: BodyType<ResetPasswordRequest>,) => {
-    return [
-    'POST', `/Auth/reset-password`, resetPasswordRequest
-    ] as const;
+export const getPostAuthResetPasswordMutationKey = () => ['postAuthResetPassword'] as const;
+
+export const getPostAuthResetPasswordMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthResetPassword>>, TError,PostAuthResetPasswordMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAuthResetPassword>>, TError,PostAuthResetPasswordMutationVariables, TContext> => {
+
+const mutationKey = getPostAuthResetPasswordMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAuthResetPassword>>, PostAuthResetPasswordMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAuthResetPassword(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAuthResetPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof postAuthResetPassword>>>
+    export type PostAuthResetPasswordMutationBody = BodyType<ResetPasswordRequest> | undefined
+    export type PostAuthResetPasswordMutationError = ErrorType<unknown>
+    export type PostAuthResetPasswordMutationVariables = {data?: BodyType<ResetPasswordRequest>}
+
+    export const usePostAuthResetPassword = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthResetPassword>>, TError,PostAuthResetPasswordMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAuthResetPassword>>,
+        TError,
+        PostAuthResetPasswordMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAuthResetPasswordMutationOptions(options), queryClient);
     }
-
-
-export const getPostAuthResetPasswordQueryOptions = <TData = Awaited<ReturnType<typeof postAuthResetPassword>>, TError = ErrorType<unknown>>(resetPasswordRequest?: BodyType<ResetPasswordRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthResetPassword>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAuthResetPasswordQueryKey(resetPasswordRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAuthResetPassword>>> = ({ signal }) => postAuthResetPassword(resetPasswordRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAuthResetPassword>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAuthResetPasswordQueryResult = NonNullable<Awaited<ReturnType<typeof postAuthResetPassword>>>
-export type PostAuthResetPasswordQueryError = ErrorType<unknown>
-
-
-export function usePostAuthResetPassword<TData = Awaited<ReturnType<typeof postAuthResetPassword>>, TError = ErrorType<unknown>>(
- resetPasswordRequest: undefined |  BodyType<ResetPasswordRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthResetPassword>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthResetPassword>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthResetPassword>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthResetPassword<TData = Awaited<ReturnType<typeof postAuthResetPassword>>, TError = ErrorType<unknown>>(
- resetPasswordRequest?: BodyType<ResetPasswordRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthResetPassword>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthResetPassword>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthResetPassword>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthResetPassword<TData = Awaited<ReturnType<typeof postAuthResetPassword>>, TError = ErrorType<unknown>>(
- resetPasswordRequest?: BodyType<ResetPasswordRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthResetPassword>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthResetPassword<TData = Awaited<ReturnType<typeof postAuthResetPassword>>, TError = ErrorType<unknown>>(
- resetPasswordRequest?: BodyType<ResetPasswordRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthResetPassword>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAuthResetPasswordQueryOptions(resetPasswordRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAuthRefresh = (
+    export const postAuthRefresh = (
     refreshTokenRequest?: BodyType<RefreshTokenRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -683,77 +481,51 @@ export const postAuthRefresh = (
 
 
 
-export const getPostAuthRefreshQueryKey = (refreshTokenRequest?: BodyType<RefreshTokenRequest>,) => {
-    return [
-    'POST', `/Auth/refresh`, refreshTokenRequest
-    ] as const;
+export const getPostAuthRefreshMutationKey = () => ['postAuthRefresh'] as const;
+
+export const getPostAuthRefreshMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthRefresh>>, TError,PostAuthRefreshMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAuthRefresh>>, TError,PostAuthRefreshMutationVariables, TContext> => {
+
+const mutationKey = getPostAuthRefreshMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAuthRefresh>>, PostAuthRefreshMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAuthRefresh(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAuthRefreshMutationResult = NonNullable<Awaited<ReturnType<typeof postAuthRefresh>>>
+    export type PostAuthRefreshMutationBody = BodyType<RefreshTokenRequest> | undefined
+    export type PostAuthRefreshMutationError = ErrorType<unknown>
+    export type PostAuthRefreshMutationVariables = {data?: BodyType<RefreshTokenRequest>}
+
+    export const usePostAuthRefresh = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthRefresh>>, TError,PostAuthRefreshMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAuthRefresh>>,
+        TError,
+        PostAuthRefreshMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAuthRefreshMutationOptions(options), queryClient);
     }
-
-
-export const getPostAuthRefreshQueryOptions = <TData = Awaited<ReturnType<typeof postAuthRefresh>>, TError = ErrorType<unknown>>(refreshTokenRequest?: BodyType<RefreshTokenRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthRefresh>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAuthRefreshQueryKey(refreshTokenRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAuthRefresh>>> = ({ signal }) => postAuthRefresh(refreshTokenRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAuthRefresh>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAuthRefreshQueryResult = NonNullable<Awaited<ReturnType<typeof postAuthRefresh>>>
-export type PostAuthRefreshQueryError = ErrorType<unknown>
-
-
-export function usePostAuthRefresh<TData = Awaited<ReturnType<typeof postAuthRefresh>>, TError = ErrorType<unknown>>(
- refreshTokenRequest: undefined |  BodyType<RefreshTokenRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthRefresh>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthRefresh>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthRefresh>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthRefresh<TData = Awaited<ReturnType<typeof postAuthRefresh>>, TError = ErrorType<unknown>>(
- refreshTokenRequest?: BodyType<RefreshTokenRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthRefresh>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthRefresh>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthRefresh>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthRefresh<TData = Awaited<ReturnType<typeof postAuthRefresh>>, TError = ErrorType<unknown>>(
- refreshTokenRequest?: BodyType<RefreshTokenRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthRefresh>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthRefresh<TData = Awaited<ReturnType<typeof postAuthRefresh>>, TError = ErrorType<unknown>>(
- refreshTokenRequest?: BodyType<RefreshTokenRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthRefresh>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAuthRefreshQueryOptions(refreshTokenRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAuthLogout = (
+    export const postAuthLogout = (
     refreshTokenRequest?: BodyType<RefreshTokenRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -770,77 +542,51 @@ export const postAuthLogout = (
 
 
 
-export const getPostAuthLogoutQueryKey = (refreshTokenRequest?: BodyType<RefreshTokenRequest>,) => {
-    return [
-    'POST', `/Auth/logout`, refreshTokenRequest
-    ] as const;
+export const getPostAuthLogoutMutationKey = () => ['postAuthLogout'] as const;
+
+export const getPostAuthLogoutMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthLogout>>, TError,PostAuthLogoutMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAuthLogout>>, TError,PostAuthLogoutMutationVariables, TContext> => {
+
+const mutationKey = getPostAuthLogoutMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAuthLogout>>, PostAuthLogoutMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAuthLogout(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAuthLogoutMutationResult = NonNullable<Awaited<ReturnType<typeof postAuthLogout>>>
+    export type PostAuthLogoutMutationBody = BodyType<RefreshTokenRequest> | undefined
+    export type PostAuthLogoutMutationError = ErrorType<unknown>
+    export type PostAuthLogoutMutationVariables = {data?: BodyType<RefreshTokenRequest>}
+
+    export const usePostAuthLogout = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthLogout>>, TError,PostAuthLogoutMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAuthLogout>>,
+        TError,
+        PostAuthLogoutMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAuthLogoutMutationOptions(options), queryClient);
     }
-
-
-export const getPostAuthLogoutQueryOptions = <TData = Awaited<ReturnType<typeof postAuthLogout>>, TError = ErrorType<unknown>>(refreshTokenRequest?: BodyType<RefreshTokenRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthLogout>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAuthLogoutQueryKey(refreshTokenRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAuthLogout>>> = ({ signal }) => postAuthLogout(refreshTokenRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAuthLogout>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAuthLogoutQueryResult = NonNullable<Awaited<ReturnType<typeof postAuthLogout>>>
-export type PostAuthLogoutQueryError = ErrorType<unknown>
-
-
-export function usePostAuthLogout<TData = Awaited<ReturnType<typeof postAuthLogout>>, TError = ErrorType<unknown>>(
- refreshTokenRequest: undefined |  BodyType<RefreshTokenRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthLogout>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthLogout>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthLogout>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthLogout<TData = Awaited<ReturnType<typeof postAuthLogout>>, TError = ErrorType<unknown>>(
- refreshTokenRequest?: BodyType<RefreshTokenRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthLogout>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthLogout>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthLogout>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthLogout<TData = Awaited<ReturnType<typeof postAuthLogout>>, TError = ErrorType<unknown>>(
- refreshTokenRequest?: BodyType<RefreshTokenRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthLogout>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthLogout<TData = Awaited<ReturnType<typeof postAuthLogout>>, TError = ErrorType<unknown>>(
- refreshTokenRequest?: BodyType<RefreshTokenRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthLogout>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAuthLogoutQueryOptions(refreshTokenRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAuthLogoutAll = (
+    export const postAuthLogoutAll = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -855,77 +601,51 @@ export const postAuthLogoutAll = (
 
 
 
-export const getPostAuthLogoutAllQueryKey = () => {
-    return [
-    'POST', `/Auth/logout-all`
-    ] as const;
+export const getPostAuthLogoutAllMutationKey = () => ['postAuthLogoutAll'] as const;
+
+export const getPostAuthLogoutAllMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthLogoutAll>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAuthLogoutAll>>, TError,void, TContext> => {
+
+const mutationKey = getPostAuthLogoutAllMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAuthLogoutAll>>, void> = () => {
+
+
+          return  postAuthLogoutAll(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAuthLogoutAllMutationResult = NonNullable<Awaited<ReturnType<typeof postAuthLogoutAll>>>
+
+    export type PostAuthLogoutAllMutationError = ErrorType<unknown>
+
+
+    export const usePostAuthLogoutAll = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthLogoutAll>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAuthLogoutAll>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getPostAuthLogoutAllMutationOptions(options), queryClient);
     }
-
-
-export const getPostAuthLogoutAllQueryOptions = <TData = Awaited<ReturnType<typeof postAuthLogoutAll>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthLogoutAll>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAuthLogoutAllQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAuthLogoutAll>>> = ({ signal }) => postAuthLogoutAll(requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAuthLogoutAll>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAuthLogoutAllQueryResult = NonNullable<Awaited<ReturnType<typeof postAuthLogoutAll>>>
-export type PostAuthLogoutAllQueryError = ErrorType<unknown>
-
-
-export function usePostAuthLogoutAll<TData = Awaited<ReturnType<typeof postAuthLogoutAll>>, TError = ErrorType<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthLogoutAll>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthLogoutAll>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthLogoutAll>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthLogoutAll<TData = Awaited<ReturnType<typeof postAuthLogoutAll>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthLogoutAll>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthLogoutAll>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthLogoutAll>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthLogoutAll<TData = Awaited<ReturnType<typeof postAuthLogoutAll>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthLogoutAll>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthLogoutAll<TData = Awaited<ReturnType<typeof postAuthLogoutAll>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthLogoutAll>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAuthLogoutAllQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAuthChangePassword = (
+    export const postAuthChangePassword = (
     changePasswordRequest?: BodyType<ChangePasswordRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -942,73 +662,47 @@ export const postAuthChangePassword = (
 
 
 
-export const getPostAuthChangePasswordQueryKey = (changePasswordRequest?: BodyType<ChangePasswordRequest>,) => {
-    return [
-    'POST', `/Auth/change-password`, changePasswordRequest
-    ] as const;
+export const getPostAuthChangePasswordMutationKey = () => ['postAuthChangePassword'] as const;
+
+export const getPostAuthChangePasswordMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthChangePassword>>, TError,PostAuthChangePasswordMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAuthChangePassword>>, TError,PostAuthChangePasswordMutationVariables, TContext> => {
+
+const mutationKey = getPostAuthChangePasswordMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAuthChangePassword>>, PostAuthChangePasswordMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAuthChangePassword(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAuthChangePasswordMutationResult = NonNullable<Awaited<ReturnType<typeof postAuthChangePassword>>>
+    export type PostAuthChangePasswordMutationBody = BodyType<ChangePasswordRequest> | undefined
+    export type PostAuthChangePasswordMutationError = ErrorType<unknown>
+    export type PostAuthChangePasswordMutationVariables = {data?: BodyType<ChangePasswordRequest>}
+
+    export const usePostAuthChangePassword = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthChangePassword>>, TError,PostAuthChangePasswordMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAuthChangePassword>>,
+        TError,
+        PostAuthChangePasswordMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAuthChangePasswordMutationOptions(options), queryClient);
     }
-
-
-export const getPostAuthChangePasswordQueryOptions = <TData = Awaited<ReturnType<typeof postAuthChangePassword>>, TError = ErrorType<unknown>>(changePasswordRequest?: BodyType<ChangePasswordRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthChangePassword>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAuthChangePasswordQueryKey(changePasswordRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAuthChangePassword>>> = ({ signal }) => postAuthChangePassword(changePasswordRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAuthChangePassword>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAuthChangePasswordQueryResult = NonNullable<Awaited<ReturnType<typeof postAuthChangePassword>>>
-export type PostAuthChangePasswordQueryError = ErrorType<unknown>
-
-
-export function usePostAuthChangePassword<TData = Awaited<ReturnType<typeof postAuthChangePassword>>, TError = ErrorType<unknown>>(
- changePasswordRequest: undefined |  BodyType<ChangePasswordRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthChangePassword>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthChangePassword>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthChangePassword>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthChangePassword<TData = Awaited<ReturnType<typeof postAuthChangePassword>>, TError = ErrorType<unknown>>(
- changePasswordRequest?: BodyType<ChangePasswordRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthChangePassword>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAuthChangePassword>>,
-          TError,
-          Awaited<ReturnType<typeof postAuthChangePassword>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthChangePassword<TData = Awaited<ReturnType<typeof postAuthChangePassword>>, TError = ErrorType<unknown>>(
- changePasswordRequest?: BodyType<ChangePasswordRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthChangePassword>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAuthChangePassword<TData = Awaited<ReturnType<typeof postAuthChangePassword>>, TError = ErrorType<unknown>>(
- changePasswordRequest?: BodyType<ChangePasswordRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAuthChangePassword>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAuthChangePasswordQueryOptions(changePasswordRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

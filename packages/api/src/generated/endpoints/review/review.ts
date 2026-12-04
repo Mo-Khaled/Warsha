@@ -70,77 +70,51 @@ export const postReview = (
 
 
 
-export const getPostReviewQueryKey = (createReviewRequest?: BodyType<CreateReviewRequest>,) => {
-    return [
-    'POST', `/Review`, createReviewRequest
-    ] as const;
+export const getPostReviewMutationKey = () => ['postReview'] as const;
+
+export const getPostReviewMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postReview>>, TError,PostReviewMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postReview>>, TError,PostReviewMutationVariables, TContext> => {
+
+const mutationKey = getPostReviewMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postReview>>, PostReviewMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postReview(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostReviewMutationResult = NonNullable<Awaited<ReturnType<typeof postReview>>>
+    export type PostReviewMutationBody = BodyType<CreateReviewRequest> | undefined
+    export type PostReviewMutationError = ErrorType<unknown>
+    export type PostReviewMutationVariables = {data?: BodyType<CreateReviewRequest>}
+
+    export const usePostReview = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postReview>>, TError,PostReviewMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postReview>>,
+        TError,
+        PostReviewMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostReviewMutationOptions(options), queryClient);
     }
-
-
-export const getPostReviewQueryOptions = <TData = Awaited<ReturnType<typeof postReview>>, TError = ErrorType<unknown>>(createReviewRequest?: BodyType<CreateReviewRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postReview>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostReviewQueryKey(createReviewRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postReview>>> = ({ signal }) => postReview(createReviewRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postReview>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostReviewQueryResult = NonNullable<Awaited<ReturnType<typeof postReview>>>
-export type PostReviewQueryError = ErrorType<unknown>
-
-
-export function usePostReview<TData = Awaited<ReturnType<typeof postReview>>, TError = ErrorType<unknown>>(
- createReviewRequest: undefined |  BodyType<CreateReviewRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postReview>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postReview>>,
-          TError,
-          Awaited<ReturnType<typeof postReview>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostReview<TData = Awaited<ReturnType<typeof postReview>>, TError = ErrorType<unknown>>(
- createReviewRequest?: BodyType<CreateReviewRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postReview>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postReview>>,
-          TError,
-          Awaited<ReturnType<typeof postReview>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostReview<TData = Awaited<ReturnType<typeof postReview>>, TError = ErrorType<unknown>>(
- createReviewRequest?: BodyType<CreateReviewRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postReview>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostReview<TData = Awaited<ReturnType<typeof postReview>>, TError = ErrorType<unknown>>(
- createReviewRequest?: BodyType<CreateReviewRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postReview>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostReviewQueryOptions(createReviewRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getReviewId = (
+    export const getReviewId = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -155,51 +129,77 @@ export const getReviewId = (
 
 
 
-export const getGetReviewIdMutationKey = () => ['getReviewId'] as const;
-
-export const getGetReviewIdMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getReviewId>>, TError,GetReviewIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getReviewId>>, TError,GetReviewIdMutationVariables, TContext> => {
-
-const mutationKey = getGetReviewIdMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getReviewId>>, GetReviewIdMutationVariables> = (props) => {
-          const {id} = props ?? {};
-
-          return  getReviewId(id,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetReviewIdMutationResult = NonNullable<Awaited<ReturnType<typeof getReviewId>>>
-
-    export type GetReviewIdMutationError = ErrorType<unknown>
-    export type GetReviewIdMutationVariables = {id: string}
-
-    export const useGetReviewId = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getReviewId>>, TError,GetReviewIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getReviewId>>,
-        TError,
-        GetReviewIdMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetReviewIdMutationOptions(options), queryClient);
+export const getGetReviewIdQueryKey = (id: string,) => {
+    return [
+    `/Review/${id}`
+    ] as const;
     }
-    export const getReviewMy = (
+
+
+export const getGetReviewIdQueryOptions = <TData = Awaited<ReturnType<typeof getReviewId>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReviewIdQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReviewId>>> = ({ signal }) => getReviewId(id, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReviewId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetReviewIdQueryResult = NonNullable<Awaited<ReturnType<typeof getReviewId>>>
+export type GetReviewIdQueryError = ErrorType<unknown>
+
+
+export function useGetReviewId<TData = Awaited<ReturnType<typeof getReviewId>>, TError = ErrorType<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewId>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReviewId>>,
+          TError,
+          Awaited<ReturnType<typeof getReviewId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReviewId<TData = Awaited<ReturnType<typeof getReviewId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewId>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReviewId>>,
+          TError,
+          Awaited<ReturnType<typeof getReviewId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReviewId<TData = Awaited<ReturnType<typeof getReviewId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReviewId<TData = Awaited<ReturnType<typeof getReviewId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetReviewIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getReviewMy = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -214,51 +214,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetReviewMyMutationKey = () => ['getReviewMy'] as const;
-
-export const getGetReviewMyMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getReviewMy>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getReviewMy>>, TError,void, TContext> => {
-
-const mutationKey = getGetReviewMyMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getReviewMy>>, void> = () => {
-
-
-          return  getReviewMy(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetReviewMyMutationResult = NonNullable<Awaited<ReturnType<typeof getReviewMy>>>
-
-    export type GetReviewMyMutationError = ErrorType<unknown>
-
-
-    export const useGetReviewMy = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getReviewMy>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getReviewMy>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetReviewMyMutationOptions(options), queryClient);
+export const getGetReviewMyQueryKey = () => {
+    return [
+    `/Review/my`
+    ] as const;
     }
-    export const getReviewWorkshopWorkshopId = (
+
+
+export const getGetReviewMyQueryOptions = <TData = Awaited<ReturnType<typeof getReviewMy>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewMy>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReviewMyQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReviewMy>>> = ({ signal }) => getReviewMy(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReviewMy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetReviewMyQueryResult = NonNullable<Awaited<ReturnType<typeof getReviewMy>>>
+export type GetReviewMyQueryError = ErrorType<unknown>
+
+
+export function useGetReviewMy<TData = Awaited<ReturnType<typeof getReviewMy>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewMy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReviewMy>>,
+          TError,
+          Awaited<ReturnType<typeof getReviewMy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReviewMy<TData = Awaited<ReturnType<typeof getReviewMy>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewMy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReviewMy>>,
+          TError,
+          Awaited<ReturnType<typeof getReviewMy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReviewMy<TData = Awaited<ReturnType<typeof getReviewMy>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewMy>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReviewMy<TData = Awaited<ReturnType<typeof getReviewMy>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewMy>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetReviewMyQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getReviewWorkshopWorkshopId = (
     workshopId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -273,51 +299,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetReviewWorkshopWorkshopIdMutationKey = () => ['getReviewWorkshopWorkshopId'] as const;
-
-export const getGetReviewWorkshopWorkshopIdMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>, TError,GetReviewWorkshopWorkshopIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>, TError,GetReviewWorkshopWorkshopIdMutationVariables, TContext> => {
-
-const mutationKey = getGetReviewWorkshopWorkshopIdMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>, GetReviewWorkshopWorkshopIdMutationVariables> = (props) => {
-          const {workshopId} = props ?? {};
-
-          return  getReviewWorkshopWorkshopId(workshopId,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetReviewWorkshopWorkshopIdMutationResult = NonNullable<Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>>
-
-    export type GetReviewWorkshopWorkshopIdMutationError = ErrorType<unknown>
-    export type GetReviewWorkshopWorkshopIdMutationVariables = {workshopId: string}
-
-    export const useGetReviewWorkshopWorkshopId = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>, TError,GetReviewWorkshopWorkshopIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>,
-        TError,
-        GetReviewWorkshopWorkshopIdMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetReviewWorkshopWorkshopIdMutationOptions(options), queryClient);
+export const getGetReviewWorkshopWorkshopIdQueryKey = (workshopId: string,) => {
+    return [
+    `/Review/workshop/${workshopId}`
+    ] as const;
     }
-    export const postReviewIdReply = (
+
+
+export const getGetReviewWorkshopWorkshopIdQueryOptions = <TData = Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>, TError = ErrorType<unknown>>(workshopId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReviewWorkshopWorkshopIdQueryKey(workshopId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>> = ({ signal }) => getReviewWorkshopWorkshopId(workshopId, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workshopId !== null && workshopId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetReviewWorkshopWorkshopIdQueryResult = NonNullable<Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>>
+export type GetReviewWorkshopWorkshopIdQueryError = ErrorType<unknown>
+
+
+export function useGetReviewWorkshopWorkshopId<TData = Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>, TError = ErrorType<unknown>>(
+ workshopId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>,
+          TError,
+          Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReviewWorkshopWorkshopId<TData = Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>, TError = ErrorType<unknown>>(
+ workshopId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>,
+          TError,
+          Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReviewWorkshopWorkshopId<TData = Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>, TError = ErrorType<unknown>>(
+ workshopId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReviewWorkshopWorkshopId<TData = Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>, TError = ErrorType<unknown>>(
+ workshopId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewWorkshopWorkshopId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetReviewWorkshopWorkshopIdQueryOptions(workshopId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const postReviewIdReply = (
     id: string,
     createReviewReplyRequest?: BodyType<CreateReviewReplyRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -335,79 +387,47 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getPostReviewIdReplyQueryKey = (id: string,
-    createReviewReplyRequest?: BodyType<CreateReviewReplyRequest>,) => {
-    return [
-    'POST', `/Review/${id}/reply`, createReviewReplyRequest
-    ] as const;
+export const getPostReviewIdReplyMutationKey = () => ['postReviewIdReply'] as const;
+
+export const getPostReviewIdReplyMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postReviewIdReply>>, TError,PostReviewIdReplyMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postReviewIdReply>>, TError,PostReviewIdReplyMutationVariables, TContext> => {
+
+const mutationKey = getPostReviewIdReplyMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postReviewIdReply>>, PostReviewIdReplyMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postReviewIdReply(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostReviewIdReplyMutationResult = NonNullable<Awaited<ReturnType<typeof postReviewIdReply>>>
+    export type PostReviewIdReplyMutationBody = BodyType<CreateReviewReplyRequest> | undefined
+    export type PostReviewIdReplyMutationError = ErrorType<unknown>
+    export type PostReviewIdReplyMutationVariables = {id: string;data?: BodyType<CreateReviewReplyRequest>}
+
+    export const usePostReviewIdReply = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postReviewIdReply>>, TError,PostReviewIdReplyMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postReviewIdReply>>,
+        TError,
+        PostReviewIdReplyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostReviewIdReplyMutationOptions(options), queryClient);
     }
-
-
-export const getPostReviewIdReplyQueryOptions = <TData = Awaited<ReturnType<typeof postReviewIdReply>>, TError = ErrorType<unknown>>(id: string,
-    createReviewReplyRequest?: BodyType<CreateReviewReplyRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postReviewIdReply>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostReviewIdReplyQueryKey(id,createReviewReplyRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postReviewIdReply>>> = ({ signal }) => postReviewIdReply(id,createReviewReplyRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postReviewIdReply>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostReviewIdReplyQueryResult = NonNullable<Awaited<ReturnType<typeof postReviewIdReply>>>
-export type PostReviewIdReplyQueryError = ErrorType<unknown>
-
-
-export function usePostReviewIdReply<TData = Awaited<ReturnType<typeof postReviewIdReply>>, TError = ErrorType<unknown>>(
- id: string,
-    createReviewReplyRequest: undefined |  BodyType<CreateReviewReplyRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postReviewIdReply>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postReviewIdReply>>,
-          TError,
-          Awaited<ReturnType<typeof postReviewIdReply>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostReviewIdReply<TData = Awaited<ReturnType<typeof postReviewIdReply>>, TError = ErrorType<unknown>>(
- id: string,
-    createReviewReplyRequest?: BodyType<CreateReviewReplyRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postReviewIdReply>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postReviewIdReply>>,
-          TError,
-          Awaited<ReturnType<typeof postReviewIdReply>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostReviewIdReply<TData = Awaited<ReturnType<typeof postReviewIdReply>>, TError = ErrorType<unknown>>(
- id: string,
-    createReviewReplyRequest?: BodyType<CreateReviewReplyRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postReviewIdReply>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostReviewIdReply<TData = Awaited<ReturnType<typeof postReviewIdReply>>, TError = ErrorType<unknown>>(
- id: string,
-    createReviewReplyRequest?: BodyType<CreateReviewReplyRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postReviewIdReply>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostReviewIdReplyQueryOptions(id,createReviewReplyRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

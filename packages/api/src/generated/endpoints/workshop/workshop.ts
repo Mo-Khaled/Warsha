@@ -76,77 +76,51 @@ export const postWorkshop = (
 
 
 
-export const getPostWorkshopQueryKey = (createWorkshopRequest?: BodyType<CreateWorkshopRequest>,) => {
-    return [
-    'POST', `/Workshop`, createWorkshopRequest
-    ] as const;
+export const getPostWorkshopMutationKey = () => ['postWorkshop'] as const;
+
+export const getPostWorkshopMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postWorkshop>>, TError,PostWorkshopMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postWorkshop>>, TError,PostWorkshopMutationVariables, TContext> => {
+
+const mutationKey = getPostWorkshopMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postWorkshop>>, PostWorkshopMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postWorkshop(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostWorkshopMutationResult = NonNullable<Awaited<ReturnType<typeof postWorkshop>>>
+    export type PostWorkshopMutationBody = BodyType<CreateWorkshopRequest> | undefined
+    export type PostWorkshopMutationError = ErrorType<unknown>
+    export type PostWorkshopMutationVariables = {data?: BodyType<CreateWorkshopRequest>}
+
+    export const usePostWorkshop = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postWorkshop>>, TError,PostWorkshopMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postWorkshop>>,
+        TError,
+        PostWorkshopMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostWorkshopMutationOptions(options), queryClient);
     }
-
-
-export const getPostWorkshopQueryOptions = <TData = Awaited<ReturnType<typeof postWorkshop>>, TError = ErrorType<unknown>>(createWorkshopRequest?: BodyType<CreateWorkshopRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshop>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostWorkshopQueryKey(createWorkshopRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postWorkshop>>> = ({ signal }) => postWorkshop(createWorkshopRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postWorkshop>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostWorkshopQueryResult = NonNullable<Awaited<ReturnType<typeof postWorkshop>>>
-export type PostWorkshopQueryError = ErrorType<unknown>
-
-
-export function usePostWorkshop<TData = Awaited<ReturnType<typeof postWorkshop>>, TError = ErrorType<unknown>>(
- createWorkshopRequest: undefined |  BodyType<CreateWorkshopRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshop>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postWorkshop>>,
-          TError,
-          Awaited<ReturnType<typeof postWorkshop>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostWorkshop<TData = Awaited<ReturnType<typeof postWorkshop>>, TError = ErrorType<unknown>>(
- createWorkshopRequest?: BodyType<CreateWorkshopRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshop>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postWorkshop>>,
-          TError,
-          Awaited<ReturnType<typeof postWorkshop>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostWorkshop<TData = Awaited<ReturnType<typeof postWorkshop>>, TError = ErrorType<unknown>>(
- createWorkshopRequest?: BodyType<CreateWorkshopRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshop>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostWorkshop<TData = Awaited<ReturnType<typeof postWorkshop>>, TError = ErrorType<unknown>>(
- createWorkshopRequest?: BodyType<CreateWorkshopRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshop>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostWorkshopQueryOptions(createWorkshopRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getWorkshopId = (
+    export const getWorkshopId = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -161,51 +135,77 @@ export const getWorkshopId = (
 
 
 
-export const getGetWorkshopIdMutationKey = () => ['getWorkshopId'] as const;
-
-export const getGetWorkshopIdMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getWorkshopId>>, TError,GetWorkshopIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getWorkshopId>>, TError,GetWorkshopIdMutationVariables, TContext> => {
-
-const mutationKey = getGetWorkshopIdMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getWorkshopId>>, GetWorkshopIdMutationVariables> = (props) => {
-          const {id} = props ?? {};
-
-          return  getWorkshopId(id,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetWorkshopIdMutationResult = NonNullable<Awaited<ReturnType<typeof getWorkshopId>>>
-
-    export type GetWorkshopIdMutationError = ErrorType<unknown>
-    export type GetWorkshopIdMutationVariables = {id: string}
-
-    export const useGetWorkshopId = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getWorkshopId>>, TError,GetWorkshopIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getWorkshopId>>,
-        TError,
-        GetWorkshopIdMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetWorkshopIdMutationOptions(options), queryClient);
+export const getGetWorkshopIdQueryKey = (id: string,) => {
+    return [
+    `/Workshop/${id}`
+    ] as const;
     }
-    export const putWorkshopId = (
+
+
+export const getGetWorkshopIdQueryOptions = <TData = Awaited<ReturnType<typeof getWorkshopId>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkshopIdQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkshopId>>> = ({ signal }) => getWorkshopId(id, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkshopId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetWorkshopIdQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkshopId>>>
+export type GetWorkshopIdQueryError = ErrorType<unknown>
+
+
+export function useGetWorkshopId<TData = Awaited<ReturnType<typeof getWorkshopId>>, TError = ErrorType<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopId>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorkshopId>>,
+          TError,
+          Awaited<ReturnType<typeof getWorkshopId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWorkshopId<TData = Awaited<ReturnType<typeof getWorkshopId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopId>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorkshopId>>,
+          TError,
+          Awaited<ReturnType<typeof getWorkshopId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWorkshopId<TData = Awaited<ReturnType<typeof getWorkshopId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWorkshopId<TData = Awaited<ReturnType<typeof getWorkshopId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetWorkshopIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const putWorkshopId = (
     id: string,
     updateWorkshopRequest?: BodyType<UpdateWorkshopRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -223,83 +223,51 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getPutWorkshopIdQueryKey = (id: string,
-    updateWorkshopRequest?: BodyType<UpdateWorkshopRequest>,) => {
-    return [
-    'PUT', `/Workshop/${id}`, updateWorkshopRequest
-    ] as const;
+export const getPutWorkshopIdMutationKey = () => ['putWorkshopId'] as const;
+
+export const getPutWorkshopIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putWorkshopId>>, TError,PutWorkshopIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof putWorkshopId>>, TError,PutWorkshopIdMutationVariables, TContext> => {
+
+const mutationKey = getPutWorkshopIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putWorkshopId>>, PutWorkshopIdMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  putWorkshopId(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutWorkshopIdMutationResult = NonNullable<Awaited<ReturnType<typeof putWorkshopId>>>
+    export type PutWorkshopIdMutationBody = BodyType<UpdateWorkshopRequest> | undefined
+    export type PutWorkshopIdMutationError = ErrorType<unknown>
+    export type PutWorkshopIdMutationVariables = {id: string;data?: BodyType<UpdateWorkshopRequest>}
+
+    export const usePutWorkshopId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putWorkshopId>>, TError,PutWorkshopIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putWorkshopId>>,
+        TError,
+        PutWorkshopIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPutWorkshopIdMutationOptions(options), queryClient);
     }
-
-
-export const getPutWorkshopIdQueryOptions = <TData = Awaited<ReturnType<typeof putWorkshopId>>, TError = ErrorType<unknown>>(id: string,
-    updateWorkshopRequest?: BodyType<UpdateWorkshopRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putWorkshopId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPutWorkshopIdQueryKey(id,updateWorkshopRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof putWorkshopId>>> = ({ signal }) => putWorkshopId(id,updateWorkshopRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof putWorkshopId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PutWorkshopIdQueryResult = NonNullable<Awaited<ReturnType<typeof putWorkshopId>>>
-export type PutWorkshopIdQueryError = ErrorType<unknown>
-
-
-export function usePutWorkshopId<TData = Awaited<ReturnType<typeof putWorkshopId>>, TError = ErrorType<unknown>>(
- id: string,
-    updateWorkshopRequest: undefined |  BodyType<UpdateWorkshopRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof putWorkshopId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putWorkshopId>>,
-          TError,
-          Awaited<ReturnType<typeof putWorkshopId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutWorkshopId<TData = Awaited<ReturnType<typeof putWorkshopId>>, TError = ErrorType<unknown>>(
- id: string,
-    updateWorkshopRequest?: BodyType<UpdateWorkshopRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putWorkshopId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putWorkshopId>>,
-          TError,
-          Awaited<ReturnType<typeof putWorkshopId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutWorkshopId<TData = Awaited<ReturnType<typeof putWorkshopId>>, TError = ErrorType<unknown>>(
- id: string,
-    updateWorkshopRequest?: BodyType<UpdateWorkshopRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putWorkshopId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutWorkshopId<TData = Awaited<ReturnType<typeof putWorkshopId>>, TError = ErrorType<unknown>>(
- id: string,
-    updateWorkshopRequest?: BodyType<UpdateWorkshopRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putWorkshopId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPutWorkshopIdQueryOptions(id,updateWorkshopRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getWorkshopMy = (
+    export const getWorkshopMy = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -314,51 +282,77 @@ export const getWorkshopMy = (
 
 
 
-export const getGetWorkshopMyMutationKey = () => ['getWorkshopMy'] as const;
-
-export const getGetWorkshopMyMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getWorkshopMy>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getWorkshopMy>>, TError,void, TContext> => {
-
-const mutationKey = getGetWorkshopMyMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getWorkshopMy>>, void> = () => {
-
-
-          return  getWorkshopMy(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetWorkshopMyMutationResult = NonNullable<Awaited<ReturnType<typeof getWorkshopMy>>>
-
-    export type GetWorkshopMyMutationError = ErrorType<unknown>
-
-
-    export const useGetWorkshopMy = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getWorkshopMy>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getWorkshopMy>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetWorkshopMyMutationOptions(options), queryClient);
+export const getGetWorkshopMyQueryKey = () => {
+    return [
+    `/Workshop/my`
+    ] as const;
     }
-    export const postWorkshopIdPhotos = (
+
+
+export const getGetWorkshopMyQueryOptions = <TData = Awaited<ReturnType<typeof getWorkshopMy>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopMy>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkshopMyQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkshopMy>>> = ({ signal }) => getWorkshopMy(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkshopMy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetWorkshopMyQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkshopMy>>>
+export type GetWorkshopMyQueryError = ErrorType<unknown>
+
+
+export function useGetWorkshopMy<TData = Awaited<ReturnType<typeof getWorkshopMy>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopMy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorkshopMy>>,
+          TError,
+          Awaited<ReturnType<typeof getWorkshopMy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWorkshopMy<TData = Awaited<ReturnType<typeof getWorkshopMy>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopMy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorkshopMy>>,
+          TError,
+          Awaited<ReturnType<typeof getWorkshopMy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWorkshopMy<TData = Awaited<ReturnType<typeof getWorkshopMy>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopMy>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWorkshopMy<TData = Awaited<ReturnType<typeof getWorkshopMy>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopMy>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetWorkshopMyQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const postWorkshopIdPhotos = (
     id: string,
     postWorkshopIdPhotosBody?: BodyType<PostWorkshopIdPhotosBody>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -383,83 +377,51 @@ return formData;
 
 
 
-export const getPostWorkshopIdPhotosQueryKey = (id: string,
-    postWorkshopIdPhotosBody?: BodyType<PostWorkshopIdPhotosBody>,) => {
-    return [
-    'POST', `/Workshop/${id}/photos`, postWorkshopIdPhotosBody
-    ] as const;
+export const getPostWorkshopIdPhotosMutationKey = () => ['postWorkshopIdPhotos'] as const;
+
+export const getPostWorkshopIdPhotosMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postWorkshopIdPhotos>>, TError,PostWorkshopIdPhotosMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postWorkshopIdPhotos>>, TError,PostWorkshopIdPhotosMutationVariables, TContext> => {
+
+const mutationKey = getPostWorkshopIdPhotosMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postWorkshopIdPhotos>>, PostWorkshopIdPhotosMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postWorkshopIdPhotos(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostWorkshopIdPhotosMutationResult = NonNullable<Awaited<ReturnType<typeof postWorkshopIdPhotos>>>
+    export type PostWorkshopIdPhotosMutationBody = BodyType<PostWorkshopIdPhotosBody> | undefined
+    export type PostWorkshopIdPhotosMutationError = ErrorType<unknown>
+    export type PostWorkshopIdPhotosMutationVariables = {id: string;data?: BodyType<PostWorkshopIdPhotosBody>}
+
+    export const usePostWorkshopIdPhotos = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postWorkshopIdPhotos>>, TError,PostWorkshopIdPhotosMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postWorkshopIdPhotos>>,
+        TError,
+        PostWorkshopIdPhotosMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostWorkshopIdPhotosMutationOptions(options), queryClient);
     }
-
-
-export const getPostWorkshopIdPhotosQueryOptions = <TData = Awaited<ReturnType<typeof postWorkshopIdPhotos>>, TError = ErrorType<unknown>>(id: string,
-    postWorkshopIdPhotosBody?: BodyType<PostWorkshopIdPhotosBody>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdPhotos>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostWorkshopIdPhotosQueryKey(id,postWorkshopIdPhotosBody);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postWorkshopIdPhotos>>> = ({ signal }) => postWorkshopIdPhotos(id,postWorkshopIdPhotosBody, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdPhotos>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostWorkshopIdPhotosQueryResult = NonNullable<Awaited<ReturnType<typeof postWorkshopIdPhotos>>>
-export type PostWorkshopIdPhotosQueryError = ErrorType<unknown>
-
-
-export function usePostWorkshopIdPhotos<TData = Awaited<ReturnType<typeof postWorkshopIdPhotos>>, TError = ErrorType<unknown>>(
- id: string,
-    postWorkshopIdPhotosBody: undefined |  BodyType<PostWorkshopIdPhotosBody>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdPhotos>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postWorkshopIdPhotos>>,
-          TError,
-          Awaited<ReturnType<typeof postWorkshopIdPhotos>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostWorkshopIdPhotos<TData = Awaited<ReturnType<typeof postWorkshopIdPhotos>>, TError = ErrorType<unknown>>(
- id: string,
-    postWorkshopIdPhotosBody?: BodyType<PostWorkshopIdPhotosBody>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdPhotos>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postWorkshopIdPhotos>>,
-          TError,
-          Awaited<ReturnType<typeof postWorkshopIdPhotos>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostWorkshopIdPhotos<TData = Awaited<ReturnType<typeof postWorkshopIdPhotos>>, TError = ErrorType<unknown>>(
- id: string,
-    postWorkshopIdPhotosBody?: BodyType<PostWorkshopIdPhotosBody>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdPhotos>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostWorkshopIdPhotos<TData = Awaited<ReturnType<typeof postWorkshopIdPhotos>>, TError = ErrorType<unknown>>(
- id: string,
-    postWorkshopIdPhotosBody?: BodyType<PostWorkshopIdPhotosBody>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdPhotos>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostWorkshopIdPhotosQueryOptions(id,postWorkshopIdPhotosBody,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const deleteWorkshopIdPhotosPhotoId = (
+    export const deleteWorkshopIdPhotosPhotoId = (
     id: string,
     photoId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -475,83 +437,51 @@ export const deleteWorkshopIdPhotosPhotoId = (
 
 
 
-export const getDeleteWorkshopIdPhotosPhotoIdQueryKey = (id: string,
-    photoId: string,) => {
-    return [
-    'DELETE', `/Workshop/${id}/photos/${photoId}`
-    ] as const;
+export const getDeleteWorkshopIdPhotosPhotoIdMutationKey = () => ['deleteWorkshopIdPhotosPhotoId'] as const;
+
+export const getDeleteWorkshopIdPhotosPhotoIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>, TError,DeleteWorkshopIdPhotosPhotoIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>, TError,DeleteWorkshopIdPhotosPhotoIdMutationVariables, TContext> => {
+
+const mutationKey = getDeleteWorkshopIdPhotosPhotoIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>, DeleteWorkshopIdPhotosPhotoIdMutationVariables> = (props) => {
+          const {id,photoId} = props ?? {};
+
+          return  deleteWorkshopIdPhotosPhotoId(id,photoId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteWorkshopIdPhotosPhotoIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>>
+
+    export type DeleteWorkshopIdPhotosPhotoIdMutationError = ErrorType<unknown>
+    export type DeleteWorkshopIdPhotosPhotoIdMutationVariables = {id: string;photoId: string}
+
+    export const useDeleteWorkshopIdPhotosPhotoId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>, TError,DeleteWorkshopIdPhotosPhotoIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>,
+        TError,
+        DeleteWorkshopIdPhotosPhotoIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteWorkshopIdPhotosPhotoIdMutationOptions(options), queryClient);
     }
-
-
-export const getDeleteWorkshopIdPhotosPhotoIdQueryOptions = <TData = Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>, TError = ErrorType<unknown>>(id: string,
-    photoId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getDeleteWorkshopIdPhotosPhotoIdQueryKey(id,photoId);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>> = ({ signal }) => deleteWorkshopIdPhotosPhotoId(id,photoId, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined && photoId !== null && photoId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type DeleteWorkshopIdPhotosPhotoIdQueryResult = NonNullable<Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>>
-export type DeleteWorkshopIdPhotosPhotoIdQueryError = ErrorType<unknown>
-
-
-export function useDeleteWorkshopIdPhotosPhotoId<TData = Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>, TError = ErrorType<unknown>>(
- id: string,
-    photoId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteWorkshopIdPhotosPhotoId<TData = Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>, TError = ErrorType<unknown>>(
- id: string,
-    photoId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteWorkshopIdPhotosPhotoId<TData = Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>, TError = ErrorType<unknown>>(
- id: string,
-    photoId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteWorkshopIdPhotosPhotoId<TData = Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>, TError = ErrorType<unknown>>(
- id: string,
-    photoId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteWorkshopIdPhotosPhotoId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getDeleteWorkshopIdPhotosPhotoIdQueryOptions(id,photoId,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getWorkshopSearch = (
+    export const getWorkshopSearch = (
     params?: GetWorkshopSearchParams,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -567,51 +497,77 @@ export const getWorkshopSearch = (
 
 
 
-export const getGetWorkshopSearchMutationKey = () => ['getWorkshopSearch'] as const;
-
-export const getGetWorkshopSearchMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getWorkshopSearch>>, TError,GetWorkshopSearchMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getWorkshopSearch>>, TError,GetWorkshopSearchMutationVariables, TContext> => {
-
-const mutationKey = getGetWorkshopSearchMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getWorkshopSearch>>, GetWorkshopSearchMutationVariables> = (props) => {
-          const {params} = props ?? {};
-
-          return  getWorkshopSearch(params,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetWorkshopSearchMutationResult = NonNullable<Awaited<ReturnType<typeof getWorkshopSearch>>>
-
-    export type GetWorkshopSearchMutationError = ErrorType<unknown>
-    export type GetWorkshopSearchMutationVariables = {params?: GetWorkshopSearchParams}
-
-    export const useGetWorkshopSearch = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getWorkshopSearch>>, TError,GetWorkshopSearchMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getWorkshopSearch>>,
-        TError,
-        GetWorkshopSearchMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetWorkshopSearchMutationOptions(options), queryClient);
+export const getGetWorkshopSearchQueryKey = (params?: GetWorkshopSearchParams,) => {
+    return [
+    `/Workshop/search`, ...(params ? [params] : [])
+    ] as const;
     }
-    export const getWorkshopNearby = (
+
+
+export const getGetWorkshopSearchQueryOptions = <TData = Awaited<ReturnType<typeof getWorkshopSearch>>, TError = ErrorType<unknown>>(params?: GetWorkshopSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopSearch>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkshopSearchQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkshopSearch>>> = ({ signal }) => getWorkshopSearch(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkshopSearch>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetWorkshopSearchQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkshopSearch>>>
+export type GetWorkshopSearchQueryError = ErrorType<unknown>
+
+
+export function useGetWorkshopSearch<TData = Awaited<ReturnType<typeof getWorkshopSearch>>, TError = ErrorType<unknown>>(
+ params: undefined |  GetWorkshopSearchParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopSearch>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorkshopSearch>>,
+          TError,
+          Awaited<ReturnType<typeof getWorkshopSearch>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWorkshopSearch<TData = Awaited<ReturnType<typeof getWorkshopSearch>>, TError = ErrorType<unknown>>(
+ params?: GetWorkshopSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopSearch>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorkshopSearch>>,
+          TError,
+          Awaited<ReturnType<typeof getWorkshopSearch>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWorkshopSearch<TData = Awaited<ReturnType<typeof getWorkshopSearch>>, TError = ErrorType<unknown>>(
+ params?: GetWorkshopSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopSearch>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWorkshopSearch<TData = Awaited<ReturnType<typeof getWorkshopSearch>>, TError = ErrorType<unknown>>(
+ params?: GetWorkshopSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopSearch>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetWorkshopSearchQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getWorkshopNearby = (
     params?: GetWorkshopNearbyParams,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -627,51 +583,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetWorkshopNearbyMutationKey = () => ['getWorkshopNearby'] as const;
-
-export const getGetWorkshopNearbyMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getWorkshopNearby>>, TError,GetWorkshopNearbyMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getWorkshopNearby>>, TError,GetWorkshopNearbyMutationVariables, TContext> => {
-
-const mutationKey = getGetWorkshopNearbyMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getWorkshopNearby>>, GetWorkshopNearbyMutationVariables> = (props) => {
-          const {params} = props ?? {};
-
-          return  getWorkshopNearby(params,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetWorkshopNearbyMutationResult = NonNullable<Awaited<ReturnType<typeof getWorkshopNearby>>>
-
-    export type GetWorkshopNearbyMutationError = ErrorType<unknown>
-    export type GetWorkshopNearbyMutationVariables = {params?: GetWorkshopNearbyParams}
-
-    export const useGetWorkshopNearby = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getWorkshopNearby>>, TError,GetWorkshopNearbyMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getWorkshopNearby>>,
-        TError,
-        GetWorkshopNearbyMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetWorkshopNearbyMutationOptions(options), queryClient);
+export const getGetWorkshopNearbyQueryKey = (params?: GetWorkshopNearbyParams,) => {
+    return [
+    `/Workshop/nearby`, ...(params ? [params] : [])
+    ] as const;
     }
-    export const postWorkshopIdResubmit = (
+
+
+export const getGetWorkshopNearbyQueryOptions = <TData = Awaited<ReturnType<typeof getWorkshopNearby>>, TError = ErrorType<unknown>>(params?: GetWorkshopNearbyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopNearby>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkshopNearbyQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkshopNearby>>> = ({ signal }) => getWorkshopNearby(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkshopNearby>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetWorkshopNearbyQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkshopNearby>>>
+export type GetWorkshopNearbyQueryError = ErrorType<unknown>
+
+
+export function useGetWorkshopNearby<TData = Awaited<ReturnType<typeof getWorkshopNearby>>, TError = ErrorType<unknown>>(
+ params: undefined |  GetWorkshopNearbyParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopNearby>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorkshopNearby>>,
+          TError,
+          Awaited<ReturnType<typeof getWorkshopNearby>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWorkshopNearby<TData = Awaited<ReturnType<typeof getWorkshopNearby>>, TError = ErrorType<unknown>>(
+ params?: GetWorkshopNearbyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopNearby>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorkshopNearby>>,
+          TError,
+          Awaited<ReturnType<typeof getWorkshopNearby>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWorkshopNearby<TData = Awaited<ReturnType<typeof getWorkshopNearby>>, TError = ErrorType<unknown>>(
+ params?: GetWorkshopNearbyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopNearby>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWorkshopNearby<TData = Awaited<ReturnType<typeof getWorkshopNearby>>, TError = ErrorType<unknown>>(
+ params?: GetWorkshopNearbyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopNearby>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetWorkshopNearbyQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const postWorkshopIdResubmit = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -686,77 +668,51 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getPostWorkshopIdResubmitQueryKey = (id: string,) => {
-    return [
-    'POST', `/Workshop/${id}/resubmit`
-    ] as const;
+export const getPostWorkshopIdResubmitMutationKey = () => ['postWorkshopIdResubmit'] as const;
+
+export const getPostWorkshopIdResubmitMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postWorkshopIdResubmit>>, TError,PostWorkshopIdResubmitMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postWorkshopIdResubmit>>, TError,PostWorkshopIdResubmitMutationVariables, TContext> => {
+
+const mutationKey = getPostWorkshopIdResubmitMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postWorkshopIdResubmit>>, PostWorkshopIdResubmitMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  postWorkshopIdResubmit(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostWorkshopIdResubmitMutationResult = NonNullable<Awaited<ReturnType<typeof postWorkshopIdResubmit>>>
+
+    export type PostWorkshopIdResubmitMutationError = ErrorType<unknown>
+    export type PostWorkshopIdResubmitMutationVariables = {id: string}
+
+    export const usePostWorkshopIdResubmit = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postWorkshopIdResubmit>>, TError,PostWorkshopIdResubmitMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postWorkshopIdResubmit>>,
+        TError,
+        PostWorkshopIdResubmitMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostWorkshopIdResubmitMutationOptions(options), queryClient);
     }
-
-
-export const getPostWorkshopIdResubmitQueryOptions = <TData = Awaited<ReturnType<typeof postWorkshopIdResubmit>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdResubmit>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostWorkshopIdResubmitQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postWorkshopIdResubmit>>> = ({ signal }) => postWorkshopIdResubmit(id, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdResubmit>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostWorkshopIdResubmitQueryResult = NonNullable<Awaited<ReturnType<typeof postWorkshopIdResubmit>>>
-export type PostWorkshopIdResubmitQueryError = ErrorType<unknown>
-
-
-export function usePostWorkshopIdResubmit<TData = Awaited<ReturnType<typeof postWorkshopIdResubmit>>, TError = ErrorType<unknown>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdResubmit>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postWorkshopIdResubmit>>,
-          TError,
-          Awaited<ReturnType<typeof postWorkshopIdResubmit>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostWorkshopIdResubmit<TData = Awaited<ReturnType<typeof postWorkshopIdResubmit>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdResubmit>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postWorkshopIdResubmit>>,
-          TError,
-          Awaited<ReturnType<typeof postWorkshopIdResubmit>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostWorkshopIdResubmit<TData = Awaited<ReturnType<typeof postWorkshopIdResubmit>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdResubmit>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostWorkshopIdResubmit<TData = Awaited<ReturnType<typeof postWorkshopIdResubmit>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdResubmit>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostWorkshopIdResubmitQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postWorkshopIdToggleOpen = (
+    export const postWorkshopIdToggleOpen = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -771,77 +727,51 @@ export const postWorkshopIdToggleOpen = (
 
 
 
-export const getPostWorkshopIdToggleOpenQueryKey = (id: string,) => {
-    return [
-    'POST', `/Workshop/${id}/toggle-open`
-    ] as const;
+export const getPostWorkshopIdToggleOpenMutationKey = () => ['postWorkshopIdToggleOpen'] as const;
+
+export const getPostWorkshopIdToggleOpenMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>, TError,PostWorkshopIdToggleOpenMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>, TError,PostWorkshopIdToggleOpenMutationVariables, TContext> => {
+
+const mutationKey = getPostWorkshopIdToggleOpenMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>, PostWorkshopIdToggleOpenMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  postWorkshopIdToggleOpen(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostWorkshopIdToggleOpenMutationResult = NonNullable<Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>>
+
+    export type PostWorkshopIdToggleOpenMutationError = ErrorType<unknown>
+    export type PostWorkshopIdToggleOpenMutationVariables = {id: string}
+
+    export const usePostWorkshopIdToggleOpen = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>, TError,PostWorkshopIdToggleOpenMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>,
+        TError,
+        PostWorkshopIdToggleOpenMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostWorkshopIdToggleOpenMutationOptions(options), queryClient);
     }
-
-
-export const getPostWorkshopIdToggleOpenQueryOptions = <TData = Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostWorkshopIdToggleOpenQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>> = ({ signal }) => postWorkshopIdToggleOpen(id, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostWorkshopIdToggleOpenQueryResult = NonNullable<Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>>
-export type PostWorkshopIdToggleOpenQueryError = ErrorType<unknown>
-
-
-export function usePostWorkshopIdToggleOpen<TData = Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>, TError = ErrorType<unknown>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>,
-          TError,
-          Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostWorkshopIdToggleOpen<TData = Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>,
-          TError,
-          Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostWorkshopIdToggleOpen<TData = Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostWorkshopIdToggleOpen<TData = Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdToggleOpen>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostWorkshopIdToggleOpenQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const putWorkshopIdWorkingHours = (
+    export const putWorkshopIdWorkingHours = (
     id: string,
     setWorkingHoursRequest?: BodyType<SetWorkingHoursRequest[]>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -859,83 +789,51 @@ export const putWorkshopIdWorkingHours = (
 
 
 
-export const getPutWorkshopIdWorkingHoursQueryKey = (id: string,
-    setWorkingHoursRequest?: BodyType<SetWorkingHoursRequest[]>,) => {
-    return [
-    'PUT', `/Workshop/${id}/working-hours`, setWorkingHoursRequest
-    ] as const;
+export const getPutWorkshopIdWorkingHoursMutationKey = () => ['putWorkshopIdWorkingHours'] as const;
+
+export const getPutWorkshopIdWorkingHoursMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>, TError,PutWorkshopIdWorkingHoursMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>, TError,PutWorkshopIdWorkingHoursMutationVariables, TContext> => {
+
+const mutationKey = getPutWorkshopIdWorkingHoursMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>, PutWorkshopIdWorkingHoursMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  putWorkshopIdWorkingHours(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutWorkshopIdWorkingHoursMutationResult = NonNullable<Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>>
+    export type PutWorkshopIdWorkingHoursMutationBody = BodyType<SetWorkingHoursRequest[]> | undefined
+    export type PutWorkshopIdWorkingHoursMutationError = ErrorType<unknown>
+    export type PutWorkshopIdWorkingHoursMutationVariables = {id: string;data?: BodyType<SetWorkingHoursRequest[]>}
+
+    export const usePutWorkshopIdWorkingHours = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>, TError,PutWorkshopIdWorkingHoursMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>,
+        TError,
+        PutWorkshopIdWorkingHoursMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPutWorkshopIdWorkingHoursMutationOptions(options), queryClient);
     }
-
-
-export const getPutWorkshopIdWorkingHoursQueryOptions = <TData = Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>, TError = ErrorType<unknown>>(id: string,
-    setWorkingHoursRequest?: BodyType<SetWorkingHoursRequest[]>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPutWorkshopIdWorkingHoursQueryKey(id,setWorkingHoursRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>> = ({ signal }) => putWorkshopIdWorkingHours(id,setWorkingHoursRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PutWorkshopIdWorkingHoursQueryResult = NonNullable<Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>>
-export type PutWorkshopIdWorkingHoursQueryError = ErrorType<unknown>
-
-
-export function usePutWorkshopIdWorkingHours<TData = Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>, TError = ErrorType<unknown>>(
- id: string,
-    setWorkingHoursRequest: undefined |  BodyType<SetWorkingHoursRequest[]>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>,
-          TError,
-          Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutWorkshopIdWorkingHours<TData = Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>, TError = ErrorType<unknown>>(
- id: string,
-    setWorkingHoursRequest?: BodyType<SetWorkingHoursRequest[]>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>,
-          TError,
-          Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutWorkshopIdWorkingHours<TData = Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>, TError = ErrorType<unknown>>(
- id: string,
-    setWorkingHoursRequest?: BodyType<SetWorkingHoursRequest[]>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutWorkshopIdWorkingHours<TData = Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>, TError = ErrorType<unknown>>(
- id: string,
-    setWorkingHoursRequest?: BodyType<SetWorkingHoursRequest[]>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putWorkshopIdWorkingHours>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPutWorkshopIdWorkingHoursQueryOptions(id,setWorkingHoursRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getWorkshopIdWorkingHours = (
+    export const getWorkshopIdWorkingHours = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -950,51 +848,77 @@ export const getWorkshopIdWorkingHours = (
 
 
 
-export const getGetWorkshopIdWorkingHoursMutationKey = () => ['getWorkshopIdWorkingHours'] as const;
-
-export const getGetWorkshopIdWorkingHoursMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>, TError,GetWorkshopIdWorkingHoursMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>, TError,GetWorkshopIdWorkingHoursMutationVariables, TContext> => {
-
-const mutationKey = getGetWorkshopIdWorkingHoursMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>, GetWorkshopIdWorkingHoursMutationVariables> = (props) => {
-          const {id} = props ?? {};
-
-          return  getWorkshopIdWorkingHours(id,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetWorkshopIdWorkingHoursMutationResult = NonNullable<Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>>
-
-    export type GetWorkshopIdWorkingHoursMutationError = ErrorType<unknown>
-    export type GetWorkshopIdWorkingHoursMutationVariables = {id: string}
-
-    export const useGetWorkshopIdWorkingHours = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>, TError,GetWorkshopIdWorkingHoursMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>,
-        TError,
-        GetWorkshopIdWorkingHoursMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetWorkshopIdWorkingHoursMutationOptions(options), queryClient);
+export const getGetWorkshopIdWorkingHoursQueryKey = (id: string,) => {
+    return [
+    `/Workshop/${id}/working-hours`
+    ] as const;
     }
-    export const postWorkshopIdBranches = (
+
+
+export const getGetWorkshopIdWorkingHoursQueryOptions = <TData = Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkshopIdWorkingHoursQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>> = ({ signal }) => getWorkshopIdWorkingHours(id, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetWorkshopIdWorkingHoursQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>>
+export type GetWorkshopIdWorkingHoursQueryError = ErrorType<unknown>
+
+
+export function useGetWorkshopIdWorkingHours<TData = Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>, TError = ErrorType<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>,
+          TError,
+          Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWorkshopIdWorkingHours<TData = Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>,
+          TError,
+          Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWorkshopIdWorkingHours<TData = Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWorkshopIdWorkingHours<TData = Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopIdWorkingHours>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetWorkshopIdWorkingHoursQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const postWorkshopIdBranches = (
     id: string,
     createWorkshopBranchRequest?: BodyType<CreateWorkshopBranchRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -1012,83 +936,51 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getPostWorkshopIdBranchesQueryKey = (id: string,
-    createWorkshopBranchRequest?: BodyType<CreateWorkshopBranchRequest>,) => {
-    return [
-    'POST', `/Workshop/${id}/branches`, createWorkshopBranchRequest
-    ] as const;
+export const getPostWorkshopIdBranchesMutationKey = () => ['postWorkshopIdBranches'] as const;
+
+export const getPostWorkshopIdBranchesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postWorkshopIdBranches>>, TError,PostWorkshopIdBranchesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postWorkshopIdBranches>>, TError,PostWorkshopIdBranchesMutationVariables, TContext> => {
+
+const mutationKey = getPostWorkshopIdBranchesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postWorkshopIdBranches>>, PostWorkshopIdBranchesMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postWorkshopIdBranches(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostWorkshopIdBranchesMutationResult = NonNullable<Awaited<ReturnType<typeof postWorkshopIdBranches>>>
+    export type PostWorkshopIdBranchesMutationBody = BodyType<CreateWorkshopBranchRequest> | undefined
+    export type PostWorkshopIdBranchesMutationError = ErrorType<unknown>
+    export type PostWorkshopIdBranchesMutationVariables = {id: string;data?: BodyType<CreateWorkshopBranchRequest>}
+
+    export const usePostWorkshopIdBranches = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postWorkshopIdBranches>>, TError,PostWorkshopIdBranchesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postWorkshopIdBranches>>,
+        TError,
+        PostWorkshopIdBranchesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostWorkshopIdBranchesMutationOptions(options), queryClient);
     }
-
-
-export const getPostWorkshopIdBranchesQueryOptions = <TData = Awaited<ReturnType<typeof postWorkshopIdBranches>>, TError = ErrorType<unknown>>(id: string,
-    createWorkshopBranchRequest?: BodyType<CreateWorkshopBranchRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdBranches>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostWorkshopIdBranchesQueryKey(id,createWorkshopBranchRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postWorkshopIdBranches>>> = ({ signal }) => postWorkshopIdBranches(id,createWorkshopBranchRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdBranches>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostWorkshopIdBranchesQueryResult = NonNullable<Awaited<ReturnType<typeof postWorkshopIdBranches>>>
-export type PostWorkshopIdBranchesQueryError = ErrorType<unknown>
-
-
-export function usePostWorkshopIdBranches<TData = Awaited<ReturnType<typeof postWorkshopIdBranches>>, TError = ErrorType<unknown>>(
- id: string,
-    createWorkshopBranchRequest: undefined |  BodyType<CreateWorkshopBranchRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdBranches>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postWorkshopIdBranches>>,
-          TError,
-          Awaited<ReturnType<typeof postWorkshopIdBranches>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostWorkshopIdBranches<TData = Awaited<ReturnType<typeof postWorkshopIdBranches>>, TError = ErrorType<unknown>>(
- id: string,
-    createWorkshopBranchRequest?: BodyType<CreateWorkshopBranchRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdBranches>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postWorkshopIdBranches>>,
-          TError,
-          Awaited<ReturnType<typeof postWorkshopIdBranches>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostWorkshopIdBranches<TData = Awaited<ReturnType<typeof postWorkshopIdBranches>>, TError = ErrorType<unknown>>(
- id: string,
-    createWorkshopBranchRequest?: BodyType<CreateWorkshopBranchRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdBranches>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostWorkshopIdBranches<TData = Awaited<ReturnType<typeof postWorkshopIdBranches>>, TError = ErrorType<unknown>>(
- id: string,
-    createWorkshopBranchRequest?: BodyType<CreateWorkshopBranchRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postWorkshopIdBranches>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostWorkshopIdBranchesQueryOptions(id,createWorkshopBranchRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const putWorkshopIdBranchesBranchId = (
+    export const putWorkshopIdBranchesBranchId = (
     id: string,
     branchId: string,
     updateWorkshopBranchRequest?: BodyType<UpdateWorkshopBranchRequest>,
@@ -1107,89 +999,51 @@ export const putWorkshopIdBranchesBranchId = (
 
 
 
-export const getPutWorkshopIdBranchesBranchIdQueryKey = (id: string,
-    branchId: string,
-    updateWorkshopBranchRequest?: BodyType<UpdateWorkshopBranchRequest>,) => {
-    return [
-    'PUT', `/Workshop/${id}/branches/${branchId}`, updateWorkshopBranchRequest
-    ] as const;
+export const getPutWorkshopIdBranchesBranchIdMutationKey = () => ['putWorkshopIdBranchesBranchId'] as const;
+
+export const getPutWorkshopIdBranchesBranchIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>, TError,PutWorkshopIdBranchesBranchIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>, TError,PutWorkshopIdBranchesBranchIdMutationVariables, TContext> => {
+
+const mutationKey = getPutWorkshopIdBranchesBranchIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>, PutWorkshopIdBranchesBranchIdMutationVariables> = (props) => {
+          const {id,branchId,data} = props ?? {};
+
+          return  putWorkshopIdBranchesBranchId(id,branchId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutWorkshopIdBranchesBranchIdMutationResult = NonNullable<Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>>
+    export type PutWorkshopIdBranchesBranchIdMutationBody = BodyType<UpdateWorkshopBranchRequest> | undefined
+    export type PutWorkshopIdBranchesBranchIdMutationError = ErrorType<unknown>
+    export type PutWorkshopIdBranchesBranchIdMutationVariables = {id: string;branchId: string;data?: BodyType<UpdateWorkshopBranchRequest>}
+
+    export const usePutWorkshopIdBranchesBranchId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>, TError,PutWorkshopIdBranchesBranchIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>,
+        TError,
+        PutWorkshopIdBranchesBranchIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPutWorkshopIdBranchesBranchIdMutationOptions(options), queryClient);
     }
-
-
-export const getPutWorkshopIdBranchesBranchIdQueryOptions = <TData = Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>, TError = ErrorType<unknown>>(id: string,
-    branchId: string,
-    updateWorkshopBranchRequest?: BodyType<UpdateWorkshopBranchRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPutWorkshopIdBranchesBranchIdQueryKey(id,branchId,updateWorkshopBranchRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>> = ({ signal }) => putWorkshopIdBranchesBranchId(id,branchId,updateWorkshopBranchRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined && branchId !== null && branchId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PutWorkshopIdBranchesBranchIdQueryResult = NonNullable<Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>>
-export type PutWorkshopIdBranchesBranchIdQueryError = ErrorType<unknown>
-
-
-export function usePutWorkshopIdBranchesBranchId<TData = Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>, TError = ErrorType<unknown>>(
- id: string,
-    branchId: string,
-    updateWorkshopBranchRequest: undefined |  BodyType<UpdateWorkshopBranchRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>,
-          TError,
-          Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutWorkshopIdBranchesBranchId<TData = Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>, TError = ErrorType<unknown>>(
- id: string,
-    branchId: string,
-    updateWorkshopBranchRequest?: BodyType<UpdateWorkshopBranchRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>,
-          TError,
-          Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutWorkshopIdBranchesBranchId<TData = Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>, TError = ErrorType<unknown>>(
- id: string,
-    branchId: string,
-    updateWorkshopBranchRequest?: BodyType<UpdateWorkshopBranchRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutWorkshopIdBranchesBranchId<TData = Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>, TError = ErrorType<unknown>>(
- id: string,
-    branchId: string,
-    updateWorkshopBranchRequest?: BodyType<UpdateWorkshopBranchRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putWorkshopIdBranchesBranchId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPutWorkshopIdBranchesBranchIdQueryOptions(id,branchId,updateWorkshopBranchRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const deleteWorkshopIdBranchesBranchId = (
+    export const deleteWorkshopIdBranchesBranchId = (
     id: string,
     branchId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -1205,79 +1059,47 @@ export const deleteWorkshopIdBranchesBranchId = (
 
 
 
-export const getDeleteWorkshopIdBranchesBranchIdQueryKey = (id: string,
-    branchId: string,) => {
-    return [
-    'DELETE', `/Workshop/${id}/branches/${branchId}`
-    ] as const;
+export const getDeleteWorkshopIdBranchesBranchIdMutationKey = () => ['deleteWorkshopIdBranchesBranchId'] as const;
+
+export const getDeleteWorkshopIdBranchesBranchIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>, TError,DeleteWorkshopIdBranchesBranchIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>, TError,DeleteWorkshopIdBranchesBranchIdMutationVariables, TContext> => {
+
+const mutationKey = getDeleteWorkshopIdBranchesBranchIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>, DeleteWorkshopIdBranchesBranchIdMutationVariables> = (props) => {
+          const {id,branchId} = props ?? {};
+
+          return  deleteWorkshopIdBranchesBranchId(id,branchId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteWorkshopIdBranchesBranchIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>>
+
+    export type DeleteWorkshopIdBranchesBranchIdMutationError = ErrorType<unknown>
+    export type DeleteWorkshopIdBranchesBranchIdMutationVariables = {id: string;branchId: string}
+
+    export const useDeleteWorkshopIdBranchesBranchId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>, TError,DeleteWorkshopIdBranchesBranchIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>,
+        TError,
+        DeleteWorkshopIdBranchesBranchIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteWorkshopIdBranchesBranchIdMutationOptions(options), queryClient);
     }
-
-
-export const getDeleteWorkshopIdBranchesBranchIdQueryOptions = <TData = Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>, TError = ErrorType<unknown>>(id: string,
-    branchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getDeleteWorkshopIdBranchesBranchIdQueryKey(id,branchId);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>> = ({ signal }) => deleteWorkshopIdBranchesBranchId(id,branchId, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined && branchId !== null && branchId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type DeleteWorkshopIdBranchesBranchIdQueryResult = NonNullable<Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>>
-export type DeleteWorkshopIdBranchesBranchIdQueryError = ErrorType<unknown>
-
-
-export function useDeleteWorkshopIdBranchesBranchId<TData = Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>, TError = ErrorType<unknown>>(
- id: string,
-    branchId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteWorkshopIdBranchesBranchId<TData = Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>, TError = ErrorType<unknown>>(
- id: string,
-    branchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteWorkshopIdBranchesBranchId<TData = Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>, TError = ErrorType<unknown>>(
- id: string,
-    branchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteWorkshopIdBranchesBranchId<TData = Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>, TError = ErrorType<unknown>>(
- id: string,
-    branchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteWorkshopIdBranchesBranchId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getDeleteWorkshopIdBranchesBranchIdQueryOptions(id,branchId,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

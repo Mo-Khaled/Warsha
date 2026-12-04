@@ -6,13 +6,18 @@
  * OpenAPI spec version: v1
  */
 import {
-  useMutation
+  useQuery
 } from '@tanstack/react-query';
 import type {
-  MutationFunction,
+  DataTag,
+  DefinedInitialDataOptions,
+  DefinedUseQueryResult,
   QueryClient,
-  UseMutationOptions,
-  UseMutationResult
+  QueryFunction,
+  QueryKey,
+  UndefinedInitialDataOptions,
+  UseQueryOptions,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import { apiRequest } from '../../../client';
@@ -22,6 +27,21 @@ import type { ErrorType } from '../../../client';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K };
+  for (const key of Object.keys(query)) {
+    // The explicit queryKey always wins, matching the previous
+    // `{ ...query, queryKey }` spread where it was set last.
+    if (key === 'queryKey') continue;
+    Object.defineProperty(result, key, {
+      enumerable: true,
+      configurable: true,
+      get: () => (query as Record<string, unknown>)[key],
+    });
+  }
+  return result;
+};
 
 export const getDashboardCustomer = (
 
@@ -38,51 +58,77 @@ export const getDashboardCustomer = (
 
 
 
-export const getGetDashboardCustomerMutationKey = () => ['getDashboardCustomer'] as const;
-
-export const getGetDashboardCustomerMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getDashboardCustomer>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getDashboardCustomer>>, TError,void, TContext> => {
-
-const mutationKey = getGetDashboardCustomerMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getDashboardCustomer>>, void> = () => {
-
-
-          return  getDashboardCustomer(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetDashboardCustomerMutationResult = NonNullable<Awaited<ReturnType<typeof getDashboardCustomer>>>
-
-    export type GetDashboardCustomerMutationError = ErrorType<unknown>
-
-
-    export const useGetDashboardCustomer = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getDashboardCustomer>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getDashboardCustomer>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetDashboardCustomerMutationOptions(options), queryClient);
+export const getGetDashboardCustomerQueryKey = () => {
+    return [
+    `/Dashboard/customer`
+    ] as const;
     }
-    export const getDashboardAdmin = (
+
+
+export const getGetDashboardCustomerQueryOptions = <TData = Awaited<ReturnType<typeof getDashboardCustomer>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardCustomer>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDashboardCustomerQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDashboardCustomer>>> = ({ signal }) => getDashboardCustomer(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDashboardCustomer>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetDashboardCustomerQueryResult = NonNullable<Awaited<ReturnType<typeof getDashboardCustomer>>>
+export type GetDashboardCustomerQueryError = ErrorType<unknown>
+
+
+export function useGetDashboardCustomer<TData = Awaited<ReturnType<typeof getDashboardCustomer>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardCustomer>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDashboardCustomer>>,
+          TError,
+          Awaited<ReturnType<typeof getDashboardCustomer>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDashboardCustomer<TData = Awaited<ReturnType<typeof getDashboardCustomer>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardCustomer>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDashboardCustomer>>,
+          TError,
+          Awaited<ReturnType<typeof getDashboardCustomer>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDashboardCustomer<TData = Awaited<ReturnType<typeof getDashboardCustomer>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardCustomer>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDashboardCustomer<TData = Awaited<ReturnType<typeof getDashboardCustomer>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardCustomer>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetDashboardCustomerQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getDashboardAdmin = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -97,51 +143,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetDashboardAdminMutationKey = () => ['getDashboardAdmin'] as const;
-
-export const getGetDashboardAdminMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getDashboardAdmin>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getDashboardAdmin>>, TError,void, TContext> => {
-
-const mutationKey = getGetDashboardAdminMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getDashboardAdmin>>, void> = () => {
-
-
-          return  getDashboardAdmin(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetDashboardAdminMutationResult = NonNullable<Awaited<ReturnType<typeof getDashboardAdmin>>>
-
-    export type GetDashboardAdminMutationError = ErrorType<unknown>
-
-
-    export const useGetDashboardAdmin = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getDashboardAdmin>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getDashboardAdmin>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetDashboardAdminMutationOptions(options), queryClient);
+export const getGetDashboardAdminQueryKey = () => {
+    return [
+    `/Dashboard/admin`
+    ] as const;
     }
-    export const getDashboardWorkshop = (
+
+
+export const getGetDashboardAdminQueryOptions = <TData = Awaited<ReturnType<typeof getDashboardAdmin>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardAdmin>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDashboardAdminQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDashboardAdmin>>> = ({ signal }) => getDashboardAdmin(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDashboardAdmin>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetDashboardAdminQueryResult = NonNullable<Awaited<ReturnType<typeof getDashboardAdmin>>>
+export type GetDashboardAdminQueryError = ErrorType<unknown>
+
+
+export function useGetDashboardAdmin<TData = Awaited<ReturnType<typeof getDashboardAdmin>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardAdmin>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDashboardAdmin>>,
+          TError,
+          Awaited<ReturnType<typeof getDashboardAdmin>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDashboardAdmin<TData = Awaited<ReturnType<typeof getDashboardAdmin>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardAdmin>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDashboardAdmin>>,
+          TError,
+          Awaited<ReturnType<typeof getDashboardAdmin>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDashboardAdmin<TData = Awaited<ReturnType<typeof getDashboardAdmin>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardAdmin>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDashboardAdmin<TData = Awaited<ReturnType<typeof getDashboardAdmin>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardAdmin>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetDashboardAdminQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getDashboardWorkshop = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -156,47 +228,73 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetDashboardWorkshopMutationKey = () => ['getDashboardWorkshop'] as const;
-
-export const getGetDashboardWorkshopMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getDashboardWorkshop>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getDashboardWorkshop>>, TError,void, TContext> => {
-
-const mutationKey = getGetDashboardWorkshopMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getDashboardWorkshop>>, void> = () => {
-
-
-          return  getDashboardWorkshop(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetDashboardWorkshopMutationResult = NonNullable<Awaited<ReturnType<typeof getDashboardWorkshop>>>
-
-    export type GetDashboardWorkshopMutationError = ErrorType<unknown>
-
-
-    export const useGetDashboardWorkshop = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getDashboardWorkshop>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getDashboardWorkshop>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetDashboardWorkshopMutationOptions(options), queryClient);
+export const getGetDashboardWorkshopQueryKey = () => {
+    return [
+    `/Dashboard/workshop`
+    ] as const;
     }
+
+
+export const getGetDashboardWorkshopQueryOptions = <TData = Awaited<ReturnType<typeof getDashboardWorkshop>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardWorkshop>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDashboardWorkshopQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDashboardWorkshop>>> = ({ signal }) => getDashboardWorkshop(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDashboardWorkshop>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetDashboardWorkshopQueryResult = NonNullable<Awaited<ReturnType<typeof getDashboardWorkshop>>>
+export type GetDashboardWorkshopQueryError = ErrorType<unknown>
+
+
+export function useGetDashboardWorkshop<TData = Awaited<ReturnType<typeof getDashboardWorkshop>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardWorkshop>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDashboardWorkshop>>,
+          TError,
+          Awaited<ReturnType<typeof getDashboardWorkshop>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDashboardWorkshop<TData = Awaited<ReturnType<typeof getDashboardWorkshop>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardWorkshop>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDashboardWorkshop>>,
+          TError,
+          Awaited<ReturnType<typeof getDashboardWorkshop>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDashboardWorkshop<TData = Awaited<ReturnType<typeof getDashboardWorkshop>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardWorkshop>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDashboardWorkshop<TData = Awaited<ReturnType<typeof getDashboardWorkshop>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardWorkshop>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetDashboardWorkshopQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+

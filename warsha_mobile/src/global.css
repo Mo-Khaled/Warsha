@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Colour tokens are injected as CSS variables at runtime by ThemeProvider
+ * (src/theme/ThemeProvider.tsx) from src/theme/tokens.ts, so light/dark and the
+ * user's saved theme mode stay in one place. tailwind.config.js maps class names
+ * such as bg-card and text-text-primary onto those variables.
+ */

@@ -69,51 +69,77 @@ export const getAdminSupportTickets = (
 
 
 
-export const getGetAdminSupportTicketsMutationKey = () => ['getAdminSupportTickets'] as const;
-
-export const getGetAdminSupportTicketsMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAdminSupportTickets>>, TError,GetAdminSupportTicketsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getAdminSupportTickets>>, TError,GetAdminSupportTicketsMutationVariables, TContext> => {
-
-const mutationKey = getGetAdminSupportTicketsMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getAdminSupportTickets>>, GetAdminSupportTicketsMutationVariables> = (props) => {
-          const {params} = props ?? {};
-
-          return  getAdminSupportTickets(params,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetAdminSupportTicketsMutationResult = NonNullable<Awaited<ReturnType<typeof getAdminSupportTickets>>>
-
-    export type GetAdminSupportTicketsMutationError = ErrorType<unknown>
-    export type GetAdminSupportTicketsMutationVariables = {params?: GetAdminSupportTicketsParams}
-
-    export const useGetAdminSupportTickets = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAdminSupportTickets>>, TError,GetAdminSupportTicketsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getAdminSupportTickets>>,
-        TError,
-        GetAdminSupportTicketsMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetAdminSupportTicketsMutationOptions(options), queryClient);
+export const getGetAdminSupportTicketsQueryKey = (params?: GetAdminSupportTicketsParams,) => {
+    return [
+    `/Admin/support-tickets`, ...(params ? [params] : [])
+    ] as const;
     }
-    export const getAdminSupportTicketsId = (
+
+
+export const getGetAdminSupportTicketsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminSupportTickets>>, TError = ErrorType<unknown>>(params?: GetAdminSupportTicketsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminSupportTickets>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminSupportTicketsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminSupportTickets>>> = ({ signal }) => getAdminSupportTickets(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminSupportTickets>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminSupportTicketsQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminSupportTickets>>>
+export type GetAdminSupportTicketsQueryError = ErrorType<unknown>
+
+
+export function useGetAdminSupportTickets<TData = Awaited<ReturnType<typeof getAdminSupportTickets>>, TError = ErrorType<unknown>>(
+ params: undefined |  GetAdminSupportTicketsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminSupportTickets>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminSupportTickets>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminSupportTickets>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminSupportTickets<TData = Awaited<ReturnType<typeof getAdminSupportTickets>>, TError = ErrorType<unknown>>(
+ params?: GetAdminSupportTicketsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminSupportTickets>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminSupportTickets>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminSupportTickets>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminSupportTickets<TData = Awaited<ReturnType<typeof getAdminSupportTickets>>, TError = ErrorType<unknown>>(
+ params?: GetAdminSupportTicketsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminSupportTickets>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminSupportTickets<TData = Awaited<ReturnType<typeof getAdminSupportTickets>>, TError = ErrorType<unknown>>(
+ params?: GetAdminSupportTicketsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminSupportTickets>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminSupportTicketsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getAdminSupportTicketsId = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -128,51 +154,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetAdminSupportTicketsIdMutationKey = () => ['getAdminSupportTicketsId'] as const;
-
-export const getGetAdminSupportTicketsIdMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAdminSupportTicketsId>>, TError,GetAdminSupportTicketsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getAdminSupportTicketsId>>, TError,GetAdminSupportTicketsIdMutationVariables, TContext> => {
-
-const mutationKey = getGetAdminSupportTicketsIdMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getAdminSupportTicketsId>>, GetAdminSupportTicketsIdMutationVariables> = (props) => {
-          const {id} = props ?? {};
-
-          return  getAdminSupportTicketsId(id,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetAdminSupportTicketsIdMutationResult = NonNullable<Awaited<ReturnType<typeof getAdminSupportTicketsId>>>
-
-    export type GetAdminSupportTicketsIdMutationError = ErrorType<unknown>
-    export type GetAdminSupportTicketsIdMutationVariables = {id: string}
-
-    export const useGetAdminSupportTicketsId = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAdminSupportTicketsId>>, TError,GetAdminSupportTicketsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getAdminSupportTicketsId>>,
-        TError,
-        GetAdminSupportTicketsIdMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetAdminSupportTicketsIdMutationOptions(options), queryClient);
+export const getGetAdminSupportTicketsIdQueryKey = (id: string,) => {
+    return [
+    `/Admin/support-tickets/${id}`
+    ] as const;
     }
-    export const putAdminSupportTicketsId = (
+
+
+export const getGetAdminSupportTicketsIdQueryOptions = <TData = Awaited<ReturnType<typeof getAdminSupportTicketsId>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminSupportTicketsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminSupportTicketsIdQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminSupportTicketsId>>> = ({ signal }) => getAdminSupportTicketsId(id, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminSupportTicketsId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminSupportTicketsIdQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminSupportTicketsId>>>
+export type GetAdminSupportTicketsIdQueryError = ErrorType<unknown>
+
+
+export function useGetAdminSupportTicketsId<TData = Awaited<ReturnType<typeof getAdminSupportTicketsId>>, TError = ErrorType<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminSupportTicketsId>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminSupportTicketsId>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminSupportTicketsId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminSupportTicketsId<TData = Awaited<ReturnType<typeof getAdminSupportTicketsId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminSupportTicketsId>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminSupportTicketsId>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminSupportTicketsId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminSupportTicketsId<TData = Awaited<ReturnType<typeof getAdminSupportTicketsId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminSupportTicketsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminSupportTicketsId<TData = Awaited<ReturnType<typeof getAdminSupportTicketsId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminSupportTicketsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminSupportTicketsIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const putAdminSupportTicketsId = (
     id: string,
     resolveSupportTicketRequest?: BodyType<ResolveSupportTicketRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -190,79 +242,47 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getPutAdminSupportTicketsIdQueryKey = (id: string,
-    resolveSupportTicketRequest?: BodyType<ResolveSupportTicketRequest>,) => {
-    return [
-    'PUT', `/Admin/support-tickets/${id}`, resolveSupportTicketRequest
-    ] as const;
+export const getPutAdminSupportTicketsIdMutationKey = () => ['putAdminSupportTicketsId'] as const;
+
+export const getPutAdminSupportTicketsIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAdminSupportTicketsId>>, TError,PutAdminSupportTicketsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof putAdminSupportTicketsId>>, TError,PutAdminSupportTicketsIdMutationVariables, TContext> => {
+
+const mutationKey = getPutAdminSupportTicketsIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putAdminSupportTicketsId>>, PutAdminSupportTicketsIdMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  putAdminSupportTicketsId(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutAdminSupportTicketsIdMutationResult = NonNullable<Awaited<ReturnType<typeof putAdminSupportTicketsId>>>
+    export type PutAdminSupportTicketsIdMutationBody = BodyType<ResolveSupportTicketRequest> | undefined
+    export type PutAdminSupportTicketsIdMutationError = ErrorType<unknown>
+    export type PutAdminSupportTicketsIdMutationVariables = {id: string;data?: BodyType<ResolveSupportTicketRequest>}
+
+    export const usePutAdminSupportTicketsId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAdminSupportTicketsId>>, TError,PutAdminSupportTicketsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putAdminSupportTicketsId>>,
+        TError,
+        PutAdminSupportTicketsIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPutAdminSupportTicketsIdMutationOptions(options), queryClient);
     }
-
-
-export const getPutAdminSupportTicketsIdQueryOptions = <TData = Awaited<ReturnType<typeof putAdminSupportTicketsId>>, TError = ErrorType<unknown>>(id: string,
-    resolveSupportTicketRequest?: BodyType<ResolveSupportTicketRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminSupportTicketsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPutAdminSupportTicketsIdQueryKey(id,resolveSupportTicketRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof putAdminSupportTicketsId>>> = ({ signal }) => putAdminSupportTicketsId(id,resolveSupportTicketRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof putAdminSupportTicketsId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PutAdminSupportTicketsIdQueryResult = NonNullable<Awaited<ReturnType<typeof putAdminSupportTicketsId>>>
-export type PutAdminSupportTicketsIdQueryError = ErrorType<unknown>
-
-
-export function usePutAdminSupportTicketsId<TData = Awaited<ReturnType<typeof putAdminSupportTicketsId>>, TError = ErrorType<unknown>>(
- id: string,
-    resolveSupportTicketRequest: undefined |  BodyType<ResolveSupportTicketRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminSupportTicketsId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putAdminSupportTicketsId>>,
-          TError,
-          Awaited<ReturnType<typeof putAdminSupportTicketsId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminSupportTicketsId<TData = Awaited<ReturnType<typeof putAdminSupportTicketsId>>, TError = ErrorType<unknown>>(
- id: string,
-    resolveSupportTicketRequest?: BodyType<ResolveSupportTicketRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminSupportTicketsId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putAdminSupportTicketsId>>,
-          TError,
-          Awaited<ReturnType<typeof putAdminSupportTicketsId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminSupportTicketsId<TData = Awaited<ReturnType<typeof putAdminSupportTicketsId>>, TError = ErrorType<unknown>>(
- id: string,
-    resolveSupportTicketRequest?: BodyType<ResolveSupportTicketRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminSupportTicketsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminSupportTicketsId<TData = Awaited<ReturnType<typeof putAdminSupportTicketsId>>, TError = ErrorType<unknown>>(
- id: string,
-    resolveSupportTicketRequest?: BodyType<ResolveSupportTicketRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminSupportTicketsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPutAdminSupportTicketsIdQueryOptions(id,resolveSupportTicketRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

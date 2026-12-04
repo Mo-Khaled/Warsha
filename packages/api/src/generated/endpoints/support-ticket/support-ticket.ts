@@ -70,77 +70,51 @@ export const postSupportTicket = (
 
 
 
-export const getPostSupportTicketQueryKey = (createSupportTicketRequest?: BodyType<CreateSupportTicketRequest>,) => {
-    return [
-    'POST', `/SupportTicket`, createSupportTicketRequest
-    ] as const;
+export const getPostSupportTicketMutationKey = () => ['postSupportTicket'] as const;
+
+export const getPostSupportTicketMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postSupportTicket>>, TError,PostSupportTicketMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postSupportTicket>>, TError,PostSupportTicketMutationVariables, TContext> => {
+
+const mutationKey = getPostSupportTicketMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postSupportTicket>>, PostSupportTicketMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postSupportTicket(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostSupportTicketMutationResult = NonNullable<Awaited<ReturnType<typeof postSupportTicket>>>
+    export type PostSupportTicketMutationBody = BodyType<CreateSupportTicketRequest> | undefined
+    export type PostSupportTicketMutationError = ErrorType<unknown>
+    export type PostSupportTicketMutationVariables = {data?: BodyType<CreateSupportTicketRequest>}
+
+    export const usePostSupportTicket = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postSupportTicket>>, TError,PostSupportTicketMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postSupportTicket>>,
+        TError,
+        PostSupportTicketMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostSupportTicketMutationOptions(options), queryClient);
     }
-
-
-export const getPostSupportTicketQueryOptions = <TData = Awaited<ReturnType<typeof postSupportTicket>>, TError = ErrorType<unknown>>(createSupportTicketRequest?: BodyType<CreateSupportTicketRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postSupportTicket>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostSupportTicketQueryKey(createSupportTicketRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postSupportTicket>>> = ({ signal }) => postSupportTicket(createSupportTicketRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postSupportTicket>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostSupportTicketQueryResult = NonNullable<Awaited<ReturnType<typeof postSupportTicket>>>
-export type PostSupportTicketQueryError = ErrorType<unknown>
-
-
-export function usePostSupportTicket<TData = Awaited<ReturnType<typeof postSupportTicket>>, TError = ErrorType<unknown>>(
- createSupportTicketRequest: undefined |  BodyType<CreateSupportTicketRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postSupportTicket>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postSupportTicket>>,
-          TError,
-          Awaited<ReturnType<typeof postSupportTicket>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostSupportTicket<TData = Awaited<ReturnType<typeof postSupportTicket>>, TError = ErrorType<unknown>>(
- createSupportTicketRequest?: BodyType<CreateSupportTicketRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postSupportTicket>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postSupportTicket>>,
-          TError,
-          Awaited<ReturnType<typeof postSupportTicket>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostSupportTicket<TData = Awaited<ReturnType<typeof postSupportTicket>>, TError = ErrorType<unknown>>(
- createSupportTicketRequest?: BodyType<CreateSupportTicketRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postSupportTicket>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostSupportTicket<TData = Awaited<ReturnType<typeof postSupportTicket>>, TError = ErrorType<unknown>>(
- createSupportTicketRequest?: BodyType<CreateSupportTicketRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postSupportTicket>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostSupportTicketQueryOptions(createSupportTicketRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getSupportTicket = (
+    export const getSupportTicket = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -155,51 +129,77 @@ export const getSupportTicket = (
 
 
 
-export const getGetSupportTicketMutationKey = () => ['getSupportTicket'] as const;
-
-export const getGetSupportTicketMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getSupportTicket>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getSupportTicket>>, TError,void, TContext> => {
-
-const mutationKey = getGetSupportTicketMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getSupportTicket>>, void> = () => {
-
-
-          return  getSupportTicket(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetSupportTicketMutationResult = NonNullable<Awaited<ReturnType<typeof getSupportTicket>>>
-
-    export type GetSupportTicketMutationError = ErrorType<unknown>
-
-
-    export const useGetSupportTicket = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getSupportTicket>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getSupportTicket>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetSupportTicketMutationOptions(options), queryClient);
+export const getGetSupportTicketQueryKey = () => {
+    return [
+    `/SupportTicket`
+    ] as const;
     }
-    export const getSupportTicketId = (
+
+
+export const getGetSupportTicketQueryOptions = <TData = Awaited<ReturnType<typeof getSupportTicket>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportTicket>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSupportTicketQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSupportTicket>>> = ({ signal }) => getSupportTicket(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSupportTicket>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSupportTicketQueryResult = NonNullable<Awaited<ReturnType<typeof getSupportTicket>>>
+export type GetSupportTicketQueryError = ErrorType<unknown>
+
+
+export function useGetSupportTicket<TData = Awaited<ReturnType<typeof getSupportTicket>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportTicket>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSupportTicket>>,
+          TError,
+          Awaited<ReturnType<typeof getSupportTicket>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSupportTicket<TData = Awaited<ReturnType<typeof getSupportTicket>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportTicket>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSupportTicket>>,
+          TError,
+          Awaited<ReturnType<typeof getSupportTicket>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSupportTicket<TData = Awaited<ReturnType<typeof getSupportTicket>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportTicket>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSupportTicket<TData = Awaited<ReturnType<typeof getSupportTicket>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportTicket>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSupportTicketQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSupportTicketId = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -214,51 +214,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetSupportTicketIdMutationKey = () => ['getSupportTicketId'] as const;
-
-export const getGetSupportTicketIdMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getSupportTicketId>>, TError,GetSupportTicketIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getSupportTicketId>>, TError,GetSupportTicketIdMutationVariables, TContext> => {
-
-const mutationKey = getGetSupportTicketIdMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getSupportTicketId>>, GetSupportTicketIdMutationVariables> = (props) => {
-          const {id} = props ?? {};
-
-          return  getSupportTicketId(id,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetSupportTicketIdMutationResult = NonNullable<Awaited<ReturnType<typeof getSupportTicketId>>>
-
-    export type GetSupportTicketIdMutationError = ErrorType<unknown>
-    export type GetSupportTicketIdMutationVariables = {id: string}
-
-    export const useGetSupportTicketId = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getSupportTicketId>>, TError,GetSupportTicketIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getSupportTicketId>>,
-        TError,
-        GetSupportTicketIdMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetSupportTicketIdMutationOptions(options), queryClient);
+export const getGetSupportTicketIdQueryKey = (id: string,) => {
+    return [
+    `/SupportTicket/${id}`
+    ] as const;
     }
-    export const postSupportTicketIdResolutionFeedback = (
+
+
+export const getGetSupportTicketIdQueryOptions = <TData = Awaited<ReturnType<typeof getSupportTicketId>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportTicketId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSupportTicketIdQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSupportTicketId>>> = ({ signal }) => getSupportTicketId(id, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSupportTicketId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSupportTicketIdQueryResult = NonNullable<Awaited<ReturnType<typeof getSupportTicketId>>>
+export type GetSupportTicketIdQueryError = ErrorType<unknown>
+
+
+export function useGetSupportTicketId<TData = Awaited<ReturnType<typeof getSupportTicketId>>, TError = ErrorType<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportTicketId>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSupportTicketId>>,
+          TError,
+          Awaited<ReturnType<typeof getSupportTicketId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSupportTicketId<TData = Awaited<ReturnType<typeof getSupportTicketId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportTicketId>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSupportTicketId>>,
+          TError,
+          Awaited<ReturnType<typeof getSupportTicketId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSupportTicketId<TData = Awaited<ReturnType<typeof getSupportTicketId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportTicketId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSupportTicketId<TData = Awaited<ReturnType<typeof getSupportTicketId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportTicketId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSupportTicketIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const postSupportTicketIdResolutionFeedback = (
     id: string,
     submitTicketResolutionFeedbackRequest?: BodyType<SubmitTicketResolutionFeedbackRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -276,79 +302,47 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getPostSupportTicketIdResolutionFeedbackQueryKey = (id: string,
-    submitTicketResolutionFeedbackRequest?: BodyType<SubmitTicketResolutionFeedbackRequest>,) => {
-    return [
-    'POST', `/SupportTicket/${id}/resolution-feedback`, submitTicketResolutionFeedbackRequest
-    ] as const;
+export const getPostSupportTicketIdResolutionFeedbackMutationKey = () => ['postSupportTicketIdResolutionFeedback'] as const;
+
+export const getPostSupportTicketIdResolutionFeedbackMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>, TError,PostSupportTicketIdResolutionFeedbackMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>, TError,PostSupportTicketIdResolutionFeedbackMutationVariables, TContext> => {
+
+const mutationKey = getPostSupportTicketIdResolutionFeedbackMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>, PostSupportTicketIdResolutionFeedbackMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postSupportTicketIdResolutionFeedback(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostSupportTicketIdResolutionFeedbackMutationResult = NonNullable<Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>>
+    export type PostSupportTicketIdResolutionFeedbackMutationBody = BodyType<SubmitTicketResolutionFeedbackRequest> | undefined
+    export type PostSupportTicketIdResolutionFeedbackMutationError = ErrorType<unknown>
+    export type PostSupportTicketIdResolutionFeedbackMutationVariables = {id: string;data?: BodyType<SubmitTicketResolutionFeedbackRequest>}
+
+    export const usePostSupportTicketIdResolutionFeedback = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>, TError,PostSupportTicketIdResolutionFeedbackMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>,
+        TError,
+        PostSupportTicketIdResolutionFeedbackMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostSupportTicketIdResolutionFeedbackMutationOptions(options), queryClient);
     }
-
-
-export const getPostSupportTicketIdResolutionFeedbackQueryOptions = <TData = Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>, TError = ErrorType<unknown>>(id: string,
-    submitTicketResolutionFeedbackRequest?: BodyType<SubmitTicketResolutionFeedbackRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostSupportTicketIdResolutionFeedbackQueryKey(id,submitTicketResolutionFeedbackRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>> = ({ signal }) => postSupportTicketIdResolutionFeedback(id,submitTicketResolutionFeedbackRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostSupportTicketIdResolutionFeedbackQueryResult = NonNullable<Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>>
-export type PostSupportTicketIdResolutionFeedbackQueryError = ErrorType<unknown>
-
-
-export function usePostSupportTicketIdResolutionFeedback<TData = Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>, TError = ErrorType<unknown>>(
- id: string,
-    submitTicketResolutionFeedbackRequest: undefined |  BodyType<SubmitTicketResolutionFeedbackRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>,
-          TError,
-          Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostSupportTicketIdResolutionFeedback<TData = Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>, TError = ErrorType<unknown>>(
- id: string,
-    submitTicketResolutionFeedbackRequest?: BodyType<SubmitTicketResolutionFeedbackRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>,
-          TError,
-          Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostSupportTicketIdResolutionFeedback<TData = Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>, TError = ErrorType<unknown>>(
- id: string,
-    submitTicketResolutionFeedbackRequest?: BodyType<SubmitTicketResolutionFeedbackRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostSupportTicketIdResolutionFeedback<TData = Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>, TError = ErrorType<unknown>>(
- id: string,
-    submitTicketResolutionFeedbackRequest?: BodyType<SubmitTicketResolutionFeedbackRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postSupportTicketIdResolutionFeedback>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostSupportTicketIdResolutionFeedbackQueryOptions(id,submitTicketResolutionFeedbackRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

@@ -69,51 +69,77 @@ export const getAdminBrands = (
 
 
 
-export const getGetAdminBrandsMutationKey = () => ['getAdminBrands'] as const;
-
-export const getGetAdminBrandsMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAdminBrands>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getAdminBrands>>, TError,void, TContext> => {
-
-const mutationKey = getGetAdminBrandsMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getAdminBrands>>, void> = () => {
-
-
-          return  getAdminBrands(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetAdminBrandsMutationResult = NonNullable<Awaited<ReturnType<typeof getAdminBrands>>>
-
-    export type GetAdminBrandsMutationError = ErrorType<unknown>
-
-
-    export const useGetAdminBrands = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAdminBrands>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getAdminBrands>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetAdminBrandsMutationOptions(options), queryClient);
+export const getGetAdminBrandsQueryKey = () => {
+    return [
+    `/Admin/brands`
+    ] as const;
     }
-    export const postAdminBrands = (
+
+
+export const getGetAdminBrandsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminBrands>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminBrands>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminBrandsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminBrands>>> = ({ signal }) => getAdminBrands(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminBrands>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminBrandsQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminBrands>>>
+export type GetAdminBrandsQueryError = ErrorType<unknown>
+
+
+export function useGetAdminBrands<TData = Awaited<ReturnType<typeof getAdminBrands>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminBrands>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminBrands>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminBrands>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminBrands<TData = Awaited<ReturnType<typeof getAdminBrands>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminBrands>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminBrands>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminBrands>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminBrands<TData = Awaited<ReturnType<typeof getAdminBrands>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminBrands>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminBrands<TData = Awaited<ReturnType<typeof getAdminBrands>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminBrands>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminBrandsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const postAdminBrands = (
     lookupRequest?: BodyType<LookupRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -130,77 +156,51 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getPostAdminBrandsQueryKey = (lookupRequest?: BodyType<LookupRequest>,) => {
-    return [
-    'POST', `/Admin/brands`, lookupRequest
-    ] as const;
+export const getPostAdminBrandsMutationKey = () => ['postAdminBrands'] as const;
+
+export const getPostAdminBrandsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminBrands>>, TError,PostAdminBrandsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdminBrands>>, TError,PostAdminBrandsMutationVariables, TContext> => {
+
+const mutationKey = getPostAdminBrandsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdminBrands>>, PostAdminBrandsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAdminBrands(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdminBrandsMutationResult = NonNullable<Awaited<ReturnType<typeof postAdminBrands>>>
+    export type PostAdminBrandsMutationBody = BodyType<LookupRequest> | undefined
+    export type PostAdminBrandsMutationError = ErrorType<unknown>
+    export type PostAdminBrandsMutationVariables = {data?: BodyType<LookupRequest>}
+
+    export const usePostAdminBrands = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminBrands>>, TError,PostAdminBrandsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAdminBrands>>,
+        TError,
+        PostAdminBrandsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAdminBrandsMutationOptions(options), queryClient);
     }
-
-
-export const getPostAdminBrandsQueryOptions = <TData = Awaited<ReturnType<typeof postAdminBrands>>, TError = ErrorType<unknown>>(lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminBrands>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAdminBrandsQueryKey(lookupRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAdminBrands>>> = ({ signal }) => postAdminBrands(lookupRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAdminBrands>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAdminBrandsQueryResult = NonNullable<Awaited<ReturnType<typeof postAdminBrands>>>
-export type PostAdminBrandsQueryError = ErrorType<unknown>
-
-
-export function usePostAdminBrands<TData = Awaited<ReturnType<typeof postAdminBrands>>, TError = ErrorType<unknown>>(
- lookupRequest: undefined |  BodyType<LookupRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminBrands>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminBrands>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminBrands>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminBrands<TData = Awaited<ReturnType<typeof postAdminBrands>>, TError = ErrorType<unknown>>(
- lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminBrands>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminBrands>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminBrands>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminBrands<TData = Awaited<ReturnType<typeof postAdminBrands>>, TError = ErrorType<unknown>>(
- lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminBrands>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminBrands<TData = Awaited<ReturnType<typeof postAdminBrands>>, TError = ErrorType<unknown>>(
- lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminBrands>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAdminBrandsQueryOptions(lookupRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const putAdminBrandsId = (
+    export const putAdminBrandsId = (
     id: string,
     lookupRequest?: BodyType<LookupRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -218,83 +218,51 @@ export const putAdminBrandsId = (
 
 
 
-export const getPutAdminBrandsIdQueryKey = (id: string,
-    lookupRequest?: BodyType<LookupRequest>,) => {
-    return [
-    'PUT', `/Admin/brands/${id}`, lookupRequest
-    ] as const;
+export const getPutAdminBrandsIdMutationKey = () => ['putAdminBrandsId'] as const;
+
+export const getPutAdminBrandsIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAdminBrandsId>>, TError,PutAdminBrandsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof putAdminBrandsId>>, TError,PutAdminBrandsIdMutationVariables, TContext> => {
+
+const mutationKey = getPutAdminBrandsIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putAdminBrandsId>>, PutAdminBrandsIdMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  putAdminBrandsId(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutAdminBrandsIdMutationResult = NonNullable<Awaited<ReturnType<typeof putAdminBrandsId>>>
+    export type PutAdminBrandsIdMutationBody = BodyType<LookupRequest> | undefined
+    export type PutAdminBrandsIdMutationError = ErrorType<unknown>
+    export type PutAdminBrandsIdMutationVariables = {id: string;data?: BodyType<LookupRequest>}
+
+    export const usePutAdminBrandsId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAdminBrandsId>>, TError,PutAdminBrandsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putAdminBrandsId>>,
+        TError,
+        PutAdminBrandsIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPutAdminBrandsIdMutationOptions(options), queryClient);
     }
-
-
-export const getPutAdminBrandsIdQueryOptions = <TData = Awaited<ReturnType<typeof putAdminBrandsId>>, TError = ErrorType<unknown>>(id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminBrandsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPutAdminBrandsIdQueryKey(id,lookupRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof putAdminBrandsId>>> = ({ signal }) => putAdminBrandsId(id,lookupRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof putAdminBrandsId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PutAdminBrandsIdQueryResult = NonNullable<Awaited<ReturnType<typeof putAdminBrandsId>>>
-export type PutAdminBrandsIdQueryError = ErrorType<unknown>
-
-
-export function usePutAdminBrandsId<TData = Awaited<ReturnType<typeof putAdminBrandsId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest: undefined |  BodyType<LookupRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminBrandsId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putAdminBrandsId>>,
-          TError,
-          Awaited<ReturnType<typeof putAdminBrandsId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminBrandsId<TData = Awaited<ReturnType<typeof putAdminBrandsId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminBrandsId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putAdminBrandsId>>,
-          TError,
-          Awaited<ReturnType<typeof putAdminBrandsId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminBrandsId<TData = Awaited<ReturnType<typeof putAdminBrandsId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminBrandsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminBrandsId<TData = Awaited<ReturnType<typeof putAdminBrandsId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminBrandsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPutAdminBrandsIdQueryOptions(id,lookupRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const deleteAdminBrandsId = (
+    export const deleteAdminBrandsId = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -309,77 +277,51 @@ export const deleteAdminBrandsId = (
 
 
 
-export const getDeleteAdminBrandsIdQueryKey = (id: string,) => {
-    return [
-    'DELETE', `/Admin/brands/${id}`
-    ] as const;
+export const getDeleteAdminBrandsIdMutationKey = () => ['deleteAdminBrandsId'] as const;
+
+export const getDeleteAdminBrandsIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminBrandsId>>, TError,DeleteAdminBrandsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminBrandsId>>, TError,DeleteAdminBrandsIdMutationVariables, TContext> => {
+
+const mutationKey = getDeleteAdminBrandsIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminBrandsId>>, DeleteAdminBrandsIdMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteAdminBrandsId(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminBrandsIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminBrandsId>>>
+
+    export type DeleteAdminBrandsIdMutationError = ErrorType<unknown>
+    export type DeleteAdminBrandsIdMutationVariables = {id: string}
+
+    export const useDeleteAdminBrandsId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminBrandsId>>, TError,DeleteAdminBrandsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminBrandsId>>,
+        TError,
+        DeleteAdminBrandsIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteAdminBrandsIdMutationOptions(options), queryClient);
     }
-
-
-export const getDeleteAdminBrandsIdQueryOptions = <TData = Awaited<ReturnType<typeof deleteAdminBrandsId>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminBrandsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getDeleteAdminBrandsIdQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof deleteAdminBrandsId>>> = ({ signal }) => deleteAdminBrandsId(id, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof deleteAdminBrandsId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type DeleteAdminBrandsIdQueryResult = NonNullable<Awaited<ReturnType<typeof deleteAdminBrandsId>>>
-export type DeleteAdminBrandsIdQueryError = ErrorType<unknown>
-
-
-export function useDeleteAdminBrandsId<TData = Awaited<ReturnType<typeof deleteAdminBrandsId>>, TError = ErrorType<unknown>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminBrandsId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteAdminBrandsId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteAdminBrandsId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminBrandsId<TData = Awaited<ReturnType<typeof deleteAdminBrandsId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminBrandsId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteAdminBrandsId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteAdminBrandsId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminBrandsId<TData = Awaited<ReturnType<typeof deleteAdminBrandsId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminBrandsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminBrandsId<TData = Awaited<ReturnType<typeof deleteAdminBrandsId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminBrandsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getDeleteAdminBrandsIdQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAdminBrandsIdLogo = (
+    export const postAdminBrandsIdLogo = (
     id: string,
     postAdminBrandsIdLogoBody?: BodyType<PostAdminBrandsIdLogoBody>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -404,83 +346,51 @@ return formData;
 
 
 
-export const getPostAdminBrandsIdLogoQueryKey = (id: string,
-    postAdminBrandsIdLogoBody?: BodyType<PostAdminBrandsIdLogoBody>,) => {
-    return [
-    'POST', `/Admin/brands/${id}/logo`, postAdminBrandsIdLogoBody
-    ] as const;
+export const getPostAdminBrandsIdLogoMutationKey = () => ['postAdminBrandsIdLogo'] as const;
+
+export const getPostAdminBrandsIdLogoMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminBrandsIdLogo>>, TError,PostAdminBrandsIdLogoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdminBrandsIdLogo>>, TError,PostAdminBrandsIdLogoMutationVariables, TContext> => {
+
+const mutationKey = getPostAdminBrandsIdLogoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdminBrandsIdLogo>>, PostAdminBrandsIdLogoMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postAdminBrandsIdLogo(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdminBrandsIdLogoMutationResult = NonNullable<Awaited<ReturnType<typeof postAdminBrandsIdLogo>>>
+    export type PostAdminBrandsIdLogoMutationBody = BodyType<PostAdminBrandsIdLogoBody> | undefined
+    export type PostAdminBrandsIdLogoMutationError = ErrorType<unknown>
+    export type PostAdminBrandsIdLogoMutationVariables = {id: string;data?: BodyType<PostAdminBrandsIdLogoBody>}
+
+    export const usePostAdminBrandsIdLogo = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminBrandsIdLogo>>, TError,PostAdminBrandsIdLogoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAdminBrandsIdLogo>>,
+        TError,
+        PostAdminBrandsIdLogoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAdminBrandsIdLogoMutationOptions(options), queryClient);
     }
-
-
-export const getPostAdminBrandsIdLogoQueryOptions = <TData = Awaited<ReturnType<typeof postAdminBrandsIdLogo>>, TError = ErrorType<unknown>>(id: string,
-    postAdminBrandsIdLogoBody?: BodyType<PostAdminBrandsIdLogoBody>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminBrandsIdLogo>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAdminBrandsIdLogoQueryKey(id,postAdminBrandsIdLogoBody);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAdminBrandsIdLogo>>> = ({ signal }) => postAdminBrandsIdLogo(id,postAdminBrandsIdLogoBody, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAdminBrandsIdLogo>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAdminBrandsIdLogoQueryResult = NonNullable<Awaited<ReturnType<typeof postAdminBrandsIdLogo>>>
-export type PostAdminBrandsIdLogoQueryError = ErrorType<unknown>
-
-
-export function usePostAdminBrandsIdLogo<TData = Awaited<ReturnType<typeof postAdminBrandsIdLogo>>, TError = ErrorType<unknown>>(
- id: string,
-    postAdminBrandsIdLogoBody: undefined |  BodyType<PostAdminBrandsIdLogoBody>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminBrandsIdLogo>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminBrandsIdLogo>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminBrandsIdLogo>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminBrandsIdLogo<TData = Awaited<ReturnType<typeof postAdminBrandsIdLogo>>, TError = ErrorType<unknown>>(
- id: string,
-    postAdminBrandsIdLogoBody?: BodyType<PostAdminBrandsIdLogoBody>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminBrandsIdLogo>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminBrandsIdLogo>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminBrandsIdLogo>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminBrandsIdLogo<TData = Awaited<ReturnType<typeof postAdminBrandsIdLogo>>, TError = ErrorType<unknown>>(
- id: string,
-    postAdminBrandsIdLogoBody?: BodyType<PostAdminBrandsIdLogoBody>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminBrandsIdLogo>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminBrandsIdLogo<TData = Awaited<ReturnType<typeof postAdminBrandsIdLogo>>, TError = ErrorType<unknown>>(
- id: string,
-    postAdminBrandsIdLogoBody?: BodyType<PostAdminBrandsIdLogoBody>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminBrandsIdLogo>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAdminBrandsIdLogoQueryOptions(id,postAdminBrandsIdLogoBody,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getAdminModelsCount = (
+    export const getAdminModelsCount = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -495,51 +405,77 @@ export const getAdminModelsCount = (
 
 
 
-export const getGetAdminModelsCountMutationKey = () => ['getAdminModelsCount'] as const;
-
-export const getGetAdminModelsCountMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAdminModelsCount>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getAdminModelsCount>>, TError,void, TContext> => {
-
-const mutationKey = getGetAdminModelsCountMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getAdminModelsCount>>, void> = () => {
-
-
-          return  getAdminModelsCount(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetAdminModelsCountMutationResult = NonNullable<Awaited<ReturnType<typeof getAdminModelsCount>>>
-
-    export type GetAdminModelsCountMutationError = ErrorType<unknown>
-
-
-    export const useGetAdminModelsCount = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAdminModelsCount>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getAdminModelsCount>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetAdminModelsCountMutationOptions(options), queryClient);
+export const getGetAdminModelsCountQueryKey = () => {
+    return [
+    `/Admin/models/count`
+    ] as const;
     }
-    export const getAdminBrandsBrandIdModels = (
+
+
+export const getGetAdminModelsCountQueryOptions = <TData = Awaited<ReturnType<typeof getAdminModelsCount>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminModelsCount>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminModelsCountQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminModelsCount>>> = ({ signal }) => getAdminModelsCount(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminModelsCount>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminModelsCountQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminModelsCount>>>
+export type GetAdminModelsCountQueryError = ErrorType<unknown>
+
+
+export function useGetAdminModelsCount<TData = Awaited<ReturnType<typeof getAdminModelsCount>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminModelsCount>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminModelsCount>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminModelsCount>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminModelsCount<TData = Awaited<ReturnType<typeof getAdminModelsCount>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminModelsCount>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminModelsCount>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminModelsCount>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminModelsCount<TData = Awaited<ReturnType<typeof getAdminModelsCount>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminModelsCount>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminModelsCount<TData = Awaited<ReturnType<typeof getAdminModelsCount>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminModelsCount>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminModelsCountQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getAdminBrandsBrandIdModels = (
     brandId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -554,51 +490,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetAdminBrandsBrandIdModelsMutationKey = () => ['getAdminBrandsBrandIdModels'] as const;
-
-export const getGetAdminBrandsBrandIdModelsMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>, TError,GetAdminBrandsBrandIdModelsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>, TError,GetAdminBrandsBrandIdModelsMutationVariables, TContext> => {
-
-const mutationKey = getGetAdminBrandsBrandIdModelsMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>, GetAdminBrandsBrandIdModelsMutationVariables> = (props) => {
-          const {brandId} = props ?? {};
-
-          return  getAdminBrandsBrandIdModels(brandId,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetAdminBrandsBrandIdModelsMutationResult = NonNullable<Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>>
-
-    export type GetAdminBrandsBrandIdModelsMutationError = ErrorType<unknown>
-    export type GetAdminBrandsBrandIdModelsMutationVariables = {brandId: string}
-
-    export const useGetAdminBrandsBrandIdModels = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>, TError,GetAdminBrandsBrandIdModelsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>,
-        TError,
-        GetAdminBrandsBrandIdModelsMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetAdminBrandsBrandIdModelsMutationOptions(options), queryClient);
+export const getGetAdminBrandsBrandIdModelsQueryKey = (brandId: string,) => {
+    return [
+    `/Admin/brands/${brandId}/models`
+    ] as const;
     }
-    export const postAdminBrandsBrandIdModels = (
+
+
+export const getGetAdminBrandsBrandIdModelsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>, TError = ErrorType<unknown>>(brandId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminBrandsBrandIdModelsQueryKey(brandId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>> = ({ signal }) => getAdminBrandsBrandIdModels(brandId, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: brandId !== null && brandId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminBrandsBrandIdModelsQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>>
+export type GetAdminBrandsBrandIdModelsQueryError = ErrorType<unknown>
+
+
+export function useGetAdminBrandsBrandIdModels<TData = Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>, TError = ErrorType<unknown>>(
+ brandId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminBrandsBrandIdModels<TData = Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>, TError = ErrorType<unknown>>(
+ brandId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminBrandsBrandIdModels<TData = Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>, TError = ErrorType<unknown>>(
+ brandId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminBrandsBrandIdModels<TData = Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>, TError = ErrorType<unknown>>(
+ brandId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminBrandsBrandIdModels>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminBrandsBrandIdModelsQueryOptions(brandId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const postAdminBrandsBrandIdModels = (
     brandId: string,
     lookupRequest?: BodyType<LookupRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -616,83 +578,51 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getPostAdminBrandsBrandIdModelsQueryKey = (brandId: string,
-    lookupRequest?: BodyType<LookupRequest>,) => {
-    return [
-    'POST', `/Admin/brands/${brandId}/models`, lookupRequest
-    ] as const;
+export const getPostAdminBrandsBrandIdModelsMutationKey = () => ['postAdminBrandsBrandIdModels'] as const;
+
+export const getPostAdminBrandsBrandIdModelsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>, TError,PostAdminBrandsBrandIdModelsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>, TError,PostAdminBrandsBrandIdModelsMutationVariables, TContext> => {
+
+const mutationKey = getPostAdminBrandsBrandIdModelsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>, PostAdminBrandsBrandIdModelsMutationVariables> = (props) => {
+          const {brandId,data} = props ?? {};
+
+          return  postAdminBrandsBrandIdModels(brandId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdminBrandsBrandIdModelsMutationResult = NonNullable<Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>>
+    export type PostAdminBrandsBrandIdModelsMutationBody = BodyType<LookupRequest> | undefined
+    export type PostAdminBrandsBrandIdModelsMutationError = ErrorType<unknown>
+    export type PostAdminBrandsBrandIdModelsMutationVariables = {brandId: string;data?: BodyType<LookupRequest>}
+
+    export const usePostAdminBrandsBrandIdModels = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>, TError,PostAdminBrandsBrandIdModelsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>,
+        TError,
+        PostAdminBrandsBrandIdModelsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAdminBrandsBrandIdModelsMutationOptions(options), queryClient);
     }
-
-
-export const getPostAdminBrandsBrandIdModelsQueryOptions = <TData = Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>, TError = ErrorType<unknown>>(brandId: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAdminBrandsBrandIdModelsQueryKey(brandId,lookupRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>> = ({ signal }) => postAdminBrandsBrandIdModels(brandId,lookupRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: brandId !== null && brandId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAdminBrandsBrandIdModelsQueryResult = NonNullable<Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>>
-export type PostAdminBrandsBrandIdModelsQueryError = ErrorType<unknown>
-
-
-export function usePostAdminBrandsBrandIdModels<TData = Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>, TError = ErrorType<unknown>>(
- brandId: string,
-    lookupRequest: undefined |  BodyType<LookupRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminBrandsBrandIdModels<TData = Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>, TError = ErrorType<unknown>>(
- brandId: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminBrandsBrandIdModels<TData = Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>, TError = ErrorType<unknown>>(
- brandId: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminBrandsBrandIdModels<TData = Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>, TError = ErrorType<unknown>>(
- brandId: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminBrandsBrandIdModels>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAdminBrandsBrandIdModelsQueryOptions(brandId,lookupRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const putAdminModelsId = (
+    export const putAdminModelsId = (
     id: string,
     lookupRequest?: BodyType<LookupRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -710,83 +640,51 @@ export const putAdminModelsId = (
 
 
 
-export const getPutAdminModelsIdQueryKey = (id: string,
-    lookupRequest?: BodyType<LookupRequest>,) => {
-    return [
-    'PUT', `/Admin/models/${id}`, lookupRequest
-    ] as const;
+export const getPutAdminModelsIdMutationKey = () => ['putAdminModelsId'] as const;
+
+export const getPutAdminModelsIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAdminModelsId>>, TError,PutAdminModelsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof putAdminModelsId>>, TError,PutAdminModelsIdMutationVariables, TContext> => {
+
+const mutationKey = getPutAdminModelsIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putAdminModelsId>>, PutAdminModelsIdMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  putAdminModelsId(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutAdminModelsIdMutationResult = NonNullable<Awaited<ReturnType<typeof putAdminModelsId>>>
+    export type PutAdminModelsIdMutationBody = BodyType<LookupRequest> | undefined
+    export type PutAdminModelsIdMutationError = ErrorType<unknown>
+    export type PutAdminModelsIdMutationVariables = {id: string;data?: BodyType<LookupRequest>}
+
+    export const usePutAdminModelsId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAdminModelsId>>, TError,PutAdminModelsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putAdminModelsId>>,
+        TError,
+        PutAdminModelsIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPutAdminModelsIdMutationOptions(options), queryClient);
     }
-
-
-export const getPutAdminModelsIdQueryOptions = <TData = Awaited<ReturnType<typeof putAdminModelsId>>, TError = ErrorType<unknown>>(id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminModelsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPutAdminModelsIdQueryKey(id,lookupRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof putAdminModelsId>>> = ({ signal }) => putAdminModelsId(id,lookupRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof putAdminModelsId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PutAdminModelsIdQueryResult = NonNullable<Awaited<ReturnType<typeof putAdminModelsId>>>
-export type PutAdminModelsIdQueryError = ErrorType<unknown>
-
-
-export function usePutAdminModelsId<TData = Awaited<ReturnType<typeof putAdminModelsId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest: undefined |  BodyType<LookupRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminModelsId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putAdminModelsId>>,
-          TError,
-          Awaited<ReturnType<typeof putAdminModelsId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminModelsId<TData = Awaited<ReturnType<typeof putAdminModelsId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminModelsId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putAdminModelsId>>,
-          TError,
-          Awaited<ReturnType<typeof putAdminModelsId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminModelsId<TData = Awaited<ReturnType<typeof putAdminModelsId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminModelsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminModelsId<TData = Awaited<ReturnType<typeof putAdminModelsId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminModelsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPutAdminModelsIdQueryOptions(id,lookupRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const deleteAdminModelsId = (
+    export const deleteAdminModelsId = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -801,77 +699,51 @@ export const deleteAdminModelsId = (
 
 
 
-export const getDeleteAdminModelsIdQueryKey = (id: string,) => {
-    return [
-    'DELETE', `/Admin/models/${id}`
-    ] as const;
+export const getDeleteAdminModelsIdMutationKey = () => ['deleteAdminModelsId'] as const;
+
+export const getDeleteAdminModelsIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminModelsId>>, TError,DeleteAdminModelsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminModelsId>>, TError,DeleteAdminModelsIdMutationVariables, TContext> => {
+
+const mutationKey = getDeleteAdminModelsIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminModelsId>>, DeleteAdminModelsIdMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteAdminModelsId(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminModelsIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminModelsId>>>
+
+    export type DeleteAdminModelsIdMutationError = ErrorType<unknown>
+    export type DeleteAdminModelsIdMutationVariables = {id: string}
+
+    export const useDeleteAdminModelsId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminModelsId>>, TError,DeleteAdminModelsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminModelsId>>,
+        TError,
+        DeleteAdminModelsIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteAdminModelsIdMutationOptions(options), queryClient);
     }
-
-
-export const getDeleteAdminModelsIdQueryOptions = <TData = Awaited<ReturnType<typeof deleteAdminModelsId>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminModelsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getDeleteAdminModelsIdQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof deleteAdminModelsId>>> = ({ signal }) => deleteAdminModelsId(id, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof deleteAdminModelsId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type DeleteAdminModelsIdQueryResult = NonNullable<Awaited<ReturnType<typeof deleteAdminModelsId>>>
-export type DeleteAdminModelsIdQueryError = ErrorType<unknown>
-
-
-export function useDeleteAdminModelsId<TData = Awaited<ReturnType<typeof deleteAdminModelsId>>, TError = ErrorType<unknown>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminModelsId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteAdminModelsId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteAdminModelsId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminModelsId<TData = Awaited<ReturnType<typeof deleteAdminModelsId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminModelsId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteAdminModelsId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteAdminModelsId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminModelsId<TData = Awaited<ReturnType<typeof deleteAdminModelsId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminModelsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminModelsId<TData = Awaited<ReturnType<typeof deleteAdminModelsId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminModelsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getDeleteAdminModelsIdQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAdminModelsIdPhoto = (
+    export const postAdminModelsIdPhoto = (
     id: string,
     postAdminModelsIdPhotoBody?: BodyType<PostAdminModelsIdPhotoBody>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -896,83 +768,51 @@ return formData;
 
 
 
-export const getPostAdminModelsIdPhotoQueryKey = (id: string,
-    postAdminModelsIdPhotoBody?: BodyType<PostAdminModelsIdPhotoBody>,) => {
-    return [
-    'POST', `/Admin/models/${id}/photo`, postAdminModelsIdPhotoBody
-    ] as const;
+export const getPostAdminModelsIdPhotoMutationKey = () => ['postAdminModelsIdPhoto'] as const;
+
+export const getPostAdminModelsIdPhotoMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminModelsIdPhoto>>, TError,PostAdminModelsIdPhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdminModelsIdPhoto>>, TError,PostAdminModelsIdPhotoMutationVariables, TContext> => {
+
+const mutationKey = getPostAdminModelsIdPhotoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdminModelsIdPhoto>>, PostAdminModelsIdPhotoMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postAdminModelsIdPhoto(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdminModelsIdPhotoMutationResult = NonNullable<Awaited<ReturnType<typeof postAdminModelsIdPhoto>>>
+    export type PostAdminModelsIdPhotoMutationBody = BodyType<PostAdminModelsIdPhotoBody> | undefined
+    export type PostAdminModelsIdPhotoMutationError = ErrorType<unknown>
+    export type PostAdminModelsIdPhotoMutationVariables = {id: string;data?: BodyType<PostAdminModelsIdPhotoBody>}
+
+    export const usePostAdminModelsIdPhoto = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminModelsIdPhoto>>, TError,PostAdminModelsIdPhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAdminModelsIdPhoto>>,
+        TError,
+        PostAdminModelsIdPhotoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAdminModelsIdPhotoMutationOptions(options), queryClient);
     }
-
-
-export const getPostAdminModelsIdPhotoQueryOptions = <TData = Awaited<ReturnType<typeof postAdminModelsIdPhoto>>, TError = ErrorType<unknown>>(id: string,
-    postAdminModelsIdPhotoBody?: BodyType<PostAdminModelsIdPhotoBody>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminModelsIdPhoto>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAdminModelsIdPhotoQueryKey(id,postAdminModelsIdPhotoBody);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAdminModelsIdPhoto>>> = ({ signal }) => postAdminModelsIdPhoto(id,postAdminModelsIdPhotoBody, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAdminModelsIdPhoto>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAdminModelsIdPhotoQueryResult = NonNullable<Awaited<ReturnType<typeof postAdminModelsIdPhoto>>>
-export type PostAdminModelsIdPhotoQueryError = ErrorType<unknown>
-
-
-export function usePostAdminModelsIdPhoto<TData = Awaited<ReturnType<typeof postAdminModelsIdPhoto>>, TError = ErrorType<unknown>>(
- id: string,
-    postAdminModelsIdPhotoBody: undefined |  BodyType<PostAdminModelsIdPhotoBody>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminModelsIdPhoto>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminModelsIdPhoto>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminModelsIdPhoto>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminModelsIdPhoto<TData = Awaited<ReturnType<typeof postAdminModelsIdPhoto>>, TError = ErrorType<unknown>>(
- id: string,
-    postAdminModelsIdPhotoBody?: BodyType<PostAdminModelsIdPhotoBody>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminModelsIdPhoto>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminModelsIdPhoto>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminModelsIdPhoto>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminModelsIdPhoto<TData = Awaited<ReturnType<typeof postAdminModelsIdPhoto>>, TError = ErrorType<unknown>>(
- id: string,
-    postAdminModelsIdPhotoBody?: BodyType<PostAdminModelsIdPhotoBody>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminModelsIdPhoto>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminModelsIdPhoto<TData = Awaited<ReturnType<typeof postAdminModelsIdPhoto>>, TError = ErrorType<unknown>>(
- id: string,
-    postAdminModelsIdPhotoBody?: BodyType<PostAdminModelsIdPhotoBody>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminModelsIdPhoto>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAdminModelsIdPhotoQueryOptions(id,postAdminModelsIdPhotoBody,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAdminTransmissionTypes = (
+    export const postAdminTransmissionTypes = (
     lookupRequest?: BodyType<LookupRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -989,77 +829,51 @@ export const postAdminTransmissionTypes = (
 
 
 
-export const getPostAdminTransmissionTypesQueryKey = (lookupRequest?: BodyType<LookupRequest>,) => {
-    return [
-    'POST', `/Admin/transmission-types`, lookupRequest
-    ] as const;
+export const getPostAdminTransmissionTypesMutationKey = () => ['postAdminTransmissionTypes'] as const;
+
+export const getPostAdminTransmissionTypesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminTransmissionTypes>>, TError,PostAdminTransmissionTypesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdminTransmissionTypes>>, TError,PostAdminTransmissionTypesMutationVariables, TContext> => {
+
+const mutationKey = getPostAdminTransmissionTypesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdminTransmissionTypes>>, PostAdminTransmissionTypesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAdminTransmissionTypes(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdminTransmissionTypesMutationResult = NonNullable<Awaited<ReturnType<typeof postAdminTransmissionTypes>>>
+    export type PostAdminTransmissionTypesMutationBody = BodyType<LookupRequest> | undefined
+    export type PostAdminTransmissionTypesMutationError = ErrorType<unknown>
+    export type PostAdminTransmissionTypesMutationVariables = {data?: BodyType<LookupRequest>}
+
+    export const usePostAdminTransmissionTypes = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminTransmissionTypes>>, TError,PostAdminTransmissionTypesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAdminTransmissionTypes>>,
+        TError,
+        PostAdminTransmissionTypesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAdminTransmissionTypesMutationOptions(options), queryClient);
     }
-
-
-export const getPostAdminTransmissionTypesQueryOptions = <TData = Awaited<ReturnType<typeof postAdminTransmissionTypes>>, TError = ErrorType<unknown>>(lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminTransmissionTypes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAdminTransmissionTypesQueryKey(lookupRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAdminTransmissionTypes>>> = ({ signal }) => postAdminTransmissionTypes(lookupRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAdminTransmissionTypes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAdminTransmissionTypesQueryResult = NonNullable<Awaited<ReturnType<typeof postAdminTransmissionTypes>>>
-export type PostAdminTransmissionTypesQueryError = ErrorType<unknown>
-
-
-export function usePostAdminTransmissionTypes<TData = Awaited<ReturnType<typeof postAdminTransmissionTypes>>, TError = ErrorType<unknown>>(
- lookupRequest: undefined |  BodyType<LookupRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminTransmissionTypes>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminTransmissionTypes>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminTransmissionTypes>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminTransmissionTypes<TData = Awaited<ReturnType<typeof postAdminTransmissionTypes>>, TError = ErrorType<unknown>>(
- lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminTransmissionTypes>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminTransmissionTypes>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminTransmissionTypes>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminTransmissionTypes<TData = Awaited<ReturnType<typeof postAdminTransmissionTypes>>, TError = ErrorType<unknown>>(
- lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminTransmissionTypes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminTransmissionTypes<TData = Awaited<ReturnType<typeof postAdminTransmissionTypes>>, TError = ErrorType<unknown>>(
- lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminTransmissionTypes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAdminTransmissionTypesQueryOptions(lookupRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const putAdminTransmissionTypesId = (
+    export const putAdminTransmissionTypesId = (
     id: string,
     lookupRequest?: BodyType<LookupRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -1077,83 +891,51 @@ export const putAdminTransmissionTypesId = (
 
 
 
-export const getPutAdminTransmissionTypesIdQueryKey = (id: string,
-    lookupRequest?: BodyType<LookupRequest>,) => {
-    return [
-    'PUT', `/Admin/transmission-types/${id}`, lookupRequest
-    ] as const;
+export const getPutAdminTransmissionTypesIdMutationKey = () => ['putAdminTransmissionTypesId'] as const;
+
+export const getPutAdminTransmissionTypesIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAdminTransmissionTypesId>>, TError,PutAdminTransmissionTypesIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof putAdminTransmissionTypesId>>, TError,PutAdminTransmissionTypesIdMutationVariables, TContext> => {
+
+const mutationKey = getPutAdminTransmissionTypesIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putAdminTransmissionTypesId>>, PutAdminTransmissionTypesIdMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  putAdminTransmissionTypesId(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutAdminTransmissionTypesIdMutationResult = NonNullable<Awaited<ReturnType<typeof putAdminTransmissionTypesId>>>
+    export type PutAdminTransmissionTypesIdMutationBody = BodyType<LookupRequest> | undefined
+    export type PutAdminTransmissionTypesIdMutationError = ErrorType<unknown>
+    export type PutAdminTransmissionTypesIdMutationVariables = {id: string;data?: BodyType<LookupRequest>}
+
+    export const usePutAdminTransmissionTypesId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAdminTransmissionTypesId>>, TError,PutAdminTransmissionTypesIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putAdminTransmissionTypesId>>,
+        TError,
+        PutAdminTransmissionTypesIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPutAdminTransmissionTypesIdMutationOptions(options), queryClient);
     }
-
-
-export const getPutAdminTransmissionTypesIdQueryOptions = <TData = Awaited<ReturnType<typeof putAdminTransmissionTypesId>>, TError = ErrorType<unknown>>(id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminTransmissionTypesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPutAdminTransmissionTypesIdQueryKey(id,lookupRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof putAdminTransmissionTypesId>>> = ({ signal }) => putAdminTransmissionTypesId(id,lookupRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof putAdminTransmissionTypesId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PutAdminTransmissionTypesIdQueryResult = NonNullable<Awaited<ReturnType<typeof putAdminTransmissionTypesId>>>
-export type PutAdminTransmissionTypesIdQueryError = ErrorType<unknown>
-
-
-export function usePutAdminTransmissionTypesId<TData = Awaited<ReturnType<typeof putAdminTransmissionTypesId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest: undefined |  BodyType<LookupRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminTransmissionTypesId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putAdminTransmissionTypesId>>,
-          TError,
-          Awaited<ReturnType<typeof putAdminTransmissionTypesId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminTransmissionTypesId<TData = Awaited<ReturnType<typeof putAdminTransmissionTypesId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminTransmissionTypesId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putAdminTransmissionTypesId>>,
-          TError,
-          Awaited<ReturnType<typeof putAdminTransmissionTypesId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminTransmissionTypesId<TData = Awaited<ReturnType<typeof putAdminTransmissionTypesId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminTransmissionTypesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminTransmissionTypesId<TData = Awaited<ReturnType<typeof putAdminTransmissionTypesId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminTransmissionTypesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPutAdminTransmissionTypesIdQueryOptions(id,lookupRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const deleteAdminTransmissionTypesId = (
+    export const deleteAdminTransmissionTypesId = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -1168,77 +950,51 @@ export const deleteAdminTransmissionTypesId = (
 
 
 
-export const getDeleteAdminTransmissionTypesIdQueryKey = (id: string,) => {
-    return [
-    'DELETE', `/Admin/transmission-types/${id}`
-    ] as const;
+export const getDeleteAdminTransmissionTypesIdMutationKey = () => ['deleteAdminTransmissionTypesId'] as const;
+
+export const getDeleteAdminTransmissionTypesIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>, TError,DeleteAdminTransmissionTypesIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>, TError,DeleteAdminTransmissionTypesIdMutationVariables, TContext> => {
+
+const mutationKey = getDeleteAdminTransmissionTypesIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>, DeleteAdminTransmissionTypesIdMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteAdminTransmissionTypesId(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminTransmissionTypesIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>>
+
+    export type DeleteAdminTransmissionTypesIdMutationError = ErrorType<unknown>
+    export type DeleteAdminTransmissionTypesIdMutationVariables = {id: string}
+
+    export const useDeleteAdminTransmissionTypesId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>, TError,DeleteAdminTransmissionTypesIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>,
+        TError,
+        DeleteAdminTransmissionTypesIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteAdminTransmissionTypesIdMutationOptions(options), queryClient);
     }
-
-
-export const getDeleteAdminTransmissionTypesIdQueryOptions = <TData = Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getDeleteAdminTransmissionTypesIdQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>> = ({ signal }) => deleteAdminTransmissionTypesId(id, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type DeleteAdminTransmissionTypesIdQueryResult = NonNullable<Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>>
-export type DeleteAdminTransmissionTypesIdQueryError = ErrorType<unknown>
-
-
-export function useDeleteAdminTransmissionTypesId<TData = Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>, TError = ErrorType<unknown>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminTransmissionTypesId<TData = Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminTransmissionTypesId<TData = Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminTransmissionTypesId<TData = Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminTransmissionTypesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getDeleteAdminTransmissionTypesIdQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAdminColors = (
+    export const postAdminColors = (
     lookupRequest?: BodyType<LookupRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -1255,77 +1011,51 @@ export const postAdminColors = (
 
 
 
-export const getPostAdminColorsQueryKey = (lookupRequest?: BodyType<LookupRequest>,) => {
-    return [
-    'POST', `/Admin/colors`, lookupRequest
-    ] as const;
+export const getPostAdminColorsMutationKey = () => ['postAdminColors'] as const;
+
+export const getPostAdminColorsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminColors>>, TError,PostAdminColorsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdminColors>>, TError,PostAdminColorsMutationVariables, TContext> => {
+
+const mutationKey = getPostAdminColorsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdminColors>>, PostAdminColorsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAdminColors(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdminColorsMutationResult = NonNullable<Awaited<ReturnType<typeof postAdminColors>>>
+    export type PostAdminColorsMutationBody = BodyType<LookupRequest> | undefined
+    export type PostAdminColorsMutationError = ErrorType<unknown>
+    export type PostAdminColorsMutationVariables = {data?: BodyType<LookupRequest>}
+
+    export const usePostAdminColors = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminColors>>, TError,PostAdminColorsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAdminColors>>,
+        TError,
+        PostAdminColorsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAdminColorsMutationOptions(options), queryClient);
     }
-
-
-export const getPostAdminColorsQueryOptions = <TData = Awaited<ReturnType<typeof postAdminColors>>, TError = ErrorType<unknown>>(lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminColors>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAdminColorsQueryKey(lookupRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAdminColors>>> = ({ signal }) => postAdminColors(lookupRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAdminColors>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAdminColorsQueryResult = NonNullable<Awaited<ReturnType<typeof postAdminColors>>>
-export type PostAdminColorsQueryError = ErrorType<unknown>
-
-
-export function usePostAdminColors<TData = Awaited<ReturnType<typeof postAdminColors>>, TError = ErrorType<unknown>>(
- lookupRequest: undefined |  BodyType<LookupRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminColors>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminColors>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminColors>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminColors<TData = Awaited<ReturnType<typeof postAdminColors>>, TError = ErrorType<unknown>>(
- lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminColors>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminColors>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminColors>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminColors<TData = Awaited<ReturnType<typeof postAdminColors>>, TError = ErrorType<unknown>>(
- lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminColors>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminColors<TData = Awaited<ReturnType<typeof postAdminColors>>, TError = ErrorType<unknown>>(
- lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminColors>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAdminColorsQueryOptions(lookupRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const putAdminColorsId = (
+    export const putAdminColorsId = (
     id: string,
     lookupRequest?: BodyType<LookupRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -1343,83 +1073,51 @@ export const putAdminColorsId = (
 
 
 
-export const getPutAdminColorsIdQueryKey = (id: string,
-    lookupRequest?: BodyType<LookupRequest>,) => {
-    return [
-    'PUT', `/Admin/colors/${id}`, lookupRequest
-    ] as const;
+export const getPutAdminColorsIdMutationKey = () => ['putAdminColorsId'] as const;
+
+export const getPutAdminColorsIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAdminColorsId>>, TError,PutAdminColorsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof putAdminColorsId>>, TError,PutAdminColorsIdMutationVariables, TContext> => {
+
+const mutationKey = getPutAdminColorsIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putAdminColorsId>>, PutAdminColorsIdMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  putAdminColorsId(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutAdminColorsIdMutationResult = NonNullable<Awaited<ReturnType<typeof putAdminColorsId>>>
+    export type PutAdminColorsIdMutationBody = BodyType<LookupRequest> | undefined
+    export type PutAdminColorsIdMutationError = ErrorType<unknown>
+    export type PutAdminColorsIdMutationVariables = {id: string;data?: BodyType<LookupRequest>}
+
+    export const usePutAdminColorsId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAdminColorsId>>, TError,PutAdminColorsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putAdminColorsId>>,
+        TError,
+        PutAdminColorsIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPutAdminColorsIdMutationOptions(options), queryClient);
     }
-
-
-export const getPutAdminColorsIdQueryOptions = <TData = Awaited<ReturnType<typeof putAdminColorsId>>, TError = ErrorType<unknown>>(id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminColorsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPutAdminColorsIdQueryKey(id,lookupRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof putAdminColorsId>>> = ({ signal }) => putAdminColorsId(id,lookupRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof putAdminColorsId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PutAdminColorsIdQueryResult = NonNullable<Awaited<ReturnType<typeof putAdminColorsId>>>
-export type PutAdminColorsIdQueryError = ErrorType<unknown>
-
-
-export function usePutAdminColorsId<TData = Awaited<ReturnType<typeof putAdminColorsId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest: undefined |  BodyType<LookupRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminColorsId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putAdminColorsId>>,
-          TError,
-          Awaited<ReturnType<typeof putAdminColorsId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminColorsId<TData = Awaited<ReturnType<typeof putAdminColorsId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminColorsId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putAdminColorsId>>,
-          TError,
-          Awaited<ReturnType<typeof putAdminColorsId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminColorsId<TData = Awaited<ReturnType<typeof putAdminColorsId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminColorsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminColorsId<TData = Awaited<ReturnType<typeof putAdminColorsId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminColorsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPutAdminColorsIdQueryOptions(id,lookupRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const deleteAdminColorsId = (
+    export const deleteAdminColorsId = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -1434,77 +1132,51 @@ export const deleteAdminColorsId = (
 
 
 
-export const getDeleteAdminColorsIdQueryKey = (id: string,) => {
-    return [
-    'DELETE', `/Admin/colors/${id}`
-    ] as const;
+export const getDeleteAdminColorsIdMutationKey = () => ['deleteAdminColorsId'] as const;
+
+export const getDeleteAdminColorsIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminColorsId>>, TError,DeleteAdminColorsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminColorsId>>, TError,DeleteAdminColorsIdMutationVariables, TContext> => {
+
+const mutationKey = getDeleteAdminColorsIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminColorsId>>, DeleteAdminColorsIdMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteAdminColorsId(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminColorsIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminColorsId>>>
+
+    export type DeleteAdminColorsIdMutationError = ErrorType<unknown>
+    export type DeleteAdminColorsIdMutationVariables = {id: string}
+
+    export const useDeleteAdminColorsId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminColorsId>>, TError,DeleteAdminColorsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminColorsId>>,
+        TError,
+        DeleteAdminColorsIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteAdminColorsIdMutationOptions(options), queryClient);
     }
-
-
-export const getDeleteAdminColorsIdQueryOptions = <TData = Awaited<ReturnType<typeof deleteAdminColorsId>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminColorsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getDeleteAdminColorsIdQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof deleteAdminColorsId>>> = ({ signal }) => deleteAdminColorsId(id, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof deleteAdminColorsId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type DeleteAdminColorsIdQueryResult = NonNullable<Awaited<ReturnType<typeof deleteAdminColorsId>>>
-export type DeleteAdminColorsIdQueryError = ErrorType<unknown>
-
-
-export function useDeleteAdminColorsId<TData = Awaited<ReturnType<typeof deleteAdminColorsId>>, TError = ErrorType<unknown>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminColorsId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteAdminColorsId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteAdminColorsId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminColorsId<TData = Awaited<ReturnType<typeof deleteAdminColorsId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminColorsId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteAdminColorsId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteAdminColorsId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminColorsId<TData = Awaited<ReturnType<typeof deleteAdminColorsId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminColorsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminColorsId<TData = Awaited<ReturnType<typeof deleteAdminColorsId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminColorsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getDeleteAdminColorsIdQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAdminServiceCategories = (
+    export const postAdminServiceCategories = (
     lookupRequest?: BodyType<LookupRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -1521,77 +1193,51 @@ export const postAdminServiceCategories = (
 
 
 
-export const getPostAdminServiceCategoriesQueryKey = (lookupRequest?: BodyType<LookupRequest>,) => {
-    return [
-    'POST', `/Admin/service-categories`, lookupRequest
-    ] as const;
+export const getPostAdminServiceCategoriesMutationKey = () => ['postAdminServiceCategories'] as const;
+
+export const getPostAdminServiceCategoriesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminServiceCategories>>, TError,PostAdminServiceCategoriesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdminServiceCategories>>, TError,PostAdminServiceCategoriesMutationVariables, TContext> => {
+
+const mutationKey = getPostAdminServiceCategoriesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdminServiceCategories>>, PostAdminServiceCategoriesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAdminServiceCategories(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdminServiceCategoriesMutationResult = NonNullable<Awaited<ReturnType<typeof postAdminServiceCategories>>>
+    export type PostAdminServiceCategoriesMutationBody = BodyType<LookupRequest> | undefined
+    export type PostAdminServiceCategoriesMutationError = ErrorType<unknown>
+    export type PostAdminServiceCategoriesMutationVariables = {data?: BodyType<LookupRequest>}
+
+    export const usePostAdminServiceCategories = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminServiceCategories>>, TError,PostAdminServiceCategoriesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAdminServiceCategories>>,
+        TError,
+        PostAdminServiceCategoriesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAdminServiceCategoriesMutationOptions(options), queryClient);
     }
-
-
-export const getPostAdminServiceCategoriesQueryOptions = <TData = Awaited<ReturnType<typeof postAdminServiceCategories>>, TError = ErrorType<unknown>>(lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminServiceCategories>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAdminServiceCategoriesQueryKey(lookupRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAdminServiceCategories>>> = ({ signal }) => postAdminServiceCategories(lookupRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAdminServiceCategories>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAdminServiceCategoriesQueryResult = NonNullable<Awaited<ReturnType<typeof postAdminServiceCategories>>>
-export type PostAdminServiceCategoriesQueryError = ErrorType<unknown>
-
-
-export function usePostAdminServiceCategories<TData = Awaited<ReturnType<typeof postAdminServiceCategories>>, TError = ErrorType<unknown>>(
- lookupRequest: undefined |  BodyType<LookupRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminServiceCategories>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminServiceCategories>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminServiceCategories>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminServiceCategories<TData = Awaited<ReturnType<typeof postAdminServiceCategories>>, TError = ErrorType<unknown>>(
- lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminServiceCategories>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminServiceCategories>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminServiceCategories>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminServiceCategories<TData = Awaited<ReturnType<typeof postAdminServiceCategories>>, TError = ErrorType<unknown>>(
- lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminServiceCategories>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminServiceCategories<TData = Awaited<ReturnType<typeof postAdminServiceCategories>>, TError = ErrorType<unknown>>(
- lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminServiceCategories>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAdminServiceCategoriesQueryOptions(lookupRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const putAdminServiceCategoriesId = (
+    export const putAdminServiceCategoriesId = (
     id: string,
     lookupRequest?: BodyType<LookupRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -1609,83 +1255,51 @@ export const putAdminServiceCategoriesId = (
 
 
 
-export const getPutAdminServiceCategoriesIdQueryKey = (id: string,
-    lookupRequest?: BodyType<LookupRequest>,) => {
-    return [
-    'PUT', `/Admin/service-categories/${id}`, lookupRequest
-    ] as const;
+export const getPutAdminServiceCategoriesIdMutationKey = () => ['putAdminServiceCategoriesId'] as const;
+
+export const getPutAdminServiceCategoriesIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAdminServiceCategoriesId>>, TError,PutAdminServiceCategoriesIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof putAdminServiceCategoriesId>>, TError,PutAdminServiceCategoriesIdMutationVariables, TContext> => {
+
+const mutationKey = getPutAdminServiceCategoriesIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putAdminServiceCategoriesId>>, PutAdminServiceCategoriesIdMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  putAdminServiceCategoriesId(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutAdminServiceCategoriesIdMutationResult = NonNullable<Awaited<ReturnType<typeof putAdminServiceCategoriesId>>>
+    export type PutAdminServiceCategoriesIdMutationBody = BodyType<LookupRequest> | undefined
+    export type PutAdminServiceCategoriesIdMutationError = ErrorType<unknown>
+    export type PutAdminServiceCategoriesIdMutationVariables = {id: string;data?: BodyType<LookupRequest>}
+
+    export const usePutAdminServiceCategoriesId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAdminServiceCategoriesId>>, TError,PutAdminServiceCategoriesIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putAdminServiceCategoriesId>>,
+        TError,
+        PutAdminServiceCategoriesIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPutAdminServiceCategoriesIdMutationOptions(options), queryClient);
     }
-
-
-export const getPutAdminServiceCategoriesIdQueryOptions = <TData = Awaited<ReturnType<typeof putAdminServiceCategoriesId>>, TError = ErrorType<unknown>>(id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminServiceCategoriesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPutAdminServiceCategoriesIdQueryKey(id,lookupRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof putAdminServiceCategoriesId>>> = ({ signal }) => putAdminServiceCategoriesId(id,lookupRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof putAdminServiceCategoriesId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PutAdminServiceCategoriesIdQueryResult = NonNullable<Awaited<ReturnType<typeof putAdminServiceCategoriesId>>>
-export type PutAdminServiceCategoriesIdQueryError = ErrorType<unknown>
-
-
-export function usePutAdminServiceCategoriesId<TData = Awaited<ReturnType<typeof putAdminServiceCategoriesId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest: undefined |  BodyType<LookupRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminServiceCategoriesId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putAdminServiceCategoriesId>>,
-          TError,
-          Awaited<ReturnType<typeof putAdminServiceCategoriesId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminServiceCategoriesId<TData = Awaited<ReturnType<typeof putAdminServiceCategoriesId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminServiceCategoriesId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putAdminServiceCategoriesId>>,
-          TError,
-          Awaited<ReturnType<typeof putAdminServiceCategoriesId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminServiceCategoriesId<TData = Awaited<ReturnType<typeof putAdminServiceCategoriesId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminServiceCategoriesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminServiceCategoriesId<TData = Awaited<ReturnType<typeof putAdminServiceCategoriesId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminServiceCategoriesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPutAdminServiceCategoriesIdQueryOptions(id,lookupRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const deleteAdminServiceCategoriesId = (
+    export const deleteAdminServiceCategoriesId = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -1700,77 +1314,51 @@ export const deleteAdminServiceCategoriesId = (
 
 
 
-export const getDeleteAdminServiceCategoriesIdQueryKey = (id: string,) => {
-    return [
-    'DELETE', `/Admin/service-categories/${id}`
-    ] as const;
+export const getDeleteAdminServiceCategoriesIdMutationKey = () => ['deleteAdminServiceCategoriesId'] as const;
+
+export const getDeleteAdminServiceCategoriesIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>, TError,DeleteAdminServiceCategoriesIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>, TError,DeleteAdminServiceCategoriesIdMutationVariables, TContext> => {
+
+const mutationKey = getDeleteAdminServiceCategoriesIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>, DeleteAdminServiceCategoriesIdMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteAdminServiceCategoriesId(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminServiceCategoriesIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>>
+
+    export type DeleteAdminServiceCategoriesIdMutationError = ErrorType<unknown>
+    export type DeleteAdminServiceCategoriesIdMutationVariables = {id: string}
+
+    export const useDeleteAdminServiceCategoriesId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>, TError,DeleteAdminServiceCategoriesIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>,
+        TError,
+        DeleteAdminServiceCategoriesIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteAdminServiceCategoriesIdMutationOptions(options), queryClient);
     }
-
-
-export const getDeleteAdminServiceCategoriesIdQueryOptions = <TData = Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getDeleteAdminServiceCategoriesIdQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>> = ({ signal }) => deleteAdminServiceCategoriesId(id, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type DeleteAdminServiceCategoriesIdQueryResult = NonNullable<Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>>
-export type DeleteAdminServiceCategoriesIdQueryError = ErrorType<unknown>
-
-
-export function useDeleteAdminServiceCategoriesId<TData = Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>, TError = ErrorType<unknown>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminServiceCategoriesId<TData = Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminServiceCategoriesId<TData = Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminServiceCategoriesId<TData = Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminServiceCategoriesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getDeleteAdminServiceCategoriesIdQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAdminServices = (
+    export const postAdminServices = (
     serviceRequest?: BodyType<ServiceRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -1787,77 +1375,51 @@ export const postAdminServices = (
 
 
 
-export const getPostAdminServicesQueryKey = (serviceRequest?: BodyType<ServiceRequest>,) => {
-    return [
-    'POST', `/Admin/services`, serviceRequest
-    ] as const;
+export const getPostAdminServicesMutationKey = () => ['postAdminServices'] as const;
+
+export const getPostAdminServicesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminServices>>, TError,PostAdminServicesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdminServices>>, TError,PostAdminServicesMutationVariables, TContext> => {
+
+const mutationKey = getPostAdminServicesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdminServices>>, PostAdminServicesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAdminServices(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdminServicesMutationResult = NonNullable<Awaited<ReturnType<typeof postAdminServices>>>
+    export type PostAdminServicesMutationBody = BodyType<ServiceRequest> | undefined
+    export type PostAdminServicesMutationError = ErrorType<unknown>
+    export type PostAdminServicesMutationVariables = {data?: BodyType<ServiceRequest>}
+
+    export const usePostAdminServices = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminServices>>, TError,PostAdminServicesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAdminServices>>,
+        TError,
+        PostAdminServicesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAdminServicesMutationOptions(options), queryClient);
     }
-
-
-export const getPostAdminServicesQueryOptions = <TData = Awaited<ReturnType<typeof postAdminServices>>, TError = ErrorType<unknown>>(serviceRequest?: BodyType<ServiceRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminServices>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAdminServicesQueryKey(serviceRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAdminServices>>> = ({ signal }) => postAdminServices(serviceRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAdminServices>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAdminServicesQueryResult = NonNullable<Awaited<ReturnType<typeof postAdminServices>>>
-export type PostAdminServicesQueryError = ErrorType<unknown>
-
-
-export function usePostAdminServices<TData = Awaited<ReturnType<typeof postAdminServices>>, TError = ErrorType<unknown>>(
- serviceRequest: undefined |  BodyType<ServiceRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminServices>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminServices>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminServices>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminServices<TData = Awaited<ReturnType<typeof postAdminServices>>, TError = ErrorType<unknown>>(
- serviceRequest?: BodyType<ServiceRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminServices>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminServices>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminServices>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminServices<TData = Awaited<ReturnType<typeof postAdminServices>>, TError = ErrorType<unknown>>(
- serviceRequest?: BodyType<ServiceRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminServices>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminServices<TData = Awaited<ReturnType<typeof postAdminServices>>, TError = ErrorType<unknown>>(
- serviceRequest?: BodyType<ServiceRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminServices>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAdminServicesQueryOptions(serviceRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const putAdminServicesId = (
+    export const putAdminServicesId = (
     id: string,
     serviceRequest?: BodyType<ServiceRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -1875,83 +1437,51 @@ export const putAdminServicesId = (
 
 
 
-export const getPutAdminServicesIdQueryKey = (id: string,
-    serviceRequest?: BodyType<ServiceRequest>,) => {
-    return [
-    'PUT', `/Admin/services/${id}`, serviceRequest
-    ] as const;
+export const getPutAdminServicesIdMutationKey = () => ['putAdminServicesId'] as const;
+
+export const getPutAdminServicesIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAdminServicesId>>, TError,PutAdminServicesIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof putAdminServicesId>>, TError,PutAdminServicesIdMutationVariables, TContext> => {
+
+const mutationKey = getPutAdminServicesIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putAdminServicesId>>, PutAdminServicesIdMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  putAdminServicesId(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutAdminServicesIdMutationResult = NonNullable<Awaited<ReturnType<typeof putAdminServicesId>>>
+    export type PutAdminServicesIdMutationBody = BodyType<ServiceRequest> | undefined
+    export type PutAdminServicesIdMutationError = ErrorType<unknown>
+    export type PutAdminServicesIdMutationVariables = {id: string;data?: BodyType<ServiceRequest>}
+
+    export const usePutAdminServicesId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAdminServicesId>>, TError,PutAdminServicesIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putAdminServicesId>>,
+        TError,
+        PutAdminServicesIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPutAdminServicesIdMutationOptions(options), queryClient);
     }
-
-
-export const getPutAdminServicesIdQueryOptions = <TData = Awaited<ReturnType<typeof putAdminServicesId>>, TError = ErrorType<unknown>>(id: string,
-    serviceRequest?: BodyType<ServiceRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminServicesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPutAdminServicesIdQueryKey(id,serviceRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof putAdminServicesId>>> = ({ signal }) => putAdminServicesId(id,serviceRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof putAdminServicesId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PutAdminServicesIdQueryResult = NonNullable<Awaited<ReturnType<typeof putAdminServicesId>>>
-export type PutAdminServicesIdQueryError = ErrorType<unknown>
-
-
-export function usePutAdminServicesId<TData = Awaited<ReturnType<typeof putAdminServicesId>>, TError = ErrorType<unknown>>(
- id: string,
-    serviceRequest: undefined |  BodyType<ServiceRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminServicesId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putAdminServicesId>>,
-          TError,
-          Awaited<ReturnType<typeof putAdminServicesId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminServicesId<TData = Awaited<ReturnType<typeof putAdminServicesId>>, TError = ErrorType<unknown>>(
- id: string,
-    serviceRequest?: BodyType<ServiceRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminServicesId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putAdminServicesId>>,
-          TError,
-          Awaited<ReturnType<typeof putAdminServicesId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminServicesId<TData = Awaited<ReturnType<typeof putAdminServicesId>>, TError = ErrorType<unknown>>(
- id: string,
-    serviceRequest?: BodyType<ServiceRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminServicesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminServicesId<TData = Awaited<ReturnType<typeof putAdminServicesId>>, TError = ErrorType<unknown>>(
- id: string,
-    serviceRequest?: BodyType<ServiceRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminServicesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPutAdminServicesIdQueryOptions(id,serviceRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const deleteAdminServicesId = (
+    export const deleteAdminServicesId = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -1966,77 +1496,51 @@ export const deleteAdminServicesId = (
 
 
 
-export const getDeleteAdminServicesIdQueryKey = (id: string,) => {
-    return [
-    'DELETE', `/Admin/services/${id}`
-    ] as const;
+export const getDeleteAdminServicesIdMutationKey = () => ['deleteAdminServicesId'] as const;
+
+export const getDeleteAdminServicesIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminServicesId>>, TError,DeleteAdminServicesIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminServicesId>>, TError,DeleteAdminServicesIdMutationVariables, TContext> => {
+
+const mutationKey = getDeleteAdminServicesIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminServicesId>>, DeleteAdminServicesIdMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteAdminServicesId(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminServicesIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminServicesId>>>
+
+    export type DeleteAdminServicesIdMutationError = ErrorType<unknown>
+    export type DeleteAdminServicesIdMutationVariables = {id: string}
+
+    export const useDeleteAdminServicesId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminServicesId>>, TError,DeleteAdminServicesIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminServicesId>>,
+        TError,
+        DeleteAdminServicesIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteAdminServicesIdMutationOptions(options), queryClient);
     }
-
-
-export const getDeleteAdminServicesIdQueryOptions = <TData = Awaited<ReturnType<typeof deleteAdminServicesId>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminServicesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getDeleteAdminServicesIdQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof deleteAdminServicesId>>> = ({ signal }) => deleteAdminServicesId(id, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof deleteAdminServicesId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type DeleteAdminServicesIdQueryResult = NonNullable<Awaited<ReturnType<typeof deleteAdminServicesId>>>
-export type DeleteAdminServicesIdQueryError = ErrorType<unknown>
-
-
-export function useDeleteAdminServicesId<TData = Awaited<ReturnType<typeof deleteAdminServicesId>>, TError = ErrorType<unknown>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminServicesId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteAdminServicesId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteAdminServicesId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminServicesId<TData = Awaited<ReturnType<typeof deleteAdminServicesId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminServicesId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteAdminServicesId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteAdminServicesId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminServicesId<TData = Awaited<ReturnType<typeof deleteAdminServicesId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminServicesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminServicesId<TData = Awaited<ReturnType<typeof deleteAdminServicesId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminServicesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getDeleteAdminServicesIdQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAdminReminderTypes = (
+    export const postAdminReminderTypes = (
     lookupRequest?: BodyType<LookupRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -2053,77 +1557,51 @@ export const postAdminReminderTypes = (
 
 
 
-export const getPostAdminReminderTypesQueryKey = (lookupRequest?: BodyType<LookupRequest>,) => {
-    return [
-    'POST', `/Admin/reminder-types`, lookupRequest
-    ] as const;
+export const getPostAdminReminderTypesMutationKey = () => ['postAdminReminderTypes'] as const;
+
+export const getPostAdminReminderTypesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminReminderTypes>>, TError,PostAdminReminderTypesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdminReminderTypes>>, TError,PostAdminReminderTypesMutationVariables, TContext> => {
+
+const mutationKey = getPostAdminReminderTypesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdminReminderTypes>>, PostAdminReminderTypesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAdminReminderTypes(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdminReminderTypesMutationResult = NonNullable<Awaited<ReturnType<typeof postAdminReminderTypes>>>
+    export type PostAdminReminderTypesMutationBody = BodyType<LookupRequest> | undefined
+    export type PostAdminReminderTypesMutationError = ErrorType<unknown>
+    export type PostAdminReminderTypesMutationVariables = {data?: BodyType<LookupRequest>}
+
+    export const usePostAdminReminderTypes = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminReminderTypes>>, TError,PostAdminReminderTypesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAdminReminderTypes>>,
+        TError,
+        PostAdminReminderTypesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAdminReminderTypesMutationOptions(options), queryClient);
     }
-
-
-export const getPostAdminReminderTypesQueryOptions = <TData = Awaited<ReturnType<typeof postAdminReminderTypes>>, TError = ErrorType<unknown>>(lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminReminderTypes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAdminReminderTypesQueryKey(lookupRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAdminReminderTypes>>> = ({ signal }) => postAdminReminderTypes(lookupRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAdminReminderTypes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAdminReminderTypesQueryResult = NonNullable<Awaited<ReturnType<typeof postAdminReminderTypes>>>
-export type PostAdminReminderTypesQueryError = ErrorType<unknown>
-
-
-export function usePostAdminReminderTypes<TData = Awaited<ReturnType<typeof postAdminReminderTypes>>, TError = ErrorType<unknown>>(
- lookupRequest: undefined |  BodyType<LookupRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminReminderTypes>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminReminderTypes>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminReminderTypes>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminReminderTypes<TData = Awaited<ReturnType<typeof postAdminReminderTypes>>, TError = ErrorType<unknown>>(
- lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminReminderTypes>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminReminderTypes>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminReminderTypes>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminReminderTypes<TData = Awaited<ReturnType<typeof postAdminReminderTypes>>, TError = ErrorType<unknown>>(
- lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminReminderTypes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminReminderTypes<TData = Awaited<ReturnType<typeof postAdminReminderTypes>>, TError = ErrorType<unknown>>(
- lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminReminderTypes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAdminReminderTypesQueryOptions(lookupRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const putAdminReminderTypesId = (
+    export const putAdminReminderTypesId = (
     id: string,
     lookupRequest?: BodyType<LookupRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -2141,83 +1619,51 @@ export const putAdminReminderTypesId = (
 
 
 
-export const getPutAdminReminderTypesIdQueryKey = (id: string,
-    lookupRequest?: BodyType<LookupRequest>,) => {
-    return [
-    'PUT', `/Admin/reminder-types/${id}`, lookupRequest
-    ] as const;
+export const getPutAdminReminderTypesIdMutationKey = () => ['putAdminReminderTypesId'] as const;
+
+export const getPutAdminReminderTypesIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAdminReminderTypesId>>, TError,PutAdminReminderTypesIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof putAdminReminderTypesId>>, TError,PutAdminReminderTypesIdMutationVariables, TContext> => {
+
+const mutationKey = getPutAdminReminderTypesIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putAdminReminderTypesId>>, PutAdminReminderTypesIdMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  putAdminReminderTypesId(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutAdminReminderTypesIdMutationResult = NonNullable<Awaited<ReturnType<typeof putAdminReminderTypesId>>>
+    export type PutAdminReminderTypesIdMutationBody = BodyType<LookupRequest> | undefined
+    export type PutAdminReminderTypesIdMutationError = ErrorType<unknown>
+    export type PutAdminReminderTypesIdMutationVariables = {id: string;data?: BodyType<LookupRequest>}
+
+    export const usePutAdminReminderTypesId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAdminReminderTypesId>>, TError,PutAdminReminderTypesIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putAdminReminderTypesId>>,
+        TError,
+        PutAdminReminderTypesIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPutAdminReminderTypesIdMutationOptions(options), queryClient);
     }
-
-
-export const getPutAdminReminderTypesIdQueryOptions = <TData = Awaited<ReturnType<typeof putAdminReminderTypesId>>, TError = ErrorType<unknown>>(id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminReminderTypesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPutAdminReminderTypesIdQueryKey(id,lookupRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof putAdminReminderTypesId>>> = ({ signal }) => putAdminReminderTypesId(id,lookupRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof putAdminReminderTypesId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PutAdminReminderTypesIdQueryResult = NonNullable<Awaited<ReturnType<typeof putAdminReminderTypesId>>>
-export type PutAdminReminderTypesIdQueryError = ErrorType<unknown>
-
-
-export function usePutAdminReminderTypesId<TData = Awaited<ReturnType<typeof putAdminReminderTypesId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest: undefined |  BodyType<LookupRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminReminderTypesId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putAdminReminderTypesId>>,
-          TError,
-          Awaited<ReturnType<typeof putAdminReminderTypesId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminReminderTypesId<TData = Awaited<ReturnType<typeof putAdminReminderTypesId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminReminderTypesId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putAdminReminderTypesId>>,
-          TError,
-          Awaited<ReturnType<typeof putAdminReminderTypesId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminReminderTypesId<TData = Awaited<ReturnType<typeof putAdminReminderTypesId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminReminderTypesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminReminderTypesId<TData = Awaited<ReturnType<typeof putAdminReminderTypesId>>, TError = ErrorType<unknown>>(
- id: string,
-    lookupRequest?: BodyType<LookupRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminReminderTypesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPutAdminReminderTypesIdQueryOptions(id,lookupRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const deleteAdminReminderTypesId = (
+    export const deleteAdminReminderTypesId = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -2232,73 +1678,47 @@ export const deleteAdminReminderTypesId = (
 
 
 
-export const getDeleteAdminReminderTypesIdQueryKey = (id: string,) => {
-    return [
-    'DELETE', `/Admin/reminder-types/${id}`
-    ] as const;
+export const getDeleteAdminReminderTypesIdMutationKey = () => ['deleteAdminReminderTypesId'] as const;
+
+export const getDeleteAdminReminderTypesIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminReminderTypesId>>, TError,DeleteAdminReminderTypesIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminReminderTypesId>>, TError,DeleteAdminReminderTypesIdMutationVariables, TContext> => {
+
+const mutationKey = getDeleteAdminReminderTypesIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminReminderTypesId>>, DeleteAdminReminderTypesIdMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteAdminReminderTypesId(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminReminderTypesIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminReminderTypesId>>>
+
+    export type DeleteAdminReminderTypesIdMutationError = ErrorType<unknown>
+    export type DeleteAdminReminderTypesIdMutationVariables = {id: string}
+
+    export const useDeleteAdminReminderTypesId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminReminderTypesId>>, TError,DeleteAdminReminderTypesIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminReminderTypesId>>,
+        TError,
+        DeleteAdminReminderTypesIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteAdminReminderTypesIdMutationOptions(options), queryClient);
     }
-
-
-export const getDeleteAdminReminderTypesIdQueryOptions = <TData = Awaited<ReturnType<typeof deleteAdminReminderTypesId>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminReminderTypesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getDeleteAdminReminderTypesIdQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof deleteAdminReminderTypesId>>> = ({ signal }) => deleteAdminReminderTypesId(id, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof deleteAdminReminderTypesId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type DeleteAdminReminderTypesIdQueryResult = NonNullable<Awaited<ReturnType<typeof deleteAdminReminderTypesId>>>
-export type DeleteAdminReminderTypesIdQueryError = ErrorType<unknown>
-
-
-export function useDeleteAdminReminderTypesId<TData = Awaited<ReturnType<typeof deleteAdminReminderTypesId>>, TError = ErrorType<unknown>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminReminderTypesId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteAdminReminderTypesId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteAdminReminderTypesId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminReminderTypesId<TData = Awaited<ReturnType<typeof deleteAdminReminderTypesId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminReminderTypesId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteAdminReminderTypesId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteAdminReminderTypesId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminReminderTypesId<TData = Awaited<ReturnType<typeof deleteAdminReminderTypesId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminReminderTypesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAdminReminderTypesId<TData = Awaited<ReturnType<typeof deleteAdminReminderTypesId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAdminReminderTypesId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getDeleteAdminReminderTypesIdQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

@@ -6,13 +6,18 @@
  * OpenAPI spec version: v1
  */
 import {
-  useMutation
+  useQuery
 } from '@tanstack/react-query';
 import type {
-  MutationFunction,
+  DataTag,
+  DefinedInitialDataOptions,
+  DefinedUseQueryResult,
   QueryClient,
-  UseMutationOptions,
-  UseMutationResult
+  QueryFunction,
+  QueryKey,
+  UndefinedInitialDataOptions,
+  UseQueryOptions,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import { apiRequest } from '../../../client';
@@ -22,6 +27,21 @@ import type { ErrorType } from '../../../client';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K };
+  for (const key of Object.keys(query)) {
+    // The explicit queryKey always wins, matching the previous
+    // `{ ...query, queryKey }` spread where it was set last.
+    if (key === 'queryKey') continue;
+    Object.defineProperty(result, key, {
+      enumerable: true,
+      configurable: true,
+      get: () => (query as Record<string, unknown>)[key],
+    });
+  }
+  return result;
+};
 
 export const getExportVehiclesVehicleIdHistory = (
     vehicleId: string,
@@ -38,51 +58,77 @@ export const getExportVehiclesVehicleIdHistory = (
 
 
 
-export const getGetExportVehiclesVehicleIdHistoryMutationKey = () => ['getExportVehiclesVehicleIdHistory'] as const;
-
-export const getGetExportVehiclesVehicleIdHistoryMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>, TError,GetExportVehiclesVehicleIdHistoryMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>, TError,GetExportVehiclesVehicleIdHistoryMutationVariables, TContext> => {
-
-const mutationKey = getGetExportVehiclesVehicleIdHistoryMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>, GetExportVehiclesVehicleIdHistoryMutationVariables> = (props) => {
-          const {vehicleId} = props ?? {};
-
-          return  getExportVehiclesVehicleIdHistory(vehicleId,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetExportVehiclesVehicleIdHistoryMutationResult = NonNullable<Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>>
-
-    export type GetExportVehiclesVehicleIdHistoryMutationError = ErrorType<unknown>
-    export type GetExportVehiclesVehicleIdHistoryMutationVariables = {vehicleId: string}
-
-    export const useGetExportVehiclesVehicleIdHistory = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>, TError,GetExportVehiclesVehicleIdHistoryMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>,
-        TError,
-        GetExportVehiclesVehicleIdHistoryMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetExportVehiclesVehicleIdHistoryMutationOptions(options), queryClient);
+export const getGetExportVehiclesVehicleIdHistoryQueryKey = (vehicleId: string,) => {
+    return [
+    `/Export/vehicles/${vehicleId}/history`
+    ] as const;
     }
-    export const getExportBookings = (
+
+
+export const getGetExportVehiclesVehicleIdHistoryQueryOptions = <TData = Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>, TError = ErrorType<unknown>>(vehicleId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetExportVehiclesVehicleIdHistoryQueryKey(vehicleId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>> = ({ signal }) => getExportVehiclesVehicleIdHistory(vehicleId, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: vehicleId !== null && vehicleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetExportVehiclesVehicleIdHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>>
+export type GetExportVehiclesVehicleIdHistoryQueryError = ErrorType<unknown>
+
+
+export function useGetExportVehiclesVehicleIdHistory<TData = Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>, TError = ErrorType<unknown>>(
+ vehicleId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExportVehiclesVehicleIdHistory<TData = Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>, TError = ErrorType<unknown>>(
+ vehicleId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExportVehiclesVehicleIdHistory<TData = Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>, TError = ErrorType<unknown>>(
+ vehicleId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExportVehiclesVehicleIdHistory<TData = Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>, TError = ErrorType<unknown>>(
+ vehicleId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExportVehiclesVehicleIdHistory>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetExportVehiclesVehicleIdHistoryQueryOptions(vehicleId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getExportBookings = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -97,51 +143,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetExportBookingsMutationKey = () => ['getExportBookings'] as const;
-
-export const getGetExportBookingsMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getExportBookings>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getExportBookings>>, TError,void, TContext> => {
-
-const mutationKey = getGetExportBookingsMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getExportBookings>>, void> = () => {
-
-
-          return  getExportBookings(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetExportBookingsMutationResult = NonNullable<Awaited<ReturnType<typeof getExportBookings>>>
-
-    export type GetExportBookingsMutationError = ErrorType<unknown>
-
-
-    export const useGetExportBookings = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getExportBookings>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getExportBookings>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetExportBookingsMutationOptions(options), queryClient);
+export const getGetExportBookingsQueryKey = () => {
+    return [
+    `/Export/bookings`
+    ] as const;
     }
-    export const getExportJobs = (
+
+
+export const getGetExportBookingsQueryOptions = <TData = Awaited<ReturnType<typeof getExportBookings>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExportBookings>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetExportBookingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getExportBookings>>> = ({ signal }) => getExportBookings(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getExportBookings>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetExportBookingsQueryResult = NonNullable<Awaited<ReturnType<typeof getExportBookings>>>
+export type GetExportBookingsQueryError = ErrorType<unknown>
+
+
+export function useGetExportBookings<TData = Awaited<ReturnType<typeof getExportBookings>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExportBookings>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExportBookings>>,
+          TError,
+          Awaited<ReturnType<typeof getExportBookings>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExportBookings<TData = Awaited<ReturnType<typeof getExportBookings>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExportBookings>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExportBookings>>,
+          TError,
+          Awaited<ReturnType<typeof getExportBookings>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExportBookings<TData = Awaited<ReturnType<typeof getExportBookings>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExportBookings>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExportBookings<TData = Awaited<ReturnType<typeof getExportBookings>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExportBookings>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetExportBookingsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getExportJobs = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -156,51 +228,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetExportJobsMutationKey = () => ['getExportJobs'] as const;
-
-export const getGetExportJobsMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getExportJobs>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getExportJobs>>, TError,void, TContext> => {
-
-const mutationKey = getGetExportJobsMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getExportJobs>>, void> = () => {
-
-
-          return  getExportJobs(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetExportJobsMutationResult = NonNullable<Awaited<ReturnType<typeof getExportJobs>>>
-
-    export type GetExportJobsMutationError = ErrorType<unknown>
-
-
-    export const useGetExportJobs = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getExportJobs>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getExportJobs>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetExportJobsMutationOptions(options), queryClient);
+export const getGetExportJobsQueryKey = () => {
+    return [
+    `/Export/jobs`
+    ] as const;
     }
-    export const getExportReviews = (
+
+
+export const getGetExportJobsQueryOptions = <TData = Awaited<ReturnType<typeof getExportJobs>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExportJobs>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetExportJobsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getExportJobs>>> = ({ signal }) => getExportJobs(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getExportJobs>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetExportJobsQueryResult = NonNullable<Awaited<ReturnType<typeof getExportJobs>>>
+export type GetExportJobsQueryError = ErrorType<unknown>
+
+
+export function useGetExportJobs<TData = Awaited<ReturnType<typeof getExportJobs>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExportJobs>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExportJobs>>,
+          TError,
+          Awaited<ReturnType<typeof getExportJobs>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExportJobs<TData = Awaited<ReturnType<typeof getExportJobs>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExportJobs>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExportJobs>>,
+          TError,
+          Awaited<ReturnType<typeof getExportJobs>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExportJobs<TData = Awaited<ReturnType<typeof getExportJobs>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExportJobs>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExportJobs<TData = Awaited<ReturnType<typeof getExportJobs>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExportJobs>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetExportJobsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getExportReviews = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -215,47 +313,73 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetExportReviewsMutationKey = () => ['getExportReviews'] as const;
-
-export const getGetExportReviewsMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getExportReviews>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getExportReviews>>, TError,void, TContext> => {
-
-const mutationKey = getGetExportReviewsMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getExportReviews>>, void> = () => {
-
-
-          return  getExportReviews(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetExportReviewsMutationResult = NonNullable<Awaited<ReturnType<typeof getExportReviews>>>
-
-    export type GetExportReviewsMutationError = ErrorType<unknown>
-
-
-    export const useGetExportReviews = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getExportReviews>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getExportReviews>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetExportReviewsMutationOptions(options), queryClient);
+export const getGetExportReviewsQueryKey = () => {
+    return [
+    `/Export/reviews`
+    ] as const;
     }
+
+
+export const getGetExportReviewsQueryOptions = <TData = Awaited<ReturnType<typeof getExportReviews>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExportReviews>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetExportReviewsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getExportReviews>>> = ({ signal }) => getExportReviews(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getExportReviews>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetExportReviewsQueryResult = NonNullable<Awaited<ReturnType<typeof getExportReviews>>>
+export type GetExportReviewsQueryError = ErrorType<unknown>
+
+
+export function useGetExportReviews<TData = Awaited<ReturnType<typeof getExportReviews>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExportReviews>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExportReviews>>,
+          TError,
+          Awaited<ReturnType<typeof getExportReviews>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExportReviews<TData = Awaited<ReturnType<typeof getExportReviews>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExportReviews>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExportReviews>>,
+          TError,
+          Awaited<ReturnType<typeof getExportReviews>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExportReviews<TData = Awaited<ReturnType<typeof getExportReviews>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExportReviews>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExportReviews<TData = Awaited<ReturnType<typeof getExportReviews>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExportReviews>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetExportReviewsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+

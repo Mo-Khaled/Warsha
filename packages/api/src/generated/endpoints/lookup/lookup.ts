@@ -6,13 +6,18 @@
  * OpenAPI spec version: v1
  */
 import {
-  useMutation
+  useQuery
 } from '@tanstack/react-query';
 import type {
-  MutationFunction,
+  DataTag,
+  DefinedInitialDataOptions,
+  DefinedUseQueryResult,
   QueryClient,
-  UseMutationOptions,
-  UseMutationResult
+  QueryFunction,
+  QueryKey,
+  UndefinedInitialDataOptions,
+  UseQueryOptions,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -29,6 +34,21 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K };
+  for (const key of Object.keys(query)) {
+    // The explicit queryKey always wins, matching the previous
+    // `{ ...query, queryKey }` spread where it was set last.
+    if (key === 'queryKey') continue;
+    Object.defineProperty(result, key, {
+      enumerable: true,
+      configurable: true,
+      get: () => (query as Record<string, unknown>)[key],
+    });
+  }
+  return result;
+};
+
 export const getLookupBrands = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -44,51 +64,77 @@ export const getLookupBrands = (
 
 
 
-export const getGetLookupBrandsMutationKey = () => ['getLookupBrands'] as const;
-
-export const getGetLookupBrandsMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getLookupBrands>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getLookupBrands>>, TError,void, TContext> => {
-
-const mutationKey = getGetLookupBrandsMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getLookupBrands>>, void> = () => {
-
-
-          return  getLookupBrands(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetLookupBrandsMutationResult = NonNullable<Awaited<ReturnType<typeof getLookupBrands>>>
-
-    export type GetLookupBrandsMutationError = ErrorType<unknown>
-
-
-    export const useGetLookupBrands = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getLookupBrands>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getLookupBrands>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetLookupBrandsMutationOptions(options), queryClient);
+export const getGetLookupBrandsQueryKey = () => {
+    return [
+    `/Lookup/brands`
+    ] as const;
     }
-    export const getLookupBrandsBrandIdModels = (
+
+
+export const getGetLookupBrandsQueryOptions = <TData = Awaited<ReturnType<typeof getLookupBrands>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupBrands>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLookupBrandsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLookupBrands>>> = ({ signal }) => getLookupBrands(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLookupBrands>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetLookupBrandsQueryResult = NonNullable<Awaited<ReturnType<typeof getLookupBrands>>>
+export type GetLookupBrandsQueryError = ErrorType<unknown>
+
+
+export function useGetLookupBrands<TData = Awaited<ReturnType<typeof getLookupBrands>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupBrands>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLookupBrands>>,
+          TError,
+          Awaited<ReturnType<typeof getLookupBrands>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupBrands<TData = Awaited<ReturnType<typeof getLookupBrands>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupBrands>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLookupBrands>>,
+          TError,
+          Awaited<ReturnType<typeof getLookupBrands>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupBrands<TData = Awaited<ReturnType<typeof getLookupBrands>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupBrands>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupBrands<TData = Awaited<ReturnType<typeof getLookupBrands>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupBrands>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetLookupBrandsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getLookupBrandsBrandIdModels = (
     brandId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -103,51 +149,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetLookupBrandsBrandIdModelsMutationKey = () => ['getLookupBrandsBrandIdModels'] as const;
-
-export const getGetLookupBrandsBrandIdModelsMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>, TError,GetLookupBrandsBrandIdModelsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>, TError,GetLookupBrandsBrandIdModelsMutationVariables, TContext> => {
-
-const mutationKey = getGetLookupBrandsBrandIdModelsMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>, GetLookupBrandsBrandIdModelsMutationVariables> = (props) => {
-          const {brandId} = props ?? {};
-
-          return  getLookupBrandsBrandIdModels(brandId,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetLookupBrandsBrandIdModelsMutationResult = NonNullable<Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>>
-
-    export type GetLookupBrandsBrandIdModelsMutationError = ErrorType<unknown>
-    export type GetLookupBrandsBrandIdModelsMutationVariables = {brandId: string}
-
-    export const useGetLookupBrandsBrandIdModels = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>, TError,GetLookupBrandsBrandIdModelsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>,
-        TError,
-        GetLookupBrandsBrandIdModelsMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetLookupBrandsBrandIdModelsMutationOptions(options), queryClient);
+export const getGetLookupBrandsBrandIdModelsQueryKey = (brandId: string,) => {
+    return [
+    `/Lookup/brands/${brandId}/models`
+    ] as const;
     }
-    export const getLookupTransmissionTypes = (
+
+
+export const getGetLookupBrandsBrandIdModelsQueryOptions = <TData = Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>, TError = ErrorType<unknown>>(brandId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLookupBrandsBrandIdModelsQueryKey(brandId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>> = ({ signal }) => getLookupBrandsBrandIdModels(brandId, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: brandId !== null && brandId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetLookupBrandsBrandIdModelsQueryResult = NonNullable<Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>>
+export type GetLookupBrandsBrandIdModelsQueryError = ErrorType<unknown>
+
+
+export function useGetLookupBrandsBrandIdModels<TData = Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>, TError = ErrorType<unknown>>(
+ brandId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>,
+          TError,
+          Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupBrandsBrandIdModels<TData = Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>, TError = ErrorType<unknown>>(
+ brandId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>,
+          TError,
+          Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupBrandsBrandIdModels<TData = Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>, TError = ErrorType<unknown>>(
+ brandId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupBrandsBrandIdModels<TData = Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>, TError = ErrorType<unknown>>(
+ brandId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupBrandsBrandIdModels>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetLookupBrandsBrandIdModelsQueryOptions(brandId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getLookupTransmissionTypes = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -162,51 +234,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetLookupTransmissionTypesMutationKey = () => ['getLookupTransmissionTypes'] as const;
-
-export const getGetLookupTransmissionTypesMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getLookupTransmissionTypes>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getLookupTransmissionTypes>>, TError,void, TContext> => {
-
-const mutationKey = getGetLookupTransmissionTypesMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getLookupTransmissionTypes>>, void> = () => {
-
-
-          return  getLookupTransmissionTypes(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetLookupTransmissionTypesMutationResult = NonNullable<Awaited<ReturnType<typeof getLookupTransmissionTypes>>>
-
-    export type GetLookupTransmissionTypesMutationError = ErrorType<unknown>
-
-
-    export const useGetLookupTransmissionTypes = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getLookupTransmissionTypes>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getLookupTransmissionTypes>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetLookupTransmissionTypesMutationOptions(options), queryClient);
+export const getGetLookupTransmissionTypesQueryKey = () => {
+    return [
+    `/Lookup/transmission-types`
+    ] as const;
     }
-    export const getLookupColors = (
+
+
+export const getGetLookupTransmissionTypesQueryOptions = <TData = Awaited<ReturnType<typeof getLookupTransmissionTypes>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupTransmissionTypes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLookupTransmissionTypesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLookupTransmissionTypes>>> = ({ signal }) => getLookupTransmissionTypes(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLookupTransmissionTypes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetLookupTransmissionTypesQueryResult = NonNullable<Awaited<ReturnType<typeof getLookupTransmissionTypes>>>
+export type GetLookupTransmissionTypesQueryError = ErrorType<unknown>
+
+
+export function useGetLookupTransmissionTypes<TData = Awaited<ReturnType<typeof getLookupTransmissionTypes>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupTransmissionTypes>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLookupTransmissionTypes>>,
+          TError,
+          Awaited<ReturnType<typeof getLookupTransmissionTypes>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupTransmissionTypes<TData = Awaited<ReturnType<typeof getLookupTransmissionTypes>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupTransmissionTypes>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLookupTransmissionTypes>>,
+          TError,
+          Awaited<ReturnType<typeof getLookupTransmissionTypes>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupTransmissionTypes<TData = Awaited<ReturnType<typeof getLookupTransmissionTypes>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupTransmissionTypes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupTransmissionTypes<TData = Awaited<ReturnType<typeof getLookupTransmissionTypes>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupTransmissionTypes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetLookupTransmissionTypesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getLookupColors = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -221,51 +319,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetLookupColorsMutationKey = () => ['getLookupColors'] as const;
-
-export const getGetLookupColorsMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getLookupColors>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getLookupColors>>, TError,void, TContext> => {
-
-const mutationKey = getGetLookupColorsMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getLookupColors>>, void> = () => {
-
-
-          return  getLookupColors(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetLookupColorsMutationResult = NonNullable<Awaited<ReturnType<typeof getLookupColors>>>
-
-    export type GetLookupColorsMutationError = ErrorType<unknown>
-
-
-    export const useGetLookupColors = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getLookupColors>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getLookupColors>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetLookupColorsMutationOptions(options), queryClient);
+export const getGetLookupColorsQueryKey = () => {
+    return [
+    `/Lookup/colors`
+    ] as const;
     }
-    export const getLookupServiceCategories = (
+
+
+export const getGetLookupColorsQueryOptions = <TData = Awaited<ReturnType<typeof getLookupColors>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupColors>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLookupColorsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLookupColors>>> = ({ signal }) => getLookupColors(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLookupColors>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetLookupColorsQueryResult = NonNullable<Awaited<ReturnType<typeof getLookupColors>>>
+export type GetLookupColorsQueryError = ErrorType<unknown>
+
+
+export function useGetLookupColors<TData = Awaited<ReturnType<typeof getLookupColors>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupColors>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLookupColors>>,
+          TError,
+          Awaited<ReturnType<typeof getLookupColors>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupColors<TData = Awaited<ReturnType<typeof getLookupColors>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupColors>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLookupColors>>,
+          TError,
+          Awaited<ReturnType<typeof getLookupColors>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupColors<TData = Awaited<ReturnType<typeof getLookupColors>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupColors>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupColors<TData = Awaited<ReturnType<typeof getLookupColors>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupColors>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetLookupColorsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getLookupServiceCategories = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -280,51 +404,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetLookupServiceCategoriesMutationKey = () => ['getLookupServiceCategories'] as const;
-
-export const getGetLookupServiceCategoriesMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getLookupServiceCategories>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getLookupServiceCategories>>, TError,void, TContext> => {
-
-const mutationKey = getGetLookupServiceCategoriesMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getLookupServiceCategories>>, void> = () => {
-
-
-          return  getLookupServiceCategories(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetLookupServiceCategoriesMutationResult = NonNullable<Awaited<ReturnType<typeof getLookupServiceCategories>>>
-
-    export type GetLookupServiceCategoriesMutationError = ErrorType<unknown>
-
-
-    export const useGetLookupServiceCategories = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getLookupServiceCategories>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getLookupServiceCategories>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetLookupServiceCategoriesMutationOptions(options), queryClient);
+export const getGetLookupServiceCategoriesQueryKey = () => {
+    return [
+    `/Lookup/service-categories`
+    ] as const;
     }
-    export const getLookupServices = (
+
+
+export const getGetLookupServiceCategoriesQueryOptions = <TData = Awaited<ReturnType<typeof getLookupServiceCategories>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupServiceCategories>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLookupServiceCategoriesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLookupServiceCategories>>> = ({ signal }) => getLookupServiceCategories(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLookupServiceCategories>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetLookupServiceCategoriesQueryResult = NonNullable<Awaited<ReturnType<typeof getLookupServiceCategories>>>
+export type GetLookupServiceCategoriesQueryError = ErrorType<unknown>
+
+
+export function useGetLookupServiceCategories<TData = Awaited<ReturnType<typeof getLookupServiceCategories>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupServiceCategories>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLookupServiceCategories>>,
+          TError,
+          Awaited<ReturnType<typeof getLookupServiceCategories>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupServiceCategories<TData = Awaited<ReturnType<typeof getLookupServiceCategories>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupServiceCategories>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLookupServiceCategories>>,
+          TError,
+          Awaited<ReturnType<typeof getLookupServiceCategories>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupServiceCategories<TData = Awaited<ReturnType<typeof getLookupServiceCategories>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupServiceCategories>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupServiceCategories<TData = Awaited<ReturnType<typeof getLookupServiceCategories>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupServiceCategories>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetLookupServiceCategoriesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getLookupServices = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -339,51 +489,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetLookupServicesMutationKey = () => ['getLookupServices'] as const;
-
-export const getGetLookupServicesMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getLookupServices>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getLookupServices>>, TError,void, TContext> => {
-
-const mutationKey = getGetLookupServicesMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getLookupServices>>, void> = () => {
-
-
-          return  getLookupServices(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetLookupServicesMutationResult = NonNullable<Awaited<ReturnType<typeof getLookupServices>>>
-
-    export type GetLookupServicesMutationError = ErrorType<unknown>
-
-
-    export const useGetLookupServices = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getLookupServices>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getLookupServices>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetLookupServicesMutationOptions(options), queryClient);
+export const getGetLookupServicesQueryKey = () => {
+    return [
+    `/Lookup/services`
+    ] as const;
     }
-    export const getLookupLandlineAreaCodes = (
+
+
+export const getGetLookupServicesQueryOptions = <TData = Awaited<ReturnType<typeof getLookupServices>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupServices>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLookupServicesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLookupServices>>> = ({ signal }) => getLookupServices(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLookupServices>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetLookupServicesQueryResult = NonNullable<Awaited<ReturnType<typeof getLookupServices>>>
+export type GetLookupServicesQueryError = ErrorType<unknown>
+
+
+export function useGetLookupServices<TData = Awaited<ReturnType<typeof getLookupServices>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupServices>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLookupServices>>,
+          TError,
+          Awaited<ReturnType<typeof getLookupServices>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupServices<TData = Awaited<ReturnType<typeof getLookupServices>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupServices>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLookupServices>>,
+          TError,
+          Awaited<ReturnType<typeof getLookupServices>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupServices<TData = Awaited<ReturnType<typeof getLookupServices>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupServices>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupServices<TData = Awaited<ReturnType<typeof getLookupServices>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupServices>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetLookupServicesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getLookupLandlineAreaCodes = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -398,51 +574,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetLookupLandlineAreaCodesMutationKey = () => ['getLookupLandlineAreaCodes'] as const;
-
-export const getGetLookupLandlineAreaCodesMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>, TError,void, TContext> => {
-
-const mutationKey = getGetLookupLandlineAreaCodesMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>, void> = () => {
-
-
-          return  getLookupLandlineAreaCodes(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetLookupLandlineAreaCodesMutationResult = NonNullable<Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>>
-
-    export type GetLookupLandlineAreaCodesMutationError = ErrorType<unknown>
-
-
-    export const useGetLookupLandlineAreaCodes = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetLookupLandlineAreaCodesMutationOptions(options), queryClient);
+export const getGetLookupLandlineAreaCodesQueryKey = () => {
+    return [
+    `/Lookup/landline-area-codes`
+    ] as const;
     }
-    export const getLookupReminderTypes = (
+
+
+export const getGetLookupLandlineAreaCodesQueryOptions = <TData = Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLookupLandlineAreaCodesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>> = ({ signal }) => getLookupLandlineAreaCodes(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetLookupLandlineAreaCodesQueryResult = NonNullable<Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>>
+export type GetLookupLandlineAreaCodesQueryError = ErrorType<unknown>
+
+
+export function useGetLookupLandlineAreaCodes<TData = Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>,
+          TError,
+          Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupLandlineAreaCodes<TData = Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>,
+          TError,
+          Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupLandlineAreaCodes<TData = Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupLandlineAreaCodes<TData = Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupLandlineAreaCodes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetLookupLandlineAreaCodesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getLookupReminderTypes = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -457,47 +659,73 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetLookupReminderTypesMutationKey = () => ['getLookupReminderTypes'] as const;
-
-export const getGetLookupReminderTypesMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getLookupReminderTypes>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getLookupReminderTypes>>, TError,void, TContext> => {
-
-const mutationKey = getGetLookupReminderTypesMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getLookupReminderTypes>>, void> = () => {
-
-
-          return  getLookupReminderTypes(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetLookupReminderTypesMutationResult = NonNullable<Awaited<ReturnType<typeof getLookupReminderTypes>>>
-
-    export type GetLookupReminderTypesMutationError = ErrorType<unknown>
-
-
-    export const useGetLookupReminderTypes = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getLookupReminderTypes>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getLookupReminderTypes>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetLookupReminderTypesMutationOptions(options), queryClient);
+export const getGetLookupReminderTypesQueryKey = () => {
+    return [
+    `/Lookup/reminder-types`
+    ] as const;
     }
+
+
+export const getGetLookupReminderTypesQueryOptions = <TData = Awaited<ReturnType<typeof getLookupReminderTypes>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupReminderTypes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLookupReminderTypesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLookupReminderTypes>>> = ({ signal }) => getLookupReminderTypes(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLookupReminderTypes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetLookupReminderTypesQueryResult = NonNullable<Awaited<ReturnType<typeof getLookupReminderTypes>>>
+export type GetLookupReminderTypesQueryError = ErrorType<unknown>
+
+
+export function useGetLookupReminderTypes<TData = Awaited<ReturnType<typeof getLookupReminderTypes>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupReminderTypes>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLookupReminderTypes>>,
+          TError,
+          Awaited<ReturnType<typeof getLookupReminderTypes>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupReminderTypes<TData = Awaited<ReturnType<typeof getLookupReminderTypes>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupReminderTypes>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLookupReminderTypes>>,
+          TError,
+          Awaited<ReturnType<typeof getLookupReminderTypes>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupReminderTypes<TData = Awaited<ReturnType<typeof getLookupReminderTypes>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupReminderTypes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLookupReminderTypes<TData = Awaited<ReturnType<typeof getLookupReminderTypes>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLookupReminderTypes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetLookupReminderTypesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+

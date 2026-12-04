@@ -68,51 +68,77 @@ export const getUserMe = (
 
 
 
-export const getGetUserMeMutationKey = () => ['getUserMe'] as const;
-
-export const getGetUserMeMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getUserMe>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getUserMe>>, TError,void, TContext> => {
-
-const mutationKey = getGetUserMeMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getUserMe>>, void> = () => {
-
-
-          return  getUserMe(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetUserMeMutationResult = NonNullable<Awaited<ReturnType<typeof getUserMe>>>
-
-    export type GetUserMeMutationError = ErrorType<unknown>
-
-
-    export const useGetUserMe = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getUserMe>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getUserMe>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetUserMeMutationOptions(options), queryClient);
+export const getGetUserMeQueryKey = () => {
+    return [
+    `/User/me`
+    ] as const;
     }
-    export const putUserProfile = (
+
+
+export const getGetUserMeQueryOptions = <TData = Awaited<ReturnType<typeof getUserMe>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserMe>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetUserMeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getUserMe>>> = ({ signal }) => getUserMe(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserMe>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetUserMeQueryResult = NonNullable<Awaited<ReturnType<typeof getUserMe>>>
+export type GetUserMeQueryError = ErrorType<unknown>
+
+
+export function useGetUserMe<TData = Awaited<ReturnType<typeof getUserMe>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserMe>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getUserMe>>,
+          TError,
+          Awaited<ReturnType<typeof getUserMe>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetUserMe<TData = Awaited<ReturnType<typeof getUserMe>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserMe>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getUserMe>>,
+          TError,
+          Awaited<ReturnType<typeof getUserMe>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetUserMe<TData = Awaited<ReturnType<typeof getUserMe>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserMe>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetUserMe<TData = Awaited<ReturnType<typeof getUserMe>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserMe>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetUserMeQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const putUserProfile = (
     updateProfileRequest?: BodyType<UpdateProfileRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -129,77 +155,51 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getPutUserProfileQueryKey = (updateProfileRequest?: BodyType<UpdateProfileRequest>,) => {
-    return [
-    'PUT', `/User/profile`, updateProfileRequest
-    ] as const;
+export const getPutUserProfileMutationKey = () => ['putUserProfile'] as const;
+
+export const getPutUserProfileMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putUserProfile>>, TError,PutUserProfileMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof putUserProfile>>, TError,PutUserProfileMutationVariables, TContext> => {
+
+const mutationKey = getPutUserProfileMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putUserProfile>>, PutUserProfileMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  putUserProfile(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutUserProfileMutationResult = NonNullable<Awaited<ReturnType<typeof putUserProfile>>>
+    export type PutUserProfileMutationBody = BodyType<UpdateProfileRequest> | undefined
+    export type PutUserProfileMutationError = ErrorType<unknown>
+    export type PutUserProfileMutationVariables = {data?: BodyType<UpdateProfileRequest>}
+
+    export const usePutUserProfile = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putUserProfile>>, TError,PutUserProfileMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putUserProfile>>,
+        TError,
+        PutUserProfileMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPutUserProfileMutationOptions(options), queryClient);
     }
-
-
-export const getPutUserProfileQueryOptions = <TData = Awaited<ReturnType<typeof putUserProfile>>, TError = ErrorType<unknown>>(updateProfileRequest?: BodyType<UpdateProfileRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putUserProfile>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPutUserProfileQueryKey(updateProfileRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof putUserProfile>>> = ({ signal }) => putUserProfile(updateProfileRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof putUserProfile>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PutUserProfileQueryResult = NonNullable<Awaited<ReturnType<typeof putUserProfile>>>
-export type PutUserProfileQueryError = ErrorType<unknown>
-
-
-export function usePutUserProfile<TData = Awaited<ReturnType<typeof putUserProfile>>, TError = ErrorType<unknown>>(
- updateProfileRequest: undefined |  BodyType<UpdateProfileRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof putUserProfile>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putUserProfile>>,
-          TError,
-          Awaited<ReturnType<typeof putUserProfile>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutUserProfile<TData = Awaited<ReturnType<typeof putUserProfile>>, TError = ErrorType<unknown>>(
- updateProfileRequest?: BodyType<UpdateProfileRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putUserProfile>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putUserProfile>>,
-          TError,
-          Awaited<ReturnType<typeof putUserProfile>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutUserProfile<TData = Awaited<ReturnType<typeof putUserProfile>>, TError = ErrorType<unknown>>(
- updateProfileRequest?: BodyType<UpdateProfileRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putUserProfile>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutUserProfile<TData = Awaited<ReturnType<typeof putUserProfile>>, TError = ErrorType<unknown>>(
- updateProfileRequest?: BodyType<UpdateProfileRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putUserProfile>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPutUserProfileQueryOptions(updateProfileRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postUserProfilePhoto = (
+    export const postUserProfilePhoto = (
     postUserProfilePhotoBody?: BodyType<PostUserProfilePhotoBody>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -223,77 +223,51 @@ return formData;
 
 
 
-export const getPostUserProfilePhotoQueryKey = (postUserProfilePhotoBody?: BodyType<PostUserProfilePhotoBody>,) => {
-    return [
-    'POST', `/User/profile/photo`, postUserProfilePhotoBody
-    ] as const;
+export const getPostUserProfilePhotoMutationKey = () => ['postUserProfilePhoto'] as const;
+
+export const getPostUserProfilePhotoMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postUserProfilePhoto>>, TError,PostUserProfilePhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postUserProfilePhoto>>, TError,PostUserProfilePhotoMutationVariables, TContext> => {
+
+const mutationKey = getPostUserProfilePhotoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postUserProfilePhoto>>, PostUserProfilePhotoMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postUserProfilePhoto(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostUserProfilePhotoMutationResult = NonNullable<Awaited<ReturnType<typeof postUserProfilePhoto>>>
+    export type PostUserProfilePhotoMutationBody = BodyType<PostUserProfilePhotoBody> | undefined
+    export type PostUserProfilePhotoMutationError = ErrorType<unknown>
+    export type PostUserProfilePhotoMutationVariables = {data?: BodyType<PostUserProfilePhotoBody>}
+
+    export const usePostUserProfilePhoto = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postUserProfilePhoto>>, TError,PostUserProfilePhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postUserProfilePhoto>>,
+        TError,
+        PostUserProfilePhotoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostUserProfilePhotoMutationOptions(options), queryClient);
     }
-
-
-export const getPostUserProfilePhotoQueryOptions = <TData = Awaited<ReturnType<typeof postUserProfilePhoto>>, TError = ErrorType<unknown>>(postUserProfilePhotoBody?: BodyType<PostUserProfilePhotoBody>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postUserProfilePhoto>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostUserProfilePhotoQueryKey(postUserProfilePhotoBody);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postUserProfilePhoto>>> = ({ signal }) => postUserProfilePhoto(postUserProfilePhotoBody, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postUserProfilePhoto>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostUserProfilePhotoQueryResult = NonNullable<Awaited<ReturnType<typeof postUserProfilePhoto>>>
-export type PostUserProfilePhotoQueryError = ErrorType<unknown>
-
-
-export function usePostUserProfilePhoto<TData = Awaited<ReturnType<typeof postUserProfilePhoto>>, TError = ErrorType<unknown>>(
- postUserProfilePhotoBody: undefined |  BodyType<PostUserProfilePhotoBody>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postUserProfilePhoto>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postUserProfilePhoto>>,
-          TError,
-          Awaited<ReturnType<typeof postUserProfilePhoto>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostUserProfilePhoto<TData = Awaited<ReturnType<typeof postUserProfilePhoto>>, TError = ErrorType<unknown>>(
- postUserProfilePhotoBody?: BodyType<PostUserProfilePhotoBody>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postUserProfilePhoto>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postUserProfilePhoto>>,
-          TError,
-          Awaited<ReturnType<typeof postUserProfilePhoto>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostUserProfilePhoto<TData = Awaited<ReturnType<typeof postUserProfilePhoto>>, TError = ErrorType<unknown>>(
- postUserProfilePhotoBody?: BodyType<PostUserProfilePhotoBody>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postUserProfilePhoto>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostUserProfilePhoto<TData = Awaited<ReturnType<typeof postUserProfilePhoto>>, TError = ErrorType<unknown>>(
- postUserProfilePhotoBody?: BodyType<PostUserProfilePhotoBody>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postUserProfilePhoto>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostUserProfilePhotoQueryOptions(postUserProfilePhotoBody,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const deleteUserAccount = (
+    export const deleteUserAccount = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -308,73 +282,47 @@ export const deleteUserAccount = (
 
 
 
-export const getDeleteUserAccountQueryKey = () => {
-    return [
-    'DELETE', `/User/account`
-    ] as const;
+export const getDeleteUserAccountMutationKey = () => ['deleteUserAccount'] as const;
+
+export const getDeleteUserAccountMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteUserAccount>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteUserAccount>>, TError,void, TContext> => {
+
+const mutationKey = getDeleteUserAccountMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteUserAccount>>, void> = () => {
+
+
+          return  deleteUserAccount(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteUserAccountMutationResult = NonNullable<Awaited<ReturnType<typeof deleteUserAccount>>>
+
+    export type DeleteUserAccountMutationError = ErrorType<unknown>
+
+
+    export const useDeleteUserAccount = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteUserAccount>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteUserAccount>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getDeleteUserAccountMutationOptions(options), queryClient);
     }
-
-
-export const getDeleteUserAccountQueryOptions = <TData = Awaited<ReturnType<typeof deleteUserAccount>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteUserAccount>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getDeleteUserAccountQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof deleteUserAccount>>> = ({ signal }) => deleteUserAccount(requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof deleteUserAccount>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type DeleteUserAccountQueryResult = NonNullable<Awaited<ReturnType<typeof deleteUserAccount>>>
-export type DeleteUserAccountQueryError = ErrorType<unknown>
-
-
-export function useDeleteUserAccount<TData = Awaited<ReturnType<typeof deleteUserAccount>>, TError = ErrorType<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteUserAccount>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteUserAccount>>,
-          TError,
-          Awaited<ReturnType<typeof deleteUserAccount>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteUserAccount<TData = Awaited<ReturnType<typeof deleteUserAccount>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteUserAccount>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteUserAccount>>,
-          TError,
-          Awaited<ReturnType<typeof deleteUserAccount>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteUserAccount<TData = Awaited<ReturnType<typeof deleteUserAccount>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteUserAccount>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteUserAccount<TData = Awaited<ReturnType<typeof deleteUserAccount>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteUserAccount>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getDeleteUserAccountQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

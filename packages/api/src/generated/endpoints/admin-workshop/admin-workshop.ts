@@ -70,51 +70,77 @@ export const getAdminWorkshops = (
 
 
 
-export const getGetAdminWorkshopsMutationKey = () => ['getAdminWorkshops'] as const;
-
-export const getGetAdminWorkshopsMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAdminWorkshops>>, TError,GetAdminWorkshopsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getAdminWorkshops>>, TError,GetAdminWorkshopsMutationVariables, TContext> => {
-
-const mutationKey = getGetAdminWorkshopsMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getAdminWorkshops>>, GetAdminWorkshopsMutationVariables> = (props) => {
-          const {params} = props ?? {};
-
-          return  getAdminWorkshops(params,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetAdminWorkshopsMutationResult = NonNullable<Awaited<ReturnType<typeof getAdminWorkshops>>>
-
-    export type GetAdminWorkshopsMutationError = ErrorType<unknown>
-    export type GetAdminWorkshopsMutationVariables = {params?: GetAdminWorkshopsParams}
-
-    export const useGetAdminWorkshops = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAdminWorkshops>>, TError,GetAdminWorkshopsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getAdminWorkshops>>,
-        TError,
-        GetAdminWorkshopsMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetAdminWorkshopsMutationOptions(options), queryClient);
+export const getGetAdminWorkshopsQueryKey = (params?: GetAdminWorkshopsParams,) => {
+    return [
+    `/Admin/workshops`, ...(params ? [params] : [])
+    ] as const;
     }
-    export const getAdminWorkshopsId = (
+
+
+export const getGetAdminWorkshopsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminWorkshops>>, TError = ErrorType<unknown>>(params?: GetAdminWorkshopsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshops>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminWorkshopsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminWorkshops>>> = ({ signal }) => getAdminWorkshops(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshops>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminWorkshopsQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminWorkshops>>>
+export type GetAdminWorkshopsQueryError = ErrorType<unknown>
+
+
+export function useGetAdminWorkshops<TData = Awaited<ReturnType<typeof getAdminWorkshops>>, TError = ErrorType<unknown>>(
+ params: undefined |  GetAdminWorkshopsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshops>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminWorkshops>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminWorkshops>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminWorkshops<TData = Awaited<ReturnType<typeof getAdminWorkshops>>, TError = ErrorType<unknown>>(
+ params?: GetAdminWorkshopsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshops>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminWorkshops>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminWorkshops>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminWorkshops<TData = Awaited<ReturnType<typeof getAdminWorkshops>>, TError = ErrorType<unknown>>(
+ params?: GetAdminWorkshopsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshops>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminWorkshops<TData = Awaited<ReturnType<typeof getAdminWorkshops>>, TError = ErrorType<unknown>>(
+ params?: GetAdminWorkshopsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshops>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminWorkshopsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getAdminWorkshopsId = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -129,51 +155,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetAdminWorkshopsIdMutationKey = () => ['getAdminWorkshopsId'] as const;
-
-export const getGetAdminWorkshopsIdMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAdminWorkshopsId>>, TError,GetAdminWorkshopsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getAdminWorkshopsId>>, TError,GetAdminWorkshopsIdMutationVariables, TContext> => {
-
-const mutationKey = getGetAdminWorkshopsIdMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getAdminWorkshopsId>>, GetAdminWorkshopsIdMutationVariables> = (props) => {
-          const {id} = props ?? {};
-
-          return  getAdminWorkshopsId(id,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetAdminWorkshopsIdMutationResult = NonNullable<Awaited<ReturnType<typeof getAdminWorkshopsId>>>
-
-    export type GetAdminWorkshopsIdMutationError = ErrorType<unknown>
-    export type GetAdminWorkshopsIdMutationVariables = {id: string}
-
-    export const useGetAdminWorkshopsId = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAdminWorkshopsId>>, TError,GetAdminWorkshopsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getAdminWorkshopsId>>,
-        TError,
-        GetAdminWorkshopsIdMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetAdminWorkshopsIdMutationOptions(options), queryClient);
+export const getGetAdminWorkshopsIdQueryKey = (id: string,) => {
+    return [
+    `/Admin/workshops/${id}`
+    ] as const;
     }
-    export const getAdminWorkshopsPending = (
+
+
+export const getGetAdminWorkshopsIdQueryOptions = <TData = Awaited<ReturnType<typeof getAdminWorkshopsId>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshopsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminWorkshopsIdQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminWorkshopsId>>> = ({ signal }) => getAdminWorkshopsId(id, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshopsId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminWorkshopsIdQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminWorkshopsId>>>
+export type GetAdminWorkshopsIdQueryError = ErrorType<unknown>
+
+
+export function useGetAdminWorkshopsId<TData = Awaited<ReturnType<typeof getAdminWorkshopsId>>, TError = ErrorType<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshopsId>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminWorkshopsId>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminWorkshopsId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminWorkshopsId<TData = Awaited<ReturnType<typeof getAdminWorkshopsId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshopsId>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminWorkshopsId>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminWorkshopsId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminWorkshopsId<TData = Awaited<ReturnType<typeof getAdminWorkshopsId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshopsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminWorkshopsId<TData = Awaited<ReturnType<typeof getAdminWorkshopsId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshopsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminWorkshopsIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getAdminWorkshopsPending = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -188,51 +240,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetAdminWorkshopsPendingMutationKey = () => ['getAdminWorkshopsPending'] as const;
-
-export const getGetAdminWorkshopsPendingMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAdminWorkshopsPending>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getAdminWorkshopsPending>>, TError,void, TContext> => {
-
-const mutationKey = getGetAdminWorkshopsPendingMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getAdminWorkshopsPending>>, void> = () => {
-
-
-          return  getAdminWorkshopsPending(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetAdminWorkshopsPendingMutationResult = NonNullable<Awaited<ReturnType<typeof getAdminWorkshopsPending>>>
-
-    export type GetAdminWorkshopsPendingMutationError = ErrorType<unknown>
-
-
-    export const useGetAdminWorkshopsPending = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAdminWorkshopsPending>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getAdminWorkshopsPending>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetAdminWorkshopsPendingMutationOptions(options), queryClient);
+export const getGetAdminWorkshopsPendingQueryKey = () => {
+    return [
+    `/Admin/workshops/pending`
+    ] as const;
     }
-    export const postAdminWorkshopsIdApprove = (
+
+
+export const getGetAdminWorkshopsPendingQueryOptions = <TData = Awaited<ReturnType<typeof getAdminWorkshopsPending>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshopsPending>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminWorkshopsPendingQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminWorkshopsPending>>> = ({ signal }) => getAdminWorkshopsPending(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshopsPending>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminWorkshopsPendingQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminWorkshopsPending>>>
+export type GetAdminWorkshopsPendingQueryError = ErrorType<unknown>
+
+
+export function useGetAdminWorkshopsPending<TData = Awaited<ReturnType<typeof getAdminWorkshopsPending>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshopsPending>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminWorkshopsPending>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminWorkshopsPending>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminWorkshopsPending<TData = Awaited<ReturnType<typeof getAdminWorkshopsPending>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshopsPending>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminWorkshopsPending>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminWorkshopsPending>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminWorkshopsPending<TData = Awaited<ReturnType<typeof getAdminWorkshopsPending>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshopsPending>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminWorkshopsPending<TData = Awaited<ReturnType<typeof getAdminWorkshopsPending>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshopsPending>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminWorkshopsPendingQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const postAdminWorkshopsIdApprove = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -247,77 +325,51 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getPostAdminWorkshopsIdApproveQueryKey = (id: string,) => {
-    return [
-    'POST', `/Admin/workshops/${id}/approve`
-    ] as const;
+export const getPostAdminWorkshopsIdApproveMutationKey = () => ['postAdminWorkshopsIdApprove'] as const;
+
+export const getPostAdminWorkshopsIdApproveMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>, TError,PostAdminWorkshopsIdApproveMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>, TError,PostAdminWorkshopsIdApproveMutationVariables, TContext> => {
+
+const mutationKey = getPostAdminWorkshopsIdApproveMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>, PostAdminWorkshopsIdApproveMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  postAdminWorkshopsIdApprove(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdminWorkshopsIdApproveMutationResult = NonNullable<Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>>
+
+    export type PostAdminWorkshopsIdApproveMutationError = ErrorType<unknown>
+    export type PostAdminWorkshopsIdApproveMutationVariables = {id: string}
+
+    export const usePostAdminWorkshopsIdApprove = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>, TError,PostAdminWorkshopsIdApproveMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>,
+        TError,
+        PostAdminWorkshopsIdApproveMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAdminWorkshopsIdApproveMutationOptions(options), queryClient);
     }
-
-
-export const getPostAdminWorkshopsIdApproveQueryOptions = <TData = Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAdminWorkshopsIdApproveQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>> = ({ signal }) => postAdminWorkshopsIdApprove(id, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAdminWorkshopsIdApproveQueryResult = NonNullable<Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>>
-export type PostAdminWorkshopsIdApproveQueryError = ErrorType<unknown>
-
-
-export function usePostAdminWorkshopsIdApprove<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>, TError = ErrorType<unknown>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsIdApprove<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsIdApprove<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsIdApprove<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdApprove>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAdminWorkshopsIdApproveQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAdminWorkshopsIdReject = (
+    export const postAdminWorkshopsIdReject = (
     id: string,
     rejectWorkshopRequest?: BodyType<RejectWorkshopRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -335,83 +387,51 @@ export const postAdminWorkshopsIdReject = (
 
 
 
-export const getPostAdminWorkshopsIdRejectQueryKey = (id: string,
-    rejectWorkshopRequest?: BodyType<RejectWorkshopRequest>,) => {
-    return [
-    'POST', `/Admin/workshops/${id}/reject`, rejectWorkshopRequest
-    ] as const;
+export const getPostAdminWorkshopsIdRejectMutationKey = () => ['postAdminWorkshopsIdReject'] as const;
+
+export const getPostAdminWorkshopsIdRejectMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>, TError,PostAdminWorkshopsIdRejectMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>, TError,PostAdminWorkshopsIdRejectMutationVariables, TContext> => {
+
+const mutationKey = getPostAdminWorkshopsIdRejectMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>, PostAdminWorkshopsIdRejectMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postAdminWorkshopsIdReject(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdminWorkshopsIdRejectMutationResult = NonNullable<Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>>
+    export type PostAdminWorkshopsIdRejectMutationBody = BodyType<RejectWorkshopRequest> | undefined
+    export type PostAdminWorkshopsIdRejectMutationError = ErrorType<unknown>
+    export type PostAdminWorkshopsIdRejectMutationVariables = {id: string;data?: BodyType<RejectWorkshopRequest>}
+
+    export const usePostAdminWorkshopsIdReject = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>, TError,PostAdminWorkshopsIdRejectMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>,
+        TError,
+        PostAdminWorkshopsIdRejectMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAdminWorkshopsIdRejectMutationOptions(options), queryClient);
     }
-
-
-export const getPostAdminWorkshopsIdRejectQueryOptions = <TData = Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>, TError = ErrorType<unknown>>(id: string,
-    rejectWorkshopRequest?: BodyType<RejectWorkshopRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAdminWorkshopsIdRejectQueryKey(id,rejectWorkshopRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>> = ({ signal }) => postAdminWorkshopsIdReject(id,rejectWorkshopRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAdminWorkshopsIdRejectQueryResult = NonNullable<Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>>
-export type PostAdminWorkshopsIdRejectQueryError = ErrorType<unknown>
-
-
-export function usePostAdminWorkshopsIdReject<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>, TError = ErrorType<unknown>>(
- id: string,
-    rejectWorkshopRequest: undefined |  BodyType<RejectWorkshopRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsIdReject<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>, TError = ErrorType<unknown>>(
- id: string,
-    rejectWorkshopRequest?: BodyType<RejectWorkshopRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsIdReject<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>, TError = ErrorType<unknown>>(
- id: string,
-    rejectWorkshopRequest?: BodyType<RejectWorkshopRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsIdReject<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>, TError = ErrorType<unknown>>(
- id: string,
-    rejectWorkshopRequest?: BodyType<RejectWorkshopRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdReject>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAdminWorkshopsIdRejectQueryOptions(id,rejectWorkshopRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAdminWorkshopsIdRequestChanges = (
+    export const postAdminWorkshopsIdRequestChanges = (
     id: string,
     requestWorkshopChangesRequest?: BodyType<RequestWorkshopChangesRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -429,83 +449,51 @@ export const postAdminWorkshopsIdRequestChanges = (
 
 
 
-export const getPostAdminWorkshopsIdRequestChangesQueryKey = (id: string,
-    requestWorkshopChangesRequest?: BodyType<RequestWorkshopChangesRequest>,) => {
-    return [
-    'POST', `/Admin/workshops/${id}/request-changes`, requestWorkshopChangesRequest
-    ] as const;
+export const getPostAdminWorkshopsIdRequestChangesMutationKey = () => ['postAdminWorkshopsIdRequestChanges'] as const;
+
+export const getPostAdminWorkshopsIdRequestChangesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>, TError,PostAdminWorkshopsIdRequestChangesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>, TError,PostAdminWorkshopsIdRequestChangesMutationVariables, TContext> => {
+
+const mutationKey = getPostAdminWorkshopsIdRequestChangesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>, PostAdminWorkshopsIdRequestChangesMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postAdminWorkshopsIdRequestChanges(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdminWorkshopsIdRequestChangesMutationResult = NonNullable<Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>>
+    export type PostAdminWorkshopsIdRequestChangesMutationBody = BodyType<RequestWorkshopChangesRequest> | undefined
+    export type PostAdminWorkshopsIdRequestChangesMutationError = ErrorType<unknown>
+    export type PostAdminWorkshopsIdRequestChangesMutationVariables = {id: string;data?: BodyType<RequestWorkshopChangesRequest>}
+
+    export const usePostAdminWorkshopsIdRequestChanges = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>, TError,PostAdminWorkshopsIdRequestChangesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>,
+        TError,
+        PostAdminWorkshopsIdRequestChangesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAdminWorkshopsIdRequestChangesMutationOptions(options), queryClient);
     }
-
-
-export const getPostAdminWorkshopsIdRequestChangesQueryOptions = <TData = Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>, TError = ErrorType<unknown>>(id: string,
-    requestWorkshopChangesRequest?: BodyType<RequestWorkshopChangesRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAdminWorkshopsIdRequestChangesQueryKey(id,requestWorkshopChangesRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>> = ({ signal }) => postAdminWorkshopsIdRequestChanges(id,requestWorkshopChangesRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAdminWorkshopsIdRequestChangesQueryResult = NonNullable<Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>>
-export type PostAdminWorkshopsIdRequestChangesQueryError = ErrorType<unknown>
-
-
-export function usePostAdminWorkshopsIdRequestChanges<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>, TError = ErrorType<unknown>>(
- id: string,
-    requestWorkshopChangesRequest: undefined |  BodyType<RequestWorkshopChangesRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsIdRequestChanges<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>, TError = ErrorType<unknown>>(
- id: string,
-    requestWorkshopChangesRequest?: BodyType<RequestWorkshopChangesRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsIdRequestChanges<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>, TError = ErrorType<unknown>>(
- id: string,
-    requestWorkshopChangesRequest?: BodyType<RequestWorkshopChangesRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsIdRequestChanges<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>, TError = ErrorType<unknown>>(
- id: string,
-    requestWorkshopChangesRequest?: BodyType<RequestWorkshopChangesRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdRequestChanges>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAdminWorkshopsIdRequestChangesQueryOptions(id,requestWorkshopChangesRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAdminWorkshopsIdSuspend = (
+    export const postAdminWorkshopsIdSuspend = (
     id: string,
     rejectWorkshopRequest?: BodyType<RejectWorkshopRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -523,83 +511,51 @@ export const postAdminWorkshopsIdSuspend = (
 
 
 
-export const getPostAdminWorkshopsIdSuspendQueryKey = (id: string,
-    rejectWorkshopRequest?: BodyType<RejectWorkshopRequest>,) => {
-    return [
-    'POST', `/Admin/workshops/${id}/suspend`, rejectWorkshopRequest
-    ] as const;
+export const getPostAdminWorkshopsIdSuspendMutationKey = () => ['postAdminWorkshopsIdSuspend'] as const;
+
+export const getPostAdminWorkshopsIdSuspendMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>, TError,PostAdminWorkshopsIdSuspendMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>, TError,PostAdminWorkshopsIdSuspendMutationVariables, TContext> => {
+
+const mutationKey = getPostAdminWorkshopsIdSuspendMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>, PostAdminWorkshopsIdSuspendMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postAdminWorkshopsIdSuspend(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdminWorkshopsIdSuspendMutationResult = NonNullable<Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>>
+    export type PostAdminWorkshopsIdSuspendMutationBody = BodyType<RejectWorkshopRequest> | undefined
+    export type PostAdminWorkshopsIdSuspendMutationError = ErrorType<unknown>
+    export type PostAdminWorkshopsIdSuspendMutationVariables = {id: string;data?: BodyType<RejectWorkshopRequest>}
+
+    export const usePostAdminWorkshopsIdSuspend = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>, TError,PostAdminWorkshopsIdSuspendMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>,
+        TError,
+        PostAdminWorkshopsIdSuspendMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAdminWorkshopsIdSuspendMutationOptions(options), queryClient);
     }
-
-
-export const getPostAdminWorkshopsIdSuspendQueryOptions = <TData = Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>, TError = ErrorType<unknown>>(id: string,
-    rejectWorkshopRequest?: BodyType<RejectWorkshopRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAdminWorkshopsIdSuspendQueryKey(id,rejectWorkshopRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>> = ({ signal }) => postAdminWorkshopsIdSuspend(id,rejectWorkshopRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAdminWorkshopsIdSuspendQueryResult = NonNullable<Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>>
-export type PostAdminWorkshopsIdSuspendQueryError = ErrorType<unknown>
-
-
-export function usePostAdminWorkshopsIdSuspend<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>, TError = ErrorType<unknown>>(
- id: string,
-    rejectWorkshopRequest: undefined |  BodyType<RejectWorkshopRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsIdSuspend<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>, TError = ErrorType<unknown>>(
- id: string,
-    rejectWorkshopRequest?: BodyType<RejectWorkshopRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsIdSuspend<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>, TError = ErrorType<unknown>>(
- id: string,
-    rejectWorkshopRequest?: BodyType<RejectWorkshopRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsIdSuspend<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>, TError = ErrorType<unknown>>(
- id: string,
-    rejectWorkshopRequest?: BodyType<RejectWorkshopRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdSuspend>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAdminWorkshopsIdSuspendQueryOptions(id,rejectWorkshopRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAdminWorkshopsIdRestore = (
+    export const postAdminWorkshopsIdRestore = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -614,77 +570,51 @@ export const postAdminWorkshopsIdRestore = (
 
 
 
-export const getPostAdminWorkshopsIdRestoreQueryKey = (id: string,) => {
-    return [
-    'POST', `/Admin/workshops/${id}/restore`
-    ] as const;
+export const getPostAdminWorkshopsIdRestoreMutationKey = () => ['postAdminWorkshopsIdRestore'] as const;
+
+export const getPostAdminWorkshopsIdRestoreMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>, TError,PostAdminWorkshopsIdRestoreMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>, TError,PostAdminWorkshopsIdRestoreMutationVariables, TContext> => {
+
+const mutationKey = getPostAdminWorkshopsIdRestoreMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>, PostAdminWorkshopsIdRestoreMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  postAdminWorkshopsIdRestore(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdminWorkshopsIdRestoreMutationResult = NonNullable<Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>>
+
+    export type PostAdminWorkshopsIdRestoreMutationError = ErrorType<unknown>
+    export type PostAdminWorkshopsIdRestoreMutationVariables = {id: string}
+
+    export const usePostAdminWorkshopsIdRestore = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>, TError,PostAdminWorkshopsIdRestoreMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>,
+        TError,
+        PostAdminWorkshopsIdRestoreMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAdminWorkshopsIdRestoreMutationOptions(options), queryClient);
     }
-
-
-export const getPostAdminWorkshopsIdRestoreQueryOptions = <TData = Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAdminWorkshopsIdRestoreQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>> = ({ signal }) => postAdminWorkshopsIdRestore(id, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAdminWorkshopsIdRestoreQueryResult = NonNullable<Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>>
-export type PostAdminWorkshopsIdRestoreQueryError = ErrorType<unknown>
-
-
-export function usePostAdminWorkshopsIdRestore<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>, TError = ErrorType<unknown>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsIdRestore<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsIdRestore<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsIdRestore<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdRestore>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAdminWorkshopsIdRestoreQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAdminWorkshopsIdToggleFeatured = (
+    export const postAdminWorkshopsIdToggleFeatured = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -699,77 +629,51 @@ export const postAdminWorkshopsIdToggleFeatured = (
 
 
 
-export const getPostAdminWorkshopsIdToggleFeaturedQueryKey = (id: string,) => {
-    return [
-    'POST', `/Admin/workshops/${id}/toggle-featured`
-    ] as const;
+export const getPostAdminWorkshopsIdToggleFeaturedMutationKey = () => ['postAdminWorkshopsIdToggleFeatured'] as const;
+
+export const getPostAdminWorkshopsIdToggleFeaturedMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>, TError,PostAdminWorkshopsIdToggleFeaturedMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>, TError,PostAdminWorkshopsIdToggleFeaturedMutationVariables, TContext> => {
+
+const mutationKey = getPostAdminWorkshopsIdToggleFeaturedMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>, PostAdminWorkshopsIdToggleFeaturedMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  postAdminWorkshopsIdToggleFeatured(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdminWorkshopsIdToggleFeaturedMutationResult = NonNullable<Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>>
+
+    export type PostAdminWorkshopsIdToggleFeaturedMutationError = ErrorType<unknown>
+    export type PostAdminWorkshopsIdToggleFeaturedMutationVariables = {id: string}
+
+    export const usePostAdminWorkshopsIdToggleFeatured = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>, TError,PostAdminWorkshopsIdToggleFeaturedMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>,
+        TError,
+        PostAdminWorkshopsIdToggleFeaturedMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAdminWorkshopsIdToggleFeaturedMutationOptions(options), queryClient);
     }
-
-
-export const getPostAdminWorkshopsIdToggleFeaturedQueryOptions = <TData = Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAdminWorkshopsIdToggleFeaturedQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>> = ({ signal }) => postAdminWorkshopsIdToggleFeatured(id, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAdminWorkshopsIdToggleFeaturedQueryResult = NonNullable<Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>>
-export type PostAdminWorkshopsIdToggleFeaturedQueryError = ErrorType<unknown>
-
-
-export function usePostAdminWorkshopsIdToggleFeatured<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>, TError = ErrorType<unknown>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsIdToggleFeatured<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsIdToggleFeatured<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsIdToggleFeatured<TData = Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsIdToggleFeatured>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAdminWorkshopsIdToggleFeaturedQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getAdminWorkshopsPendingUpdates = (
+    export const getAdminWorkshopsPendingUpdates = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -784,51 +688,77 @@ export const getAdminWorkshopsPendingUpdates = (
 
 
 
-export const getGetAdminWorkshopsPendingUpdatesMutationKey = () => ['getAdminWorkshopsPendingUpdates'] as const;
-
-export const getGetAdminWorkshopsPendingUpdatesMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>, TError,void, TContext> => {
-
-const mutationKey = getGetAdminWorkshopsPendingUpdatesMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>, void> = () => {
-
-
-          return  getAdminWorkshopsPendingUpdates(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetAdminWorkshopsPendingUpdatesMutationResult = NonNullable<Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>>
-
-    export type GetAdminWorkshopsPendingUpdatesMutationError = ErrorType<unknown>
-
-
-    export const useGetAdminWorkshopsPendingUpdates = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetAdminWorkshopsPendingUpdatesMutationOptions(options), queryClient);
+export const getGetAdminWorkshopsPendingUpdatesQueryKey = () => {
+    return [
+    `/Admin/workshops/pending-updates`
+    ] as const;
     }
-    export const postAdminWorkshopsPendingUpdatesIdApprove = (
+
+
+export const getGetAdminWorkshopsPendingUpdatesQueryOptions = <TData = Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminWorkshopsPendingUpdatesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>> = ({ signal }) => getAdminWorkshopsPendingUpdates(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminWorkshopsPendingUpdatesQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>>
+export type GetAdminWorkshopsPendingUpdatesQueryError = ErrorType<unknown>
+
+
+export function useGetAdminWorkshopsPendingUpdates<TData = Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminWorkshopsPendingUpdates<TData = Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminWorkshopsPendingUpdates<TData = Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminWorkshopsPendingUpdates<TData = Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminWorkshopsPendingUpdates>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminWorkshopsPendingUpdatesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const postAdminWorkshopsPendingUpdatesIdApprove = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -843,77 +773,51 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getPostAdminWorkshopsPendingUpdatesIdApproveQueryKey = (id: string,) => {
-    return [
-    'POST', `/Admin/workshops/pending-updates/${id}/approve`
-    ] as const;
+export const getPostAdminWorkshopsPendingUpdatesIdApproveMutationKey = () => ['postAdminWorkshopsPendingUpdatesIdApprove'] as const;
+
+export const getPostAdminWorkshopsPendingUpdatesIdApproveMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>, TError,PostAdminWorkshopsPendingUpdatesIdApproveMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>, TError,PostAdminWorkshopsPendingUpdatesIdApproveMutationVariables, TContext> => {
+
+const mutationKey = getPostAdminWorkshopsPendingUpdatesIdApproveMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>, PostAdminWorkshopsPendingUpdatesIdApproveMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  postAdminWorkshopsPendingUpdatesIdApprove(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdminWorkshopsPendingUpdatesIdApproveMutationResult = NonNullable<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>>
+
+    export type PostAdminWorkshopsPendingUpdatesIdApproveMutationError = ErrorType<unknown>
+    export type PostAdminWorkshopsPendingUpdatesIdApproveMutationVariables = {id: string}
+
+    export const usePostAdminWorkshopsPendingUpdatesIdApprove = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>, TError,PostAdminWorkshopsPendingUpdatesIdApproveMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>,
+        TError,
+        PostAdminWorkshopsPendingUpdatesIdApproveMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAdminWorkshopsPendingUpdatesIdApproveMutationOptions(options), queryClient);
     }
-
-
-export const getPostAdminWorkshopsPendingUpdatesIdApproveQueryOptions = <TData = Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAdminWorkshopsPendingUpdatesIdApproveQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>> = ({ signal }) => postAdminWorkshopsPendingUpdatesIdApprove(id, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAdminWorkshopsPendingUpdatesIdApproveQueryResult = NonNullable<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>>
-export type PostAdminWorkshopsPendingUpdatesIdApproveQueryError = ErrorType<unknown>
-
-
-export function usePostAdminWorkshopsPendingUpdatesIdApprove<TData = Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>, TError = ErrorType<unknown>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsPendingUpdatesIdApprove<TData = Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsPendingUpdatesIdApprove<TData = Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsPendingUpdatesIdApprove<TData = Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdApprove>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAdminWorkshopsPendingUpdatesIdApproveQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postAdminWorkshopsPendingUpdatesIdReject = (
+    export const postAdminWorkshopsPendingUpdatesIdReject = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -928,73 +832,47 @@ export const postAdminWorkshopsPendingUpdatesIdReject = (
 
 
 
-export const getPostAdminWorkshopsPendingUpdatesIdRejectQueryKey = (id: string,) => {
-    return [
-    'POST', `/Admin/workshops/pending-updates/${id}/reject`
-    ] as const;
+export const getPostAdminWorkshopsPendingUpdatesIdRejectMutationKey = () => ['postAdminWorkshopsPendingUpdatesIdReject'] as const;
+
+export const getPostAdminWorkshopsPendingUpdatesIdRejectMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>, TError,PostAdminWorkshopsPendingUpdatesIdRejectMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>, TError,PostAdminWorkshopsPendingUpdatesIdRejectMutationVariables, TContext> => {
+
+const mutationKey = getPostAdminWorkshopsPendingUpdatesIdRejectMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>, PostAdminWorkshopsPendingUpdatesIdRejectMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  postAdminWorkshopsPendingUpdatesIdReject(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdminWorkshopsPendingUpdatesIdRejectMutationResult = NonNullable<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>>
+
+    export type PostAdminWorkshopsPendingUpdatesIdRejectMutationError = ErrorType<unknown>
+    export type PostAdminWorkshopsPendingUpdatesIdRejectMutationVariables = {id: string}
+
+    export const usePostAdminWorkshopsPendingUpdatesIdReject = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>, TError,PostAdminWorkshopsPendingUpdatesIdRejectMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>,
+        TError,
+        PostAdminWorkshopsPendingUpdatesIdRejectMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAdminWorkshopsPendingUpdatesIdRejectMutationOptions(options), queryClient);
     }
-
-
-export const getPostAdminWorkshopsPendingUpdatesIdRejectQueryOptions = <TData = Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAdminWorkshopsPendingUpdatesIdRejectQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>> = ({ signal }) => postAdminWorkshopsPendingUpdatesIdReject(id, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAdminWorkshopsPendingUpdatesIdRejectQueryResult = NonNullable<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>>
-export type PostAdminWorkshopsPendingUpdatesIdRejectQueryError = ErrorType<unknown>
-
-
-export function usePostAdminWorkshopsPendingUpdatesIdReject<TData = Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>, TError = ErrorType<unknown>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsPendingUpdatesIdReject<TData = Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>,
-          TError,
-          Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsPendingUpdatesIdReject<TData = Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAdminWorkshopsPendingUpdatesIdReject<TData = Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAdminWorkshopsPendingUpdatesIdReject>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAdminWorkshopsPendingUpdatesIdRejectQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

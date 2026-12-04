@@ -6,18 +6,13 @@
  * OpenAPI spec version: v1
  */
 import {
-  useQuery
+  useMutation
 } from '@tanstack/react-query';
 import type {
-  DataTag,
-  DefinedInitialDataOptions,
-  DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
-  QueryFunction,
-  QueryKey,
-  UndefinedInitialDataOptions,
-  UseQueryOptions,
-  UseQueryResult
+  UseMutationOptions,
+  UseMutationResult
 } from '@tanstack/react-query';
 
 import type {
@@ -32,21 +27,6 @@ import type { ErrorType , BodyType } from '../../../client';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
-
-const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
-  const result = { queryKey } as T & { queryKey: K };
-  for (const key of Object.keys(query)) {
-    // The explicit queryKey always wins, matching the previous
-    // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue;
-    Object.defineProperty(result, key, {
-      enumerable: true,
-      configurable: true,
-      get: () => (query as Record<string, unknown>)[key],
-    });
-  }
-  return result;
-};
 
 export const putAdminConfig = (
     updatePlatformConfigRequest?: BodyType<UpdatePlatformConfigRequest>,
@@ -65,73 +45,47 @@ export const putAdminConfig = (
 
 
 
-export const getPutAdminConfigQueryKey = (updatePlatformConfigRequest?: BodyType<UpdatePlatformConfigRequest>,) => {
-    return [
-    'PUT', `/Admin/config`, updatePlatformConfigRequest
-    ] as const;
+export const getPutAdminConfigMutationKey = () => ['putAdminConfig'] as const;
+
+export const getPutAdminConfigMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAdminConfig>>, TError,PutAdminConfigMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof putAdminConfig>>, TError,PutAdminConfigMutationVariables, TContext> => {
+
+const mutationKey = getPutAdminConfigMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putAdminConfig>>, PutAdminConfigMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  putAdminConfig(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutAdminConfigMutationResult = NonNullable<Awaited<ReturnType<typeof putAdminConfig>>>
+    export type PutAdminConfigMutationBody = BodyType<UpdatePlatformConfigRequest> | undefined
+    export type PutAdminConfigMutationError = ErrorType<unknown>
+    export type PutAdminConfigMutationVariables = {data?: BodyType<UpdatePlatformConfigRequest>}
+
+    export const usePutAdminConfig = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAdminConfig>>, TError,PutAdminConfigMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putAdminConfig>>,
+        TError,
+        PutAdminConfigMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPutAdminConfigMutationOptions(options), queryClient);
     }
-
-
-export const getPutAdminConfigQueryOptions = <TData = Awaited<ReturnType<typeof putAdminConfig>>, TError = ErrorType<unknown>>(updatePlatformConfigRequest?: BodyType<UpdatePlatformConfigRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminConfig>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPutAdminConfigQueryKey(updatePlatformConfigRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof putAdminConfig>>> = ({ signal }) => putAdminConfig(updatePlatformConfigRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof putAdminConfig>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PutAdminConfigQueryResult = NonNullable<Awaited<ReturnType<typeof putAdminConfig>>>
-export type PutAdminConfigQueryError = ErrorType<unknown>
-
-
-export function usePutAdminConfig<TData = Awaited<ReturnType<typeof putAdminConfig>>, TError = ErrorType<unknown>>(
- updatePlatformConfigRequest: undefined |  BodyType<UpdatePlatformConfigRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminConfig>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putAdminConfig>>,
-          TError,
-          Awaited<ReturnType<typeof putAdminConfig>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminConfig<TData = Awaited<ReturnType<typeof putAdminConfig>>, TError = ErrorType<unknown>>(
- updatePlatformConfigRequest?: BodyType<UpdatePlatformConfigRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminConfig>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putAdminConfig>>,
-          TError,
-          Awaited<ReturnType<typeof putAdminConfig>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminConfig<TData = Awaited<ReturnType<typeof putAdminConfig>>, TError = ErrorType<unknown>>(
- updatePlatformConfigRequest?: BodyType<UpdatePlatformConfigRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminConfig>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAdminConfig<TData = Awaited<ReturnType<typeof putAdminConfig>>, TError = ErrorType<unknown>>(
- updatePlatformConfigRequest?: BodyType<UpdatePlatformConfigRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAdminConfig>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPutAdminConfigQueryOptions(updatePlatformConfigRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

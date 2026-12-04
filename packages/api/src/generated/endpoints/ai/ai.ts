@@ -71,77 +71,51 @@ export const postAiAsk = (
 
 
 
-export const getPostAiAskQueryKey = (askAiRequest?: BodyType<AskAiRequest>,) => {
-    return [
-    'POST', `/Ai/ask`, askAiRequest
-    ] as const;
+export const getPostAiAskMutationKey = () => ['postAiAsk'] as const;
+
+export const getPostAiAskMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAiAsk>>, TError,PostAiAskMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAiAsk>>, TError,PostAiAskMutationVariables, TContext> => {
+
+const mutationKey = getPostAiAskMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAiAsk>>, PostAiAskMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAiAsk(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAiAskMutationResult = NonNullable<Awaited<ReturnType<typeof postAiAsk>>>
+    export type PostAiAskMutationBody = BodyType<AskAiRequest> | undefined
+    export type PostAiAskMutationError = ErrorType<unknown>
+    export type PostAiAskMutationVariables = {data?: BodyType<AskAiRequest>}
+
+    export const usePostAiAsk = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAiAsk>>, TError,PostAiAskMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAiAsk>>,
+        TError,
+        PostAiAskMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAiAskMutationOptions(options), queryClient);
     }
-
-
-export const getPostAiAskQueryOptions = <TData = Awaited<ReturnType<typeof postAiAsk>>, TError = ErrorType<unknown>>(askAiRequest?: BodyType<AskAiRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAiAsk>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAiAskQueryKey(askAiRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAiAsk>>> = ({ signal }) => postAiAsk(askAiRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAiAsk>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAiAskQueryResult = NonNullable<Awaited<ReturnType<typeof postAiAsk>>>
-export type PostAiAskQueryError = ErrorType<unknown>
-
-
-export function usePostAiAsk<TData = Awaited<ReturnType<typeof postAiAsk>>, TError = ErrorType<unknown>>(
- askAiRequest: undefined |  BodyType<AskAiRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAiAsk>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAiAsk>>,
-          TError,
-          Awaited<ReturnType<typeof postAiAsk>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAiAsk<TData = Awaited<ReturnType<typeof postAiAsk>>, TError = ErrorType<unknown>>(
- askAiRequest?: BodyType<AskAiRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAiAsk>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAiAsk>>,
-          TError,
-          Awaited<ReturnType<typeof postAiAsk>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAiAsk<TData = Awaited<ReturnType<typeof postAiAsk>>, TError = ErrorType<unknown>>(
- askAiRequest?: BodyType<AskAiRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAiAsk>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAiAsk<TData = Awaited<ReturnType<typeof postAiAsk>>, TError = ErrorType<unknown>>(
- askAiRequest?: BodyType<AskAiRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAiAsk>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAiAskQueryOptions(askAiRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getAiConversations = (
+    export const getAiConversations = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -156,51 +130,77 @@ export const getAiConversations = (
 
 
 
-export const getGetAiConversationsMutationKey = () => ['getAiConversations'] as const;
-
-export const getGetAiConversationsMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAiConversations>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getAiConversations>>, TError,void, TContext> => {
-
-const mutationKey = getGetAiConversationsMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getAiConversations>>, void> = () => {
-
-
-          return  getAiConversations(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetAiConversationsMutationResult = NonNullable<Awaited<ReturnType<typeof getAiConversations>>>
-
-    export type GetAiConversationsMutationError = ErrorType<unknown>
-
-
-    export const useGetAiConversations = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAiConversations>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getAiConversations>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetAiConversationsMutationOptions(options), queryClient);
+export const getGetAiConversationsQueryKey = () => {
+    return [
+    `/Ai/conversations`
+    ] as const;
     }
-    export const getAiConversationsId = (
+
+
+export const getGetAiConversationsQueryOptions = <TData = Awaited<ReturnType<typeof getAiConversations>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAiConversations>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAiConversationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAiConversations>>> = ({ signal }) => getAiConversations(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAiConversations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAiConversationsQueryResult = NonNullable<Awaited<ReturnType<typeof getAiConversations>>>
+export type GetAiConversationsQueryError = ErrorType<unknown>
+
+
+export function useGetAiConversations<TData = Awaited<ReturnType<typeof getAiConversations>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAiConversations>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAiConversations>>,
+          TError,
+          Awaited<ReturnType<typeof getAiConversations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAiConversations<TData = Awaited<ReturnType<typeof getAiConversations>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAiConversations>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAiConversations>>,
+          TError,
+          Awaited<ReturnType<typeof getAiConversations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAiConversations<TData = Awaited<ReturnType<typeof getAiConversations>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAiConversations>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAiConversations<TData = Awaited<ReturnType<typeof getAiConversations>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAiConversations>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAiConversationsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getAiConversationsId = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -215,51 +215,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetAiConversationsIdMutationKey = () => ['getAiConversationsId'] as const;
-
-export const getGetAiConversationsIdMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAiConversationsId>>, TError,GetAiConversationsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getAiConversationsId>>, TError,GetAiConversationsIdMutationVariables, TContext> => {
-
-const mutationKey = getGetAiConversationsIdMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getAiConversationsId>>, GetAiConversationsIdMutationVariables> = (props) => {
-          const {id} = props ?? {};
-
-          return  getAiConversationsId(id,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetAiConversationsIdMutationResult = NonNullable<Awaited<ReturnType<typeof getAiConversationsId>>>
-
-    export type GetAiConversationsIdMutationError = ErrorType<unknown>
-    export type GetAiConversationsIdMutationVariables = {id: string}
-
-    export const useGetAiConversationsId = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAiConversationsId>>, TError,GetAiConversationsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getAiConversationsId>>,
-        TError,
-        GetAiConversationsIdMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetAiConversationsIdMutationOptions(options), queryClient);
+export const getGetAiConversationsIdQueryKey = (id: string,) => {
+    return [
+    `/Ai/conversations/${id}`
+    ] as const;
     }
-    export const deleteAiConversationsId = (
+
+
+export const getGetAiConversationsIdQueryOptions = <TData = Awaited<ReturnType<typeof getAiConversationsId>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAiConversationsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAiConversationsIdQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAiConversationsId>>> = ({ signal }) => getAiConversationsId(id, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAiConversationsId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAiConversationsIdQueryResult = NonNullable<Awaited<ReturnType<typeof getAiConversationsId>>>
+export type GetAiConversationsIdQueryError = ErrorType<unknown>
+
+
+export function useGetAiConversationsId<TData = Awaited<ReturnType<typeof getAiConversationsId>>, TError = ErrorType<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAiConversationsId>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAiConversationsId>>,
+          TError,
+          Awaited<ReturnType<typeof getAiConversationsId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAiConversationsId<TData = Awaited<ReturnType<typeof getAiConversationsId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAiConversationsId>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAiConversationsId>>,
+          TError,
+          Awaited<ReturnType<typeof getAiConversationsId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAiConversationsId<TData = Awaited<ReturnType<typeof getAiConversationsId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAiConversationsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAiConversationsId<TData = Awaited<ReturnType<typeof getAiConversationsId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAiConversationsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAiConversationsIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const deleteAiConversationsId = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -274,73 +300,47 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getDeleteAiConversationsIdQueryKey = (id: string,) => {
-    return [
-    'DELETE', `/Ai/conversations/${id}`
-    ] as const;
+export const getDeleteAiConversationsIdMutationKey = () => ['deleteAiConversationsId'] as const;
+
+export const getDeleteAiConversationsIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAiConversationsId>>, TError,DeleteAiConversationsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAiConversationsId>>, TError,DeleteAiConversationsIdMutationVariables, TContext> => {
+
+const mutationKey = getDeleteAiConversationsIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAiConversationsId>>, DeleteAiConversationsIdMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteAiConversationsId(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAiConversationsIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAiConversationsId>>>
+
+    export type DeleteAiConversationsIdMutationError = ErrorType<unknown>
+    export type DeleteAiConversationsIdMutationVariables = {id: string}
+
+    export const useDeleteAiConversationsId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAiConversationsId>>, TError,DeleteAiConversationsIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAiConversationsId>>,
+        TError,
+        DeleteAiConversationsIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteAiConversationsIdMutationOptions(options), queryClient);
     }
-
-
-export const getDeleteAiConversationsIdQueryOptions = <TData = Awaited<ReturnType<typeof deleteAiConversationsId>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAiConversationsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getDeleteAiConversationsIdQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof deleteAiConversationsId>>> = ({ signal }) => deleteAiConversationsId(id, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof deleteAiConversationsId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type DeleteAiConversationsIdQueryResult = NonNullable<Awaited<ReturnType<typeof deleteAiConversationsId>>>
-export type DeleteAiConversationsIdQueryError = ErrorType<unknown>
-
-
-export function useDeleteAiConversationsId<TData = Awaited<ReturnType<typeof deleteAiConversationsId>>, TError = ErrorType<unknown>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAiConversationsId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteAiConversationsId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteAiConversationsId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAiConversationsId<TData = Awaited<ReturnType<typeof deleteAiConversationsId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAiConversationsId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteAiConversationsId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteAiConversationsId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAiConversationsId<TData = Awaited<ReturnType<typeof deleteAiConversationsId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAiConversationsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAiConversationsId<TData = Awaited<ReturnType<typeof deleteAiConversationsId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAiConversationsId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getDeleteAiConversationsIdQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

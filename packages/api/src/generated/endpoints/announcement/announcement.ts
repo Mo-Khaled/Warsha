@@ -69,51 +69,77 @@ export const getAnnouncement = (
 
 
 
-export const getGetAnnouncementMutationKey = () => ['getAnnouncement'] as const;
-
-export const getGetAnnouncementMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAnnouncement>>, TError,GetAnnouncementMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getAnnouncement>>, TError,GetAnnouncementMutationVariables, TContext> => {
-
-const mutationKey = getGetAnnouncementMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getAnnouncement>>, GetAnnouncementMutationVariables> = (props) => {
-          const {params} = props ?? {};
-
-          return  getAnnouncement(params,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof getAnnouncement>>>
-
-    export type GetAnnouncementMutationError = ErrorType<unknown>
-    export type GetAnnouncementMutationVariables = {params?: GetAnnouncementParams}
-
-    export const useGetAnnouncement = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAnnouncement>>, TError,GetAnnouncementMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getAnnouncement>>,
-        TError,
-        GetAnnouncementMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetAnnouncementMutationOptions(options), queryClient);
+export const getGetAnnouncementQueryKey = (params?: GetAnnouncementParams,) => {
+    return [
+    `/Announcement`, ...(params ? [params] : [])
+    ] as const;
     }
-    export const getAnnouncementMine = (
+
+
+export const getGetAnnouncementQueryOptions = <TData = Awaited<ReturnType<typeof getAnnouncement>>, TError = ErrorType<unknown>>(params?: GetAnnouncementParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnnouncement>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAnnouncementQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAnnouncement>>> = ({ signal }) => getAnnouncement(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAnnouncement>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAnnouncementQueryResult = NonNullable<Awaited<ReturnType<typeof getAnnouncement>>>
+export type GetAnnouncementQueryError = ErrorType<unknown>
+
+
+export function useGetAnnouncement<TData = Awaited<ReturnType<typeof getAnnouncement>>, TError = ErrorType<unknown>>(
+ params: undefined |  GetAnnouncementParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnnouncement>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAnnouncement>>,
+          TError,
+          Awaited<ReturnType<typeof getAnnouncement>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAnnouncement<TData = Awaited<ReturnType<typeof getAnnouncement>>, TError = ErrorType<unknown>>(
+ params?: GetAnnouncementParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnnouncement>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAnnouncement>>,
+          TError,
+          Awaited<ReturnType<typeof getAnnouncement>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAnnouncement<TData = Awaited<ReturnType<typeof getAnnouncement>>, TError = ErrorType<unknown>>(
+ params?: GetAnnouncementParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnnouncement>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAnnouncement<TData = Awaited<ReturnType<typeof getAnnouncement>>, TError = ErrorType<unknown>>(
+ params?: GetAnnouncementParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnnouncement>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAnnouncementQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getAnnouncementMine = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -128,51 +154,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetAnnouncementMineMutationKey = () => ['getAnnouncementMine'] as const;
-
-export const getGetAnnouncementMineMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAnnouncementMine>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getAnnouncementMine>>, TError,void, TContext> => {
-
-const mutationKey = getGetAnnouncementMineMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getAnnouncementMine>>, void> = () => {
-
-
-          return  getAnnouncementMine(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetAnnouncementMineMutationResult = NonNullable<Awaited<ReturnType<typeof getAnnouncementMine>>>
-
-    export type GetAnnouncementMineMutationError = ErrorType<unknown>
-
-
-    export const useGetAnnouncementMine = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getAnnouncementMine>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getAnnouncementMine>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetAnnouncementMineMutationOptions(options), queryClient);
+export const getGetAnnouncementMineQueryKey = () => {
+    return [
+    `/Announcement/mine`
+    ] as const;
     }
-    export const postAnnouncementMine = (
+
+
+export const getGetAnnouncementMineQueryOptions = <TData = Awaited<ReturnType<typeof getAnnouncementMine>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnnouncementMine>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAnnouncementMineQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAnnouncementMine>>> = ({ signal }) => getAnnouncementMine(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAnnouncementMine>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAnnouncementMineQueryResult = NonNullable<Awaited<ReturnType<typeof getAnnouncementMine>>>
+export type GetAnnouncementMineQueryError = ErrorType<unknown>
+
+
+export function useGetAnnouncementMine<TData = Awaited<ReturnType<typeof getAnnouncementMine>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnnouncementMine>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAnnouncementMine>>,
+          TError,
+          Awaited<ReturnType<typeof getAnnouncementMine>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAnnouncementMine<TData = Awaited<ReturnType<typeof getAnnouncementMine>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnnouncementMine>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAnnouncementMine>>,
+          TError,
+          Awaited<ReturnType<typeof getAnnouncementMine>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAnnouncementMine<TData = Awaited<ReturnType<typeof getAnnouncementMine>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnnouncementMine>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAnnouncementMine<TData = Awaited<ReturnType<typeof getAnnouncementMine>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnnouncementMine>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAnnouncementMineQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const postAnnouncementMine = (
     workshopAnnouncementRequest?: BodyType<WorkshopAnnouncementRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -189,77 +241,51 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getPostAnnouncementMineQueryKey = (workshopAnnouncementRequest?: BodyType<WorkshopAnnouncementRequest>,) => {
-    return [
-    'POST', `/Announcement/mine`, workshopAnnouncementRequest
-    ] as const;
+export const getPostAnnouncementMineMutationKey = () => ['postAnnouncementMine'] as const;
+
+export const getPostAnnouncementMineMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAnnouncementMine>>, TError,PostAnnouncementMineMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAnnouncementMine>>, TError,PostAnnouncementMineMutationVariables, TContext> => {
+
+const mutationKey = getPostAnnouncementMineMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAnnouncementMine>>, PostAnnouncementMineMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAnnouncementMine(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAnnouncementMineMutationResult = NonNullable<Awaited<ReturnType<typeof postAnnouncementMine>>>
+    export type PostAnnouncementMineMutationBody = BodyType<WorkshopAnnouncementRequest> | undefined
+    export type PostAnnouncementMineMutationError = ErrorType<unknown>
+    export type PostAnnouncementMineMutationVariables = {data?: BodyType<WorkshopAnnouncementRequest>}
+
+    export const usePostAnnouncementMine = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAnnouncementMine>>, TError,PostAnnouncementMineMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAnnouncementMine>>,
+        TError,
+        PostAnnouncementMineMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAnnouncementMineMutationOptions(options), queryClient);
     }
-
-
-export const getPostAnnouncementMineQueryOptions = <TData = Awaited<ReturnType<typeof postAnnouncementMine>>, TError = ErrorType<unknown>>(workshopAnnouncementRequest?: BodyType<WorkshopAnnouncementRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAnnouncementMine>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostAnnouncementMineQueryKey(workshopAnnouncementRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postAnnouncementMine>>> = ({ signal }) => postAnnouncementMine(workshopAnnouncementRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postAnnouncementMine>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostAnnouncementMineQueryResult = NonNullable<Awaited<ReturnType<typeof postAnnouncementMine>>>
-export type PostAnnouncementMineQueryError = ErrorType<unknown>
-
-
-export function usePostAnnouncementMine<TData = Awaited<ReturnType<typeof postAnnouncementMine>>, TError = ErrorType<unknown>>(
- workshopAnnouncementRequest: undefined |  BodyType<WorkshopAnnouncementRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAnnouncementMine>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAnnouncementMine>>,
-          TError,
-          Awaited<ReturnType<typeof postAnnouncementMine>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAnnouncementMine<TData = Awaited<ReturnType<typeof postAnnouncementMine>>, TError = ErrorType<unknown>>(
- workshopAnnouncementRequest?: BodyType<WorkshopAnnouncementRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAnnouncementMine>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postAnnouncementMine>>,
-          TError,
-          Awaited<ReturnType<typeof postAnnouncementMine>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAnnouncementMine<TData = Awaited<ReturnType<typeof postAnnouncementMine>>, TError = ErrorType<unknown>>(
- workshopAnnouncementRequest?: BodyType<WorkshopAnnouncementRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAnnouncementMine>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostAnnouncementMine<TData = Awaited<ReturnType<typeof postAnnouncementMine>>, TError = ErrorType<unknown>>(
- workshopAnnouncementRequest?: BodyType<WorkshopAnnouncementRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postAnnouncementMine>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostAnnouncementMineQueryOptions(workshopAnnouncementRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const putAnnouncementMineId = (
+    export const putAnnouncementMineId = (
     id: string,
     workshopAnnouncementRequest?: BodyType<WorkshopAnnouncementRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -277,83 +303,51 @@ export const putAnnouncementMineId = (
 
 
 
-export const getPutAnnouncementMineIdQueryKey = (id: string,
-    workshopAnnouncementRequest?: BodyType<WorkshopAnnouncementRequest>,) => {
-    return [
-    'PUT', `/Announcement/mine/${id}`, workshopAnnouncementRequest
-    ] as const;
+export const getPutAnnouncementMineIdMutationKey = () => ['putAnnouncementMineId'] as const;
+
+export const getPutAnnouncementMineIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAnnouncementMineId>>, TError,PutAnnouncementMineIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof putAnnouncementMineId>>, TError,PutAnnouncementMineIdMutationVariables, TContext> => {
+
+const mutationKey = getPutAnnouncementMineIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putAnnouncementMineId>>, PutAnnouncementMineIdMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  putAnnouncementMineId(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutAnnouncementMineIdMutationResult = NonNullable<Awaited<ReturnType<typeof putAnnouncementMineId>>>
+    export type PutAnnouncementMineIdMutationBody = BodyType<WorkshopAnnouncementRequest> | undefined
+    export type PutAnnouncementMineIdMutationError = ErrorType<unknown>
+    export type PutAnnouncementMineIdMutationVariables = {id: string;data?: BodyType<WorkshopAnnouncementRequest>}
+
+    export const usePutAnnouncementMineId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAnnouncementMineId>>, TError,PutAnnouncementMineIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putAnnouncementMineId>>,
+        TError,
+        PutAnnouncementMineIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPutAnnouncementMineIdMutationOptions(options), queryClient);
     }
-
-
-export const getPutAnnouncementMineIdQueryOptions = <TData = Awaited<ReturnType<typeof putAnnouncementMineId>>, TError = ErrorType<unknown>>(id: string,
-    workshopAnnouncementRequest?: BodyType<WorkshopAnnouncementRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAnnouncementMineId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPutAnnouncementMineIdQueryKey(id,workshopAnnouncementRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof putAnnouncementMineId>>> = ({ signal }) => putAnnouncementMineId(id,workshopAnnouncementRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof putAnnouncementMineId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PutAnnouncementMineIdQueryResult = NonNullable<Awaited<ReturnType<typeof putAnnouncementMineId>>>
-export type PutAnnouncementMineIdQueryError = ErrorType<unknown>
-
-
-export function usePutAnnouncementMineId<TData = Awaited<ReturnType<typeof putAnnouncementMineId>>, TError = ErrorType<unknown>>(
- id: string,
-    workshopAnnouncementRequest: undefined |  BodyType<WorkshopAnnouncementRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAnnouncementMineId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putAnnouncementMineId>>,
-          TError,
-          Awaited<ReturnType<typeof putAnnouncementMineId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAnnouncementMineId<TData = Awaited<ReturnType<typeof putAnnouncementMineId>>, TError = ErrorType<unknown>>(
- id: string,
-    workshopAnnouncementRequest?: BodyType<WorkshopAnnouncementRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAnnouncementMineId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof putAnnouncementMineId>>,
-          TError,
-          Awaited<ReturnType<typeof putAnnouncementMineId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAnnouncementMineId<TData = Awaited<ReturnType<typeof putAnnouncementMineId>>, TError = ErrorType<unknown>>(
- id: string,
-    workshopAnnouncementRequest?: BodyType<WorkshopAnnouncementRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAnnouncementMineId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePutAnnouncementMineId<TData = Awaited<ReturnType<typeof putAnnouncementMineId>>, TError = ErrorType<unknown>>(
- id: string,
-    workshopAnnouncementRequest?: BodyType<WorkshopAnnouncementRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof putAnnouncementMineId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPutAnnouncementMineIdQueryOptions(id,workshopAnnouncementRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const deleteAnnouncementMineId = (
+    export const deleteAnnouncementMineId = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -368,73 +362,47 @@ export const deleteAnnouncementMineId = (
 
 
 
-export const getDeleteAnnouncementMineIdQueryKey = (id: string,) => {
-    return [
-    'DELETE', `/Announcement/mine/${id}`
-    ] as const;
+export const getDeleteAnnouncementMineIdMutationKey = () => ['deleteAnnouncementMineId'] as const;
+
+export const getDeleteAnnouncementMineIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAnnouncementMineId>>, TError,DeleteAnnouncementMineIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAnnouncementMineId>>, TError,DeleteAnnouncementMineIdMutationVariables, TContext> => {
+
+const mutationKey = getDeleteAnnouncementMineIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAnnouncementMineId>>, DeleteAnnouncementMineIdMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteAnnouncementMineId(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAnnouncementMineIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAnnouncementMineId>>>
+
+    export type DeleteAnnouncementMineIdMutationError = ErrorType<unknown>
+    export type DeleteAnnouncementMineIdMutationVariables = {id: string}
+
+    export const useDeleteAnnouncementMineId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAnnouncementMineId>>, TError,DeleteAnnouncementMineIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAnnouncementMineId>>,
+        TError,
+        DeleteAnnouncementMineIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteAnnouncementMineIdMutationOptions(options), queryClient);
     }
-
-
-export const getDeleteAnnouncementMineIdQueryOptions = <TData = Awaited<ReturnType<typeof deleteAnnouncementMineId>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAnnouncementMineId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getDeleteAnnouncementMineIdQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof deleteAnnouncementMineId>>> = ({ signal }) => deleteAnnouncementMineId(id, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof deleteAnnouncementMineId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type DeleteAnnouncementMineIdQueryResult = NonNullable<Awaited<ReturnType<typeof deleteAnnouncementMineId>>>
-export type DeleteAnnouncementMineIdQueryError = ErrorType<unknown>
-
-
-export function useDeleteAnnouncementMineId<TData = Awaited<ReturnType<typeof deleteAnnouncementMineId>>, TError = ErrorType<unknown>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAnnouncementMineId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteAnnouncementMineId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteAnnouncementMineId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAnnouncementMineId<TData = Awaited<ReturnType<typeof deleteAnnouncementMineId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAnnouncementMineId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteAnnouncementMineId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteAnnouncementMineId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAnnouncementMineId<TData = Awaited<ReturnType<typeof deleteAnnouncementMineId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAnnouncementMineId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteAnnouncementMineId<TData = Awaited<ReturnType<typeof deleteAnnouncementMineId>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteAnnouncementMineId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getDeleteAnnouncementMineIdQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

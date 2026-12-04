@@ -66,51 +66,77 @@ export const getFavoriteWorkshop = (
 
 
 
-export const getGetFavoriteWorkshopMutationKey = () => ['getFavoriteWorkshop'] as const;
-
-export const getGetFavoriteWorkshopMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getFavoriteWorkshop>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getFavoriteWorkshop>>, TError,void, TContext> => {
-
-const mutationKey = getGetFavoriteWorkshopMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getFavoriteWorkshop>>, void> = () => {
-
-
-          return  getFavoriteWorkshop(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetFavoriteWorkshopMutationResult = NonNullable<Awaited<ReturnType<typeof getFavoriteWorkshop>>>
-
-    export type GetFavoriteWorkshopMutationError = ErrorType<unknown>
-
-
-    export const useGetFavoriteWorkshop = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getFavoriteWorkshop>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getFavoriteWorkshop>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetFavoriteWorkshopMutationOptions(options), queryClient);
+export const getGetFavoriteWorkshopQueryKey = () => {
+    return [
+    `/FavoriteWorkshop`
+    ] as const;
     }
-    export const postFavoriteWorkshopWorkshopId = (
+
+
+export const getGetFavoriteWorkshopQueryOptions = <TData = Awaited<ReturnType<typeof getFavoriteWorkshop>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFavoriteWorkshop>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFavoriteWorkshopQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFavoriteWorkshop>>> = ({ signal }) => getFavoriteWorkshop(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFavoriteWorkshop>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetFavoriteWorkshopQueryResult = NonNullable<Awaited<ReturnType<typeof getFavoriteWorkshop>>>
+export type GetFavoriteWorkshopQueryError = ErrorType<unknown>
+
+
+export function useGetFavoriteWorkshop<TData = Awaited<ReturnType<typeof getFavoriteWorkshop>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFavoriteWorkshop>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFavoriteWorkshop>>,
+          TError,
+          Awaited<ReturnType<typeof getFavoriteWorkshop>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetFavoriteWorkshop<TData = Awaited<ReturnType<typeof getFavoriteWorkshop>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFavoriteWorkshop>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFavoriteWorkshop>>,
+          TError,
+          Awaited<ReturnType<typeof getFavoriteWorkshop>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetFavoriteWorkshop<TData = Awaited<ReturnType<typeof getFavoriteWorkshop>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFavoriteWorkshop>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetFavoriteWorkshop<TData = Awaited<ReturnType<typeof getFavoriteWorkshop>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFavoriteWorkshop>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetFavoriteWorkshopQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const postFavoriteWorkshopWorkshopId = (
     workshopId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -125,77 +151,51 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getPostFavoriteWorkshopWorkshopIdQueryKey = (workshopId: string,) => {
-    return [
-    'POST', `/FavoriteWorkshop/${workshopId}`
-    ] as const;
+export const getPostFavoriteWorkshopWorkshopIdMutationKey = () => ['postFavoriteWorkshopWorkshopId'] as const;
+
+export const getPostFavoriteWorkshopWorkshopIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>, TError,PostFavoriteWorkshopWorkshopIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>, TError,PostFavoriteWorkshopWorkshopIdMutationVariables, TContext> => {
+
+const mutationKey = getPostFavoriteWorkshopWorkshopIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>, PostFavoriteWorkshopWorkshopIdMutationVariables> = (props) => {
+          const {workshopId} = props ?? {};
+
+          return  postFavoriteWorkshopWorkshopId(workshopId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostFavoriteWorkshopWorkshopIdMutationResult = NonNullable<Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>>
+
+    export type PostFavoriteWorkshopWorkshopIdMutationError = ErrorType<unknown>
+    export type PostFavoriteWorkshopWorkshopIdMutationVariables = {workshopId: string}
+
+    export const usePostFavoriteWorkshopWorkshopId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>, TError,PostFavoriteWorkshopWorkshopIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>,
+        TError,
+        PostFavoriteWorkshopWorkshopIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostFavoriteWorkshopWorkshopIdMutationOptions(options), queryClient);
     }
-
-
-export const getPostFavoriteWorkshopWorkshopIdQueryOptions = <TData = Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>, TError = ErrorType<unknown>>(workshopId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostFavoriteWorkshopWorkshopIdQueryKey(workshopId);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>> = ({ signal }) => postFavoriteWorkshopWorkshopId(workshopId, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: workshopId !== null && workshopId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostFavoriteWorkshopWorkshopIdQueryResult = NonNullable<Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>>
-export type PostFavoriteWorkshopWorkshopIdQueryError = ErrorType<unknown>
-
-
-export function usePostFavoriteWorkshopWorkshopId<TData = Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>, TError = ErrorType<unknown>>(
- workshopId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>,
-          TError,
-          Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostFavoriteWorkshopWorkshopId<TData = Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>, TError = ErrorType<unknown>>(
- workshopId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>,
-          TError,
-          Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostFavoriteWorkshopWorkshopId<TData = Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>, TError = ErrorType<unknown>>(
- workshopId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostFavoriteWorkshopWorkshopId<TData = Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>, TError = ErrorType<unknown>>(
- workshopId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postFavoriteWorkshopWorkshopId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostFavoriteWorkshopWorkshopIdQueryOptions(workshopId,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const deleteFavoriteWorkshopWorkshopId = (
+    export const deleteFavoriteWorkshopWorkshopId = (
     workshopId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -210,73 +210,47 @@ export const deleteFavoriteWorkshopWorkshopId = (
 
 
 
-export const getDeleteFavoriteWorkshopWorkshopIdQueryKey = (workshopId: string,) => {
-    return [
-    'DELETE', `/FavoriteWorkshop/${workshopId}`
-    ] as const;
+export const getDeleteFavoriteWorkshopWorkshopIdMutationKey = () => ['deleteFavoriteWorkshopWorkshopId'] as const;
+
+export const getDeleteFavoriteWorkshopWorkshopIdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>, TError,DeleteFavoriteWorkshopWorkshopIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>, TError,DeleteFavoriteWorkshopWorkshopIdMutationVariables, TContext> => {
+
+const mutationKey = getDeleteFavoriteWorkshopWorkshopIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>, DeleteFavoriteWorkshopWorkshopIdMutationVariables> = (props) => {
+          const {workshopId} = props ?? {};
+
+          return  deleteFavoriteWorkshopWorkshopId(workshopId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteFavoriteWorkshopWorkshopIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>>
+
+    export type DeleteFavoriteWorkshopWorkshopIdMutationError = ErrorType<unknown>
+    export type DeleteFavoriteWorkshopWorkshopIdMutationVariables = {workshopId: string}
+
+    export const useDeleteFavoriteWorkshopWorkshopId = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>, TError,DeleteFavoriteWorkshopWorkshopIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>,
+        TError,
+        DeleteFavoriteWorkshopWorkshopIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteFavoriteWorkshopWorkshopIdMutationOptions(options), queryClient);
     }
-
-
-export const getDeleteFavoriteWorkshopWorkshopIdQueryOptions = <TData = Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>, TError = ErrorType<unknown>>(workshopId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getDeleteFavoriteWorkshopWorkshopIdQueryKey(workshopId);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>> = ({ signal }) => deleteFavoriteWorkshopWorkshopId(workshopId, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: workshopId !== null && workshopId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type DeleteFavoriteWorkshopWorkshopIdQueryResult = NonNullable<Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>>
-export type DeleteFavoriteWorkshopWorkshopIdQueryError = ErrorType<unknown>
-
-
-export function useDeleteFavoriteWorkshopWorkshopId<TData = Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>, TError = ErrorType<unknown>>(
- workshopId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteFavoriteWorkshopWorkshopId<TData = Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>, TError = ErrorType<unknown>>(
- workshopId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>,
-          TError,
-          Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteFavoriteWorkshopWorkshopId<TData = Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>, TError = ErrorType<unknown>>(
- workshopId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useDeleteFavoriteWorkshopWorkshopId<TData = Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>, TError = ErrorType<unknown>>(
- workshopId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deleteFavoriteWorkshopWorkshopId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getDeleteFavoriteWorkshopWorkshopIdQueryOptions(workshopId,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

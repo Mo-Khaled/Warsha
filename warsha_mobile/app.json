@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "Warsha",
+    "slug": "warsha",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/brand/Warsha-logo-icon.png",
+    "scheme": "warsha",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.warsha.warshaApp",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.warsha.warsha_app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0D1117",
+        "foregroundImage": "./assets/brand/Warsha-logo-icon.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F8FAFC",
+          "image": "./assets/brand/Warsha-logo-icon.png",
+          "imageWidth": 160,
+          "dark": { "backgroundColor": "#0D1117", "image": "./assets/brand/Warsha-logo-icon.png" }
+        }
+      ],
+      "expo-secure-store",
+      "expo-sqlite",
+      ["expo-localization", { "supportsRTL": true }],
+      "expo-font"
+    ],
+    "extra": { "supportsRTL": true },
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

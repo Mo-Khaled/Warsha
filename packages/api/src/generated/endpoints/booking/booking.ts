@@ -69,77 +69,51 @@ export const postBooking = (
 
 
 
-export const getPostBookingQueryKey = (createBookingRequest?: BodyType<CreateBookingRequest>,) => {
-    return [
-    'POST', `/Booking`, createBookingRequest
-    ] as const;
+export const getPostBookingMutationKey = () => ['postBooking'] as const;
+
+export const getPostBookingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBooking>>, TError,PostBookingMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postBooking>>, TError,PostBookingMutationVariables, TContext> => {
+
+const mutationKey = getPostBookingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postBooking>>, PostBookingMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postBooking(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostBookingMutationResult = NonNullable<Awaited<ReturnType<typeof postBooking>>>
+    export type PostBookingMutationBody = BodyType<CreateBookingRequest> | undefined
+    export type PostBookingMutationError = ErrorType<unknown>
+    export type PostBookingMutationVariables = {data?: BodyType<CreateBookingRequest>}
+
+    export const usePostBooking = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBooking>>, TError,PostBookingMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postBooking>>,
+        TError,
+        PostBookingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostBookingMutationOptions(options), queryClient);
     }
-
-
-export const getPostBookingQueryOptions = <TData = Awaited<ReturnType<typeof postBooking>>, TError = ErrorType<unknown>>(createBookingRequest?: BodyType<CreateBookingRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBooking>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostBookingQueryKey(createBookingRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postBooking>>> = ({ signal }) => postBooking(createBookingRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postBooking>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostBookingQueryResult = NonNullable<Awaited<ReturnType<typeof postBooking>>>
-export type PostBookingQueryError = ErrorType<unknown>
-
-
-export function usePostBooking<TData = Awaited<ReturnType<typeof postBooking>>, TError = ErrorType<unknown>>(
- createBookingRequest: undefined |  BodyType<CreateBookingRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBooking>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postBooking>>,
-          TError,
-          Awaited<ReturnType<typeof postBooking>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostBooking<TData = Awaited<ReturnType<typeof postBooking>>, TError = ErrorType<unknown>>(
- createBookingRequest?: BodyType<CreateBookingRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBooking>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postBooking>>,
-          TError,
-          Awaited<ReturnType<typeof postBooking>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostBooking<TData = Awaited<ReturnType<typeof postBooking>>, TError = ErrorType<unknown>>(
- createBookingRequest?: BodyType<CreateBookingRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBooking>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostBooking<TData = Awaited<ReturnType<typeof postBooking>>, TError = ErrorType<unknown>>(
- createBookingRequest?: BodyType<CreateBookingRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBooking>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostBookingQueryOptions(createBookingRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getBookingMy = (
+    export const getBookingMy = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -154,51 +128,77 @@ export const getBookingMy = (
 
 
 
-export const getGetBookingMyMutationKey = () => ['getBookingMy'] as const;
-
-export const getGetBookingMyMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getBookingMy>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getBookingMy>>, TError,void, TContext> => {
-
-const mutationKey = getGetBookingMyMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getBookingMy>>, void> = () => {
-
-
-          return  getBookingMy(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetBookingMyMutationResult = NonNullable<Awaited<ReturnType<typeof getBookingMy>>>
-
-    export type GetBookingMyMutationError = ErrorType<unknown>
-
-
-    export const useGetBookingMy = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getBookingMy>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getBookingMy>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetBookingMyMutationOptions(options), queryClient);
+export const getGetBookingMyQueryKey = () => {
+    return [
+    `/Booking/my`
+    ] as const;
     }
-    export const getBookingId = (
+
+
+export const getGetBookingMyQueryOptions = <TData = Awaited<ReturnType<typeof getBookingMy>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookingMy>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBookingMyQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBookingMy>>> = ({ signal }) => getBookingMy(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBookingMy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetBookingMyQueryResult = NonNullable<Awaited<ReturnType<typeof getBookingMy>>>
+export type GetBookingMyQueryError = ErrorType<unknown>
+
+
+export function useGetBookingMy<TData = Awaited<ReturnType<typeof getBookingMy>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookingMy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBookingMy>>,
+          TError,
+          Awaited<ReturnType<typeof getBookingMy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBookingMy<TData = Awaited<ReturnType<typeof getBookingMy>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookingMy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBookingMy>>,
+          TError,
+          Awaited<ReturnType<typeof getBookingMy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBookingMy<TData = Awaited<ReturnType<typeof getBookingMy>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookingMy>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBookingMy<TData = Awaited<ReturnType<typeof getBookingMy>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookingMy>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetBookingMyQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getBookingId = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -213,51 +213,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetBookingIdMutationKey = () => ['getBookingId'] as const;
-
-export const getGetBookingIdMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getBookingId>>, TError,GetBookingIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getBookingId>>, TError,GetBookingIdMutationVariables, TContext> => {
-
-const mutationKey = getGetBookingIdMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getBookingId>>, GetBookingIdMutationVariables> = (props) => {
-          const {id} = props ?? {};
-
-          return  getBookingId(id,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetBookingIdMutationResult = NonNullable<Awaited<ReturnType<typeof getBookingId>>>
-
-    export type GetBookingIdMutationError = ErrorType<unknown>
-    export type GetBookingIdMutationVariables = {id: string}
-
-    export const useGetBookingId = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getBookingId>>, TError,GetBookingIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getBookingId>>,
-        TError,
-        GetBookingIdMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetBookingIdMutationOptions(options), queryClient);
+export const getGetBookingIdQueryKey = (id: string,) => {
+    return [
+    `/Booking/${id}`
+    ] as const;
     }
-    export const postBookingIdCancel = (
+
+
+export const getGetBookingIdQueryOptions = <TData = Awaited<ReturnType<typeof getBookingId>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookingId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBookingIdQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBookingId>>> = ({ signal }) => getBookingId(id, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBookingId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetBookingIdQueryResult = NonNullable<Awaited<ReturnType<typeof getBookingId>>>
+export type GetBookingIdQueryError = ErrorType<unknown>
+
+
+export function useGetBookingId<TData = Awaited<ReturnType<typeof getBookingId>>, TError = ErrorType<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookingId>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBookingId>>,
+          TError,
+          Awaited<ReturnType<typeof getBookingId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBookingId<TData = Awaited<ReturnType<typeof getBookingId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookingId>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBookingId>>,
+          TError,
+          Awaited<ReturnType<typeof getBookingId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBookingId<TData = Awaited<ReturnType<typeof getBookingId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookingId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBookingId<TData = Awaited<ReturnType<typeof getBookingId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookingId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetBookingIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const postBookingIdCancel = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -272,77 +298,51 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getPostBookingIdCancelQueryKey = (id: string,) => {
-    return [
-    'POST', `/Booking/${id}/cancel`
-    ] as const;
+export const getPostBookingIdCancelMutationKey = () => ['postBookingIdCancel'] as const;
+
+export const getPostBookingIdCancelMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBookingIdCancel>>, TError,PostBookingIdCancelMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postBookingIdCancel>>, TError,PostBookingIdCancelMutationVariables, TContext> => {
+
+const mutationKey = getPostBookingIdCancelMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postBookingIdCancel>>, PostBookingIdCancelMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  postBookingIdCancel(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostBookingIdCancelMutationResult = NonNullable<Awaited<ReturnType<typeof postBookingIdCancel>>>
+
+    export type PostBookingIdCancelMutationError = ErrorType<unknown>
+    export type PostBookingIdCancelMutationVariables = {id: string}
+
+    export const usePostBookingIdCancel = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBookingIdCancel>>, TError,PostBookingIdCancelMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postBookingIdCancel>>,
+        TError,
+        PostBookingIdCancelMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostBookingIdCancelMutationOptions(options), queryClient);
     }
-
-
-export const getPostBookingIdCancelQueryOptions = <TData = Awaited<ReturnType<typeof postBookingIdCancel>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBookingIdCancel>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostBookingIdCancelQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postBookingIdCancel>>> = ({ signal }) => postBookingIdCancel(id, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postBookingIdCancel>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostBookingIdCancelQueryResult = NonNullable<Awaited<ReturnType<typeof postBookingIdCancel>>>
-export type PostBookingIdCancelQueryError = ErrorType<unknown>
-
-
-export function usePostBookingIdCancel<TData = Awaited<ReturnType<typeof postBookingIdCancel>>, TError = ErrorType<unknown>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBookingIdCancel>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postBookingIdCancel>>,
-          TError,
-          Awaited<ReturnType<typeof postBookingIdCancel>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostBookingIdCancel<TData = Awaited<ReturnType<typeof postBookingIdCancel>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBookingIdCancel>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postBookingIdCancel>>,
-          TError,
-          Awaited<ReturnType<typeof postBookingIdCancel>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostBookingIdCancel<TData = Awaited<ReturnType<typeof postBookingIdCancel>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBookingIdCancel>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostBookingIdCancel<TData = Awaited<ReturnType<typeof postBookingIdCancel>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBookingIdCancel>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostBookingIdCancelQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getBookingWorkshopRequests = (
+    export const getBookingWorkshopRequests = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -357,51 +357,77 @@ export const getBookingWorkshopRequests = (
 
 
 
-export const getGetBookingWorkshopRequestsMutationKey = () => ['getBookingWorkshopRequests'] as const;
-
-export const getGetBookingWorkshopRequestsMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getBookingWorkshopRequests>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getBookingWorkshopRequests>>, TError,void, TContext> => {
-
-const mutationKey = getGetBookingWorkshopRequestsMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getBookingWorkshopRequests>>, void> = () => {
-
-
-          return  getBookingWorkshopRequests(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetBookingWorkshopRequestsMutationResult = NonNullable<Awaited<ReturnType<typeof getBookingWorkshopRequests>>>
-
-    export type GetBookingWorkshopRequestsMutationError = ErrorType<unknown>
-
-
-    export const useGetBookingWorkshopRequests = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getBookingWorkshopRequests>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getBookingWorkshopRequests>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetBookingWorkshopRequestsMutationOptions(options), queryClient);
+export const getGetBookingWorkshopRequestsQueryKey = () => {
+    return [
+    `/Booking/workshop/requests`
+    ] as const;
     }
-    export const postBookingIdConfirm = (
+
+
+export const getGetBookingWorkshopRequestsQueryOptions = <TData = Awaited<ReturnType<typeof getBookingWorkshopRequests>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookingWorkshopRequests>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBookingWorkshopRequestsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBookingWorkshopRequests>>> = ({ signal }) => getBookingWorkshopRequests(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBookingWorkshopRequests>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetBookingWorkshopRequestsQueryResult = NonNullable<Awaited<ReturnType<typeof getBookingWorkshopRequests>>>
+export type GetBookingWorkshopRequestsQueryError = ErrorType<unknown>
+
+
+export function useGetBookingWorkshopRequests<TData = Awaited<ReturnType<typeof getBookingWorkshopRequests>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookingWorkshopRequests>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBookingWorkshopRequests>>,
+          TError,
+          Awaited<ReturnType<typeof getBookingWorkshopRequests>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBookingWorkshopRequests<TData = Awaited<ReturnType<typeof getBookingWorkshopRequests>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookingWorkshopRequests>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBookingWorkshopRequests>>,
+          TError,
+          Awaited<ReturnType<typeof getBookingWorkshopRequests>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBookingWorkshopRequests<TData = Awaited<ReturnType<typeof getBookingWorkshopRequests>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookingWorkshopRequests>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBookingWorkshopRequests<TData = Awaited<ReturnType<typeof getBookingWorkshopRequests>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookingWorkshopRequests>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetBookingWorkshopRequestsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const postBookingIdConfirm = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -416,77 +442,51 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getPostBookingIdConfirmQueryKey = (id: string,) => {
-    return [
-    'POST', `/Booking/${id}/confirm`
-    ] as const;
+export const getPostBookingIdConfirmMutationKey = () => ['postBookingIdConfirm'] as const;
+
+export const getPostBookingIdConfirmMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBookingIdConfirm>>, TError,PostBookingIdConfirmMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postBookingIdConfirm>>, TError,PostBookingIdConfirmMutationVariables, TContext> => {
+
+const mutationKey = getPostBookingIdConfirmMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postBookingIdConfirm>>, PostBookingIdConfirmMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  postBookingIdConfirm(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostBookingIdConfirmMutationResult = NonNullable<Awaited<ReturnType<typeof postBookingIdConfirm>>>
+
+    export type PostBookingIdConfirmMutationError = ErrorType<unknown>
+    export type PostBookingIdConfirmMutationVariables = {id: string}
+
+    export const usePostBookingIdConfirm = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBookingIdConfirm>>, TError,PostBookingIdConfirmMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postBookingIdConfirm>>,
+        TError,
+        PostBookingIdConfirmMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostBookingIdConfirmMutationOptions(options), queryClient);
     }
-
-
-export const getPostBookingIdConfirmQueryOptions = <TData = Awaited<ReturnType<typeof postBookingIdConfirm>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBookingIdConfirm>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostBookingIdConfirmQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postBookingIdConfirm>>> = ({ signal }) => postBookingIdConfirm(id, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postBookingIdConfirm>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostBookingIdConfirmQueryResult = NonNullable<Awaited<ReturnType<typeof postBookingIdConfirm>>>
-export type PostBookingIdConfirmQueryError = ErrorType<unknown>
-
-
-export function usePostBookingIdConfirm<TData = Awaited<ReturnType<typeof postBookingIdConfirm>>, TError = ErrorType<unknown>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBookingIdConfirm>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postBookingIdConfirm>>,
-          TError,
-          Awaited<ReturnType<typeof postBookingIdConfirm>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostBookingIdConfirm<TData = Awaited<ReturnType<typeof postBookingIdConfirm>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBookingIdConfirm>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postBookingIdConfirm>>,
-          TError,
-          Awaited<ReturnType<typeof postBookingIdConfirm>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostBookingIdConfirm<TData = Awaited<ReturnType<typeof postBookingIdConfirm>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBookingIdConfirm>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostBookingIdConfirm<TData = Awaited<ReturnType<typeof postBookingIdConfirm>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBookingIdConfirm>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostBookingIdConfirmQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postBookingIdReject = (
+    export const postBookingIdReject = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -501,73 +501,47 @@ export const postBookingIdReject = (
 
 
 
-export const getPostBookingIdRejectQueryKey = (id: string,) => {
-    return [
-    'POST', `/Booking/${id}/reject`
-    ] as const;
+export const getPostBookingIdRejectMutationKey = () => ['postBookingIdReject'] as const;
+
+export const getPostBookingIdRejectMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBookingIdReject>>, TError,PostBookingIdRejectMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postBookingIdReject>>, TError,PostBookingIdRejectMutationVariables, TContext> => {
+
+const mutationKey = getPostBookingIdRejectMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postBookingIdReject>>, PostBookingIdRejectMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  postBookingIdReject(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostBookingIdRejectMutationResult = NonNullable<Awaited<ReturnType<typeof postBookingIdReject>>>
+
+    export type PostBookingIdRejectMutationError = ErrorType<unknown>
+    export type PostBookingIdRejectMutationVariables = {id: string}
+
+    export const usePostBookingIdReject = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBookingIdReject>>, TError,PostBookingIdRejectMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postBookingIdReject>>,
+        TError,
+        PostBookingIdRejectMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostBookingIdRejectMutationOptions(options), queryClient);
     }
-
-
-export const getPostBookingIdRejectQueryOptions = <TData = Awaited<ReturnType<typeof postBookingIdReject>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBookingIdReject>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostBookingIdRejectQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postBookingIdReject>>> = ({ signal }) => postBookingIdReject(id, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postBookingIdReject>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostBookingIdRejectQueryResult = NonNullable<Awaited<ReturnType<typeof postBookingIdReject>>>
-export type PostBookingIdRejectQueryError = ErrorType<unknown>
-
-
-export function usePostBookingIdReject<TData = Awaited<ReturnType<typeof postBookingIdReject>>, TError = ErrorType<unknown>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBookingIdReject>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postBookingIdReject>>,
-          TError,
-          Awaited<ReturnType<typeof postBookingIdReject>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostBookingIdReject<TData = Awaited<ReturnType<typeof postBookingIdReject>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBookingIdReject>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postBookingIdReject>>,
-          TError,
-          Awaited<ReturnType<typeof postBookingIdReject>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostBookingIdReject<TData = Awaited<ReturnType<typeof postBookingIdReject>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBookingIdReject>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostBookingIdReject<TData = Awaited<ReturnType<typeof postBookingIdReject>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBookingIdReject>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostBookingIdRejectQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

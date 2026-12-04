@@ -71,51 +71,77 @@ export const getSubscriptionPlans = (
 
 
 
-export const getGetSubscriptionPlansMutationKey = () => ['getSubscriptionPlans'] as const;
-
-export const getGetSubscriptionPlansMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getSubscriptionPlans>>, TError,GetSubscriptionPlansMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getSubscriptionPlans>>, TError,GetSubscriptionPlansMutationVariables, TContext> => {
-
-const mutationKey = getGetSubscriptionPlansMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getSubscriptionPlans>>, GetSubscriptionPlansMutationVariables> = (props) => {
-          const {params} = props ?? {};
-
-          return  getSubscriptionPlans(params,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetSubscriptionPlansMutationResult = NonNullable<Awaited<ReturnType<typeof getSubscriptionPlans>>>
-
-    export type GetSubscriptionPlansMutationError = ErrorType<unknown>
-    export type GetSubscriptionPlansMutationVariables = {params?: GetSubscriptionPlansParams}
-
-    export const useGetSubscriptionPlans = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getSubscriptionPlans>>, TError,GetSubscriptionPlansMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getSubscriptionPlans>>,
-        TError,
-        GetSubscriptionPlansMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetSubscriptionPlansMutationOptions(options), queryClient);
+export const getGetSubscriptionPlansQueryKey = (params?: GetSubscriptionPlansParams,) => {
+    return [
+    `/Subscription/plans`, ...(params ? [params] : [])
+    ] as const;
     }
-    export const getSubscriptionMy = (
+
+
+export const getGetSubscriptionPlansQueryOptions = <TData = Awaited<ReturnType<typeof getSubscriptionPlans>>, TError = ErrorType<unknown>>(params?: GetSubscriptionPlansParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionPlans>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSubscriptionPlansQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSubscriptionPlans>>> = ({ signal }) => getSubscriptionPlans(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionPlans>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSubscriptionPlansQueryResult = NonNullable<Awaited<ReturnType<typeof getSubscriptionPlans>>>
+export type GetSubscriptionPlansQueryError = ErrorType<unknown>
+
+
+export function useGetSubscriptionPlans<TData = Awaited<ReturnType<typeof getSubscriptionPlans>>, TError = ErrorType<unknown>>(
+ params: undefined |  GetSubscriptionPlansParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionPlans>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSubscriptionPlans>>,
+          TError,
+          Awaited<ReturnType<typeof getSubscriptionPlans>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSubscriptionPlans<TData = Awaited<ReturnType<typeof getSubscriptionPlans>>, TError = ErrorType<unknown>>(
+ params?: GetSubscriptionPlansParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionPlans>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSubscriptionPlans>>,
+          TError,
+          Awaited<ReturnType<typeof getSubscriptionPlans>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSubscriptionPlans<TData = Awaited<ReturnType<typeof getSubscriptionPlans>>, TError = ErrorType<unknown>>(
+ params?: GetSubscriptionPlansParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionPlans>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSubscriptionPlans<TData = Awaited<ReturnType<typeof getSubscriptionPlans>>, TError = ErrorType<unknown>>(
+ params?: GetSubscriptionPlansParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionPlans>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSubscriptionPlansQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSubscriptionMy = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -130,51 +156,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetSubscriptionMyMutationKey = () => ['getSubscriptionMy'] as const;
-
-export const getGetSubscriptionMyMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getSubscriptionMy>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getSubscriptionMy>>, TError,void, TContext> => {
-
-const mutationKey = getGetSubscriptionMyMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getSubscriptionMy>>, void> = () => {
-
-
-          return  getSubscriptionMy(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetSubscriptionMyMutationResult = NonNullable<Awaited<ReturnType<typeof getSubscriptionMy>>>
-
-    export type GetSubscriptionMyMutationError = ErrorType<unknown>
-
-
-    export const useGetSubscriptionMy = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getSubscriptionMy>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getSubscriptionMy>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetSubscriptionMyMutationOptions(options), queryClient);
+export const getGetSubscriptionMyQueryKey = () => {
+    return [
+    `/Subscription/my`
+    ] as const;
     }
-    export const postSubscriptionVerifyPurchase = (
+
+
+export const getGetSubscriptionMyQueryOptions = <TData = Awaited<ReturnType<typeof getSubscriptionMy>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionMy>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSubscriptionMyQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSubscriptionMy>>> = ({ signal }) => getSubscriptionMy(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionMy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSubscriptionMyQueryResult = NonNullable<Awaited<ReturnType<typeof getSubscriptionMy>>>
+export type GetSubscriptionMyQueryError = ErrorType<unknown>
+
+
+export function useGetSubscriptionMy<TData = Awaited<ReturnType<typeof getSubscriptionMy>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionMy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSubscriptionMy>>,
+          TError,
+          Awaited<ReturnType<typeof getSubscriptionMy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSubscriptionMy<TData = Awaited<ReturnType<typeof getSubscriptionMy>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionMy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSubscriptionMy>>,
+          TError,
+          Awaited<ReturnType<typeof getSubscriptionMy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSubscriptionMy<TData = Awaited<ReturnType<typeof getSubscriptionMy>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionMy>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSubscriptionMy<TData = Awaited<ReturnType<typeof getSubscriptionMy>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionMy>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSubscriptionMyQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const postSubscriptionVerifyPurchase = (
     verifyPurchaseRequest?: BodyType<VerifyPurchaseRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -191,77 +243,51 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getPostSubscriptionVerifyPurchaseQueryKey = (verifyPurchaseRequest?: BodyType<VerifyPurchaseRequest>,) => {
-    return [
-    'POST', `/Subscription/verify-purchase`, verifyPurchaseRequest
-    ] as const;
+export const getPostSubscriptionVerifyPurchaseMutationKey = () => ['postSubscriptionVerifyPurchase'] as const;
+
+export const getPostSubscriptionVerifyPurchaseMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>, TError,PostSubscriptionVerifyPurchaseMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>, TError,PostSubscriptionVerifyPurchaseMutationVariables, TContext> => {
+
+const mutationKey = getPostSubscriptionVerifyPurchaseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>, PostSubscriptionVerifyPurchaseMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postSubscriptionVerifyPurchase(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostSubscriptionVerifyPurchaseMutationResult = NonNullable<Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>>
+    export type PostSubscriptionVerifyPurchaseMutationBody = BodyType<VerifyPurchaseRequest> | undefined
+    export type PostSubscriptionVerifyPurchaseMutationError = ErrorType<unknown>
+    export type PostSubscriptionVerifyPurchaseMutationVariables = {data?: BodyType<VerifyPurchaseRequest>}
+
+    export const usePostSubscriptionVerifyPurchase = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>, TError,PostSubscriptionVerifyPurchaseMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>,
+        TError,
+        PostSubscriptionVerifyPurchaseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostSubscriptionVerifyPurchaseMutationOptions(options), queryClient);
     }
-
-
-export const getPostSubscriptionVerifyPurchaseQueryOptions = <TData = Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>, TError = ErrorType<unknown>>(verifyPurchaseRequest?: BodyType<VerifyPurchaseRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostSubscriptionVerifyPurchaseQueryKey(verifyPurchaseRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>> = ({ signal }) => postSubscriptionVerifyPurchase(verifyPurchaseRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostSubscriptionVerifyPurchaseQueryResult = NonNullable<Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>>
-export type PostSubscriptionVerifyPurchaseQueryError = ErrorType<unknown>
-
-
-export function usePostSubscriptionVerifyPurchase<TData = Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>, TError = ErrorType<unknown>>(
- verifyPurchaseRequest: undefined |  BodyType<VerifyPurchaseRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>,
-          TError,
-          Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostSubscriptionVerifyPurchase<TData = Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>, TError = ErrorType<unknown>>(
- verifyPurchaseRequest?: BodyType<VerifyPurchaseRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>,
-          TError,
-          Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostSubscriptionVerifyPurchase<TData = Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>, TError = ErrorType<unknown>>(
- verifyPurchaseRequest?: BodyType<VerifyPurchaseRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostSubscriptionVerifyPurchase<TData = Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>, TError = ErrorType<unknown>>(
- verifyPurchaseRequest?: BodyType<VerifyPurchaseRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postSubscriptionVerifyPurchase>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostSubscriptionVerifyPurchaseQueryOptions(verifyPurchaseRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getSubscriptionFeatures = (
+    export const getSubscriptionFeatures = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -276,47 +302,73 @@ export const getSubscriptionFeatures = (
 
 
 
-export const getGetSubscriptionFeaturesMutationKey = () => ['getSubscriptionFeatures'] as const;
-
-export const getGetSubscriptionFeaturesMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getSubscriptionFeatures>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getSubscriptionFeatures>>, TError,void, TContext> => {
-
-const mutationKey = getGetSubscriptionFeaturesMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getSubscriptionFeatures>>, void> = () => {
-
-
-          return  getSubscriptionFeatures(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetSubscriptionFeaturesMutationResult = NonNullable<Awaited<ReturnType<typeof getSubscriptionFeatures>>>
-
-    export type GetSubscriptionFeaturesMutationError = ErrorType<unknown>
-
-
-    export const useGetSubscriptionFeatures = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getSubscriptionFeatures>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getSubscriptionFeatures>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetSubscriptionFeaturesMutationOptions(options), queryClient);
+export const getGetSubscriptionFeaturesQueryKey = () => {
+    return [
+    `/Subscription/features`
+    ] as const;
     }
+
+
+export const getGetSubscriptionFeaturesQueryOptions = <TData = Awaited<ReturnType<typeof getSubscriptionFeatures>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionFeatures>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSubscriptionFeaturesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSubscriptionFeatures>>> = ({ signal }) => getSubscriptionFeatures(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionFeatures>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSubscriptionFeaturesQueryResult = NonNullable<Awaited<ReturnType<typeof getSubscriptionFeatures>>>
+export type GetSubscriptionFeaturesQueryError = ErrorType<unknown>
+
+
+export function useGetSubscriptionFeatures<TData = Awaited<ReturnType<typeof getSubscriptionFeatures>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionFeatures>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSubscriptionFeatures>>,
+          TError,
+          Awaited<ReturnType<typeof getSubscriptionFeatures>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSubscriptionFeatures<TData = Awaited<ReturnType<typeof getSubscriptionFeatures>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionFeatures>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSubscriptionFeatures>>,
+          TError,
+          Awaited<ReturnType<typeof getSubscriptionFeatures>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSubscriptionFeatures<TData = Awaited<ReturnType<typeof getSubscriptionFeatures>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionFeatures>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSubscriptionFeatures<TData = Awaited<ReturnType<typeof getSubscriptionFeatures>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionFeatures>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSubscriptionFeaturesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+

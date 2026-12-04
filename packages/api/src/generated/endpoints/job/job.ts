@@ -70,51 +70,77 @@ export const getJobWorkshop = (
 
 
 
-export const getGetJobWorkshopMutationKey = () => ['getJobWorkshop'] as const;
-
-export const getGetJobWorkshopMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getJobWorkshop>>, TError,GetJobWorkshopMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getJobWorkshop>>, TError,GetJobWorkshopMutationVariables, TContext> => {
-
-const mutationKey = getGetJobWorkshopMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getJobWorkshop>>, GetJobWorkshopMutationVariables> = (props) => {
-          const {params} = props ?? {};
-
-          return  getJobWorkshop(params,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetJobWorkshopMutationResult = NonNullable<Awaited<ReturnType<typeof getJobWorkshop>>>
-
-    export type GetJobWorkshopMutationError = ErrorType<unknown>
-    export type GetJobWorkshopMutationVariables = {params?: GetJobWorkshopParams}
-
-    export const useGetJobWorkshop = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getJobWorkshop>>, TError,GetJobWorkshopMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getJobWorkshop>>,
-        TError,
-        GetJobWorkshopMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetJobWorkshopMutationOptions(options), queryClient);
+export const getGetJobWorkshopQueryKey = (params?: GetJobWorkshopParams,) => {
+    return [
+    `/Job/workshop`, ...(params ? [params] : [])
+    ] as const;
     }
-    export const getJobMy = (
+
+
+export const getGetJobWorkshopQueryOptions = <TData = Awaited<ReturnType<typeof getJobWorkshop>>, TError = ErrorType<unknown>>(params?: GetJobWorkshopParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJobWorkshop>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetJobWorkshopQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJobWorkshop>>> = ({ signal }) => getJobWorkshop(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJobWorkshop>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetJobWorkshopQueryResult = NonNullable<Awaited<ReturnType<typeof getJobWorkshop>>>
+export type GetJobWorkshopQueryError = ErrorType<unknown>
+
+
+export function useGetJobWorkshop<TData = Awaited<ReturnType<typeof getJobWorkshop>>, TError = ErrorType<unknown>>(
+ params: undefined |  GetJobWorkshopParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJobWorkshop>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getJobWorkshop>>,
+          TError,
+          Awaited<ReturnType<typeof getJobWorkshop>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetJobWorkshop<TData = Awaited<ReturnType<typeof getJobWorkshop>>, TError = ErrorType<unknown>>(
+ params?: GetJobWorkshopParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJobWorkshop>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getJobWorkshop>>,
+          TError,
+          Awaited<ReturnType<typeof getJobWorkshop>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetJobWorkshop<TData = Awaited<ReturnType<typeof getJobWorkshop>>, TError = ErrorType<unknown>>(
+ params?: GetJobWorkshopParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJobWorkshop>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetJobWorkshop<TData = Awaited<ReturnType<typeof getJobWorkshop>>, TError = ErrorType<unknown>>(
+ params?: GetJobWorkshopParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJobWorkshop>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetJobWorkshopQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getJobMy = (
 
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -129,51 +155,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetJobMyMutationKey = () => ['getJobMy'] as const;
-
-export const getGetJobMyMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getJobMy>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getJobMy>>, TError,void, TContext> => {
-
-const mutationKey = getGetJobMyMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getJobMy>>, void> = () => {
-
-
-          return  getJobMy(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetJobMyMutationResult = NonNullable<Awaited<ReturnType<typeof getJobMy>>>
-
-    export type GetJobMyMutationError = ErrorType<unknown>
-
-
-    export const useGetJobMy = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getJobMy>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getJobMy>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getGetJobMyMutationOptions(options), queryClient);
+export const getGetJobMyQueryKey = () => {
+    return [
+    `/Job/my`
+    ] as const;
     }
-    export const getJobId = (
+
+
+export const getGetJobMyQueryOptions = <TData = Awaited<ReturnType<typeof getJobMy>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJobMy>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetJobMyQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJobMy>>> = ({ signal }) => getJobMy(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJobMy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetJobMyQueryResult = NonNullable<Awaited<ReturnType<typeof getJobMy>>>
+export type GetJobMyQueryError = ErrorType<unknown>
+
+
+export function useGetJobMy<TData = Awaited<ReturnType<typeof getJobMy>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJobMy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getJobMy>>,
+          TError,
+          Awaited<ReturnType<typeof getJobMy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetJobMy<TData = Awaited<ReturnType<typeof getJobMy>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJobMy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getJobMy>>,
+          TError,
+          Awaited<ReturnType<typeof getJobMy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetJobMy<TData = Awaited<ReturnType<typeof getJobMy>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJobMy>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetJobMy<TData = Awaited<ReturnType<typeof getJobMy>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJobMy>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetJobMyQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getJobId = (
     id: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -188,51 +240,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getGetJobIdMutationKey = () => ['getJobId'] as const;
-
-export const getGetJobIdMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getJobId>>, TError,GetJobIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof getJobId>>, TError,GetJobIdMutationVariables, TContext> => {
-
-const mutationKey = getGetJobIdMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getJobId>>, GetJobIdMutationVariables> = (props) => {
-          const {id} = props ?? {};
-
-          return  getJobId(id,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GetJobIdMutationResult = NonNullable<Awaited<ReturnType<typeof getJobId>>>
-
-    export type GetJobIdMutationError = ErrorType<unknown>
-    export type GetJobIdMutationVariables = {id: string}
-
-    export const useGetJobId = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getJobId>>, TError,GetJobIdMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof getJobId>>,
-        TError,
-        GetJobIdMutationVariables,
-        TContext
-      > => {
-      return useMutation(getGetJobIdMutationOptions(options), queryClient);
+export const getGetJobIdQueryKey = (id: string,) => {
+    return [
+    `/Job/${id}`
+    ] as const;
     }
-    export const patchJobIdStatus = (
+
+
+export const getGetJobIdQueryOptions = <TData = Awaited<ReturnType<typeof getJobId>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJobId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetJobIdQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJobId>>> = ({ signal }) => getJobId(id, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJobId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetJobIdQueryResult = NonNullable<Awaited<ReturnType<typeof getJobId>>>
+export type GetJobIdQueryError = ErrorType<unknown>
+
+
+export function useGetJobId<TData = Awaited<ReturnType<typeof getJobId>>, TError = ErrorType<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJobId>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getJobId>>,
+          TError,
+          Awaited<ReturnType<typeof getJobId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetJobId<TData = Awaited<ReturnType<typeof getJobId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJobId>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getJobId>>,
+          TError,
+          Awaited<ReturnType<typeof getJobId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetJobId<TData = Awaited<ReturnType<typeof getJobId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJobId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetJobId<TData = Awaited<ReturnType<typeof getJobId>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJobId>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetJobIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const patchJobIdStatus = (
     id: string,
     updateJobStatusRequest?: BodyType<UpdateJobStatusRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -250,83 +328,51 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-export const getPatchJobIdStatusQueryKey = (id: string,
-    updateJobStatusRequest?: BodyType<UpdateJobStatusRequest>,) => {
-    return [
-    'PATCH', `/Job/${id}/status`, updateJobStatusRequest
-    ] as const;
+export const getPatchJobIdStatusMutationKey = () => ['patchJobIdStatus'] as const;
+
+export const getPatchJobIdStatusMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchJobIdStatus>>, TError,PatchJobIdStatusMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof patchJobIdStatus>>, TError,PatchJobIdStatusMutationVariables, TContext> => {
+
+const mutationKey = getPatchJobIdStatusMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof patchJobIdStatus>>, PatchJobIdStatusMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  patchJobIdStatus(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PatchJobIdStatusMutationResult = NonNullable<Awaited<ReturnType<typeof patchJobIdStatus>>>
+    export type PatchJobIdStatusMutationBody = BodyType<UpdateJobStatusRequest> | undefined
+    export type PatchJobIdStatusMutationError = ErrorType<unknown>
+    export type PatchJobIdStatusMutationVariables = {id: string;data?: BodyType<UpdateJobStatusRequest>}
+
+    export const usePatchJobIdStatus = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchJobIdStatus>>, TError,PatchJobIdStatusMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof patchJobIdStatus>>,
+        TError,
+        PatchJobIdStatusMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPatchJobIdStatusMutationOptions(options), queryClient);
     }
-
-
-export const getPatchJobIdStatusQueryOptions = <TData = Awaited<ReturnType<typeof patchJobIdStatus>>, TError = ErrorType<unknown>>(id: string,
-    updateJobStatusRequest?: BodyType<UpdateJobStatusRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof patchJobIdStatus>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPatchJobIdStatusQueryKey(id,updateJobStatusRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof patchJobIdStatus>>> = ({ signal }) => patchJobIdStatus(id,updateJobStatusRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof patchJobIdStatus>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PatchJobIdStatusQueryResult = NonNullable<Awaited<ReturnType<typeof patchJobIdStatus>>>
-export type PatchJobIdStatusQueryError = ErrorType<unknown>
-
-
-export function usePatchJobIdStatus<TData = Awaited<ReturnType<typeof patchJobIdStatus>>, TError = ErrorType<unknown>>(
- id: string,
-    updateJobStatusRequest: undefined |  BodyType<UpdateJobStatusRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof patchJobIdStatus>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof patchJobIdStatus>>,
-          TError,
-          Awaited<ReturnType<typeof patchJobIdStatus>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePatchJobIdStatus<TData = Awaited<ReturnType<typeof patchJobIdStatus>>, TError = ErrorType<unknown>>(
- id: string,
-    updateJobStatusRequest?: BodyType<UpdateJobStatusRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof patchJobIdStatus>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof patchJobIdStatus>>,
-          TError,
-          Awaited<ReturnType<typeof patchJobIdStatus>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePatchJobIdStatus<TData = Awaited<ReturnType<typeof patchJobIdStatus>>, TError = ErrorType<unknown>>(
- id: string,
-    updateJobStatusRequest?: BodyType<UpdateJobStatusRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof patchJobIdStatus>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePatchJobIdStatus<TData = Awaited<ReturnType<typeof patchJobIdStatus>>, TError = ErrorType<unknown>>(
- id: string,
-    updateJobStatusRequest?: BodyType<UpdateJobStatusRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof patchJobIdStatus>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPatchJobIdStatusQueryOptions(id,updateJobStatusRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const postJobIdNotes = (
+    export const postJobIdNotes = (
     id: string,
     addJobNoteRequest?: BodyType<AddJobNoteRequest>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
@@ -344,79 +390,47 @@ export const postJobIdNotes = (
 
 
 
-export const getPostJobIdNotesQueryKey = (id: string,
-    addJobNoteRequest?: BodyType<AddJobNoteRequest>,) => {
-    return [
-    'POST', `/Job/${id}/notes`, addJobNoteRequest
-    ] as const;
+export const getPostJobIdNotesMutationKey = () => ['postJobIdNotes'] as const;
+
+export const getPostJobIdNotesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postJobIdNotes>>, TError,PostJobIdNotesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postJobIdNotes>>, TError,PostJobIdNotesMutationVariables, TContext> => {
+
+const mutationKey = getPostJobIdNotesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postJobIdNotes>>, PostJobIdNotesMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postJobIdNotes(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostJobIdNotesMutationResult = NonNullable<Awaited<ReturnType<typeof postJobIdNotes>>>
+    export type PostJobIdNotesMutationBody = BodyType<AddJobNoteRequest> | undefined
+    export type PostJobIdNotesMutationError = ErrorType<unknown>
+    export type PostJobIdNotesMutationVariables = {id: string;data?: BodyType<AddJobNoteRequest>}
+
+    export const usePostJobIdNotes = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postJobIdNotes>>, TError,PostJobIdNotesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postJobIdNotes>>,
+        TError,
+        PostJobIdNotesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostJobIdNotesMutationOptions(options), queryClient);
     }
-
-
-export const getPostJobIdNotesQueryOptions = <TData = Awaited<ReturnType<typeof postJobIdNotes>>, TError = ErrorType<unknown>>(id: string,
-    addJobNoteRequest?: BodyType<AddJobNoteRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postJobIdNotes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPostJobIdNotesQueryKey(id,addJobNoteRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof postJobIdNotes>>> = ({ signal }) => postJobIdNotes(id,addJobNoteRequest, requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postJobIdNotes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PostJobIdNotesQueryResult = NonNullable<Awaited<ReturnType<typeof postJobIdNotes>>>
-export type PostJobIdNotesQueryError = ErrorType<unknown>
-
-
-export function usePostJobIdNotes<TData = Awaited<ReturnType<typeof postJobIdNotes>>, TError = ErrorType<unknown>>(
- id: string,
-    addJobNoteRequest: undefined |  BodyType<AddJobNoteRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postJobIdNotes>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postJobIdNotes>>,
-          TError,
-          Awaited<ReturnType<typeof postJobIdNotes>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostJobIdNotes<TData = Awaited<ReturnType<typeof postJobIdNotes>>, TError = ErrorType<unknown>>(
- id: string,
-    addJobNoteRequest?: BodyType<AddJobNoteRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postJobIdNotes>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof postJobIdNotes>>,
-          TError,
-          Awaited<ReturnType<typeof postJobIdNotes>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostJobIdNotes<TData = Awaited<ReturnType<typeof postJobIdNotes>>, TError = ErrorType<unknown>>(
- id: string,
-    addJobNoteRequest?: BodyType<AddJobNoteRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postJobIdNotes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePostJobIdNotes<TData = Awaited<ReturnType<typeof postJobIdNotes>>, TError = ErrorType<unknown>>(
- id: string,
-    addJobNoteRequest?: BodyType<AddJobNoteRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postJobIdNotes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPostJobIdNotesQueryOptions(id,addJobNoteRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
