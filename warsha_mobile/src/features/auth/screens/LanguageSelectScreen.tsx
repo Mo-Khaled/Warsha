@@ -1,73 +1,90 @@
-/** Port of language_selection_screen.dart. */
-import { View } from 'react-native';
+/**
+ * First-run language choice. Pick a card (bold border + check, never colour
+ * alone), then Continue. The title is shown in both languages so either
+ * reader can find their way before choosing.
+ */
+import { useState } from 'react';
+import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { LinearGradient } from 'expo-linear-gradient';
-import { MaterialIcons } from '@expo/vector-icons';
-import { GradientBackground, PressScale, Text } from '@/components/ui';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AppButton, BottomActionBar, Icon, PressScale, Text, WarshaLogo } from '@/components/ui';
+import { Check } from '@/components/ui/icons';
 import { setLanguage } from '@/lib/language';
 import { useTheme } from '@/theme/ThemeProvider';
+import { raised } from '@/theme/elevation';
 import type { Language } from '@/i18n';
 
 export function LanguageSelectScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const current: Language = i18n.language === 'en' ? 'en' : 'ar';
+  const [selected, setSelected] = useState<Language>(current);
+  const [busy, setBusy] = useState(false);
+  const other: Language = current === 'ar' ? 'en' : 'ar';
 
-  const choose = async (lang: Language) => {
+  const confirm = async () => {
+    setBusy(true);
     // May restart the app to switch direction; the start-up route then
     // continues to onboarding because the language is now marked as chosen.
-    await setLanguage(lang);
+    await setLanguage(selected);
     router.replace('/onboarding');
   };
 
   return (
-    <View style={{ flex: 1 }}>
-      <GradientBackground />
-      <View className="flex-1 justify-center p-6">
-        <View className="items-center">
-          <LinearGradient
-            colors={[colors.glowBlue, '#1E40AF']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={{ width: 84, height: 84, borderRadius: 26, alignItems: 'center', justifyContent: 'center' }}
-          >
-            <MaterialIcons name="build" size={40} color="#FFFFFF" />
-          </LinearGradient>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: insets.top + 56, paddingBottom: 140 }}>
+        <View style={{ alignItems: 'flex-start' }}>
+          <WarshaLogo size={84} />
         </View>
-        <Text weight={800} style={{ fontSize: 26, textAlign: 'center', marginTop: 28 }}>
+        <Text accessibilityRole="header" variant="title" style={{ fontSize: 32, lineHeight: 42, marginTop: 28 }}>
           {t('selectLanguage')}
         </Text>
-        <Text style={{ color: colors.textTertiary, textAlign: 'center', marginTop: 8 }}>{t('chooseYourLanguage')}</Text>
-        <View style={{ marginTop: 40, gap: 14 }}>
-          <LanguageCard flag="🇪🇬" title={t('arabic')} rtl onPress={() => choose('ar')} />
-          <LanguageCard flag="🇬🇧" title={t('english')} onPress={() => choose('en')} />
+        <Text variant="body" style={{ color: colors.textSecondary, marginTop: 4, writingDirection: other === 'ar' ? 'rtl' : 'ltr' }}>
+          {t('selectLanguage', { lng: other })}
+        </Text>
+        <View accessibilityRole="radiogroup" style={{ marginTop: 28, gap: 12 }}>
+          <LanguageCard lang="ar" badge="ع" title={t('arabic')} selected={selected === 'ar'} onPress={() => setSelected('ar')} />
+          <LanguageCard lang="en" badge="En" title={t('english')} selected={selected === 'en'} onPress={() => setSelected('en')} />
         </View>
+      </ScrollView>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
+        <BottomActionBar>
+          <AppButton text={t('continueLabel')} loading={busy} onPress={() => void confirm()} />
+        </BottomActionBar>
       </View>
     </View>
   );
 }
 
-function LanguageCard({ flag, title, rtl = false, onPress }: { flag: string; title: string; rtl?: boolean; onPress: () => void }) {
-  const { colors } = useTheme();
+/** Each card is laid out in its own language's direction. */
+function LanguageCard({ lang, badge, title, selected, onPress }: { lang: Language; badge: string; title: string; selected: boolean; onPress: () => void }) {
+  const { colors, scheme } = useTheme();
   return (
-    <PressScale onPress={onPress} scaleTo={0.97} accessibilityLabel={title}>
+    <PressScale profile="card" onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: selected }} accessibilityLabel={title}>
       <View
-        style={{
-          padding: 18,
-          borderRadius: 18,
-          borderWidth: 1,
-          borderColor: colors.border,
-          backgroundColor: colors.card,
-          flexDirection: 'row',
-          alignItems: 'center',
-          direction: rtl ? 'rtl' : 'ltr',
-        }}
+        style={[
+          { direction: lang === 'ar' ? 'rtl' : 'ltr', flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 76, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.card },
+          raised(scheme),
+          { borderWidth: 2, borderColor: selected ? colors.textPrimary : 'transparent' },
+        ]}
       >
-        <Text style={{ fontSize: 28 }}>{flag}</Text>
-        <Text weight={700} style={{ fontSize: 16, flex: 1, marginHorizontal: 16 }}>
+        <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.cardHighlight, alignItems: 'center', justifyContent: 'center' }}>
+          <Text weight={600} style={{ fontSize: 16 }}>
+            {badge}
+          </Text>
+        </View>
+        <Text weight={600} style={{ flex: 1, fontSize: 18, writingDirection: lang === 'ar' ? 'rtl' : 'ltr' }}>
           {title}
         </Text>
-        <MaterialIcons name={rtl ? 'chevron-left' : 'chevron-right'} size={22} color={colors.textDisabled} />
+        {selected ? (
+          <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon icon={Check} size={15} color={colors.onPrimary} weight="bold" />
+          </View>
+        ) : (
+          <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: colors.textTertiary }} />
+        )}
       </View>
     </PressScale>
   );
