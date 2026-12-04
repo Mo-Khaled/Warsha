@@ -312,7 +312,7 @@
   "verify": "تأكيد",
   "didntGetCode": "لم يصلك الرمز؟",
   "resend": "إعادة الإرسال",
-  "resendIn": "إعادة الإرسال خلال 00:{{seconds}}",
+  "resendIn": "إعادة الإرسال خلال {{time}}",
   "forgotPassword": "نسيت كلمة المرور؟",
   "forgotPasswordTitle": "إعادة تعيين كلمة المرور",
   "forgotPasswordDescription": "أدخل بريدك الإلكتروني وسنرسل لك رمز تحقق.",

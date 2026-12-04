@@ -312,7 +312,7 @@
   "verify": "Verify",
   "didntGetCode": "Didn't get the code?",
   "resend": "Resend",
-  "resendIn": "Resend in 00:{{seconds}}",
+  "resendIn": "Resend in {{time}}",
   "forgotPassword": "Forgot Password?",
   "forgotPasswordTitle": "Reset your password",
   "forgotPasswordDescription": "Enter your email and we'll send you a verification code.",

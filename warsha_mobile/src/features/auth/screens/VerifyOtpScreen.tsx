@@ -1,6 +1,8 @@
 /**
- * Port of otp_verification_screen.dart, extended for admin sign-in codes
- * (purpose 'login' -> /Auth/verify-login-otp).
+ * Enter the six-digit code (email verification, or admin sign-in via
+ * purpose 'login' -> /Auth/verify-login-otp). Start-aligned icon tile and
+ * title; the box the next digit goes into is outlined; all six turn green
+ * when complete. Confirm sits in the floating bottom panel.
  *
  * One hidden input drives six boxes, so the OS one-time-code autofill and
  * pasting a whole code both work.
@@ -9,26 +11,28 @@ import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Pressable, TextInput, View, type TextInputInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
-import { MaterialIcons } from '@expo/vector-icons';
-import { AppButton, PressScale, Screen, Text, toast } from '@/components/ui';
+import { AppButton, BottomActionBar, Icon, PressScale, Screen, Text, toast } from '@/components/ui';
+import { EnvelopeOpen, Info, ShieldCheck } from '@/components/ui/icons';
+import { localizeDigits } from '@/lib/locale';
 import { errorMessage } from '@/lib/errors';
 import { useAuthStore } from '@/stores/auth';
 import { normalizeOtp, OTP_LENGTH } from '../otp';
 import { useTheme } from '@/theme/ThemeProvider';
-import { withAlpha } from '@/theme/color';
+import { raised } from '@/theme/elevation';
 
 const CODE_LENGTH = OTP_LENGTH;
 const RESEND_SECONDS = 60;
 
 export function VerifyOtpScreen() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const otp = useAuthStore((s) => s.otp);
   const verifyOtp = useAuthStore((s) => s.verifyOtp);
   const resendOtp = useAuthStore((s) => s.resendOtp);
   const cancel = useAuthStore((s) => s.cancelVerification);
   const inputRef = useRef<TextInputInstance>(null);
   const [code, setCode] = useState('');
+  const [focused, setFocused] = useState(false);
   const [countdown, setCountdown] = useState(RESEND_SECONDS);
   const isLogin = otp?.purpose === 'login';
 
@@ -67,117 +71,103 @@ export function VerifyOtpScreen() {
 
   const complete = code.length === CODE_LENGTH;
 
+  // The box the next digit goes into; outlined while the input has focus.
+  const active = focused && !complete ? code.length : -1;
+
   return (
-    <Screen onBack={() => void cancel()} scroll padding={24}>
-      <View className="items-center" style={{ paddingTop: 24 }}>
-        <View
-          style={{
-            width: 72,
-            height: 72,
-            borderRadius: 36,
-            backgroundColor: withAlpha(colors.glowBlue, 0.13),
-            borderWidth: 1.5,
-            borderColor: withAlpha(colors.glowBlue, 0.35),
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <MaterialIcons name={isLogin ? 'verified-user' : 'mark-email-read'} size={32} color={colors.glowBlue} />
-        </View>
-
-        <Text weight={800} style={{ fontSize: 26, letterSpacing: -0.5, marginTop: 28, textAlign: 'center' }}>
-          {isLogin ? t('loginOtpTitle') : t('verifyYourEmail')}
-        </Text>
-        <Text style={{ color: colors.textMuted, textAlign: 'center', marginTop: 14 }}>
-          {isLogin ? t('loginOtpSentTo') : t('otpSentTo')}
-        </Text>
-        {otp?.email ? (
-          <View
-            style={{
-              marginTop: 6,
-              paddingHorizontal: 14,
-              paddingVertical: 6,
-              borderRadius: 999,
-              borderWidth: 1,
-              borderColor: colors.border,
-              backgroundColor: colors.card,
-            }}
-          >
-            <Text weight={600}>
-              {otp.email}
-            </Text>
-          </View>
-        ) : null}
-        <Text style={{ color: colors.textTertiary, fontSize: 12, marginTop: 8 }}>{t('otpExpiryHint')}</Text>
-
-        <Pressable
-          onPress={() => inputRef.current?.focus()}
-          accessibilityLabel={t('verificationCode')}
-          style={{ flexDirection: 'row', direction: 'ltr', gap: 10, marginTop: 40 }}
-        >
-          {Array.from({ length: CODE_LENGTH }, (_, i) => {
-            const digit = code[i];
-            const filled = digit != null;
-            return (
-              <View
-                key={i}
-                style={{
-                  width: 48,
-                  height: 58,
-                  borderRadius: 14,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: filled ? withAlpha(colors.glowBlue, 0.08) : colors.card,
-                  borderWidth: complete || filled ? 2 : 1.5,
-                  borderColor: complete ? colors.success : filled ? withAlpha(colors.glowBlue, 0.7) : colors.border,
-                }}
-              >
-                <Text weight={800} style={{ fontSize: 20 }}>
-                  {digit ?? ''}
-                </Text>
-              </View>
-            );
-          })}
-          <TextInput
-            ref={inputRef}
-            value={code}
-            onChangeText={(v) => setCode(normalizeOtp(v))}
-            keyboardType="number-pad"
-            textContentType="oneTimeCode"
-            autoComplete="one-time-code"
-            maxLength={CODE_LENGTH * 2}
-            autoFocus
-            caretHidden
-            style={{ position: 'absolute', opacity: 0, width: '100%', height: '100%' }}
-            testID="otp-input"
-          />
-        </Pressable>
-
-        <View style={{ marginTop: 40, alignSelf: 'stretch' }}>
+    <Screen
+      onBack={() => void cancel()}
+      scroll
+      padding={20}
+      footer={
+        <BottomActionBar>
           <AppButton text={t('verify')} loading={verify.isPending} disabled={!complete} onPress={() => verify.mutate()} />
+        </BottomActionBar>
+      }
+    >
+      <View style={{ alignItems: 'flex-start', paddingTop: 12 }}>
+        <View style={[{ width: 64, height: 64, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' }, raised(scheme)]}>
+          <Icon icon={isLogin ? ShieldCheck : EnvelopeOpen} size={30} color={colors.textPrimary} />
         </View>
+      </View>
 
-        <View style={{ marginTop: 28 }}>
-          {isLogin ? (
-            <Text style={{ color: colors.textMuted, textAlign: 'center' }}>{t('loginOtpResendHint')}</Text>
-          ) : countdown > 0 ? (
-            <Text style={{ color: colors.textMuted }}>{t('resendIn', { seconds: String(countdown).padStart(2, '0') })}</Text>
-          ) : (
-            <View className="flex-row items-center">
-              <Text style={{ color: colors.textMuted }}>{t('didntGetCode')} </Text>
-              <PressScale haptic={false} disabled={resend.isPending} onPress={() => resend.mutate()} style={{ padding: 6 }}>
-                <Text weight={700} style={{ color: colors.glowBlue }}>
-                  {t('resend')}
+      <Text accessibilityRole="header" variant="title" style={{ fontSize: 32, lineHeight: 42, marginTop: 24 }}>
+        {isLogin ? t('loginOtpTitle') : t('verifyYourEmail')}
+      </Text>
+      <Text variant="body" style={{ color: colors.textSecondary, marginTop: 6 }}>
+        {isLogin ? t('loginOtpSentTo') : t('otpSentTo')}
+      </Text>
+      {otp?.email ? (
+        <Text weight={600} style={{ fontSize: 17, marginTop: 2 }}>
+          {`\u2066${otp.email}\u2069`}
+        </Text>
+      ) : null}
+
+      <Pressable
+        onPress={() => inputRef.current?.focus()}
+        accessibilityLabel={t('verificationCode')}
+        style={{ flexDirection: 'row', direction: 'ltr', justifyContent: 'space-between', marginTop: 32 }}
+      >
+        {Array.from({ length: CODE_LENGTH }, (_, i) => {
+          const digit = code[i];
+          const current = i === active;
+          return (
+            <View
+              key={i}
+              style={[
+                { width: 50, height: 60, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
+                raised(scheme, 'control'),
+                current || complete ? { borderWidth: 2, borderColor: complete ? colors.success : colors.textPrimary } : null,
+              ]}
+            >
+              {digit != null ? (
+                <Text weight={700} style={{ fontSize: 24 }}>
+                  {localizeDigits(digit)}
                 </Text>
-              </PressScale>
+              ) : current ? (
+                <View style={{ width: 2, height: 24, borderRadius: 1, backgroundColor: colors.textPrimary }} />
+              ) : null}
             </View>
-          )}
-        </View>
+          );
+        })}
+        <TextInput
+          ref={inputRef}
+          value={code}
+          onChangeText={(v) => setCode(normalizeOtp(v))}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          keyboardType="number-pad"
+          textContentType="oneTimeCode"
+          autoComplete="one-time-code"
+          maxLength={CODE_LENGTH * 2}
+          autoFocus
+          caretHidden
+          style={{ position: 'absolute', opacity: 0, width: '100%', height: '100%' }}
+          testID="otp-input"
+        />
+      </Pressable>
 
-        <View className="flex-row items-center" style={{ gap: 6, marginTop: 24 }}>
-          <MaterialIcons name="info-outline" size={14} color={colors.textTertiary} />
-          <Text style={{ color: colors.textTertiary, fontSize: 12 }}>{t('checkSpam')}</Text>
-        </View>
+      <View style={{ alignItems: 'center', marginTop: 24, gap: 4 }}>
+        {isLogin ? (
+          <Text style={{ color: colors.textSecondary, textAlign: 'center', fontSize: 15 }}>{t('loginOtpResendHint')}</Text>
+        ) : countdown > 0 ? (
+          <Text style={{ color: colors.textSecondary, fontSize: 15 }}>{t('resendIn', { time: `\u2066${localizeDigits(`00:${String(countdown).padStart(2, '0')}`)}\u2069` })}</Text>
+        ) : (
+          <View className="flex-row items-center" style={{ gap: 6 }}>
+            <Text style={{ color: colors.textSecondary, fontSize: 15 }}>{t('didntGetCode')}</Text>
+            <PressScale haptic={false} accessibilityRole="button" disabled={resend.isPending} onPress={() => resend.mutate()} style={{ paddingVertical: 8 }}>
+              <Text weight={700} style={{ fontSize: 15, textDecorationLine: 'underline' }}>
+                {t('resend')}
+              </Text>
+            </PressScale>
+          </View>
+        )}
+        <Text style={{ color: colors.textTertiary, fontSize: 13, textAlign: 'center' }}>{t('otpExpiryHint')}</Text>
+      </View>
+
+      <View className="flex-row items-center" style={{ gap: 8, marginTop: 28, padding: 14, borderRadius: 16, backgroundColor: colors.cardHighlight }}>
+        <Icon icon={Info} size={18} color={colors.textSecondary} />
+        <Text style={{ flex: 1, color: colors.textSecondary, fontSize: 14 }}>{t('checkSpam')}</Text>
       </View>
     </Screen>
   );
