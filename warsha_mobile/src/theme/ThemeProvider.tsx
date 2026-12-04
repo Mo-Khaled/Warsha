@@ -11,7 +11,7 @@ import { useColorScheme, View } from 'react-native';
 import { vars } from 'nativewind';
 import { DarkTheme, DefaultTheme, ThemeProvider as NavThemeProvider } from 'expo-router';
 import { prefs, PrefKey } from '@/lib/storage';
-import { colors, cssVarName, type ColorScheme, type ColorToken } from './tokens';
+import { colors, cssVarName, rgbTriplet, type ColorScheme, type ColorToken } from './tokens';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
@@ -24,10 +24,10 @@ interface ThemeValue {
 
 const ThemeContext = createContext<ThemeValue | null>(null);
 
-const cssVars = {
-  light: vars(Object.fromEntries(Object.entries(colors.light).map(([k, v]) => [cssVarName(k), v]))),
-  dark: vars(Object.fromEntries(Object.entries(colors.dark).map(([k, v]) => [cssVarName(k), v]))),
-};
+const toVars = (scheme: ColorScheme) =>
+  vars(Object.fromEntries(Object.entries(colors[scheme]).map(([k, v]) => [cssVarName(k), rgbTriplet(v)])));
+
+const cssVars = { light: toVars('light'), dark: toVars('dark') };
 
 function savedMode(): ThemeMode {
   const v = prefs.get(PrefKey.themeMode);

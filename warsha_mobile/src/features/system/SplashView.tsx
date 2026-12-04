@@ -47,10 +47,10 @@ export function SplashView() {
             <WarshaLogo size={112} />
           </Animated.View>
           {/* Brand wordmarks are fixed, not translated (Flutter shows both). */}
-          <Text weight={800} style={{ fontSize: 32, letterSpacing: -1, marginTop: 28, fontFamily: 'Inter_800ExtraBold' }}>
+          <Text weight={800} style={{ fontSize: 32, letterSpacing: -1, marginTop: 28 }}>
             Warsha
           </Text>
-          <Text weight={500} style={{ fontSize: 18, color: colors.textMuted, marginTop: 6, fontFamily: 'Cairo_500Medium' }}>
+          <Text weight={500} style={{ fontSize: 18, color: colors.textMuted, marginTop: 6 }}>
             ورشة
           </Text>
           <Text style={{ color: colors.textMuted, marginTop: 20, textAlign: 'center' }}>{t('splashTagline')}</Text>

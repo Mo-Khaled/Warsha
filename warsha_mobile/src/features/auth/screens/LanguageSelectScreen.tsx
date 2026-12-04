@@ -64,7 +64,7 @@ function LanguageCard({ flag, title, rtl = false, onPress }: { flag: string; tit
         }}
       >
         <Text style={{ fontSize: 28 }}>{flag}</Text>
-        <Text weight={700} style={{ fontSize: 16, flex: 1, marginHorizontal: 16, fontFamily: rtl ? 'Cairo_700Bold' : 'Inter_700Bold' }}>
+        <Text weight={700} style={{ fontSize: 16, flex: 1, marginHorizontal: 16 }}>
           {title}
         </Text>
         <MaterialIcons name={rtl ? 'chevron-left' : 'chevron-right'} size={22} color={colors.textDisabled} />

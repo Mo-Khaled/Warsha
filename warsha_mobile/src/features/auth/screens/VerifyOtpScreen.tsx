@@ -103,7 +103,7 @@ export function VerifyOtpScreen() {
               backgroundColor: colors.card,
             }}
           >
-            <Text weight={600} style={{ fontFamily: 'Inter_600SemiBold' }}>
+            <Text weight={600}>
               {otp.email}
             </Text>
           </View>
@@ -132,7 +132,7 @@ export function VerifyOtpScreen() {
                   borderColor: complete ? colors.success : filled ? withAlpha(colors.glowBlue, 0.7) : colors.border,
                 }}
               >
-                <Text weight={800} style={{ fontSize: 20, fontFamily: 'Inter_800ExtraBold' }}>
+                <Text weight={800} style={{ fontSize: 20 }}>
                   {digit ?? ''}
                 </Text>
               </View>

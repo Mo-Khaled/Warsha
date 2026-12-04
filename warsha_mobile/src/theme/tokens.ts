@@ -1,94 +1,133 @@
 /**
- * Colour tokens, generated from warsha_app/lib/core/theme/app_colors.dart.
- * Hex with alpha is #RRGGBBAA. Single source for NativeWind CSS variables
- * (see ThemeProvider) and for raw colours in SVG and icon props.
+ * Colour tokens for the monochrome identity (design/reference/00-identity.png).
+ *
+ * One action colour: black in light mode, white in dark mode. Red only for
+ * errors and destructive actions. The eight category colours appear only on
+ * the Services tiles and the small icon next to a service (`categoryColors`).
+ *
+ * This file is the single source: ThemeProvider turns every token into a CSS
+ * variable (`--color-card-highlight: 236 236 233`) that tailwind.config.js reads
+ * as `rgb(var(--color-…) / <alpha-value>)`, and `useTheme().colors` hands the
+ * same hex values to icons, SVG and native props.
  */
-export const lightColors = {
-  primary: '#0E7C7B',
-  primaryLight: '#14B8AA',
-  primaryDark: '#0B5E5D',
-  secondary: '#EC4899',
-  secondaryLight: '#F472B6',
-  background: '#F8FAFC',
+
+const coreLight = {
+  background: '#F3F3F1',
   surface: '#FFFFFF',
   card: '#FFFFFF',
-  cardHighlight: '#F1F5F9',
-  textPrimary: '#1E293B',
-  textSecondary: '#475569',
-  textTertiary: '#64748B',
-  textMuted: '#64748B',
-  textDisabled: '#94A3B8',
-  divider: '#E2E8F0',
-  border: '#CBD5E1',
-  glowBlue: '#10A399',
-  glowBlueDim: '#10A39940',
-  gradientTop: '#F8FAFC',
-  gradientMid: '#F1F5F9',
-  gradientBottom: '#EEFBF9',
-  gridDot: '#10A39914',
-  shadow: '#0F172A1A',
-  success: '#16A34A',
-  warning: '#CA8A04',
-  error: '#DC2626',
-  info: '#10A399',
-  amber: '#D97706',
-  purple: '#7C3AED',
-  pendingAmber: '#D97706',
-  pendingBackground: '#B45309',
-  statusPending: '#D97706',
-  statusConfirmed: '#16A34A',
-  statusCancelled: '#DC2626',
-  statusRejected: '#DC2626',
-  statusCompleted: '#10A399',
-  statusInProgress: '#0E7C7B',
-  statusWaiting: '#D97706',
+  cardHighlight: '#ECECE9',
+  cardHighlightStrong: '#D2D2CD',
+  textPrimary: '#121212',
+  textSecondary: '#5C5C5A',
+  textTertiary: '#767672',
+  /** Disabled and decorative only, never readable text. */
+  textMuted: '#9A9A96',
+  border: '#E2E2DE',
+  divider: '#E2E2DE',
+  primary: '#121212',
+  onPrimary: '#FFFFFF',
+  error: '#C8231B',
+  errorBg: '#FBE9E7',
 } as const;
 
-export const darkColors = {
-  primary: '#14B8AA',
-  primaryLight: '#5EEAD4',
-  primaryDark: '#0F766E',
-  secondary: '#EC4899',
-  secondaryLight: '#F472B6',
-  background: '#0D1117',
-  surface: '#161B22',
-  card: '#1C2333',
-  cardHighlight: '#2D3748',
+const coreDark = {
+  background: '#000000',
+  surface: '#1C1C1F',
+  card: '#1C1C1F',
+  cardHighlight: '#2A2A2E',
+  cardHighlightStrong: '#3D3D42',
   textPrimary: '#FFFFFF',
-  textSecondary: '#D1D5DB',
-  textTertiary: '#9CA3AF',
-  textMuted: '#9CA3AF',
-  textDisabled: '#4B5563',
-  divider: '#30363D',
-  border: '#30363D',
-  glowBlue: '#2DD4BF',
-  glowBlueDim: '#2DD4BF40',
-  gradientTop: '#0D1117',
-  gradientMid: '#111827',
-  gradientBottom: '#0A1615',
-  gridDot: '#FFFFFF08',
-  shadow: '#00000066',
-  success: '#22C55E',
-  warning: '#EAB308',
-  error: '#EF4444',
-  info: '#5EEAD4',
-  amber: '#F59E0B',
-  purple: '#8B5CF6',
-  pendingAmber: '#FBBF24',
-  pendingBackground: '#B45309',
-  statusPending: '#FBBF24',
-  statusConfirmed: '#22C55E',
-  statusCancelled: '#EF4444',
-  statusRejected: '#EF4444',
-  statusCompleted: '#5EEAD4',
-  statusInProgress: '#14B8AA',
-  statusWaiting: '#FBBF24',
+  textSecondary: '#A6A6AC',
+  textTertiary: '#8A8A90',
+  textMuted: '#5E5E64',
+  border: '#2C2C30',
+  divider: '#2C2C30',
+  primary: '#FFFFFF',
+  onPrimary: '#000000',
+  error: '#FF6B61',
+  errorBg: '#3A1513',
 } as const;
+
+type Core = { [K in keyof typeof coreLight]: string };
+
+/**
+ * Semantic aliases: no extra hues, meaning comes from icon + text.
+ * Status colours follow the status vocabulary (StatusChip draws the shape).
+ */
+const semantic = (c: Core) => ({
+  success: c.primary,
+  warning: c.primary,
+  info: c.primary,
+  statusInProgress: c.primary,
+  statusConfirmed: c.textPrimary,
+  statusCompleted: c.textPrimary,
+  statusPending: c.textSecondary,
+  statusWaiting: c.textSecondary,
+  statusCancelled: c.textTertiary,
+  statusRejected: c.textTertiary,
+});
+
+/**
+ * Old token names, kept only so screens compile until each one is restyled.
+ * They resolve to monochrome values; delete each name once nothing uses it.
+ */
+const legacy = (c: Core) => ({
+  primaryLight: c.primary,
+  primaryDark: c.primary,
+  secondary: c.primary,
+  secondaryLight: c.primary,
+  glowBlue: c.primary,
+  glowBlueDim: c.cardHighlight,
+  gradientTop: c.background,
+  gradientMid: c.background,
+  gradientBottom: c.background,
+  gridDot: c.background,
+  textDisabled: c.textMuted,
+  amber: c.textPrimary,
+  purple: c.textPrimary,
+  pendingAmber: c.textSecondary,
+  pendingBackground: c.cardHighlight,
+});
+
+const build = (c: Core) => ({ ...c, ...semantic(c), ...legacy(c) });
+
+export const lightColors = build(coreLight);
+export const darkColors = build(coreDark);
 
 export type ColorToken = keyof typeof lightColors;
 export type ColorScheme = 'light' | 'dark';
 
 export const colors: Record<ColorScheme, Record<ColorToken, string>> = { light: lightColors, dark: darkColors };
 
-/** Tailwind/CSS variable name for a token: primaryLight -> --color-primary-light. */
+/** Service categories. Only the Services screen tiles and service icons use these. */
+export const categoryColors = {
+  light: {
+    maintenance: '#B26A00',
+    engine: '#CC4416',
+    brakes: '#D02A3B',
+    tires: '#5653DB',
+    electrical: '#8F7000',
+    ac: '#0A7FAD',
+    suspension: '#8A3BCC',
+    inspection: '#11854A',
+  },
+  dark: {
+    maintenance: '#FFB020',
+    engine: '#FF6A3D',
+    brakes: '#FF5A67',
+    tires: '#8E8CFF',
+    electrical: '#FFD43B',
+    ac: '#4CC9F0',
+    suspension: '#C77DFF',
+    inspection: '#3DDC84',
+  },
+} as const satisfies Record<ColorScheme, Record<string, string>>;
+
+export type ServiceCategory = keyof typeof categoryColors.light;
+
+/** Tailwind/CSS variable name for a token: cardHighlight -> --color-card-highlight. */
 export const cssVarName = (token: string) => `--color-${token.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
+
+/** "#ECECE9" -> "236 236 233", the form `rgb(var(--x) / <alpha-value>)` needs. */
+export const rgbTriplet = (hex: string) =>
+  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(' ');

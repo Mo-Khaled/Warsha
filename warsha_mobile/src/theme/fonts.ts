@@ -1,63 +1,54 @@
 /**
- * Cairo for Arabic, Inter for English, as in the Flutter theme (google_fonts).
- * React Native selects weight by font file, so each weight is its own family.
+ * Rubik for Arabic and Latin (design/reference/00-identity.png).
+ * React Native picks the weight by font file, and Android ignores fontWeight
+ * on custom fonts, so each weight is loaded as its own family and selected by
+ * name through fontFamily().
  */
-import {
-  Cairo_400Regular,
-  Cairo_500Medium,
-  Cairo_600SemiBold,
-  Cairo_700Bold,
-  Cairo_800ExtraBold,
-} from '@expo-google-fonts/cairo';
-import {
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  Inter_700Bold,
-  Inter_800ExtraBold,
-} from '@expo-google-fonts/inter';
+import { Rubik_400Regular, Rubik_500Medium, Rubik_600SemiBold, Rubik_700Bold } from '@expo-google-fonts/rubik';
 
-export const fontAssets = {
-  Cairo_400Regular,
-  Cairo_500Medium,
-  Cairo_600SemiBold,
-  Cairo_700Bold,
-  Cairo_800ExtraBold,
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  Inter_700Bold,
-  Inter_800ExtraBold,
+export const fontAssets = { Rubik_400Regular, Rubik_500Medium, Rubik_600SemiBold, Rubik_700Bold };
+
+export type FontWeight = 400 | 500 | 600 | 700;
+
+const FAMILY: Record<FontWeight, keyof typeof fontAssets> = {
+  400: 'Rubik_400Regular',
+  500: 'Rubik_500Medium',
+  600: 'Rubik_600SemiBold',
+  700: 'Rubik_700Bold',
 };
 
-export type FontWeight = 400 | 500 | 600 | 700 | 800;
+export const fontFamily = (weight: FontWeight): string => FAMILY[weight];
 
-const WEIGHT_SUFFIX: Record<FontWeight, string> = {
-  400: '400Regular',
-  500: '500Medium',
-  600: '600SemiBold',
-  700: '700Bold',
-  800: '800ExtraBold',
-};
+type Style = { size: number; lineHeight: number; weight: FontWeight };
 
-export function fontFamily(lang: string, weight: FontWeight): string {
-  return `${lang === 'ar' ? 'Cairo' : 'Inter'}_${WEIGHT_SUFFIX[weight]}`;
-}
+/** The identity's type scale. Section labels are sentence case, never uppercase. */
+const scale = {
+  largeTitle: { size: 34, lineHeight: 44, weight: 700 },
+  title: { size: 28, lineHeight: 36, weight: 700 },
+  title2: { size: 22, lineHeight: 30, weight: 700 },
+  headline: { size: 17, lineHeight: 24, weight: 600 },
+  body: { size: 16, lineHeight: 25, weight: 400 },
+  subhead: { size: 14, lineHeight: 20, weight: 500 },
+  caption: { size: 12, lineHeight: 16, weight: 500 },
+  /** Big values; the unit next to it is body size, weight 500, text-secondary. */
+  number: { size: 36, lineHeight: 42, weight: 700 },
+} as const satisfies Record<string, Style>;
 
 /**
- * Type scale from AppTheme. Arabic gets each weight one step heavier: Cairo's
- * lighter weights have less stroke contrast than Inter's, so the same numeric
- * weight reads thinner in Arabic.
+ * Pre-redesign variant names, mapped onto the new scale so unrestyled screens
+ * keep rendering. Delete each one once no screen uses it.
  */
-export const typeScale = {
-  displaySmall: { size: 28, en: 700, ar: 800 },
-  headlineSmall: { size: 22, en: 700, ar: 800 },
-  titleLarge: { size: 18, en: 600, ar: 700 },
-  titleMedium: { size: 16, en: 600, ar: 700 },
-  bodyLarge: { size: 15, en: 400, ar: 500 },
-  bodyMedium: { size: 14, en: 400, ar: 500 },
-  labelLarge: { size: 13, en: 600, ar: 700 },
-  labelSmall: { size: 11, en: 500, ar: 600 },
-} as const satisfies Record<string, { size: number; en: FontWeight; ar: FontWeight }>;
+const legacy = {
+  displaySmall: scale.title,
+  headlineSmall: scale.title2,
+  titleLarge: scale.headline,
+  titleMedium: scale.headline,
+  bodyLarge: scale.body,
+  bodyMedium: { size: 14, lineHeight: 20, weight: 400 },
+  labelLarge: scale.subhead,
+  labelSmall: scale.caption,
+} as const satisfies Record<string, Style>;
+
+export const typeScale = { ...scale, ...legacy };
 
 export type TextVariant = keyof typeof typeScale;

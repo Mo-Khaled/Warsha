@@ -5,7 +5,6 @@
  */
 import { forwardRef, useState, type ReactNode } from 'react';
 import { TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
-import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fontFamily } from '@/theme/fonts';
 import { MAX_FONT_SCALE, Text } from './Text';
@@ -22,7 +21,6 @@ export const AppTextField = forwardRef<TextInputInstance, AppTextFieldProps>(fun
   ref,
 ) {
   const { colors } = useTheme();
-  const { i18n } = useTranslation();
   const [focused, setFocused] = useState(false);
   const muted = editable === false;
 
@@ -69,8 +67,8 @@ export const AppTextField = forwardRef<TextInputInstance, AppTextFieldProps>(fun
             {
               flex: 1,
               paddingVertical: 14,
-              fontSize: 15,
-              fontFamily: fontFamily(i18n.language, i18n.language === 'ar' ? 500 : 400),
+              fontSize: 16,
+              fontFamily: fontFamily(400),
               color: muted ? colors.textDisabled : colors.textPrimary,
             },
             style,
