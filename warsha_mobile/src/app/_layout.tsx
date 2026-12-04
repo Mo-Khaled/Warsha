@@ -107,8 +107,11 @@ function RootStack() {
           <Stack.Screen name="admin" />
         </Stack.Protected>
 
+        {/* Shared by every role. */}
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="support" />
+          <Stack.Screen name="account" />
+          <Stack.Screen name="subscription" />
         </Stack.Protected>
 
         <Stack.Screen name="legal" />

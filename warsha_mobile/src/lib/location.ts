@@ -87,3 +87,27 @@ export function askLocationRationale(): Promise<boolean> {
 }
 
 export const openAppSettings = () => void Linking.openSettings().catch(() => undefined);
+
+/**
+ * One-shot position for the owner forms (location_capture.dart): asks for
+ * permission if undecided, null on any failure.
+ */
+export async function captureLocation(): Promise<LatLng | null> {
+  const r = await getLocation({ request: true });
+  return r.ok ? r.position : null;
+}
+
+/**
+ * "Road, Area" for a coordinate. Flutter called Nominatim; the OS geocoder
+ * avoids sending the owner's position to a third party.
+ */
+export async function reverseGeocode({ latitude, longitude }: LatLng): Promise<string | null> {
+  try {
+    const [a] = await Location.reverseGeocodeAsync({ latitude, longitude });
+    if (!a) return null;
+    const parts = [a.street ?? a.name, a.district ?? a.subregion ?? a.city].filter((p): p is string => !!p);
+    return parts.length ? parts.join(', ') : null;
+  } catch {
+    return null;
+  }
+}

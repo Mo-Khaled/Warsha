@@ -1,6 +1,6 @@
 /**
  * Port of settings_screen.dart: account links, language, theme, support,
- * legal, version, sign out. Subscription links arrive with phase 3.
+ * legal, version, sign out, plus the Go Pro banner and subscription link.
  */
 import { View } from 'react-native';
 import { router } from 'expo-router';
@@ -9,6 +9,7 @@ import Constants from 'expo-constants';
 import { Card, ListRow, Screen, SectionHeader, Text } from '@/components/ui';
 import { localizeDigits } from '@/lib/locale';
 import { useTheme } from '@/theme/ThemeProvider';
+import { GoProBanner } from '@/features/subscription/SubscriptionScreens';
 import { PreferencesCard } from '../components/PreferencesCard';
 import { confirmSignOut } from './ProfileScreens';
 
@@ -18,11 +19,17 @@ export function SettingsScreen() {
   return (
     <Screen title={t('settings')} scroll padding={16}>
       <View style={{ gap: 12 }}>
+        <GoProBanner />
         <SectionHeader label={t('settingsAccount')} />
         <Card>
           <ListRow icon="person-outline" title={t('profile')} onPress={() => router.push('/customer/profile')} />
           <ListRow icon="build" title={t('myJobs')} onPress={() => router.push('/customer/jobs')} />
           <ListRow icon="notifications-none" title={t('notifications')} onPress={() => router.push('/customer/notifications')} />
+        </Card>
+
+        <SectionHeader label={t('settingsServices')} />
+        <Card>
+          <ListRow icon="workspace-premium" title={t('mySubscription')} onPress={() => router.push('/subscription/my')} />
         </Card>
 
         <SectionHeader label={t('settingsPreferences')} />

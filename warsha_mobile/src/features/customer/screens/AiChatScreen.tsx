@@ -29,9 +29,9 @@ import { withAlpha } from '@/theme/color';
 import { aiDailyLimit } from '../logic/bookings';
 import { vehicleTitleWithYear } from '../logic/vehicles';
 import { confirm } from './shared';
+import { UNLIMITED } from '@/features/subscription/logic';
 
 /** Backend sentinel for an unlimited daily quota (int.MaxValue). */
-const UNLIMITED_AI_MESSAGES = 2147483647;
 
 type Draft = { vehicleId: string | null; label: string };
 
@@ -190,7 +190,7 @@ function ChatView({
     >
       {remaining != null ? (
         <Text style={{ color: colors.textMuted, fontSize: 12, paddingHorizontal: 16, textAlign: 'right' }}>
-          {remaining === UNLIMITED_AI_MESSAGES ? t('unlimited') : localizeDigits(t('aiMessagesLeft', { count: remaining }))}
+          {remaining === UNLIMITED ? t('unlimited') : localizeDigits(t('aiMessagesLeft', { count: remaining }))}
         </Text>
       ) : null}
       <FlatList

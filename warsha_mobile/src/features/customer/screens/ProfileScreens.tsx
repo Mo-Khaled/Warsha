@@ -19,6 +19,7 @@ import { asBlob, pickPhoto } from '@/lib/photo';
 import { refresh } from '@/lib/refresh';
 import { useAuthStore } from '@/stores/auth';
 import { useTheme } from '@/theme/ThemeProvider';
+import { GoProBanner } from '@/features/subscription/SubscriptionScreens';
 import { PreferencesCard } from '../components/PreferencesCard';
 
 export function confirmSignOut(t: TFunction) {
@@ -63,14 +64,18 @@ export function ProfileScreen() {
           <InfoRow icon="phone" label={t('phone')} value={u.phone ?? undefined} />
         </Card>
         <Card>
-          <ListRow icon="edit" title={t('editProfile')} onPress={() => router.push('/customer/profile/edit')} />
-          <ListRow icon="lock-outline" title={t('changePassword')} onPress={() => router.push('/customer/profile/change-password')} />
+          <ListRow icon="edit" title={t('editProfile')} onPress={() => router.push('/account/edit-profile')} />
+          <ListRow icon="lock-outline" title={t('changePassword')} onPress={() => router.push('/account/change-password')} />
           <ListRow icon="notifications-none" title={t('notifications')} onPress={() => router.push('/customer/notifications')} />
+        </Card>
+        <GoProBanner />
+        <Card>
+          <ListRow icon="workspace-premium" title={t('mySubscription')} onPress={() => router.push('/subscription/my')} />
         </Card>
         <PreferencesCard />
         <Card>
           <ListRow icon="logout" title={t('signOut')} danger onPress={() => confirmSignOut(t)} />
-          <ListRow icon="delete-forever" title={t('deleteAccount')} danger onPress={() => router.push('/customer/profile/delete-account')} />
+          <ListRow icon="delete-forever" title={t('deleteAccount')} danger onPress={() => router.push('/account/delete-account')} />
         </Card>
       </ScrollView>
     </Screen>

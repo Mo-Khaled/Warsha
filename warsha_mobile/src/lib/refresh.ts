@@ -16,6 +16,8 @@ const DOMAIN_PATHS = {
   ai: ['/Ai', '/Subscription'],
   support: ['/SupportTicket'],
   subscription: ['/Subscription'],
+  workshop: ['/Workshop'],
+  promotions: ['/Announcement'],
 } as const;
 
 export type RefreshDomain = keyof typeof DOMAIN_PATHS;
