@@ -2,8 +2,11 @@
  * Colour tokens for the monochrome identity (design/reference/00-identity.png).
  *
  * One action colour: black in light mode, white in dark mode. Red only for
- * errors and destructive actions. The eight category colours appear only on
- * the Services tiles and the small icon next to a service (`categoryColors`).
+ * errors and destructive actions. "A little colour" (user decision,
+ * 2026-12-04): a blue accent, a success green and a warning amber for small
+ * marks only (active tab, done steps, completed status, switches, stars,
+ * icon tiles); buttons and text stay monochrome. The eight category colours
+ * tint the Services tiles and service icons (`categoryColors`).
  *
  * This file is the single source: ThemeProvider turns every token into a CSS
  * variable (`--color-card-highlight: 236 236 233`) that tailwind.config.js reads
@@ -28,6 +31,10 @@ const coreLight = {
   onPrimary: '#FFFFFF',
   error: '#C8231B',
   errorBg: '#FBE9E7',
+  accent: '#0A7FAD',
+  onAccent: '#FFFFFF',
+  success: '#11854A',
+  warning: '#B26A00',
 } as const;
 
 const coreDark = {
@@ -46,21 +53,23 @@ const coreDark = {
   onPrimary: '#000000',
   error: '#FF6B61',
   errorBg: '#3A1513',
+  accent: '#4CC9F0',
+  onAccent: '#000000',
+  success: '#3DDC84',
+  warning: '#FFB020',
 } as const;
 
 type Core = { [K in keyof typeof coreLight]: string };
 
 /**
- * Semantic aliases: no extra hues, meaning comes from icon + text.
- * Status colours follow the status vocabulary (StatusChip draws the shape).
+ * Semantic aliases. Meaning still comes from icon + text; colour only adds
+ * to it. Status colours follow the status vocabulary (StatusChip draws the shape).
  */
 const semantic = (c: Core) => ({
-  success: c.primary,
-  warning: c.primary,
-  info: c.primary,
+  info: c.accent,
   statusInProgress: c.primary,
   statusConfirmed: c.textPrimary,
-  statusCompleted: c.textPrimary,
+  statusCompleted: c.success,
   statusPending: c.textSecondary,
   statusWaiting: c.textSecondary,
   statusCancelled: c.textTertiary,
@@ -83,7 +92,7 @@ const legacy = (c: Core) => ({
   gradientBottom: c.background,
   gridDot: c.background,
   textDisabled: c.textMuted,
-  amber: c.textPrimary,
+  amber: c.warning,
   purple: c.textPrimary,
   pendingAmber: c.textSecondary,
   pendingBackground: c.cardHighlight,

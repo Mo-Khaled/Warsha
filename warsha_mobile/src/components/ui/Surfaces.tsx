@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { raised } from '@/theme/elevation';
+import { withAlpha } from '@/theme/color';
 import { Glass, floatShadow } from './Glass';
 import { Icon, type AppIcon } from './Icon';
 import { ArrowLeft, Bell, CaretRight } from './icons';
@@ -85,11 +86,12 @@ export function ListGroup({ children, style }: { children: ReactNode; style?: St
 
 // ── Rows ─────────────────────────────────────────────────────────────────
 
-/** Square tile behind a row or card icon. */
+/** Square tile behind a row or card icon; a coloured icon gets a tint of its colour behind it. */
 export function IconTile({ icon, size = 40, color, background }: { icon: AppIcon; size?: number; color?: string; background?: string }) {
   const { colors } = useTheme();
+  const tint = color && color !== colors.textPrimary && color !== colors.textSecondary ? withAlpha(color, 0.15) : colors.cardHighlight;
   return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.3, backgroundColor: background ?? colors.cardHighlight, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: size, height: size, borderRadius: size * 0.3, backgroundColor: background ?? tint, alignItems: 'center', justifyContent: 'center' }}>
       <Icon icon={icon} size={size * 0.5} color={color ?? colors.textPrimary} weight="fill" />
     </View>
   );

@@ -7,8 +7,9 @@ const tokens = [
   'background', 'surface', 'card', 'card-highlight', 'card-highlight-strong',
   'text-primary', 'text-secondary', 'text-tertiary', 'text-muted',
   'border', 'divider', 'primary', 'on-primary', 'error', 'error-bg',
-  // semantic aliases (no extra hues)
-  'success', 'warning', 'info',
+  'accent', 'on-accent', 'success', 'warning',
+  // semantic aliases
+  'info',
   'status-in-progress', 'status-confirmed', 'status-completed',
   'status-pending', 'status-waiting', 'status-cancelled', 'status-rejected',
   // legacy names, monochrome until each screen is restyled

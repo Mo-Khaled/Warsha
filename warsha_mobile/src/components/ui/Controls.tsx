@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme/ThemeProvider';
 import { raised } from '@/theme/elevation';
+import { withAlpha } from '@/theme/color';
 import { Icon, useIsRTL, type AppIcon } from './Icon';
 import {
   Check,
@@ -116,7 +117,7 @@ const TRACK_W = 51;
 const TRACK_H = 31;
 const THUMB = 27;
 
-/** On = primary track; off = light track with a white thumb. */
+/** On = green track (as on iOS); off = light track. White thumb. */
 export function Toggle({ value, onChange, disabled, accessibilityLabel }: { value: boolean; onChange: (v: boolean) => void; disabled?: boolean; accessibilityLabel?: string }) {
   const { colors } = useTheme();
   const rtl = useIsRTL();
@@ -145,7 +146,7 @@ export function Toggle({ value, onChange, disabled, accessibilityLabel }: { valu
         width: TRACK_W,
         height: TRACK_H,
         borderRadius: TRACK_H / 2,
-        backgroundColor: value ? colors.primary : colors.cardHighlight,
+        backgroundColor: value ? colors.success : colors.cardHighlightStrong,
         opacity: disabled ? 0.4 : 1,
         justifyContent: 'center',
         paddingHorizontal: 2,
@@ -157,7 +158,7 @@ export function Toggle({ value, onChange, disabled, accessibilityLabel }: { valu
             width: THUMB,
             height: THUMB,
             borderRadius: THUMB / 2,
-            backgroundColor: value ? colors.onPrimary : '#FFFFFF',
+            backgroundColor: '#FFFFFF',
             shadowColor: '#000',
             shadowOpacity: 0.15,
             shadowRadius: 3,
@@ -175,10 +176,10 @@ export function Toggle({ value, onChange, disabled, accessibilityLabel }: { valu
 
 /**
  * solid = primary fill; outline = 1.5px text-primary border; dashed = 1.5px
- * dashed text-tertiary border; filled = card-highlight fill; muted = divider
- * border with tertiary text.
+ * dashed text-tertiary border; filled = card-highlight fill; success = green
+ * tint (finished states); muted = divider border with tertiary text.
  */
-export type BadgeTone = 'solid' | 'outline' | 'dashed' | 'filled' | 'muted';
+export type BadgeTone = 'solid' | 'outline' | 'dashed' | 'filled' | 'success' | 'muted';
 
 export function Badge({ label, tone = 'outline', icon, size = 'default' }: { label: string; tone?: BadgeTone; icon?: AppIcon; size?: 'small' | 'default' }) {
   const { colors } = useTheme();
@@ -187,6 +188,7 @@ export function Badge({ label, tone = 'outline', icon, size = 'default' }: { lab
     outline: colors.textPrimary,
     dashed: colors.textSecondary,
     filled: colors.textPrimary,
+    success: colors.success,
     muted: colors.textTertiary,
   }[tone];
   const small = size === 'small';
@@ -202,7 +204,7 @@ export function Badge({ label, tone = 'outline', icon, size = 'default' }: { lab
         minHeight: small ? 24 : 32,
         paddingHorizontal: small ? 9 : 12,
         borderRadius: 999,
-        backgroundColor: tone === 'solid' ? colors.primary : tone === 'filled' ? colors.cardHighlight : 'transparent',
+        backgroundColor: tone === 'solid' ? colors.primary : tone === 'filled' ? colors.cardHighlight : tone === 'success' ? withAlpha(colors.success, 0.15) : 'transparent',
         borderWidth: tone === 'outline' || tone === 'dashed' || tone === 'muted' ? 1.5 : 0,
         borderStyle: tone === 'dashed' ? 'dashed' : 'solid',
         borderColor: tone === 'outline' ? colors.textPrimary : tone === 'dashed' ? colors.textTertiary : colors.divider,
@@ -238,9 +240,9 @@ const STATUS_STYLE: Record<string, { tone: BadgeTone; icon: AppIcon }> = {
   WAITING: { tone: 'dashed', icon: Clock },
   PENDING_APPROVAL: { tone: 'dashed', icon: HourglassMedium },
   NEEDS_CHANGES: { tone: 'dashed', icon: HourglassMedium },
-  COMPLETED: { tone: 'filled', icon: CheckCircle },
-  CLOSED: { tone: 'filled', icon: CheckCircle },
-  RESOLVED: { tone: 'filled', icon: CheckCircle },
+  COMPLETED: { tone: 'success', icon: CheckCircle },
+  CLOSED: { tone: 'success', icon: CheckCircle },
+  RESOLVED: { tone: 'success', icon: CheckCircle },
   CANCELLED: { tone: 'muted', icon: X },
   REJECTED: { tone: 'muted', icon: Prohibit },
   SUSPENDED: { tone: 'muted', icon: PauseCircle },

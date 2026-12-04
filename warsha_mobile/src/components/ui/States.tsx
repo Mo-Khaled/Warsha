@@ -119,7 +119,7 @@ export function RatingStars({ rating, size = 18 }: { rating: number; size?: numb
       {Array.from({ length: 5 }, (_, i) => {
         const full = i < Math.floor(rating);
         const half = !full && i < rating;
-        return <Icon key={i} icon={half ? StarHalf : Star} size={size} color={full || half ? colors.textPrimary : colors.cardHighlightStrong} weight="fill" />;
+        return <Icon key={i} icon={half ? StarHalf : Star} size={size} color={full || half ? colors.warning : colors.cardHighlightStrong} weight="fill" />;
       })}
     </View>
   );
@@ -142,7 +142,7 @@ export function RatingInput({ value, onChange, size = 40 }: { value: number; onC
           }}
           style={{ padding: 4 }}
         >
-          <Icon icon={Star} size={size} color={i < value ? colors.textPrimary : colors.cardHighlightStrong} weight="fill" />
+          <Icon icon={Star} size={size} color={i < value ? colors.warning : colors.cardHighlightStrong} weight="fill" />
         </PressScale>
       ))}
     </View>

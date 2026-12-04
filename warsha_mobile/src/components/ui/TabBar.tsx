@@ -1,7 +1,7 @@
 /**
  * Floating tab bar: a 62px pill, 14px from the sides and 26px from the
  * bottom, surface fill with a hairline border and the only resting shadow in
- * the app. The active tab sits on a card-highlight pill. Badges are red
+ * the app. The active tab is the accent colour on a tinted pill. Badges are red
  * counts (pending requests).
  *
  * <Tabs tabBar={floatingTabBar({ index: House, jobs: Wrench })}> wires it to
@@ -12,6 +12,7 @@ import type { BottomTabBarProps } from 'expo-router/tabs';
 import { haptics } from '@/lib/haptics';
 import { localizeDigits } from '@/lib/locale';
 import { useTheme } from '@/theme/ThemeProvider';
+import { withAlpha } from '@/theme/color';
 import { Glass, floatShadow } from './Glass';
 import { Icon, type AppIcon } from './Icon';
 import { PressScale } from './PressScale';
@@ -48,10 +49,10 @@ export function FloatingTabBar({ items, activeKey, onSelect, floating = true }: 
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             accessibilityLabel={badge ? `${item.label}, ${badge}` : item.label}
-            style={{ flex: 1, borderRadius: (TAB_BAR_HEIGHT - 8) / 2, backgroundColor: active ? colors.cardHighlight : 'transparent', alignItems: 'center', justifyContent: 'center', gap: 2 }}
+            style={{ flex: 1, borderRadius: (TAB_BAR_HEIGHT - 8) / 2, backgroundColor: active ? withAlpha(colors.accent, 0.14) : 'transparent', alignItems: 'center', justifyContent: 'center', gap: 2 }}
           >
             <View>
-              <Icon icon={item.icon} size={24} color={colors.textPrimary} weight="fill" />
+              <Icon icon={item.icon} size={24} color={active ? colors.accent : colors.textPrimary} weight="fill" />
               {badge ? (
                 <View
                   style={{
@@ -73,7 +74,7 @@ export function FloatingTabBar({ items, activeKey, onSelect, floating = true }: 
                 </View>
               ) : null}
             </View>
-            <Text weight={600} numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ fontSize: 12, lineHeight: 16 }}>
+            <Text weight={600} numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ fontSize: 12, lineHeight: 16, color: active ? colors.accent : colors.textPrimary }}>
               {item.label}
             </Text>
           </PressScale>

@@ -1,6 +1,6 @@
 /**
- * Vertical job tracker. Done steps sit on card-highlight-strong, the current
- * step is solid primary, future steps are card-highlight with a tertiary
+ * Vertical job tracker. Done steps are green (tinted circle, green icon and
+ * connector), the current step is solid primary, future steps are card-highlight with a tertiary
  * icon. When the current step advances, the fill animates over 400ms with a
  * light haptic (instant with Reduce Motion).
  */
@@ -9,6 +9,7 @@ import { View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme/ThemeProvider';
+import { withAlpha } from '@/theme/color';
 import { Icon, type AppIcon } from './Icon';
 import { Text } from './Text';
 
@@ -30,15 +31,16 @@ function stateOf(i: number, current: number) {
 
 function StepDot({ icon, state }: { icon: AppIcon; state: number }) {
   const { colors } = useTheme();
+  const doneFill = withAlpha(colors.success, 0.18);
   const reduceMotion = useReducedMotion();
   const v = useSharedValue(state);
   useEffect(() => {
     v.set(reduceMotion ? state : withTiming(state, { duration: 400 }));
   }, [state, v, reduceMotion]);
   const style = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(v.get(), [0, 1, 2], [colors.cardHighlight, colors.primary, colors.cardHighlightStrong]),
+    backgroundColor: interpolateColor(v.get(), [0, 1, 2], [colors.cardHighlight, colors.primary, doneFill]),
   }));
-  const fg = state === 1 ? colors.onPrimary : state === 2 ? colors.textPrimary : colors.textTertiary;
+  const fg = state === 1 ? colors.onPrimary : state === 2 ? colors.success : colors.textTertiary;
   return (
     <Animated.View style={[{ width: DOT, height: DOT, borderRadius: DOT / 2, alignItems: 'center', justifyContent: 'center' }, style]}>
       <Icon icon={icon} size={21} color={fg} weight={state === 1 ? 'fill' : 'regular'} />
@@ -70,7 +72,7 @@ export function JobTracker({ steps, current }: { steps: TrackerStep[]; current: 
             <View style={{ alignItems: 'center' }}>
               <StepDot icon={step.icon} state={state} />
               {!last ? (
-                <View style={{ width: 3, flex: 1, minHeight: 14, marginVertical: 4, borderRadius: 2, backgroundColor: state === 2 ? colors.cardHighlightStrong : colors.cardHighlight }} />
+                <View style={{ width: 3, flex: 1, minHeight: 14, marginVertical: 4, borderRadius: 2, backgroundColor: state === 2 ? withAlpha(colors.success, 0.45) : colors.cardHighlight }} />
               ) : null}
             </View>
             <View style={{ flex: 1, paddingTop: 2, paddingBottom: last ? 0 : 16 }}>
