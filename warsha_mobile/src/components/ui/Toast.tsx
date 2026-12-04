@@ -1,20 +1,28 @@
 /**
- * Floating snackbar, replacing Flutter's ScaffoldMessenger SnackBars.
- * Call `toast.show(message, 'error')` from anywhere; <ToastHost /> renders it.
+ * Glass toast with an optional action. Errors add a red icon; colour never carries the meaning on
+ * its own. Call `toast.show(message)` / `toast.error(message)` from anywhere;
+ * <ToastHost /> renders it.
  */
 import { useEffect } from 'react';
-import { View } from 'react-native';
-import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
+import { Pressable, View } from 'react-native';
+import Animated, { FadeInDown, FadeOutDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 import { useTheme } from '@/theme/ThemeProvider';
+import { Glass, floatShadow } from './Glass';
+import { Icon } from './Icon';
+import { CheckCircle, WarningCircle } from './icons';
 import { Text } from './Text';
 
 type ToastKind = 'info' | 'success' | 'error';
+interface ToastAction {
+  label: string;
+  onPress: () => void;
+}
 
 interface ToastState {
-  current: { id: number; message: string; kind: ToastKind } | null;
-  show(message: string, kind?: ToastKind): void;
+  current: { id: number; message: string; kind: ToastKind; action?: ToastAction } | null;
+  show(message: string, kind?: ToastKind, action?: ToastAction): void;
   hide(): void;
 }
 
@@ -22,45 +30,69 @@ let nextId = 1;
 
 const useToastStore = create<ToastState>()((set) => ({
   current: null,
-  show: (message, kind = 'info') => set({ current: { id: nextId++, message, kind } }),
+  show: (message, kind = 'info', action) => set({ current: { id: nextId++, message, kind, action } }),
   hide: () => set({ current: null }),
 }));
 
 export const toast = {
-  show: (message: string, kind?: ToastKind) => useToastStore.getState().show(message, kind),
-  error: (message: string) => useToastStore.getState().show(message, 'error'),
+  show: (message: string, kind?: ToastKind, action?: ToastAction) => useToastStore.getState().show(message, kind, action),
+  error: (message: string, action?: ToastAction) => useToastStore.getState().show(message, 'error', action),
   success: (message: string) => useToastStore.getState().show(message, 'success'),
 };
+
+/** Presentational toast body (the gallery renders it inline). */
+export function ToastView({ message, kind = 'info', action, onDismiss }: { message: string; kind?: ToastKind; action?: ToastAction; onDismiss?: () => void }) {
+  const { colors, scheme } = useTheme();
+  return (
+    <View style={[{ borderRadius: 22 }, floatShadow(scheme)]}>
+    <Glass radius={22} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingStart: 16, paddingEnd: action ? 8 : 16, minHeight: 56, paddingVertical: 10 }}>
+      {kind !== 'info' ? <Icon icon={kind === 'error' ? WarningCircle : CheckCircle} size={22} color={kind === 'error' ? colors.error : colors.textPrimary} weight="fill" /> : null}
+      <Text style={{ flex: 1, color: colors.textPrimary, fontSize: 15, lineHeight: 21 }} onPress={onDismiss}>
+        {message}
+      </Text>
+      {action ? (
+        <Pressable
+          onPress={() => {
+            action.onPress();
+            onDismiss?.();
+          }}
+          accessibilityRole="button"
+          hitSlop={6}
+          style={{ minHeight: 40, paddingHorizontal: 12, justifyContent: 'center' }}
+        >
+          <Text weight={700} style={{ color: colors.textPrimary, fontSize: 15 }}>
+            {action.label}
+          </Text>
+        </Pressable>
+      ) : null}
+    </Glass>
+    </View>
+  );
+}
 
 export function ToastHost() {
   const current = useToastStore((s) => s.current);
   const hide = useToastStore((s) => s.hide);
-  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     if (!current) return;
-    const timer = setTimeout(hide, 4000);
+    const timer = setTimeout(hide, current.action ? 6000 : 4000);
     return () => clearTimeout(timer);
   }, [current, hide]);
 
   if (!current) return null;
-  const bg = current.kind === 'error' ? colors.error : current.kind === 'success' ? colors.success : colors.card;
-  const fg = current.kind === 'info' ? colors.textPrimary : '#FFFFFF';
-
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 16 }}>
       <Animated.View
         key={current.id}
-        entering={FadeInDown.duration(200)}
-        exiting={FadeOutDown.duration(150)}
+        entering={reduceMotion ? undefined : FadeInDown.duration(200)}
+        exiting={reduceMotion ? undefined : FadeOutDown.duration(150)}
         accessibilityLiveRegion="polite"
         accessibilityRole="alert"
-        style={{ backgroundColor: bg, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 14, elevation: 6 }}
       >
-        <Text style={{ color: fg }} onPress={hide}>
-          {current.message}
-        </Text>
+        <ToastView message={current.message} kind={current.kind} action={current.action} onDismiss={hide} />
       </Animated.View>
     </View>
   );

@@ -1,13 +1,11 @@
 /**
- * Ports of monogram_avatar.dart, user_avatar.dart, workshop_avatar.dart and
- * brand_logo.dart from warsha_app/lib/core/widgets.
+ * Avatars: initials on card-highlight (no gradients), workshop photo with a
+ * monogram fallback, and vehicle brand logos.
  */
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '@/theme/ThemeProvider';
-import { withAlpha } from '@/theme/color';
 import { Text } from './Text';
 
 function firstChar(s: string): string {
@@ -34,12 +32,12 @@ export function MonogramAvatar({
         width: size,
         height: size,
         borderRadius: radius,
-        backgroundColor: background ?? colors.card,
+        backgroundColor: background ?? colors.cardHighlight,
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      <Text weight={800} style={{ color: foreground ?? colors.textPrimary, fontSize: size * 0.36 }}>
+      <Text weight={700} style={{ color: foreground ?? colors.textPrimary, fontSize: size * 0.38 }}>
         {firstChar(name) || '?'}
       </Text>
     </View>
@@ -87,32 +85,15 @@ function initials(name: string): string {
 export function UserAvatar({ photoUrl, name, size = 46 }: { photoUrl?: string | null; name: string; size?: number }) {
   const { colors } = useTheme();
   const fallback = (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Text weight={800} style={{ color: '#FFFFFF', fontSize: size * 0.35 }}>
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.cardHighlight, alignItems: 'center', justifyContent: 'center' }}>
+      <Text weight={700} style={{ color: colors.textPrimary, fontSize: size * 0.36 }}>
         {initials(name)}
       </Text>
     </View>
   );
   return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        shadowColor: colors.glowBlue,
-        shadowOpacity: 0.35,
-        shadowRadius: size * 0.13,
-        shadowOffset: { width: 0, height: size * 0.09 },
-      }}
-    >
-      <LinearGradient
-        colors={[colors.glowBlue, '#1E40AF']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden' }}
-      >
-        <FallbackImage uri={photoUrl} size={size} radius={size / 2} fallback={fallback} />
-      </LinearGradient>
+    <View accessible accessibilityLabel={name} style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden' }}>
+      <FallbackImage uri={photoUrl} size={size} radius={size / 2} fallback={fallback} />
     </View>
   );
 }
@@ -154,7 +135,7 @@ export function BrandLogo({
   const fallback = <MonogramAvatar name={brandName} size={size} radius={radius} />;
   if (!logoUrl) return fallback;
   return (
-    <View style={{ width: size, height: size, borderRadius: radius, backgroundColor: withAlpha(colors.cardHighlight, 1) }}>
+    <View style={{ width: size, height: size, borderRadius: radius, backgroundColor: colors.cardHighlight }}>
       <FallbackImage uri={logoUrl} size={size} radius={radius} fallback={fallback} contentFit="contain" />
     </View>
   );

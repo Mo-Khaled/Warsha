@@ -114,6 +114,10 @@ export const extraEn = {
   editLabel: 'Edit',
   deletePromotionConfirm: 'Delete "{{title}}"?',
   purchasesUnavailable: 'In-app purchases are not available in this version yet.',
+  somethingWentWrong: 'Something went wrong',
+  offlineMessage: 'No internet. Showing your last saved data.',
+  close: 'Close',
+  goBack: 'Go back',
 };
 
 export const extraAr: typeof extraEn = {
@@ -224,4 +228,8 @@ export const extraAr: typeof extraEn = {
   editLabel: 'تعديل',
   deletePromotionConfirm: 'حذف "{{title}}"؟',
   purchasesUnavailable: 'الشراء داخل التطبيق غير متاح في هذا الإصدار بعد.',
+  somethingWentWrong: 'حصلت مشكلة',
+  offlineMessage: 'مفيش إنترنت. بنعرض آخر بيانات محفوظة.',
+  close: 'إغلاق',
+  goBack: 'رجوع',
 };

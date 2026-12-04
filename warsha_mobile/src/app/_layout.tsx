@@ -20,7 +20,7 @@ import { useAuthStore, UserRole } from '@/stores/auth';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { fontAssets } from '@/theme/fonts';
 import { MaintenanceScreen } from '@/features/system/MaintenanceScreen';
-import { ToastHost } from '@/components/ui';
+import { ConfirmSheetHost, ToastHost } from '@/components/ui';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -117,6 +117,7 @@ function RootStack() {
         <Stack.Screen name="legal" />
       </Stack>
       <ToastHost />
+      <ConfirmSheetHost />
     </>
   );
 }
