@@ -69,3 +69,10 @@ warsha_owner_dashboard/node_modules/
 *.log
 *.tmp
 *.bak
+
+# graphify
+graphify-out/
+.graphifyignore
+
+# JS workspace
+node_modules/

@@ -1,0 +1,26 @@
+{
+  "name": "@warsha/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Typed client for Warsha.API: generated types, endpoint functions and TanStack Query hooks, plus the shared axios client with token refresh.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "sideEffects": false,
+  "scripts": {
+    "fetch-spec": "curl -sf https://disciplined-joy-production-ba6b.up.railway.app/swagger/v1/swagger.json -o openapi/swagger.json",
+    "generate": "orval --config orval.config.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.90.0",
+    "axios": "^1.12.0"
+  },
+  "devDependencies": {
+    "@tanstack/react-query": "^5.108.4",
+    "axios": "^1.22.0",
+    "orval": "^8.51.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

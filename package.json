@@ -1,0 +1,13 @@
+{
+  "name": "warsha",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "api:fetch-spec": "npm run fetch-spec -w @warsha/api",
+    "api:generate": "npm run generate -w @warsha/api",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test --workspaces --if-present"
+  }
+}
