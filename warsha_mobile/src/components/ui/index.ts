@@ -8,3 +8,7 @@ export * from './Text';
 export * from './TireLoadingIndicator';
 export * from './Toast';
 export * from './WarshaLogo';
+export * from './Avatars';
+export * from './Form';
+export * from './States';
+export * from './StatusBadge';

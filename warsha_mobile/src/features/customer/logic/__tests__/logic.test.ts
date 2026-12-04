@@ -1,0 +1,170 @@
+import { ApiError, ApiErrorCode, type BookingDto, type WorkshopDto } from '@warsha/api';
+import {
+  aiDailyLimit,
+  bookingDateRange,
+  canCancelBooking,
+  filterBookings,
+  toApiDate,
+  toApiTime,
+  upcomingBooking,
+  validateReview,
+} from '../bookings';
+import {
+  buildPlateNumber,
+  formatMileageInput,
+  formatPlateNumber,
+  modelYears,
+  parseMileage,
+  sanitizePlateDigits,
+  sanitizePlateLetters,
+  splitPlateNumber,
+  validatePlate,
+  vehicleDisplayName,
+} from '../vehicles';
+import {
+  directionsUrl,
+  filterAndSortWorkshops,
+  NO_FILTERS,
+  pickFeaturedWorkshop,
+  recommendWorkshops,
+  workshopDistanceKm,
+  type FilterContext,
+} from '../workshops';
+
+jest.mock('expo-sqlite/kv-store', () => ({
+  __esModule: true,
+  default: { getItemSync: jest.fn(() => null), setItemSync: jest.fn(), removeItemSync: jest.fn() },
+}));
+
+describe('plates', () => {
+  it('validates like the Flutter form', () => {
+    expect(validatePlate('', '')).toBeNull();
+    expect(validatePlate('', '12')).toBe('plateLetterRequired');
+    expect(validatePlate('أب', '')).toBe('plateNumberRequired');
+    expect(validatePlate('أبجد', '1')).toBe('plateTooManyLetters');
+    expect(validatePlate('أ', '12345')).toBe('plateTooManyDigits');
+    expect(validatePlate('أ ب ج', '١٢٣٤')).toBeNull();
+  });
+
+  it('sanitizes, builds, splits and formats', () => {
+    expect(sanitizePlateLetters('أbب1 ج')).toBe('أب ج');
+    expect(sanitizePlateDigits('1a٢ 3')).toBe('1٢ 3');
+    expect(buildPlateNumber('أ ب ج', '12 34')).toBe('أبج 1234');
+    expect(buildPlateNumber(' ', '')).toBeNull();
+    expect(splitPlateNumber('أبج 1234')).toEqual({ letters: 'أبج', numbers: '1234' });
+    expect(formatPlateNumber('أبج 1234')).toBe('أ ب ج  1234');
+  });
+
+  it('handles mileage and years', () => {
+    expect(formatMileageInput('12a3456')).toBe('123,456');
+    expect(parseMileage('123,456')).toBe(123456);
+    expect(parseMileage('')).toBeNull();
+    const years = modelYears(new Date(2026, 0, 1));
+    expect(years[0]).toBe(2027);
+    expect(years[years.length - 1]).toBe(1970);
+  });
+
+  it('names vehicles in the app language', () => {
+    const v = { brandName: 'Toyota', brandNameAr: 'تويوتا', modelName: 'Corolla', modelNameAr: null };
+    expect(vehicleDisplayName(v, 'en')).toBe('Toyota Corolla');
+    expect(vehicleDisplayName(v, 'ar')).toBe('تويوتا Corolla');
+  });
+});
+
+describe('workshops', () => {
+  const ws = (o: Partial<WorkshopDto>): WorkshopDto => ({ id: o.name ?? undefined, ratingAverage: 4, isOpen: true, ...o });
+  const ctx = (o: Partial<FilterContext> = {}): FilterContext => ({
+    query: '',
+    categoryServiceIds: null,
+    filters: NO_FILTERS,
+    favoriteIds: new Set(),
+    user: null,
+    ...o,
+  });
+
+  it('pins featured first, then sorts by rating', () => {
+    const list = [ws({ name: 'a', ratingAverage: 3 }), ws({ name: 'b', ratingAverage: 5 }), ws({ name: 'c', ratingAverage: 2, isFeatured: true })];
+    expect(filterAndSortWorkshops(list, ctx()).map((w) => w.name)).toEqual(['c', 'b', 'a']);
+  });
+
+  it('applies each filter', () => {
+    const list = [
+      ws({ name: 'Alpha', ratingAverage: 4.6, serviceIds: ['s1'] }),
+      ws({ name: 'Beta', isOpen: false, isPremium: true }),
+      ws({ name: 'Gamma', latitude: 30.05, longitude: 31.24 }),
+    ];
+    const names = (c: FilterContext) => filterAndSortWorkshops(list, c).map((w) => w.name);
+    expect(names(ctx({ query: 'alp' }))).toEqual(['Alpha']);
+    expect(names(ctx({ categoryServiceIds: new Set(['s1']) }))).toEqual(['Alpha']);
+    expect(names(ctx({ filters: { ...NO_FILTERS, minRating: true } }))).toEqual(['Alpha']);
+    expect(names(ctx({ filters: { ...NO_FILTERS, openNow: true } }))).not.toContain('Beta');
+    expect(names(ctx({ filters: { ...NO_FILTERS, premium: true } }))).toEqual(['Beta']);
+    expect(names(ctx({ filters: { ...NO_FILTERS, favoritesOnly: true }, favoriteIds: new Set(['Gamma']) }))).toEqual(['Gamma']);
+    expect(names(ctx({ filters: { ...NO_FILTERS, nearby: true }, user: { latitude: 30.06, longitude: 31.25 } }))).toEqual(['Gamma']);
+  });
+
+  it('uses the closest active branch, or the server distance', () => {
+    const user = { latitude: 30, longitude: 31 };
+    const w = ws({ latitude: 31, longitude: 31, branches: [{ isActive: true, latitude: 30.01, longitude: 31 }, { isActive: false, latitude: 30, longitude: 31 }] });
+    expect(workshopDistanceKm(w, user)).toBeCloseTo(1.11, 1);
+    expect(workshopDistanceKm(ws({ distanceKm: 7 }), null)).toBe(7);
+    expect(workshopDistanceKm(ws({}), null)).toBeNull();
+  });
+
+  it('picks the featured workshop and recommendations', () => {
+    expect(pickFeaturedWorkshop([])).toBeNull();
+    expect(pickFeaturedWorkshop([ws({ name: 'a', ratingAverage: 5 }), ws({ name: 'b', isFeatured: true })])?.name).toBe('b');
+    expect(pickFeaturedWorkshop([ws({ name: 'a', ratingAverage: 3 }), ws({ name: 'b', ratingAverage: 4 })])?.name).toBe('b');
+    const rec = recommendWorkshops(
+      [
+        ws({ name: 'x', approvalStatus: 'APPROVED', services: ['Brakes'] }),
+        ws({ name: 'y', approvalStatus: 'PENDING' }),
+        ws({ name: 'z', approvalStatus: 'approved', services: ['Tires'] }),
+        ws({ name: 'w', approvalStatus: 'APPROVED' }),
+      ],
+      'brakes',
+    );
+    expect(rec.map((w) => w.name)).toEqual(['x', 'w']);
+  });
+
+  it('builds directions links', () => {
+    expect(directionsUrl(ws({ mapsUrl: ' https://maps.app/x ' }))).toBe('https://maps.app/x');
+    expect(directionsUrl(ws({ latitude: 1, longitude: 2 }))).toContain('query=1,2');
+    expect(directionsUrl(ws({}))).toBeNull();
+  });
+});
+
+describe('bookings, reviews, AI', () => {
+  const b = (status: string, bookingDate: string): BookingDto => ({ id: `${status}-${bookingDate}`, status, bookingDate });
+
+  it('finds the upcoming booking and filters', () => {
+    const list = [b('COMPLETED', '2026-01-01'), b('CONFIRMED', '2026-03-01'), b('PENDING', '2026-02-01'), b('REJECTED', '2025-01-01')];
+    expect(upcomingBooking(list)?.bookingDate).toBe('2026-02-01');
+    expect(upcomingBooking([b('CANCELLED', '2026-01-01')])).toBeNull();
+    expect(filterBookings(list, 'PENDING')).toHaveLength(1);
+    expect(filterBookings(list, null)).toHaveLength(4);
+    expect(canCancelBooking(b('pending', ''))).toBe(true);
+    expect(canCancelBooking(b('CONFIRMED', ''))).toBe(false);
+  });
+
+  it('formats API dates and the booking window', () => {
+    const d = new Date(2026, 4, 7, 9, 5);
+    expect(toApiDate(d)).toBe('2026-05-07');
+    expect(toApiTime(d)).toBe('09:05');
+    const { min, max } = bookingDateRange(d);
+    expect(toApiDate(min)).toBe('2026-05-07');
+    expect(toApiDate(max)).toBe('2026-08-05');
+  });
+
+  it('validates reviews', () => {
+    expect(validateReview(0, '')).toBe('reviewRatingRange');
+    expect(validateReview(5, 'short')).toBe('reviewCommentTooShort');
+    expect(validateReview(4, '')).toBeNull();
+    expect(validateReview(4, 'Great service, fast.')).toBeNull();
+  });
+
+  it('reads the AI daily limit', () => {
+    expect(aiDailyLimit(new ApiError('conflict', '5', { status: 409, code: ApiErrorCode.AiDailyLimitReached }))).toBe(5);
+    expect(aiDailyLimit(new ApiError('conflict', 'x', { status: 409 }))).toBeNull();
+  });
+});

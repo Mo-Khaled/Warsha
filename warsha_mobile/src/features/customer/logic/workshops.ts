@@ -1,0 +1,132 @@
+/**
+ * Workshop search filtering and sorting, ported from workshop_search_screen.dart
+ * and dashboard_extra_sections.dart (featured workshop pick).
+ */
+import type { WorkshopDto } from '@warsha/api';
+
+export interface LatLng {
+  latitude: number;
+  longitude: number;
+}
+
+export interface WorkshopFilters {
+  /** Rated 4.5 or higher. */
+  minRating: boolean;
+  openNow: boolean;
+  premium: boolean;
+  /** Within NEARBY_RADIUS_KM of the user. */
+  nearby: boolean;
+  favoritesOnly: boolean;
+}
+
+export const NO_FILTERS: WorkshopFilters = { minRating: false, openNow: false, premium: false, nearby: false, favoritesOnly: false };
+export const NEARBY_RADIUS_KM = 5;
+export const MIN_RATING = 4.5;
+/** Live search starts at 3 characters, 300 ms after typing stops. */
+export const MIN_LIVE_SEARCH_LENGTH = 3;
+export const LIVE_SEARCH_DEBOUNCE_MS = 300;
+
+export const activeFilterCount = (f: WorkshopFilters) => Object.values(f).filter(Boolean).length;
+
+/** Great-circle distance in km (Geolocator.distanceBetween). */
+export function distanceKm(a: LatLng, b: LatLng): number {
+  const R = 6371;
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(b.latitude - a.latitude);
+  const dLng = toRad(b.longitude - a.longitude);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.latitude)) * Math.cos(toRad(b.latitude)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+/**
+ * The backend's precomputed distance when present (nearby endpoint), else the
+ * closest of the main location and active branches.
+ */
+export function workshopDistanceKm(w: WorkshopDto, user: LatLng | null): number | null {
+  if (w.distanceKm != null) return w.distanceKm;
+  if (!user) return null;
+  let closest: number | null = null;
+  const consider = (lat?: number | null, lng?: number | null) => {
+    if (lat == null || lng == null) return;
+    const d = distanceKm(user, { latitude: lat, longitude: lng });
+    if (closest == null || d < closest) closest = d;
+  };
+  consider(w.latitude, w.longitude);
+  for (const b of w.branches ?? []) if (b.isActive) consider(b.latitude, b.longitude);
+  return closest;
+}
+
+export interface FilterContext {
+  query: string;
+  /** Service ids of the selected category, or null for all categories. */
+  categoryServiceIds: Set<string> | null;
+  filters: WorkshopFilters;
+  favoriteIds: Set<string>;
+  user: LatLng | null;
+}
+
+export function matchesFilters(w: WorkshopDto, ctx: FilterContext): boolean {
+  const q = ctx.query.trim().toLowerCase();
+  if (q && !(w.name ?? '').toLowerCase().includes(q)) return false;
+  if (ctx.categoryServiceIds && !(w.serviceIds ?? []).some((id) => ctx.categoryServiceIds!.has(id))) return false;
+  const f = ctx.filters;
+  if (f.minRating && (w.ratingAverage ?? 0) < MIN_RATING) return false;
+  if (f.openNow && !w.isOpen) return false;
+  if (f.premium && !w.isPremium && !w.isFeatured) return false;
+  if (f.favoritesOnly && !ctx.favoriteIds.has(w.id ?? '')) return false;
+  if (f.nearby) {
+    const d = workshopDistanceKm(w, ctx.user);
+    if (d == null || d > NEARBY_RADIUS_KM) return false;
+  }
+  return true;
+}
+
+/** Featured first, then highest rated (Flutter's fixed default sort). */
+export function compareWorkshops(a: WorkshopDto, b: WorkshopDto): number {
+  if (a.isFeatured && !b.isFeatured) return -1;
+  if (b.isFeatured && !a.isFeatured) return 1;
+  return (b.ratingAverage ?? 0) - (a.ratingAverage ?? 0);
+}
+
+export function filterAndSortWorkshops(list: WorkshopDto[], ctx: FilterContext): WorkshopDto[] {
+  return list.filter((w) => matchesFilters(w, ctx)).sort(compareWorkshops);
+}
+
+/** Home "featured workshop": a flagged one, else the highest rated. */
+export function pickFeaturedWorkshop(list: WorkshopDto[]): WorkshopDto | null {
+  if (list.length === 0) return null;
+  return list.find((w) => w.isFeatured) ?? [...list].sort((a, b) => (b.ratingAverage ?? 0) - (a.ratingAverage ?? 0))[0]!;
+}
+
+/**
+ * Workshops suggested on Create Booking when none was preselected: approved,
+ * offering something that matches the category name, best rated, top 4.
+ */
+export function recommendWorkshops(list: WorkshopDto[], categoryName: string): WorkshopDto[] {
+  const cat = categoryName.toLowerCase();
+  return list
+    .filter((w) => {
+      if ((w.approvalStatus ?? '').toUpperCase() !== 'APPROVED') return false;
+      const services = w.services ?? [];
+      if (services.length === 0) return true;
+      return services.some((s) => s.toLowerCase().includes(cat) || cat.includes(s.toLowerCase()));
+    })
+    .sort((a, b) => (b.ratingAverage ?? 0) - (a.ratingAverage ?? 0))
+    .slice(0, 4);
+}
+
+/** Address line from the workshop's location fields. */
+export function workshopAddress(w: Pick<WorkshopDto, 'street' | 'city' | 'landmark'>): string {
+  return [w.street, w.city].filter(Boolean).join('، ') + (w.landmark ? ` (${w.landmark})` : '');
+}
+
+/** Google Maps link: the stored mapsUrl, else coordinates, else the address. */
+export function directionsUrl(w: WorkshopDto): string | null {
+  const maps = w.mapsUrl?.trim();
+  if (maps) return maps;
+  if (w.latitude != null && w.longitude != null) {
+    return `https://www.google.com/maps/search/?api=1&query=${w.latitude},${w.longitude}`;
+  }
+  const address = workshopAddress(w);
+  return address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` : null;
+}

@@ -27,15 +27,41 @@
           "backgroundColor": "#F8FAFC",
           "image": "./assets/brand/Warsha-logo-icon.png",
           "imageWidth": 160,
-          "dark": { "backgroundColor": "#0D1117", "image": "./assets/brand/Warsha-logo-icon.png" }
+          "dark": {
+            "backgroundColor": "#0D1117",
+            "image": "./assets/brand/Warsha-logo-icon.png"
+          }
         }
       ],
       "expo-secure-store",
       "expo-sqlite",
-      ["expo-localization", { "supportsRTL": true }],
-      "expo-font"
+      [
+        "expo-localization",
+        {
+          "supportsRTL": true
+        }
+      ],
+      "expo-font",
+      "expo-image",
+      "expo-sharing",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Warsha needs your location to show nearby workshops."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Warsha needs photo library access so you can upload vehicle photos.",
+          "cameraPermission": "Warsha needs camera access so you can take a vehicle photo."
+        }
+      ],
+      "@react-native-community/datetimepicker"
     ],
-    "extra": { "supportsRTL": true },
+    "extra": {
+      "supportsRTL": true
+    },
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true

@@ -107,6 +107,10 @@ function RootStack() {
           <Stack.Screen name="admin" />
         </Stack.Protected>
 
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="support" />
+        </Stack.Protected>
+
         <Stack.Screen name="legal" />
       </Stack>
       <ToastHost />

@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
-import { AppButton, GlassCard, PressScale, Screen, Text } from '@/components/ui';
+import { AppButton, GlassCard, Screen, Segmented, Text } from '@/components/ui';
 import { setLanguage } from '@/lib/language';
 import { displayName } from '@/lib/locale';
 import { useAuthStore, UserRole } from '@/stores/auth';
@@ -65,26 +65,3 @@ export function PhaseHomePlaceholder() {
   );
 }
 
-function Segmented({ options, value, onChange }: { options: [string, string][]; value: string; onChange: (v: string) => void }) {
-  const { colors } = useTheme();
-  return (
-    <View className="flex-row" style={{ backgroundColor: colors.card, borderRadius: 12, borderWidth: 1, borderColor: colors.border, padding: 4 }}>
-      {options.map(([key, label]) => {
-        const active = key === value;
-        return (
-          <PressScale
-            key={key}
-            onPress={() => onChange(key)}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: active }}
-            style={{ flex: 1, paddingVertical: 10, borderRadius: 9, alignItems: 'center', backgroundColor: active ? colors.primary : 'transparent' }}
-          >
-            <Text weight={600} style={{ color: active ? '#FFFFFF' : colors.textSecondary }}>
-              {label}
-            </Text>
-          </PressScale>
-        );
-      })}
-    </View>
-  );
-}

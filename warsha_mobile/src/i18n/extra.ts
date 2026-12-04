@@ -34,6 +34,11 @@ export const extraEn = {
   checkSpam: "Can't find it? Check your spam folder.",
   showPassword: 'Show password',
   hidePassword: 'Hide password',
+  branchesLabel: 'Branches',
+  workshopReplyLabel: 'Workshop reply',
+  thanksForFeedback: 'Thanks for your feedback',
+  reviewRatingRange: 'Rating must be between 1 and 5 stars.',
+  reviewCommentTooShort: 'Comment must be at least 10 characters.',
 };
 
 export const extraAr: typeof extraEn = {
@@ -64,4 +69,9 @@ export const extraAr: typeof extraEn = {
   checkSpam: 'لم تجده؟ تحقق من مجلد الرسائل غير المرغوب فيها.',
   showPassword: 'إظهار كلمة المرور',
   hidePassword: 'إخفاء كلمة المرور',
+  branchesLabel: 'الفروع',
+  workshopReplyLabel: 'رد الورشة',
+  thanksForFeedback: 'شكرًا على ملاحظاتك',
+  reviewRatingRange: 'يجب أن يكون التقييم بين نجمة و٥ نجوم.',
+  reviewCommentTooShort: 'يجب ألا يقل التعليق عن ١٠ أحرف.',
 };
