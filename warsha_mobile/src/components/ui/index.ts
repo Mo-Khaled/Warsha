@@ -18,4 +18,5 @@ export * from './Text';
 export * from './TireLoadingIndicator';
 export * from './Toast';
 export * from './WarshaLogo';
+export * from './WarshaMark';
 export * as icons from './icons';
