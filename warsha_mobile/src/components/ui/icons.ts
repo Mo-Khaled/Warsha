@@ -90,3 +90,4 @@ export { ChecksIcon as Checks } from 'phosphor-react-native/src/icons/Checks';
 export { CreditCardIcon as CreditCard } from 'phosphor-react-native/src/icons/CreditCard';
 export { ChatCircleTextIcon as ChatCircleText } from 'phosphor-react-native/src/icons/ChatCircleText';
 export { QuestionIcon as Question } from 'phosphor-react-native/src/icons/Question';
+export { TicketIcon as Ticket } from 'phosphor-react-native/src/icons/Ticket';
