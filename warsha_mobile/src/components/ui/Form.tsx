@@ -36,6 +36,7 @@ export function FieldButton({
   error,
   disabled,
   icon,
+  leading,
   onPress,
 }: {
   label: string;
@@ -44,6 +45,8 @@ export function FieldButton({
   error?: string | null;
   disabled?: boolean;
   icon?: AppIcon;
+  /** Shown before the value instead of `icon` (e.g. the selected option's logo or swatch). */
+  leading?: ReactNode;
   onPress: () => void;
 }) {
   const { colors } = useTheme();
@@ -70,7 +73,7 @@ export function FieldButton({
           gap: 12,
         }}
       >
-        {icon ? <Icon icon={icon} size={20} color={colors.textTertiary} /> : null}
+        {leading ?? (icon ? <Icon icon={icon} size={20} color={colors.textTertiary} /> : null)}
         <Text numberOfLines={1} style={{ flex: 1, fontSize: 17, lineHeight: 24, color: value ? (disabled ? colors.textMuted : colors.textPrimary) : colors.textTertiary }}>
           {value || placeholder || '—'}
         </Text>
@@ -126,7 +129,7 @@ export function SelectField<T extends string | number = string>({
 
   return (
     <>
-      <FieldButton label={label} value={selected?.label} placeholder={placeholder} error={error} disabled={disabled} icon={icon} onPress={() => setOpen(true)} />
+      <FieldButton label={label} value={selected?.label} placeholder={placeholder} error={error} disabled={disabled} icon={icon} leading={selected?.left} onPress={() => setOpen(true)} />
       <BottomSheet visible={open} onClose={close} title={label} flush>
         {searchable ? (
           <View style={{ paddingHorizontal: 24, paddingBottom: 8 }}>
