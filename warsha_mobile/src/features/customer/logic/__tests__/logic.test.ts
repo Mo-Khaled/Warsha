@@ -4,6 +4,7 @@ import {
   bookingDateRange,
   canCancelBooking,
   filterBookings,
+  timeSlots,
   toApiDate,
   toApiTime,
   upcomingBooking,
@@ -166,5 +167,24 @@ describe('bookings, reviews, AI', () => {
   it('reads the AI daily limit', () => {
     expect(aiDailyLimit(new ApiError('conflict', '5', { status: 409, code: ApiErrorCode.AiDailyLimitReached }))).toBe(5);
     expect(aiDailyLimit(new ApiError('conflict', 'x', { status: 409 }))).toBeNull();
+  });
+});
+
+describe('time slots', () => {
+  const hours = [
+    { dayOfWeek: 1, openTime: '09:00:00', closeTime: '11:00:00' },
+    { dayOfWeek: 5, isClosed: true },
+  ];
+  const monday = new Date(2026, 11, 7); // a Monday
+  it('lists half-hour starts until the last one that fits', () => {
+    expect(timeSlots(hours, monday, new Date(2026, 11, 1))).toEqual(['09:00', '09:30', '10:00', '10:30']);
+  });
+  it('drops past times today', () => {
+    expect(timeSlots(hours, monday, new Date(2026, 11, 7, 9, 40))).toEqual(['10:00', '10:30']);
+  });
+  it('is empty on a closed day and null when hours are unknown', () => {
+    expect(timeSlots(hours, new Date(2026, 11, 11), monday)).toEqual([]);
+    expect(timeSlots(hours, new Date(2026, 11, 8), monday)).toBeNull();
+    expect(timeSlots(undefined, monday, monday)).toBeNull();
   });
 });

@@ -39,6 +39,44 @@ export function bookingDateRange(now = new Date()): { min: Date; max: Date } {
   return { min, max };
 }
 
+/** "09:00" or "09:00:00" -> minutes after midnight, or null. */
+function minutesOf(hhmm: string | null | undefined): number | null {
+  const [h, m] = (hhmm ?? '').split(':').map(Number);
+  return h == null || m == null || Number.isNaN(h) || Number.isNaN(m) ? null : h * 60 + m;
+}
+
+export interface DayHours {
+  dayOfWeek?: number;
+  isClosed?: boolean;
+  openTime?: string | null;
+  closeTime?: string | null;
+}
+
+/** The workshop's hours for that date (dayOfWeek 0 = Sunday), if it published them. */
+export const hoursFor = (hours: DayHours[] | null | undefined, date: Date) => hours?.find((h) => h.dayOfWeek === date.getDay());
+
+/**
+ * Bookable start times ("HH:mm") on a date, every `step` minutes from opening
+ * until `step` before closing; past times today are dropped. Null when the
+ * hours are unknown (the screen then offers a free time picker); empty when
+ * the workshop is closed that day.
+ */
+export function timeSlots(hours: DayHours[] | null | undefined, date: Date, now = new Date(), step = 30): string[] | null {
+  const day = hoursFor(hours, date);
+  if (!day) return null;
+  if (day.isClosed) return [];
+  const open = minutesOf(day.openTime);
+  const close = minutesOf(day.closeTime);
+  if (open == null || close == null || close <= open) return null;
+  const today = toApiDate(date) === toApiDate(now);
+  const earliest = today ? now.getHours() * 60 + now.getMinutes() : -1;
+  const out: string[] = [];
+  for (let m = open; m + step <= close; m += step) {
+    if (m > earliest) out.push(`${pad(Math.floor(m / 60))}:${pad(m % 60)}`);
+  }
+  return out;
+}
+
 export type ReviewError = 'reviewRatingRange' | 'reviewCommentTooShort';
 export const MIN_REVIEW_COMMENT = 10;
 
