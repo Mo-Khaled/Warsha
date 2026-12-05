@@ -5,18 +5,15 @@
  * direction at start-up, so moving between Arabic (RTL) and English (LTR)
  * needs one reload: we save the choice, force the direction and restart.
  */
-import { DevSettings, I18nManager, Platform } from 'react-native';
-import * as Updates from 'expo-updates';
+import { I18nManager, Platform } from 'react-native';
+import { isRunningInExpoGo, reloadAppAsync } from 'expo';
 import i18n, { isRtlLanguage, type Language } from '@/i18n';
 import { prefs, PrefKey } from '@/lib/storage';
 
 async function reloadApp() {
-  try {
-    await Updates.reloadAsync();
-  } catch {
-    // expo-updates can't reload in development builds; the dev menu can.
-    if (__DEV__) DevSettings.reload();
-  }
+  // Not DevSettings.reload(): in Expo Go 58 on iOS it comes back without any
+  // Expo native modules (expo/expo#52146).
+  await reloadAppAsync('Layout direction changed');
 }
 
 /** Make the native direction match `lang`. Returns true if a reload was started. */
@@ -26,6 +23,9 @@ export async function syncLayoutDirection(lang: string = i18n.language): Promise
   if (I18nManager.isRTL === rtl) return false;
   I18nManager.allowRTL(rtl);
   I18nManager.forceRTL(rtl);
+  // Reloading in place is unreliable in Expo Go, so there the new direction
+  // waits for the next time the app is opened.
+  if (isRunningInExpoGo()) return false;
   await reloadApp();
   return true;
 }
