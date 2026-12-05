@@ -1,18 +1,24 @@
-/** Port of vehicle_detail_screen.dart: specs, share, edit, delete. */
-import { ScrollView, Share, View } from 'react-native';
+/**
+ * Vehicle detail: round back and share buttons, the brand over a large
+ * model-and-year title with the Egyptian plate beside it, the photo if
+ * there is one, a specs card (mileage, transmission, colour), and edit /
+ * delete in the floating bottom bar. Logic is the port of
+ * vehicle_detail_screen.dart.
+ */
+import { Share, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { Image } from 'expo-image';
-import { MaterialIcons } from '@expo/vector-icons';
 import { deleteVehicleId, useGetVehicleId } from '@warsha/api';
-import { AppButton, Card, ErrorView, InfoRow, LoadingView, PressScale, Screen, Text, toast } from '@/components/ui';
+import { AppButton, BottomActionBar, Card, ErrorView, LoadingView, PlateBadge, RoundButton, Screen, Text, toast } from '@/components/ui';
+import { PencilSimple, ShareNetwork, Trash } from '@/components/ui/icons';
 import { errorMessage } from '@/lib/errors';
-import { localizeDigits } from '@/lib/locale';
+import { displayName, localizeDigits } from '@/lib/locale';
 import { localizeColor, localizeTransmission } from '@/lib/lookupLocalizations';
 import { refresh } from '@/lib/refresh';
 import { useTheme } from '@/theme/ThemeProvider';
-import { formatPlateNumber, vehicleShareText, vehicleTitleWithYear } from '../logic/vehicles';
+import { PLATE_BAND_COLOR, splitPlateNumber, vehicleShareText, vehicleTitleWithYear } from '../logic/vehicles';
 import { confirm } from './shared';
 
 export function VehicleDetailScreen() {
@@ -33,6 +39,9 @@ export function VehicleDetailScreen() {
   if (vehicle.isError) return <Screen title={t('vehicleDetailsTitle')}><ErrorView error={vehicle.error} onRetry={() => void vehicle.refetch()} /></Screen>;
   const v = vehicle.data;
   const title = vehicleTitleWithYear(v);
+  const brand = displayName(v.brandName, v.brandNameAr);
+  const model = displayName(v.modelName, v.modelNameAr);
+  const plate = splitPlateNumber(v.plateNumber);
 
   const share = () =>
     void Share.share({ message: vehicleShareText(t('shareVehicleIntro'), title, v.plateNumber ?? null) }).catch(() => undefined);
@@ -46,31 +55,64 @@ export function VehicleDetailScreen() {
       onConfirm: () => remove.mutate(),
     });
 
+  const specs = [
+    { label: t('mileage'), value: v.mileage != null ? `${localizeDigits(v.mileage.toLocaleString('en-US'))} ${t('km')}` : null },
+    { label: t('transmissionType'), value: localizeTransmission(v.transmissionTypeName) },
+    { label: t('color'), value: localizeColor(v.colorName, v.colorNameAr) },
+  ];
+
   return (
     <Screen
-      title={t('vehicleDetailsTitle')}
-      actions={
-        <PressScale onPress={share} accessibilityLabel={t('shareVehicleIntro')} style={{ padding: 12 }}>
-          <MaterialIcons name="share" size={22} color={colors.textPrimary} />
-        </PressScale>
+      scroll
+      padding={20}
+      actions={<RoundButton icon={ShareNetwork} onPress={share} accessibilityLabel={t('shareVehicleIntro')} />}
+      footer={
+        <BottomActionBar>
+          <AppButton variant="neutral" icon={PencilSimple} text={t('editVehicle')} onPress={() => router.push({ pathname: '/customer/vehicles/[id]/edit', params: { id } })} />
+          <AppButton variant="destructive" icon={Trash} text={t('delete')} loading={remove.isPending} onPress={askDelete} />
+        </BottomActionBar>
       }
     >
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 32 }}>
-        {v.imageUrl ? <Image source={{ uri: v.imageUrl }} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 16 }} contentFit="cover" /> : null}
-        <Text variant="titleLarge" weight={800}>
-          {title}
-        </Text>
-        <Card>
-          <InfoRow icon="badge" label={t('licensePlateLabel')} value={formatPlateNumber(v.plateNumber)} />
-          <InfoRow icon="palette" label={t('color')} value={localizeColor(v.colorName, v.colorNameAr)} />
-          <InfoRow icon="settings" label={t('transmissionType')} value={localizeTransmission(v.transmissionTypeName)} />
-          <InfoRow icon="speed" label={t('mileage')} value={v.mileage != null ? `${localizeDigits(v.mileage.toLocaleString('en-US'))} ${t('km')}` : undefined} />
-        </Card>
-        <View style={{ gap: 12, marginTop: 8 }}>
-          <AppButton icon="edit" text={t('editVehicle')} onPress={() => router.push({ pathname: '/customer/vehicles/[id]/edit', params: { id } })} />
-          <AppButton outlined icon="delete" text={t('delete')} foregroundColor={colors.error} loading={remove.isPending} onPress={askDelete} />
+      <View style={{ gap: 20 }}>
+        <View className="flex-row items-end" style={{ gap: 16 }}>
+          <View style={{ flex: 1 }}>
+            {brand ? (
+              <Text style={{ color: colors.textSecondary, fontSize: 16 }} numberOfLines={1}>
+                {brand}
+              </Text>
+            ) : null}
+            <Text variant="largeTitle" style={{ marginTop: 2 }}>
+              {[model || title, v.year ? localizeDigits(v.year) : null].filter(Boolean).join(' ')}
+            </Text>
+          </View>
+          {plate.letters || plate.numbers ? (
+            <View style={{ marginBottom: 6 }}>
+              <PlateBadge letters={plate.letters} numbers={plate.numbers} bandColor={PLATE_BAND_COLOR.PRIVATE} scale={0.9} />
+            </View>
+          ) : null}
         </View>
-      </ScrollView>
+
+        {v.imageUrl ? (
+          <Card padding={0}>
+            <Image source={{ uri: v.imageUrl }} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 22 }} contentFit="cover" accessibilityLabel={title} />
+          </Card>
+        ) : null}
+
+        <Card>
+          <View className="flex-row" style={{ gap: 12 }}>
+            {specs.map((s) => (
+              <View key={s.label} style={{ flex: 1 }}>
+                <Text style={{ color: colors.textSecondary, fontSize: 13 }} numberOfLines={1}>
+                  {s.label}
+                </Text>
+                <Text variant="headline" numberOfLines={1} style={{ marginTop: 4 }}>
+                  {s.value || '—'}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </Card>
+      </View>
     </Screen>
   );
 }
