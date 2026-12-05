@@ -8,7 +8,7 @@ import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AppButton, BottomActionBar, Icon, PressScale, Text, WarshaLogo } from '@/components/ui';
+import { AppButton, BottomActionBar, Icon, PressScale, Text, WarshaMark } from '@/components/ui';
 import { Check } from '@/components/ui/icons';
 import { setLanguage } from '@/lib/language';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -36,7 +36,7 @@ export function LanguageSelectScreen() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: insets.top + 56, paddingBottom: 140 }}>
         <View style={{ alignItems: 'flex-start' }}>
-          <WarshaLogo size={84} />
+          <WarshaMark size={104} />
         </View>
         <Text accessibilityRole="header" variant="title" style={{ fontSize: 32, lineHeight: 42, marginTop: 28 }}>
           {t('selectLanguage')}

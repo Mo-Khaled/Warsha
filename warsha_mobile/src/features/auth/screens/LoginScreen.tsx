@@ -9,7 +9,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { isApiError } from '@warsha/api';
-import { AppButton, AppTextField, Icon, PressScale, Screen, Text, toast, WarshaLogo } from '@/components/ui';
+import { AppButton, AppTextField, Icon, PressScale, Screen, Text, toast, WarshaMark } from '@/components/ui';
 import { Check, Envelope, ShieldCheck, Translate } from '@/components/ui/icons';
 import { errorMessage } from '@/lib/errors';
 import { setLanguage } from '@/lib/language';
@@ -71,7 +71,7 @@ export function LoginScreen() {
   return (
     <Screen showBack={false} scroll padding={20}>
       <View style={{ alignItems: 'flex-start', marginTop: 36 }}>
-        <WarshaLogo size={76} />
+        <WarshaMark size={96} />
       </View>
       <Text accessibilityRole="header" variant="title" style={{ fontSize: 32, lineHeight: 42, marginTop: 28 }}>
         {t('welcome')}
