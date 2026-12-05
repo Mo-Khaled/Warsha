@@ -1,26 +1,35 @@
-/** Port of write_review_screen.dart and ValidateReviewUseCase. */
+/**
+ * Write a review: the workshop's round photo, name and what was done (from
+ * the booking), large tappable stars with the rating word under them, the
+ * comment field, and submit in the floating bottom bar. Logic is the port of
+ * write_review_screen.dart and ValidateReviewUseCase.
+ */
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
-import { MaterialIcons } from '@expo/vector-icons';
-import { postReview } from '@warsha/api';
-import { AppButton, AppTextField, PressScale, Screen, Text, toast } from '@/components/ui';
+import { postReview, useGetBookingId, useGetWorkshopId } from '@warsha/api';
+import { AppButton, AppTextField, BottomActionBar, RatingInput, Screen, Text, toast, WorkshopAvatar } from '@/components/ui';
 import { errorMessage } from '@/lib/errors';
-import { haptics } from '@/lib/haptics';
+import { localizeServiceName } from '@/lib/lookupLocalizations';
 import { refresh } from '@/lib/refresh';
 import { useTheme } from '@/theme/ThemeProvider';
 import { validateReview } from '../logic/bookings';
+import { formatBookingWhen } from './shared';
 
 const RATING_LABELS = ['', 'ratingPoor', 'ratingFair', 'ratingGood', 'ratingVeryGood', 'ratingExcellent'];
 
 export function WriteReviewScreen() {
   const { bookingId } = useLocalSearchParams<{ bookingId?: string }>();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
+  // Display only: who and what is being reviewed. The screen works without them.
+  const booking = useGetBookingId(bookingId ?? '', { query: { enabled: !!bookingId } });
+  const workshopId = booking.data?.workshopId;
+  const workshop = useGetWorkshopId(workshopId ?? '', { query: { enabled: !!workshopId } });
 
   const submit = useMutation({
     mutationFn: () => postReview({ bookingId: bookingId!, rating, comment: comment.trim() || null }),
@@ -39,31 +48,53 @@ export function WriteReviewScreen() {
     submit.mutate();
   };
 
+  const b = booking.data;
+  const name = b?.workshopName || workshop.data?.name;
+  const parts = b ? [b.serviceName ? localizeServiceName(b.serviceName) : null, formatBookingWhen(b, t)].filter(Boolean) : [];
+  // Each part in its own isolate so a Latin service name keeps the line in Arabic (RTL) order.
+  const details = i18n.language === 'ar' ? `\u200F${parts.map((d) => `\u2068${d}\u2069`).join(' · ')}` : parts.join(' · ');
+
   return (
-    <Screen title={t('writeAReview')}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 24, gap: 16 }}>
-        <Text variant="titleMedium" weight={700} style={{ textAlign: 'center' }}>
-          {t('howWasYourExperience')}
-        </Text>
-        <View className="flex-row justify-center" style={{ gap: 4 }} accessibilityRole="adjustable" accessibilityValue={{ min: 0, max: 5, now: rating }}>
-          {[1, 2, 3, 4, 5].map((n) => (
-            <PressScale
-              key={n}
-              onPress={() => {
-                haptics.selection();
-                setRating(n);
-              }}
-              accessibilityLabel={`${n}`}
-              style={{ padding: 4 }}
-            >
-              <MaterialIcons name={n <= rating ? 'star' : 'star-border'} size={40} color={colors.warning} />
-            </PressScale>
-          ))}
+    <Screen
+      title={t('writeAReview')}
+      scroll
+      padding={20}
+      footer={
+        <BottomActionBar>
+          <AppButton text={t('submitReview')} loading={submit.isPending} disabled={rating === 0} onPress={onSubmit} />
+        </BottomActionBar>
+      }
+    >
+      <View style={{ gap: 28 }}>
+        <View style={{ alignItems: 'center', gap: 4, paddingTop: 4 }}>
+          {name ? (
+            <>
+              <WorkshopAvatar name={name} photos={workshop.data?.photos} size={72} radius={36} />
+              <Text variant="title2" weight={700} style={{ textAlign: 'center', marginTop: 10 }} numberOfLines={2}>
+                {name}
+              </Text>
+              {parts.length ? (
+                <Text style={{ color: colors.textSecondary, fontSize: 15, textAlign: 'center' }} numberOfLines={2}>
+                  {details}
+                </Text>
+              ) : null}
+            </>
+          ) : (
+            <Text variant="title2" weight={700} style={{ textAlign: 'center' }}>
+              {t('howWasYourExperience')}
+            </Text>
+          )}
         </View>
-        <Text style={{ textAlign: 'center', color: colors.textMuted }}>{rating ? t(RATING_LABELS[rating]!) : t('tapToRate')}</Text>
+
+        <View style={{ alignItems: 'center', gap: 10 }}>
+          <RatingInput value={rating} onChange={setRating} size={44} />
+          <Text variant="headline" style={{ textAlign: 'center', color: rating ? colors.textPrimary : colors.textSecondary }}>
+            {rating ? t(RATING_LABELS[rating]!) : t('tapToRate')}
+          </Text>
+        </View>
+
         <AppTextField label={t('commentOptional')} placeholder={t('tellUsAboutExperience')} value={comment} onChangeText={setComment} multiline />
-        <AppButton text={t('submitReview')} loading={submit.isPending} disabled={rating === 0} onPress={onSubmit} />
-      </ScrollView>
+      </View>
     </Screen>
   );
 }
