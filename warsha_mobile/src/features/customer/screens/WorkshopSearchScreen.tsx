@@ -39,25 +39,7 @@ import {
   TopBar,
   WorkshopAvatar,
 } from '@/components/ui';
-import {
-  ArrowsDownUp,
-  Disc,
-  Drop,
-  Engine,
-  Heart,
-  Lightning,
-  ListMagnifyingGlass,
-  MagnifyingGlass,
-  MapPin,
-  SealCheck,
-  Snowflake,
-  Star,
-  Storefront,
-  Tire,
-  Wrench,
-  X,
-} from '@/components/ui/icons';
-import type { AppIcon } from '@/components/ui/Icon';
+import { Heart, Lightning, MagnifyingGlass, MapPin, SealCheck, Star, Storefront, X } from '@/components/ui/icons';
 import { errorMessage } from '@/lib/errors';
 import { localizeDigits } from '@/lib/locale';
 import { askLocationRationale, getLocation, hasLocationPermission, openAppSettings, type LocationIssue } from '@/lib/location';
@@ -65,8 +47,8 @@ import { localizeServiceCategory } from '@/lib/lookupLocalizations';
 import { queryClient } from '@/lib/api';
 import { prefs, PrefKey } from '@/lib/storage';
 import { useTheme } from '@/theme/ThemeProvider';
-import { categoryColors } from '@/theme/tokens';
 import { useFavoriteIds, useServiceCatalog } from '../api';
+import { categoryStyle } from '../components/categoryStyle';
 import {
   activeFilterCount,
   filterAndSortWorkshops,
@@ -325,32 +307,15 @@ export function WorkshopSearchScreen() {
   );
 }
 
-/** Category icon and colour, by the lookup's English name. */
-const CATEGORY_ICON: Record<string, AppIcon> = {
-  maintenance: Drop,
-  engine: Engine,
-  brakes: Disc,
-  tires: Tire,
-  electrical: Lightning,
-  ac: Snowflake,
-  suspension: ArrowsDownUp,
-  inspection: ListMagnifyingGlass,
-};
-
-function categoryKey(name?: string | null): string {
-  return (name ?? '').trim().toLowerCase();
-}
-
 function CategoryTile({ name, onPress }: { name?: string | null; onPress: () => void }) {
   const { colors, scheme } = useTheme();
-  const key = categoryKey(name);
-  const palette: Record<string, string> = categoryColors[scheme];
+  const style = categoryStyle(name, scheme);
   const label = localizeServiceCategory(name);
   return (
     <View style={{ width: '47.9%', flexGrow: 1 }}>
       <Card onPress={onPress} accessibilityLabel={label}>
         <View style={{ minHeight: 84, justifyContent: 'space-between', gap: 14 }}>
-          <Icon icon={CATEGORY_ICON[key] ?? Wrench} size={32} color={palette[key] ?? colors.textPrimary} weight="fill" />
+          <Icon icon={style.icon} size={32} color={style.color ?? colors.textPrimary} weight="fill" />
           <Text variant="headline" numberOfLines={1}>
             {label}
           </Text>
