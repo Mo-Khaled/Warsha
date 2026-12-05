@@ -95,8 +95,8 @@ function VehicleCard({ vehicle: v, logoUrl, isPrimary, onSetPrimary }: { vehicle
           </View>
           {details.length > 0 ? (
             <Text style={{ color: colors.textSecondary, fontSize: 14, marginTop: 2 }} numberOfLines={1}>
-              {/* RLM: the first item may be Latin (API names), which would flip the line to LTR. */}
-              {i18n.language === 'ar' ? `\u200F${details.join('، ')}` : details.join(', ')}
+              {/* Each item in its own isolate so Latin API names keep the list in Arabic (RTL) order. */}
+              {i18n.language === 'ar' ? `\u200F${details.map((d) => `\u2068${d}\u2069`).join('، ')}` : details.join(', ')}
             </Text>
           ) : null}
           {!isPrimary ? (
