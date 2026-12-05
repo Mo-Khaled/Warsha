@@ -1,33 +1,41 @@
-/** Port of warsha_app/lib/core/widgets/maintenance_screen.dart. */
+/**
+ * Shown when /Config reports maintenance. A plain message with one next step
+ * (try again), no apology: raised wrench tile, title, the server's message.
+ */
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { MaterialIcons } from '@expo/vector-icons';
-import { AppButton, Screen, Text } from '@/components/ui';
+import { AppButton, Icon, Screen, Text, type AppIcon } from '@/components/ui';
+import { ArrowClockwise, Wrench } from '@/components/ui/icons';
 import { useTheme } from '@/theme/ThemeProvider';
-import { withAlpha } from '@/theme/color';
+import { raised } from '@/theme/elevation';
 
 export function MaintenanceScreen({ message, onRetry }: { message?: string | null; onRetry: () => void }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   return (
-    <Screen showBack={false} padding={32}>
-      <View className="flex-1 items-center justify-center">
-        <View
-          style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: withAlpha(colors.glowBlue, 0.13) }}
-          className="items-center justify-center"
-        >
-          <MaterialIcons name="build-circle" size={36} color={colors.glowBlue} />
-        </View>
-        <Text variant="headlineSmall" weight={800} style={{ fontSize: 20, marginTop: 24, textAlign: 'center' }}>
-          {t('maintenanceTitle')}
-        </Text>
-        <Text style={{ color: colors.textMuted, marginTop: 12, textAlign: 'center', lineHeight: 21 }}>
-          {message || t('maintenanceDefault')}
-        </Text>
-        <View style={{ marginTop: 28, alignSelf: 'stretch' }}>
-          <AppButton outlined icon="refresh" text={t('tryAgain')} onPress={onRetry} />
-        </View>
-      </View>
+    <Screen showBack={false} padding={20}>
+      <StatusMessage icon={Wrench} title={t('maintenanceTitle')} body={message || t('maintenanceDefault')}>
+        <AppButton variant="outline" icon={ArrowClockwise} text={t('tryAgain')} onPress={onRetry} />
+      </StatusMessage>
     </Screen>
+  );
+}
+
+/** Centred full-screen message: raised icon tile, title, body, then the action. */
+export function StatusMessage({ icon, title, body, children }: { icon: AppIcon; title: string; body: string; children?: ReactNode }) {
+  const { colors, scheme } = useTheme();
+  return (
+    <View className="flex-1 items-center justify-center" style={{ paddingHorizontal: 4, paddingBottom: 40 }}>
+      <View style={[{ width: 76, height: 76, borderRadius: 24, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' }, raised(scheme)]}>
+        <Icon icon={icon} size={34} color={colors.textPrimary} />
+      </View>
+      <Text accessibilityRole="header" variant="title" style={{ textAlign: 'center', marginTop: 24 }}>
+        {title}
+      </Text>
+      <Text variant="body" style={{ color: colors.textSecondary, textAlign: 'center', marginTop: 10, fontSize: 17, lineHeight: 26 }}>
+        {body}
+      </Text>
+      {children ? <View style={{ alignSelf: 'stretch', marginTop: 28 }}>{children}</View> : null}
+    </View>
   );
 }
