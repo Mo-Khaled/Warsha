@@ -1,38 +1,27 @@
 /**
- * Workshop-owner bottom tabs. Port of WorkshopShellScreen
- * (core/router/shell_screens.dart): Home, Requests, Jobs, Settings.
- * Standard tab bar for now; the floating glass bar is left to the redesign.
+ * Workshop-owner bottom tabs on the floating glass bar: Home, Requests
+ * (badge = pending requests), Jobs, Settings. Port of WorkshopShellScreen
+ * (core/router/shell_screens.dart).
  */
 import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { MaterialIcons } from '@expo/vector-icons';
-import { useTheme } from '@/theme/ThemeProvider';
+import { floatingTabBar } from '@/components/ui';
+import { Gauge, Gear, Tray, Wrench } from '@/components/ui/icons';
+import { useBookingRequests } from '../api';
 
-type IconName = keyof typeof MaterialIcons.glyphMap;
+const TabBar = floatingTabBar({ index: Gauge, requests: Tray, jobs: Wrench, settings: Gear });
 
 export function OwnerTabsLayout() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
-
-  const icon = (name: IconName) =>
-    function TabIcon({ color, size }: { color: unknown; size: number }) {
-      return <MaterialIcons name={name} color={color as string} size={size} />;
-    };
+  const requests = useBookingRequests();
+  const pending = (requests.data ?? []).filter((b) => b.status === 'PENDING').length;
 
   return (
-    <Tabs
-      backBehavior="firstRoute"
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textTertiary,
-        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
-      }}
-    >
-      <Tabs.Screen name="index" options={{ title: t('home'), tabBarIcon: icon('home') }} />
-      <Tabs.Screen name="requests" options={{ title: t('bookingRequests'), tabBarIcon: icon('calendar-today') }} />
-      <Tabs.Screen name="jobs" options={{ title: t('jobs'), tabBarIcon: icon('build') }} />
-      <Tabs.Screen name="settings" options={{ title: t('settings'), tabBarIcon: icon('settings') }} />
+    <Tabs backBehavior="firstRoute" tabBar={TabBar} screenOptions={{ headerShown: false }}>
+      <Tabs.Screen name="index" options={{ title: t('home') }} />
+      <Tabs.Screen name="requests" options={{ title: t('bookingRequests'), tabBarBadge: pending || undefined }} />
+      <Tabs.Screen name="jobs" options={{ title: t('jobs') }} />
+      <Tabs.Screen name="settings" options={{ title: t('settings') }} />
     </Tabs>
   );
 }

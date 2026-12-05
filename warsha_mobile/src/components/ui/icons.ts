@@ -93,3 +93,4 @@ export { QuestionIcon as Question } from 'phosphor-react-native/src/icons/Questi
 export { TicketIcon as Ticket } from 'phosphor-react-native/src/icons/Ticket';
 export { BugIcon as Bug } from 'phosphor-react-native/src/icons/Bug';
 export { ChatCircleIcon as ChatCircle } from 'phosphor-react-native/src/icons/ChatCircle';
+export { XCircleIcon as XCircle } from 'phosphor-react-native/src/icons/XCircle';

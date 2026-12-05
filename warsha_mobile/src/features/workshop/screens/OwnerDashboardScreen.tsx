@@ -1,40 +1,90 @@
 /**
- * Port of owner_dashboard_screen.dart: greeting, open/closed switch,
- * approval and missing-location banners, rating stats, quick actions and
- * CSV export. Shows "create your workshop" when the owner has none yet.
+ * Owner home: today's date over the workshop name with the bell, approval
+ * state (a verified strip, or the notice and its actions), an inverted card
+ * with the requests waiting for a reply, stats, today's schedule, the
+ * open/closed switch, quick actions and CSV export. Shows "create your
+ * workshop" when the owner has none yet. Port of owner_dashboard_screen.dart.
  */
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { RefreshControl, ScrollView, Switch, View } from 'react-native';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMutation } from '@tanstack/react-query';
-import { MaterialIcons } from '@expo/vector-icons';
 import {
   getExportBookings,
   getExportJobs,
   getExportReviews,
   postWorkshopIdResubmit,
   postWorkshopIdToggleOpen,
+  useGetJobWorkshop,
   useGetNotification,
+  type BookingDto,
   type WorkshopDto,
 } from '@warsha/api';
-import { AppButton, Card, ErrorView, ListRow, LoadingView, NotificationBell, Screen, SectionHeader, Text, toast, type IconName } from '@/components/ui';
+import {
+  AppButton,
+  Card,
+  Divider,
+  ErrorView,
+  Icon,
+  ListGroup,
+  ListRow,
+  LoadingView,
+  NotificationBell,
+  SectionHeader,
+  StatusChip,
+  TAB_BAR_SPACE,
+  Text,
+  toast,
+  type AppIcon,
+} from '@/components/ui';
+import {
+  CalendarCheck,
+  Clock,
+  Export,
+  MapPin,
+  Megaphone,
+  PencilSimple,
+  Plus,
+  Prohibit,
+  SealCheck,
+  Star,
+  Storefront,
+  Warning,
+  XCircle,
+  Wrench,
+  Lifebuoy,
+  PaperPlaneRight,
+} from '@/components/ui/icons';
 import { shareCsv } from '@/lib/csv';
 import { errorMessage } from '@/lib/errors';
 import { localizeDigits } from '@/lib/locale';
+import { localizeServiceName } from '@/lib/lookupLocalizations';
 import { refresh } from '@/lib/refresh';
 import { withAlpha } from '@/theme/color';
 import { useTheme } from '@/theme/ThemeProvider';
-import { useMyWorkshop } from '../api';
+import { formatDate, formatTime } from '@/features/customer/screens/shared';
+import { useBookingRequests, useMyWorkshop } from '../api';
 import { approvalBanner, isMissingLocation } from '../logic';
 
 const EXPORTS = [
-  { key: 'bookingsCsv', icon: 'calendar-today', file: 'bookings.csv', fetch: getExportBookings },
-  { key: 'jobsCsv', icon: 'build', file: 'jobs.csv', fetch: getExportJobs },
-  { key: 'reviewsCsv', icon: 'star-outline', file: 'reviews.csv', fetch: getExportReviews },
+  { key: 'bookingsCsv', icon: CalendarCheck, file: 'bookings.csv', fetch: getExportBookings },
+  { key: 'jobsCsv', icon: Wrench, file: 'jobs.csv', fetch: getExportJobs },
+  { key: 'reviewsCsv', icon: Star, file: 'reviews.csv', fetch: getExportReviews },
 ] as const;
 
+const BANNER_ICONS: Record<string, AppIcon> = { cancel: XCircle, block: Prohibit, 'edit-note': PencilSimple, 'warning-amber': Warning };
+
+/** Local "YYYY-MM-DD" for today, to match booking dates. */
+const todayIso = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
 export function OwnerDashboardScreen() {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const workshop = useMyWorkshop();
   const notifications = useGetNotification();
   const unread = (notifications.data ?? []).filter((n) => !n.isRead).length;
@@ -48,26 +98,29 @@ export function OwnerDashboardScreen() {
     }, [refetch]),
   );
 
+  const bell = <NotificationBell unreadCount={unread} onPress={() => router.push('/workshop/notifications')} />;
   return (
-    <Screen
-      showBack={false}
-      actions={<NotificationBell unreadCount={unread} onPress={() => router.push('/workshop/notifications')} />}
-    >
+    <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top }}>
       {workshop.isPending ? (
         <LoadingView />
       ) : workshop.isError ? (
         <ErrorView error={workshop.error} onRetry={() => void workshop.refetch()} />
       ) : workshop.data == null ? (
-        <NoWorkshop />
+        <>
+          <View className="flex-row justify-end" style={{ paddingHorizontal: 20, paddingTop: 8 }}>
+            {bell}
+          </View>
+          <NoWorkshop />
+        </>
       ) : (
         <ScrollView
-          contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }}
-          refreshControl={<RefreshControl refreshing={workshop.isRefetching} onRefresh={() => void workshop.refetch()} />}
+          contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: TAB_BAR_SPACE + insets.bottom }}
+          refreshControl={<RefreshControl refreshing={workshop.isRefetching} onRefresh={() => void workshop.refetch()} tintColor={colors.textSecondary} />}
         >
-          <Dashboard w={workshop.data} />
+          <Dashboard w={workshop.data} bell={bell} />
         </ScrollView>
       )}
-    </Screen>
+    </View>
   );
 }
 
@@ -76,21 +129,23 @@ function NoWorkshop() {
   const { colors } = useTheme();
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 12 }}>
-      <MaterialIcons name="store" size={64} color={colors.secondary} />
-      <Text variant="titleLarge" weight={800} style={{ textAlign: 'center' }}>
+      <Icon icon={Storefront} size={56} color={colors.textTertiary} />
+      <Text variant="title2" weight={700} style={{ textAlign: 'center' }}>
         {t('noWorkshopYet')}
       </Text>
-      <Text style={{ color: colors.textMuted, textAlign: 'center' }}>{t('noWorkshopYetSubtitle')}</Text>
+      <Text style={{ color: colors.textSecondary, textAlign: 'center' }}>{t('noWorkshopYetSubtitle')}</Text>
       <View style={{ alignSelf: 'stretch', marginTop: 12 }}>
-        <AppButton icon="add-business" text={t('createWorkshop')} onPress={() => router.push('/workshop/setup')} />
+        <AppButton icon={Plus} text={t('createWorkshop')} onPress={() => router.push('/workshop/setup')} />
       </View>
     </View>
   );
 }
 
-function Dashboard({ w }: { w: WorkshopDto }) {
+function Dashboard({ w, bell }: { w: WorkshopDto; bell: ReactNode }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const requests = useBookingRequests();
+  const jobs = useGetJobWorkshop();
   const [exportOpen, setExportOpen] = useState(false);
   const onError = (e: unknown) => toast.error(errorMessage(e, t));
 
@@ -112,61 +167,107 @@ function Dashboard({ w }: { w: WorkshopDto }) {
   });
 
   const banner = approvalBanner(w.approvalStatus);
-  const actions: { icon: IconName; label: string; href: Href }[] = [
-    { icon: 'edit', label: t('editWorkshop'), href: '/workshop/setup' },
-    { icon: 'access-time', label: t('workingHours'), href: '/workshop/working-hours' },
-    { icon: 'storefront', label: t('manageBranches'), href: '/workshop/branches' },
-    { icon: 'star-outline', label: t('reviews'), href: '/workshop/reviews' },
-    { icon: 'campaign', label: t('promotions'), href: '/workshop/promotions' },
+  const pending = (requests.data ?? []).filter((b) => b.status === 'PENDING').length;
+  const inWorkshop = (jobs.data ?? []).filter((j) => j.status === 'WAITING' || j.status === 'IN_PROGRESS').length;
+  const today = todayIso();
+  const schedule = (requests.data ?? [])
+    .filter((b) => b.bookingDate?.slice(0, 10) === today && b.status !== 'CANCELLED' && b.status !== 'REJECTED')
+    .sort((a, b) => (a.bookingTime ?? '').localeCompare(b.bookingTime ?? ''));
+  const actions: { icon: AppIcon; label: string; href: Href }[] = [
+    { icon: PencilSimple, label: t('editWorkshop'), href: '/workshop/setup' },
+    { icon: Clock, label: t('workingHours'), href: '/workshop/working-hours' },
+    { icon: Storefront, label: t('manageBranches'), href: '/workshop/branches' },
+    { icon: Star, label: t('reviews'), href: '/workshop/reviews' },
+    { icon: Megaphone, label: t('promotions'), href: '/workshop/promotions' },
   ];
 
   return (
     <>
-      <View style={{ gap: 6 }}>
-        <Text variant="headlineSmall" weight={800}>
-          {t('welcomeOwner')} {w.ownerName ?? ''}
-        </Text>
-        <View className="flex-row items-center" style={{ gap: 10 }}>
-          <Text style={{ color: colors.textMuted, flexShrink: 1 }}>{w.name}</Text>
-          <Text weight={700} style={{ color: w.isOpen ? colors.success : colors.error, fontSize: 12 }}>
-            {w.isOpen ? t('open') : t('closed')}
+      <View className="flex-row items-end" style={{ gap: 12, marginBottom: 4 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: colors.textSecondary, fontSize: 15 }}>{formatDate(today)}</Text>
+          <Text accessibilityRole="header" variant="largeTitle" numberOfLines={2}>
+            {w.name}
           </Text>
-          <Switch
-            value={!!w.isOpen}
-            disabled={toggleOpen.isPending}
-            onValueChange={() => toggleOpen.mutate()}
-            accessibilityLabel={w.isOpen ? t('open') : t('closed')}
-            trackColor={{ true: withAlpha(colors.secondary, 0.5), false: colors.border }}
-          />
         </View>
+        <View style={{ marginBottom: 4 }}>{bell}</View>
       </View>
 
       {banner ? (
         <View style={{ gap: 10 }}>
-          <Notice tone={banner.tone} icon={banner.icon} message={w.latestApprovalNotes || t(banner.fallbackKey)} />
-          {banner.action === 'contactUs' ? <AppButton outlined icon="support-agent" text={t('contactUs')} onPress={() => router.push('/support/contact')} /> : null}
+          <Notice tone={banner.tone} icon={BANNER_ICONS[banner.icon] ?? Warning} message={w.latestApprovalNotes || t(banner.fallbackKey)} />
+          {banner.action === 'contactUs' ? <AppButton variant="neutral" icon={Lifebuoy} text={t('contactUs')} onPress={() => router.push('/support/contact')} /> : null}
           {banner.action === 'editAndResubmit' ? (
             <>
-              <AppButton icon="edit" text={t('editWorkshop')} onPress={() => router.push('/workshop/setup')} />
-              <AppButton icon="send" text={t('resubmitForReview')} backgroundColor={colors.pendingAmber} loading={resubmit.isPending} onPress={() => resubmit.mutate()} />
+              <AppButton variant="neutral" icon={PencilSimple} text={t('editWorkshop')} onPress={() => router.push('/workshop/setup')} />
+              <AppButton icon={PaperPlaneRight} text={t('resubmitForReview')} loading={resubmit.isPending} onPress={() => resubmit.mutate()} />
             </>
           ) : null}
         </View>
-      ) : null}
+      ) : (
+        <Card padding={14}>
+          <View className="flex-row items-center" style={{ gap: 10 }}>
+            <Icon icon={SealCheck} size={20} color={colors.success} weight="fill" />
+            <Text weight={600} style={{ flex: 1, fontSize: 15 }}>
+              {t('workshopVerified')}
+            </Text>
+          </View>
+        </Card>
+      )}
 
-      {isMissingLocation(w) ? <Notice tone="warning" icon="location-off" message={t('missingLocationBanner')} /> : null}
+      {isMissingLocation(w) ? <Notice tone="warning" icon={MapPin} message={t('missingLocationBanner')} /> : null}
 
-      <View className="flex-row" style={{ gap: 12 }}>
-        <Stat icon="star" color={colors.amber} value={localizeDigits((w.ratingAverage ?? 0).toFixed(1))} label={t('avgRating')} />
-        <Stat icon="chat-bubble-outline" color={colors.secondary} value={localizeDigits(w.reviewCount ?? 0)} label={t('reviews')} />
+      <Card inverted padding={20}>
+        <Text style={{ color: colors.onPrimary, opacity: 0.7, fontSize: 15 }}>{t('awaitingYourReply')}</Text>
+        <Text variant="largeTitle" style={{ color: colors.onPrimary, marginTop: 2 }}>
+          {t('pendingRequestsCount', { n: localizeDigits(pending) })}
+        </Text>
+        <View style={{ marginTop: 16 }}>
+          <PressableOnInverted label={t('reviewRequests')} onPress={() => router.push('/workshop/requests')} />
+        </View>
+      </Card>
+
+      <View className="flex-row" style={{ gap: 10 }}>
+        <Stat label={t('inWorkshop')} value={localizeDigits(inWorkshop)} />
+        <Stat label={t('reviews')} value={localizeDigits(w.reviewCount ?? 0)} />
+        <Stat label={t('avgRating')} value={localizeDigits((w.ratingAverage ?? 0).toFixed(1))} icon={Star} />
       </View>
 
+      {schedule.length > 0 ? (
+        <>
+          <SectionHeader label={t('todaySchedule')} size="large" action={{ label: t('all'), onPress: () => router.push('/workshop/requests') }} />
+          <Card padding={0} style={{ paddingHorizontal: 16 }}>
+            {schedule.map((b, i) => (
+              <View key={b.id}>
+                {i > 0 ? <Divider /> : null}
+                <ScheduleRow booking={b} />
+              </View>
+            ))}
+          </Card>
+        </>
+      ) : null}
+
       <SectionHeader label={t('quickActions')} />
-      <Card style={{ paddingVertical: 4 }}>
+      <ListGroup>
+        <ListRow
+          icon={Storefront}
+          iconColor={w.isOpen ? colors.success : undefined}
+          title={t('acceptingBookings')}
+          subtitle={w.isOpen ? t('open') : t('closed')}
+          right={
+            <Switch
+              value={!!w.isOpen}
+              disabled={toggleOpen.isPending}
+              onValueChange={() => toggleOpen.mutate()}
+              accessibilityLabel={t('acceptingBookings')}
+              trackColor={{ true: colors.accent, false: colors.cardHighlightStrong }}
+            />
+          }
+        />
         {actions.map((a) => (
           <ListRow key={a.label} icon={a.icon} title={a.label} onPress={() => router.push(a.href)} />
         ))}
-        <ListRow icon="ios-share" title={t('exportData')} onPress={() => setExportOpen((o) => !o)} />
+        <ListRow icon={Export} title={t('exportData')} onPress={() => setExportOpen((o) => !o)} />
         {exportOpen
           ? EXPORTS.map((item) => (
               <ListRow
@@ -178,31 +279,66 @@ function Dashboard({ w }: { w: WorkshopDto }) {
               />
             ))
           : null}
-      </Card>
+      </ListGroup>
     </>
   );
 }
 
-function Notice({ tone, icon, message }: { tone: 'error' | 'warning'; icon: IconName; message: string }) {
+/** Full-width pill in the page colour, for use on an inverted card. */
+function PressableOnInverted({ label, onPress }: { label: string; onPress: () => void }) {
   const { colors } = useTheme();
-  const color = tone === 'error' ? colors.error : colors.pendingAmber;
   return (
-    <View className="flex-row" style={{ gap: 12, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: withAlpha(color, 0.4), backgroundColor: withAlpha(color, 0.1) }}>
-      <MaterialIcons name={icon} size={18} color={color} />
-      <Text style={{ color, fontSize: 13, flex: 1 }}>{message}</Text>
+    <AppButton text={label} onPress={onPress} variant="neutral" style={{ backgroundColor: colors.background }} />
+  );
+}
+
+function ScheduleRow({ booking: b }: { booking: BookingDto }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <View className="flex-row items-center" style={{ gap: 14, paddingVertical: 14 }}>
+      <Text weight={700} style={{ fontSize: 16, minWidth: 64 }}>
+        {formatTime(b.bookingTime)}
+      </Text>
+      <View style={{ flex: 1 }}>
+        <Text weight={600} style={{ fontSize: 16 }} numberOfLines={1}>
+          {b.vehicleInfo || b.customerName || t('customer')}
+        </Text>
+        <Text style={{ color: colors.textSecondary, fontSize: 14 }} numberOfLines={1}>
+          {b.serviceName ? localizeServiceName(b.serviceName) : t('service')}
+        </Text>
+      </View>
+      {b.status ? <StatusChip status={b.status} size="small" /> : null}
     </View>
   );
 }
 
-function Stat({ icon, color, value, label }: { icon: IconName; color: string; value: string; label: string }) {
+function Notice({ tone, icon, message }: { tone: 'error' | 'warning'; icon: AppIcon; message: string }) {
+  const { colors } = useTheme();
+  const color = tone === 'error' ? colors.error : colors.warning;
+  return (
+    <View className="flex-row" style={{ gap: 12, padding: 14, borderRadius: 18, backgroundColor: withAlpha(color, 0.12) }}>
+      <Icon icon={icon} size={20} color={color} weight="fill" />
+      <Text weight={500} style={{ color, fontSize: 14, lineHeight: 20, flex: 1 }}>
+        {message}
+      </Text>
+    </View>
+  );
+}
+
+function Stat({ label, value, icon }: { label: string; value: string; icon?: AppIcon }) {
   const { colors } = useTheme();
   return (
-    <Card style={{ flex: 1 }}>
-      <MaterialIcons name={icon} size={20} color={color} />
-      <Text weight={800} style={{ fontSize: 28, marginTop: 8 }}>
-        {value}
+    <Card style={{ flex: 1 }} padding={14}>
+      <Text style={{ color: colors.textSecondary, fontSize: 13 }} numberOfLines={1}>
+        {label}
       </Text>
-      <Text style={{ color: colors.textTertiary, fontSize: 12 }}>{label}</Text>
+      <View className="flex-row items-center" style={{ gap: 4, marginTop: 4 }}>
+        <Text weight={700} style={{ fontSize: 26 }}>
+          {value}
+        </Text>
+        {icon ? <Icon icon={icon} size={16} color={colors.warning} weight="fill" /> : null}
+      </View>
     </Card>
   );
 }
