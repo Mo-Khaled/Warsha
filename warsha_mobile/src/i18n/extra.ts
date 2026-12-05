@@ -169,6 +169,12 @@ export const extraEn = {
   cancelAnytime: 'Cancel anytime',
   renewsNote: 'Renews at {{price}}. Cancel before renewal from your App Store or Google Play account.',
   premiumPlanName: 'Warsha Premium',
+  supportSubtitle: "Send us a message and we'll reply within one business day.",
+  recentTickets: 'Your requests',
+  seeAll: 'See all',
+  statusOpen: 'Open',
+  statusResolved: 'Resolved',
+  statusClosed: 'Closed',
 };
 
 export const extraAr: typeof extraEn = {
@@ -334,4 +340,10 @@ export const extraAr: typeof extraEn = {
   cancelAnytime: 'يمكنك الإلغاء في أي وقت',
   renewsNote: 'يتجدد بسعر {{price}}. يمكنك الإلغاء قبل التجديد من حسابك في \u2068App Store\u2069 أو \u2068Google Play\u2069.',
   premiumPlanName: 'ورشة بريميوم',
+  supportSubtitle: 'راسلنا وسنرد عليك خلال يوم عمل.',
+  recentTickets: 'طلباتي',
+  seeAll: 'عرض الكل',
+  statusOpen: 'مفتوح',
+  statusResolved: 'تم الحل',
+  statusClosed: 'مغلق',
 };

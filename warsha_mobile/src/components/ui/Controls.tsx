@@ -228,6 +228,10 @@ const STATUS_LABEL_KEYS: Record<string, string> = {
   COMPLETED: 'completed',
   IN_PROGRESS: 'inProgress',
   SUSPENDED: 'suspended',
+  OPEN: 'statusOpen',
+  RESOLVED: 'statusResolved',
+  CLOSED: 'statusClosed',
+  PENDING_APPROVAL: 'pendingApproval',
 };
 
 /** The fixed status vocabulary: shape and icon, never colour alone. */
