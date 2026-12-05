@@ -156,6 +156,13 @@ export const extraEn = {
   yesterday: 'Yesterday',
   earlier: 'Earlier',
   readAll: 'Read all',
+  aiHeroTitle: 'Something wrong with your car?',
+  aiHeroBody: 'Describe the sound or symptom, and the assistant will tell you what it might be.',
+  pastConversations: 'Past conversations',
+  aiAssistantLabel: 'Assistant',
+  aiDisclaimer: "A first diagnosis, not a substitute for a technician's check.",
+  aiUnlimitedWithPro: 'Unlimited with Premium',
+  describeCarProblem: "Describe your car's problem",
 };
 
 export const extraAr: typeof extraEn = {
@@ -308,4 +315,11 @@ export const extraAr: typeof extraEn = {
   yesterday: 'أمس',
   earlier: 'أقدم',
   readAll: 'قراءة الكل',
+  aiHeroTitle: 'هل في سيارتك مشكلة؟',
+  aiHeroBody: 'صِف الصوت أو العَرَض، وسيخبرك المساعد بما قد يكون السبب.',
+  pastConversations: 'محادثات سابقة',
+  aiAssistantLabel: 'المساعد',
+  aiDisclaimer: 'تشخيص مبدئي، ولا يغني عن فحص الفني.',
+  aiUnlimitedWithPro: 'رسائل غير محدودة مع بريميوم',
+  describeCarProblem: 'صِف مشكلة سيارتك',
 };

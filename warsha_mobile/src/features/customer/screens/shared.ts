@@ -32,6 +32,15 @@ export function formatDate(isoDate: string | null | undefined, lang = i18n.langu
   return d.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+/** Day and month only, for compact list rows: "3 Dec" / "٣ ديسمبر"; the year is added when it isn't this year. */
+export function formatShortDate(iso: string | null | undefined, lang = i18n.language, now = new Date()): string {
+  if (!iso) return '';
+  const d = new Date(iso.length <= 10 ? `${iso}T00:00:00` : iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const year = d.getFullYear() !== now.getFullYear() ? { year: 'numeric' as const } : {};
+  return d.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long', ...year });
+}
+
 /** "14:30" or "14:30:00" -> "2:30 PM" / "٢:٣٠ م". */
 export function formatTime(hhmm: string | null | undefined, lang = i18n.language): string {
   if (!hhmm) return '';

@@ -88,3 +88,5 @@ export { XIcon as X } from 'phosphor-react-native/src/icons/X';
 export { AlarmIcon as Alarm } from 'phosphor-react-native/src/icons/Alarm';
 export { ChecksIcon as Checks } from 'phosphor-react-native/src/icons/Checks';
 export { CreditCardIcon as CreditCard } from 'phosphor-react-native/src/icons/CreditCard';
+export { ChatCircleTextIcon as ChatCircleText } from 'phosphor-react-native/src/icons/ChatCircleText';
+export { QuestionIcon as Question } from 'phosphor-react-native/src/icons/Question';

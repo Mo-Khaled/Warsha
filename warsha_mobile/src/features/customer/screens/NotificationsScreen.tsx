@@ -16,7 +16,7 @@ import { errorMessage } from '@/lib/errors';
 import { refresh } from '@/lib/refresh';
 import { useTheme } from '@/theme/ThemeProvider';
 import { notificationIcon } from '../logic/bookings';
-import { formatDate, formatTime, timeAgo } from './shared';
+import { formatShortDate, formatTime, timeAgo } from './shared';
 
 const ICONS: Record<ReturnType<typeof notificationIcon>, AppIcon> = {
   'calendar-today': CalendarCheck,
@@ -54,7 +54,7 @@ function whenLabel(iso: string | undefined, day: Day): string {
     const d = new Date(iso);
     return formatTime(`${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`);
   }
-  return formatDate(iso);
+  return formatShortDate(iso);
 }
 
 export function NotificationsScreen() {
