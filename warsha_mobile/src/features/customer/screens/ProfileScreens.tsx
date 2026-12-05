@@ -1,5 +1,6 @@
 /**
- * Ports of profile_screen.dart, edit_profile_screen.dart,
+ * Profile, edit profile, change password and delete account, restyled
+ * (redesign 27-profile). Ports of profile_screen.dart, edit_profile_screen.dart,
  * change_password_screen.dart and delete_account_screen.dart.
  */
 import { useState } from 'react';
@@ -8,8 +9,9 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
-import { deleteUserAccount, postAuthChangePassword, postUserProfilePhoto, putUserProfile, useGetUserMe } from '@warsha/api';
-import { AppButton, AppTextField, Card, ErrorView, InfoRow, ListRow, LoadingView, PressScale, Screen, Text, toast, UserAvatar } from '@/components/ui';
+import { deleteUserAccount, postAuthChangePassword, postUserProfilePhoto, putUserProfile, useGetUserMe, type UserDto } from '@warsha/api';
+import { AppButton, AppTextField, BottomActionBar, ErrorView, Icon, IconTile, InfoRow, ListGroup, ListRow, LoadingView, PressScale, Screen, Text, toast, UserAvatar } from '@/components/ui';
+import { Camera, Crown, Lock, PencilSimple, Trash, Warning } from '@/components/ui/icons';
 import { PasswordField } from '@/features/auth/components/PasswordField';
 import { PasswordStrength } from '@/features/auth/components/PasswordStrength';
 import { validatePassword } from '@/features/auth/password';
@@ -19,8 +21,6 @@ import { asBlob, pickPhoto } from '@/lib/photo';
 import { refresh } from '@/lib/refresh';
 import { useAuthStore } from '@/stores/auth';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GoProBanner } from '@/features/subscription/SubscriptionScreens';
-import { PreferencesCard } from '../components/PreferencesCard';
 
 export function confirmSignOut(t: TFunction) {
   Alert.alert(t('signOutTitle'), t('signOutConfirm'), [
@@ -36,47 +36,87 @@ function useSyncedMe() {
   return { me, sync: (u: Parameters<typeof setUser>[0]) => void setUser(u).then(() => refresh('profile')) };
 }
 
-export function ProfileScreen() {
+/** Picks a photo and uploads it as the profile picture (profile and edit screens). */
+function usePhotoUpload(sync: (u: UserDto) => void) {
+  const { t } = useTranslation();
+  return useMutation({
+    mutationFn: async () => {
+      const file = await pickPhoto(t('profilePhotoLabel'));
+      return file ? postUserProfilePhoto({ File: asBlob(file) }) : null;
+    },
+    onSuccess: (u) => u && sync(u),
+    onError: (e) => toast.error(e instanceof Error && e.message === 'CAMERA_PERMISSION_DENIED' ? t('vehiclePhotoPickFailed') : errorMessage(e, t)),
+  });
+}
+
+/** Round avatar with a small camera badge; tapping changes the photo. */
+function AvatarPicker({ photoUrl, name, busy, onPress }: { photoUrl?: string | null; name: string; busy: boolean; onPress: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { me } = useSyncedMe();
+  return (
+    <PressScale onPress={onPress} disabled={busy} accessibilityRole="button" accessibilityLabel={t('changePhoto')} style={{ alignSelf: 'center', opacity: busy ? 0.6 : 1 }}>
+      <UserAvatar photoUrl={photoUrl} name={name} size={96} />
+      <View
+        style={{
+          position: 'absolute',
+          bottom: 0,
+          end: 0,
+          width: 32,
+          height: 32,
+          borderRadius: 16,
+          backgroundColor: colors.primary,
+          borderWidth: 3,
+          borderColor: colors.background,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Icon icon={Camera} size={15} color={colors.onPrimary} weight="fill" />
+      </View>
+    </PressScale>
+  );
+}
+
+/**
+ * Profile: avatar (tap to change the photo), the name in the app's language
+ * with the other spelling under it, email and phone, then edit, password,
+ * subscription and delete account.
+ */
+export function ProfileScreen() {
+  const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
+  const { me, sync } = useSyncedMe();
+  const photo = usePhotoUpload(sync);
 
   if (me.isPending) return <Screen title={t('profile')}><LoadingView /></Screen>;
   if (me.isError) return <Screen title={t('profile')}><ErrorView error={me.error} onRetry={() => void me.refetch()} /></Screen>;
   const u = me.data;
   const name = displayName(u.fullName, u.nameAr);
+  const otherName = i18n.language === 'ar' ? (u.nameAr ? u.fullName : null) : u.nameAr;
 
   return (
     <Screen title={t('profile')}>
       <ScrollView
-        contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}
-        refreshControl={<RefreshControl refreshing={me.isRefetching} onRefresh={() => void me.refetch()} tintColor={colors.primary} />}
+        contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }}
+        refreshControl={<RefreshControl refreshing={me.isRefetching} onRefresh={() => void me.refetch()} tintColor={colors.textSecondary} />}
       >
-        <View className="items-center" style={{ gap: 8, paddingVertical: 8 }}>
-          <UserAvatar photoUrl={u.profileImage} name={name} size={88} />
-          <Text variant="titleLarge" weight={800}>
+        <View style={{ alignItems: 'center', gap: 2, paddingBottom: 8 }}>
+          <AvatarPicker photoUrl={u.profileImage} name={name} busy={photo.isPending} onPress={() => photo.mutate()} />
+          <Text variant="title2" weight={700} style={{ marginTop: 12, textAlign: 'center' }}>
             {name}
           </Text>
-          <Text style={{ color: colors.textMuted }}>{u.email}</Text>
+          {otherName ? <Text style={{ color: colors.textSecondary, fontSize: 15 }}>{otherName}</Text> : null}
         </View>
-        <Card>
-          <InfoRow icon="mail-outline" label={t('email')} value={u.email ?? undefined} />
-          <InfoRow icon="phone" label={t('phone')} value={u.phone ?? undefined} />
-        </Card>
-        <Card>
-          <ListRow icon="edit" title={t('editProfile')} onPress={() => router.push('/account/edit-profile')} />
-          <ListRow icon="lock-outline" title={t('changePassword')} onPress={() => router.push('/account/change-password')} />
-          <ListRow icon="notifications-none" title={t('notifications')} onPress={() => router.push('/customer/notifications')} />
-        </Card>
-        <GoProBanner />
-        <Card>
-          <ListRow icon="workspace-premium" title={t('mySubscription')} onPress={() => router.push('/subscription/my')} />
-        </Card>
-        <PreferencesCard />
-        <Card>
-          <ListRow icon="logout" title={t('signOut')} danger onPress={() => confirmSignOut(t)} />
-          <ListRow icon="delete-forever" title={t('deleteAccount')} danger onPress={() => router.push('/account/delete-account')} />
-        </Card>
+        <ListGroup>
+          <InfoRow label={t('email')} value={u.email ? `\u2066${u.email}\u2069` : undefined} />
+          <InfoRow label={t('phone')} value={u.phone ? `\u2066${u.phone}\u2069` : undefined} />
+        </ListGroup>
+        <ListGroup>
+          <ListRow icon={PencilSimple} title={t('editProfile')} onPress={() => router.push('/account/edit-profile')} />
+          <ListRow icon={Lock} title={t('changePassword')} onPress={() => router.push('/account/change-password')} />
+          <ListRow icon={Crown} title={t('mySubscription')} onPress={() => router.push('/subscription/my')} />
+          <ListRow icon={Trash} title={t('deleteAccount')} danger onPress={() => router.push('/account/delete-account')} />
+        </ListGroup>
       </ScrollView>
     </Screen>
   );
@@ -84,7 +124,6 @@ export function ProfileScreen() {
 
 export function EditProfileScreen() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const { me, sync } = useSyncedMe();
   const [fullName, setFullName] = useState<string | null>(null);
   const [nameAr, setNameAr] = useState<string | null>(null);
@@ -99,14 +138,7 @@ export function EditProfileScreen() {
     },
     onError: (e) => toast.error(errorMessage(e, t)),
   });
-  const photo = useMutation({
-    mutationFn: async () => {
-      const file = await pickPhoto(t('profilePhotoLabel'));
-      return file ? postUserProfilePhoto({ File: asBlob(file) }) : null;
-    },
-    onSuccess: (u) => u && sync(u),
-    onError: (e) => toast.error(e instanceof Error && e.message === 'CAMERA_PERMISSION_DENIED' ? t('vehiclePhotoPickFailed') : errorMessage(e, t)),
-  });
+  const photo = usePhotoUpload(sync);
 
   if (me.isPending) return <Screen title={t('editProfile')}><LoadingView /></Screen>;
   if (me.isError) return <Screen title={t('editProfile')}><ErrorView error={me.error} onRetry={() => void me.refetch()} /></Screen>;
@@ -119,12 +151,18 @@ export function EditProfileScreen() {
   };
 
   return (
-    <Screen title={t('editProfile')} scroll padding={16}>
+    <Screen
+      title={t('editProfile')}
+      scroll
+      padding={20}
+      footer={
+        <BottomActionBar>
+          <AppButton text={t('saveChanges')} loading={save.isPending} onPress={submit} />
+        </BottomActionBar>
+      }
+    >
       <View style={{ gap: 16 }}>
-        <PressScale onPress={() => photo.mutate()} accessibilityLabel={t('profilePhotoLabel')} style={{ alignSelf: 'center', alignItems: 'center', gap: 6 }}>
-          <UserAvatar photoUrl={u.profileImage} name={displayName(u.fullName, u.nameAr)} size={88} />
-          <Text style={{ color: colors.primary }}>{photo.isPending ? t('loading') : t('changePhoto')}</Text>
-        </PressScale>
+        <AvatarPicker photoUrl={u.profileImage} name={displayName(u.fullName, u.nameAr)} busy={photo.isPending} onPress={() => photo.mutate()} />
         <AppTextField
           label={t('fullName')}
           value={nameValue}
@@ -135,15 +173,8 @@ export function EditProfileScreen() {
           error={nameError}
         />
         <AppTextField label={t('fullNameArabic')} placeholder={t('fullNameArabicHint')} value={nameAr ?? u.nameAr ?? ''} onChangeText={setNameAr} />
-        <AppTextField label={t('email')} value={u.email ?? ''} editable={false} />
-        <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: -8 }}>{t('emailCannotBeChanged')}</Text>
-        {u.phone ? (
-          <>
-            <AppTextField label={t('phone')} value={u.phone} editable={false} />
-            <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: -8 }}>{t('phoneCannotBeChanged')}</Text>
-          </>
-        ) : null}
-        <AppButton text={t('saveChanges')} loading={save.isPending} onPress={submit} />
+        <AppTextField label={t('email')} value={u.email ?? ''} editable={false} hint={t('emailCannotBeChanged')} />
+        {u.phone ? <AppTextField label={t('phone')} value={u.phone} editable={false} hint={t('phoneCannotBeChanged')} /> : null}
       </View>
     </Screen>
   );
@@ -151,6 +182,7 @@ export function EditProfileScreen() {
 
 export function ChangePasswordScreen() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const [form, setForm] = useState({ current: '', next: '', confirm: '' });
   const [errors, setErrors] = useState<Partial<Record<keyof typeof form, string>>>({});
   const [focused, setFocused] = useState(false);
@@ -182,9 +214,18 @@ export function ChangePasswordScreen() {
   };
 
   return (
-    <Screen title={t('changePassword')} scroll padding={16}>
+    <Screen
+      title={t('changePassword')}
+      scroll
+      padding={20}
+      footer={
+        <BottomActionBar>
+          <AppButton text={t('updatePassword')} loading={save.isPending} onPress={submit} />
+        </BottomActionBar>
+      }
+    >
       <View style={{ gap: 16 }}>
-        <Text>{t('keepAccountSecure')}</Text>
+        <Text style={{ color: colors.textSecondary, fontSize: 15 }}>{t('keepAccountSecure')}</Text>
         <PasswordField label={t('currentPassword')} value={form.current} onChangeText={set('current')} error={errors.current} autoComplete="current-password" textContentType="password" />
         <View>
           <PasswordField
@@ -200,7 +241,6 @@ export function ChangePasswordScreen() {
           <PasswordStrength password={form.next} visible={focused} />
         </View>
         <PasswordField label={t('confirmPassword')} value={form.confirm} onChangeText={set('confirm')} error={errors.confirm} autoComplete="new-password" textContentType="newPassword" />
-        <AppButton text={t('updatePassword')} loading={save.isPending} onPress={submit} />
       </View>
     </Screen>
   );
@@ -221,11 +261,22 @@ export function DeleteAccountScreen() {
     ]);
 
   return (
-    <Screen title={t('deleteAccount')} scroll padding={24}>
-      <View style={{ gap: 16 }}>
-        <Text>{t('deleteAccountConfirm')}</Text>
-        <Text style={{ color: colors.textMuted }}>{t('deleteAccountReviewNotice')}</Text>
-        <AppButton text={t('deleteAccount')} backgroundColor={colors.error} loading={remove.isPending} onPress={ask} />
+    <Screen
+      title={t('deleteAccount')}
+      scroll
+      padding={20}
+      footer={
+        <BottomActionBar>
+          <AppButton variant="destructive" icon={Trash} text={t('deleteAccount')} loading={remove.isPending} onPress={ask} />
+        </BottomActionBar>
+      }
+    >
+      <View style={{ gap: 16, alignItems: 'center', paddingTop: 24 }}>
+        <IconTile icon={Warning} color={colors.error} size={64} />
+        <Text variant="headline" style={{ textAlign: 'center' }}>
+          {t('deleteAccountConfirm')}
+        </Text>
+        <Text style={{ color: colors.textSecondary, textAlign: 'center', fontSize: 15, lineHeight: 22 }}>{t('deleteAccountReviewNotice')}</Text>
       </View>
     </Screen>
   );
