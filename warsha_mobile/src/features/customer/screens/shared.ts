@@ -47,19 +47,27 @@ export function formatBookingWhen(b: Pick<BookingDto, 'bookingDate' | 'bookingTi
   return date && time ? t('dateAtTime', { date, time }) : date || time;
 }
 
-/** Relative time ("5 minutes ago") for notifications, via Intl. */
+/**
+ * Relative time ("5 minutes ago") for notifications, via Intl when the engine
+ * has RelativeTimeFormat (Hermes builds may not), else short translated
+ * phrases. Older than 30 days, or in the future, shows the date.
+ */
 export function timeAgo(iso: string | null | undefined, lang = i18n.language, now = Date.now()): string {
   if (!iso) return '';
   const then = new Date(iso).getTime();
   if (Number.isNaN(then)) return '';
-  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
   const sec = Math.round((then - now) / 1000);
   const abs = Math.abs(sec);
-  if (abs < 60) return rtf.format(sec, 'second');
-  if (abs < 3600) return rtf.format(Math.round(sec / 60), 'minute');
-  if (abs < 86400) return rtf.format(Math.round(sec / 3600), 'hour');
-  if (abs < 2592000) return rtf.format(Math.round(sec / 86400), 'day');
-  return formatDate(iso, lang);
+  if (abs >= 2592000) return formatDate(iso, lang);
+  const [value, unit] =
+    abs < 60 ? [sec, 'second' as const] : abs < 3600 ? [Math.round(sec / 60), 'minute' as const] : abs < 86400 ? [Math.round(sec / 3600), 'hour' as const] : [Math.round(sec / 86400), 'day' as const];
+  if (typeof Intl.RelativeTimeFormat === 'function') {
+    return new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(value, unit);
+  }
+  if (sec > 0) return formatDate(iso, lang);
+  const n = localizeDigits(Math.abs(value), lang);
+  const t = i18n.getFixedT(lang);
+  return unit === 'second' ? t('timeAgoNow') : unit === 'minute' ? t('timeAgoMinutes', { n }) : unit === 'hour' ? t('timeAgoHours', { n }) : t('timeAgoDays', { n });
 }
 
 export const localYear = (year: number | undefined) => (year ? localizeDigits(year) : '');
