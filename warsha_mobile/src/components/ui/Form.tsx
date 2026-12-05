@@ -258,6 +258,7 @@ export function QueryList<T>({
   footer,
   contentPadding = 20,
   bottomInset = 0,
+  itemGap = 10,
 }: {
   query: Pick<UseQueryResult<unknown>, 'isPending' | 'isError' | 'error' | 'refetch' | 'isRefetching'>;
   data: T[] | undefined;
@@ -269,6 +270,8 @@ export function QueryList<T>({
   footer?: ReactNode;
   contentPadding?: number;
   bottomInset?: number;
+  /** Space between items; 0 for rows grouped into one card. */
+  itemGap?: number;
 }) {
   const { colors } = useTheme();
   if (query.isPending) {
@@ -287,7 +290,7 @@ export function QueryList<T>({
       keyExtractor={keyExtractor}
       ListHeaderComponent={header ? <>{header}</> : undefined}
       ListFooterComponent={footer && (data ?? []).length > 0 ? <View style={{ marginTop: 10 }}>{footer}</View> : undefined}
-      ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+      ItemSeparatorComponent={itemGap ? () => <View style={{ height: itemGap }} /> : undefined}
       contentContainerStyle={{ padding: contentPadding, paddingBottom: contentPadding + bottomInset, flexGrow: 1 }}
       ListEmptyComponent={<EmptyState {...empty} />}
       refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} tintColor={colors.textSecondary} />}
