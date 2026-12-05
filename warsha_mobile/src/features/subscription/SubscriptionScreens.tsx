@@ -1,21 +1,25 @@
 /**
- * Ports of subscription_plans_screen.dart, my_subscription_screen.dart and
+ * Paywall, my subscription and the Go Pro entry. The paywall: crown eyebrow,
+ * a large headline, the plan's features with check tiles, yearly and monthly
+ * as stacked radio cards (selected one outlined), and continue with the
+ * renewal terms in the bottom bar. No gradients. Ports of
+ * subscription_plans_screen.dart, my_subscription_screen.dart and
  * go_pro_banner.dart. Store purchases (in_app_purchase) arrive with phase 5;
  * until then "Continue" explains that purchases aren't available yet.
  */
 import { useState } from 'react';
-import { I18nManager, Linking, Platform, View } from 'react-native';
+import { Linking, Platform, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { LinearGradient } from 'expo-linear-gradient';
-import { MaterialIcons } from '@expo/vector-icons';
 import { useGetSubscriptionFeatures, useGetSubscriptionMy, useGetSubscriptionPlans, type SubscriptionPlanDto } from '@warsha/api';
-import { AppButton, Card, ErrorView, InfoRow, LoadingView, PressScale, Screen, SectionHeader, Text, toast } from '@/components/ui';
+import { AppButton, Badge, BottomActionBar, Card, ErrorView, Icon, IconTile, InfoRow, ListGroup, LoadingView, PressScale, Screen, SectionHeader, Text, toast } from '@/components/ui';
+import { CalendarCheck, CaretRight, Check, Crown, Sparkle } from '@/components/ui/icons';
 import { localizeDigits } from '@/lib/locale';
 import { localizePlanDescription, localizePlanFeature, localizeTier } from '@/lib/lookupLocalizations';
 import { useAuthStore } from '@/stores/auth';
 import { useTheme } from '@/theme/ThemeProvider';
 import { formatDate } from '@/features/customer/screens/shared';
+import i18n from '@/i18n';
 import { hasActiveSubscription, premiumPlan, UNLIMITED, yearlySavings } from './logic';
 
 const STORE_SUBSCRIPTIONS_URL = Platform.select({
@@ -40,7 +44,7 @@ function useSubscription() {
   };
 }
 
-const egp = (n: number | undefined) => `EGP ${localizeDigits(Math.round(n ?? 0))}`;
+const egp = (n: number | undefined) => i18n.t('priceEgp', { n: localizeDigits(Math.round(n ?? 0)) });
 
 export function SubscriptionPlansScreen() {
   const { t } = useTranslation();
@@ -61,36 +65,60 @@ export function SubscriptionPlansScreen() {
     );
   }
   const savings = yearlySavings(plan);
+  const renewal = monthly ? `${egp(plan.monthlyPriceEgp)}${t('perMonth')}` : `${egp(plan.yearlyPriceEgp)}${t('perYear')}`;
 
   return (
-    <Screen title={t('chooseYourPlan')} scroll padding={20}>
-      <View style={{ gap: 12 }}>
-        <Text variant="headlineSmall" weight={800}>
-          {t('unlockEverything')}
-        </Text>
-        {plan.description ? <Text style={{ color: colors.textMuted }}>{localizePlanDescription(plan.description)}</Text> : null}
-        <View style={{ gap: 10, marginVertical: 8 }}>
-          {(plan.features ?? []).map((f) => (
-            <View key={f} className="flex-row items-center" style={{ gap: 10 }}>
-              <MaterialIcons name="check-circle" size={18} color={colors.success} />
-              <Text style={{ flex: 1 }}>{localizePlanFeature(f)}</Text>
-            </View>
-          ))}
+    <Screen
+      scroll
+      padding={20}
+      footer={
+        <BottomActionBar>
+          <View style={{ gap: 10 }}>
+            <AppButton text={t('continueLabel')} onPress={() => buy(plan, monthly, t('purchasesUnavailable'))} />
+            <Text style={{ color: colors.textTertiary, fontSize: 12, lineHeight: 17, textAlign: 'center' }}>{t('renewsNote', { price: renewal })}</Text>
+          </View>
+        </BottomActionBar>
+      }
+    >
+      <View style={{ gap: 16 }}>
+        <View>
+          <View className="flex-row items-center" style={{ gap: 6 }}>
+            <Icon icon={Crown} size={18} color={colors.warning} weight="fill" />
+            <Text weight={600} style={{ fontSize: 15 }}>
+              {plan.name || t('premiumPlanName')}
+            </Text>
+          </View>
+          <Text variant="largeTitle" style={{ marginTop: 6 }}>
+            {t('unlockEverything')}
+          </Text>
+          {plan.description ? <Text style={{ color: colors.textSecondary, fontSize: 15, lineHeight: 21, marginTop: 6 }}>{localizePlanDescription(plan.description)}</Text> : null}
         </View>
-        <View className="flex-row" style={{ gap: 12 }}>
-          <PriceCard label={t('monthly')} price={egp(plan.monthlyPriceEgp)} period={t('perMonth')} selected={monthly} onPress={() => setMonthly(true)} />
-          <PriceCard
+
+        {(plan.features ?? []).length > 0 ? (
+          <Card>
+            <View style={{ gap: 14 }}>
+              {(plan.features ?? []).map((f) => (
+                <View key={f} className="flex-row items-center" style={{ gap: 12 }}>
+                  <IconTile icon={Check} size={32} color={colors.success} />
+                  <Text weight={500} style={{ flex: 1, fontSize: 16 }}>
+                    {localizePlanFeature(f)}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </Card>
+        ) : null}
+
+        <View style={{ gap: 10 }} accessibilityRole="radiogroup">
+          <PlanOption
             label={t('yearly')}
+            note={savings ? t('perMonthEquivalent', { price: localizeDigits(savings.price) }) : undefined}
+            badge={savings ? t('savePercent', { percent: localizeDigits(savings.percent) }) : undefined}
             price={egp(plan.yearlyPriceEgp)}
-            period={t('perYear')}
-            badge={t('bestValue')}
-            note={savings ? localizeDigits(t('yearlySavings', savings)) : undefined}
             selected={!monthly}
             onPress={() => setMonthly(false)}
           />
-        </View>
-        <View style={{ marginTop: 12 }}>
-          <AppButton text={t('continueLabel')} onPress={() => buy(plan, monthly, t('purchasesUnavailable'))} />
+          <PlanOption label={t('monthly')} note={t('cancelAnytime')} price={egp(plan.monthlyPriceEgp)} selected={monthly} onPress={() => setMonthly(true)} />
         </View>
       </View>
     </Screen>
@@ -102,32 +130,48 @@ function buy(_plan: SubscriptionPlanDto, _monthly: boolean, unavailable: string)
   toast.show(unavailable);
 }
 
-function PriceCard({ label, price, period, badge, note, selected, onPress }: { label: string; price: string; period: string; badge?: string; note?: string; selected: boolean; onPress: () => void }) {
+function PlanOption({ label, note, badge, price, selected, onPress }: { label: string; note?: string; badge?: string; price: string; selected: boolean; onPress: () => void }) {
   const { colors } = useTheme();
   return (
-    <PressScale
-      onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
-      style={{ flex: 1, padding: 16, gap: 4, borderRadius: 16, borderWidth: 2, borderColor: selected ? colors.primary : colors.border, backgroundColor: colors.card }}
-    >
-      <Text weight={700}>{label}</Text>
-      <Text weight={800} style={{ fontSize: 22 }}>
-        {price}
-      </Text>
-      <Text style={{ color: colors.textMuted, fontSize: 12 }}>{period}</Text>
-      {badge ? (
-        <Text weight={700} style={{ color: colors.primary, fontSize: 12 }}>
-          {badge}
+    <PressScale profile="card" haptic onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected }} accessibilityLabel={`${label}, ${price}`}>
+      <View
+        className="flex-row items-center"
+        style={{ gap: 14, padding: 16, borderRadius: 22, backgroundColor: colors.card, borderWidth: 2, borderColor: selected ? colors.textPrimary : 'transparent' }}
+      >
+        <View
+          style={{
+            width: 24,
+            height: 24,
+            borderRadius: 12,
+            borderWidth: selected ? 0 : 2,
+            borderColor: colors.textTertiary,
+            backgroundColor: selected ? colors.primary : 'transparent',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {selected ? <Icon icon={Check} size={14} color={colors.onPrimary} weight="bold" /> : null}
+        </View>
+        <View style={{ flex: 1 }}>
+          <View className="flex-row items-center" style={{ gap: 8 }}>
+            <Text variant="headline" weight={700}>
+              {label}
+            </Text>
+            {badge ? <Badge label={badge} tone="solid" size="small" /> : null}
+          </View>
+          {note ? <Text style={{ color: colors.textSecondary, fontSize: 14, marginTop: 2 }}>{note}</Text> : null}
+        </View>
+        <Text weight={700} style={{ fontSize: 18 }}>
+          {price}
         </Text>
-      ) : null}
-      {note ? <Text style={{ color: colors.success, fontSize: 12 }}>{note}</Text> : null}
+      </View>
     </PressScale>
   );
 }
 
 export function MySubscriptionScreen() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const sub = useSubscription();
 
   if (sub.isPending) return <Screen title={t('mySubscription')}><LoadingView /></Screen>;
@@ -141,27 +185,41 @@ export function MySubscriptionScreen() {
   const remaining = sub.features?.remainingAiMessages ?? 0;
 
   return (
-    <Screen title={t('mySubscription')} scroll padding={20}>
-      <View style={{ gap: 16 }}>
+    <Screen
+      title={t('mySubscription')}
+      scroll
+      padding={20}
+      footer={
+        <BottomActionBar>
+          <AppButton
+            text={t('managePlan')}
+            onPress={() =>
+              // Apple and Google own cancellation; open their subscription page.
+              active ? void Linking.openURL(STORE_SUBSCRIPTIONS_URL).catch(() => undefined) : router.push('/subscription/plans')
+            }
+          />
+        </BottomActionBar>
+      }
+    >
+      <View style={{ gap: 8 }}>
         <Card>
-          <Text variant="titleLarge" weight={800}>
-            {my?.planName ?? t('planSuffix', { tier: localizeTier(my?.tier ?? 'FREE') })}
-          </Text>
-          {price ? <Text style={{ marginTop: 4 }}>{price}</Text> : null}
+          <View className="flex-row items-center" style={{ gap: 14 }}>
+            <IconTile icon={Crown} size={52} color={active ? colors.warning : undefined} />
+            <View style={{ flex: 1 }}>
+              <Text variant="title2" weight={700}>
+                {my?.planName ?? t('planSuffix', { tier: localizeTier(my?.tier ?? 'FREE') })}
+              </Text>
+              {price ? <Text style={{ color: colors.textSecondary, fontSize: 15, marginTop: 2 }}>{price}</Text> : null}
+            </View>
+            {active ? <Badge label={t('active')} tone="filled" size="small" /> : null}
+          </View>
         </Card>
         <SectionHeader label={t('subscriptionDetails')} />
-        <Card>
-          {my?.startDate ? <InfoRow icon="calendar-today" label={t('startedLabel')} value={formatDate(my.startDate)} /> : null}
-          {my?.endDate ? <InfoRow icon="event-repeat" label={t('nextBilling')} value={formatDate(my.endDate)} /> : null}
-          <InfoRow icon="smart-toy" label={t('remainingAiMessages')} value={remaining === UNLIMITED ? t('unlimited') : localizeDigits(remaining)} />
-        </Card>
-        <AppButton
-          text={t('managePlan')}
-          onPress={() =>
-            // Apple and Google own cancellation; open their subscription page.
-            active ? void Linking.openURL(STORE_SUBSCRIPTIONS_URL).catch(() => undefined) : router.push('/subscription/plans')
-          }
-        />
+        <ListGroup>
+          {my?.startDate ? <InfoRow icon={CalendarCheck} label={t('startedLabel')} value={formatDate(my.startDate)} /> : null}
+          {my?.endDate ? <InfoRow icon={CalendarCheck} label={t('nextBilling')} value={formatDate(my.endDate)} /> : null}
+          <InfoRow icon={Sparkle} label={t('remainingAiMessages')} value={remaining === UNLIMITED ? t('unlimited') : localizeDigits(remaining)} />
+        </ListGroup>
       </View>
     </Screen>
   );
@@ -174,17 +232,17 @@ export function GoProBanner() {
   const my = useGetSubscriptionMy();
   if (!my.isSuccess || hasActiveSubscription(my.data)) return null;
   return (
-    <PressScale onPress={() => router.push('/subscription/plans')} accessibilityRole="button" accessibilityLabel={t('goPro')}>
-      <LinearGradient colors={[colors.glowBlue, '#1E1B4B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 16, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <MaterialIcons name="workspace-premium" size={28} color="#FFFFFF" />
+    <Card inverted onPress={() => router.push('/subscription/plans')} accessibilityLabel={t('goPro')}>
+      <View className="flex-row items-center" style={{ gap: 12 }}>
+        <Icon icon={Crown} size={26} color={colors.warning} weight="fill" />
         <View style={{ flex: 1 }}>
-          <Text weight={800} style={{ color: '#FFFFFF', fontSize: 16 }}>
+          <Text weight={700} style={{ color: colors.onPrimary, fontSize: 16 }}>
             {t('goPro')}
           </Text>
-          <Text style={{ color: '#FFFFFFCC', fontSize: 12 }}>{t('goProSubtitle')}</Text>
+          <Text style={{ color: colors.onPrimary, opacity: 0.75, fontSize: 13 }}>{t('goProSubtitle')}</Text>
         </View>
-        <MaterialIcons name="chevron-right" size={22} color="#FFFFFF" style={{ transform: [{ scaleX: I18nManager.isRTL ? -1 : 1 }] }} />
-      </LinearGradient>
-    </PressScale>
+        <Icon icon={CaretRight} size={18} color={colors.onPrimary} directional />
+      </View>
+    </Card>
   );
 }

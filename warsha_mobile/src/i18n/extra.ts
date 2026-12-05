@@ -163,6 +163,12 @@ export const extraEn = {
   aiDisclaimer: "A first diagnosis, not a substitute for a technician's check.",
   aiUnlimitedWithPro: 'Unlimited with Premium',
   describeCarProblem: "Describe your car's problem",
+  priceEgp: 'EGP {{n}}',
+  savePercent: 'Save {{percent}}%',
+  perMonthEquivalent: 'That’s EGP {{price}} a month',
+  cancelAnytime: 'Cancel anytime',
+  renewsNote: 'Renews at {{price}}. Cancel before renewal from your App Store or Google Play account.',
+  premiumPlanName: 'Warsha Premium',
 };
 
 export const extraAr: typeof extraEn = {
@@ -322,4 +328,10 @@ export const extraAr: typeof extraEn = {
   aiDisclaimer: 'تشخيص مبدئي، ولا يغني عن فحص الفني.',
   aiUnlimitedWithPro: 'رسائل غير محدودة مع بريميوم',
   describeCarProblem: 'صِف مشكلة سيارتك',
+  priceEgp: '{{n}} ج.م',
+  savePercent: 'وفّر {{percent}}٪',
+  perMonthEquivalent: 'أي {{price}} ج.م في الشهر',
+  cancelAnytime: 'يمكنك الإلغاء في أي وقت',
+  renewsNote: 'يتجدد بسعر {{price}}. يمكنك الإلغاء قبل التجديد من حسابك في \u2068App Store\u2069 أو \u2068Google Play\u2069.',
+  premiumPlanName: 'ورشة بريميوم',
 };
