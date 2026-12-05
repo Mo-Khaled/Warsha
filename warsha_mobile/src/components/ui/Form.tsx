@@ -252,6 +252,7 @@ export function QueryList<T>({
   keyExtractor,
   empty,
   header,
+  footer,
   contentPadding = 20,
   bottomInset = 0,
 }: {
@@ -261,6 +262,8 @@ export function QueryList<T>({
   keyExtractor: (item: T) => string;
   empty: { icon: AppIcon; title?: string; message: string; actionLabel?: string; onAction?: () => void };
   header?: ReactNode;
+  /** Shown after the items (not when the list is empty). */
+  footer?: ReactNode;
   contentPadding?: number;
   bottomInset?: number;
 }) {
@@ -280,6 +283,7 @@ export function QueryList<T>({
       renderItem={renderItem}
       keyExtractor={keyExtractor}
       ListHeaderComponent={header ? <>{header}</> : undefined}
+      ListFooterComponent={footer && (data ?? []).length > 0 ? <View style={{ marginTop: 10 }}>{footer}</View> : undefined}
       ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
       contentContainerStyle={{ padding: contentPadding, paddingBottom: contentPadding + bottomInset, flexGrow: 1 }}
       ListEmptyComponent={<EmptyState {...empty} />}
