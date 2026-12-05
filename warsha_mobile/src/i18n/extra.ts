@@ -152,6 +152,10 @@ export const extraEn = {
   obRepairing: 'Repair in progress',
   obRepairingNote: 'About an hour left',
   obReady: 'Ready for pickup',
+  today: 'Today',
+  yesterday: 'Yesterday',
+  earlier: 'Earlier',
+  readAll: 'Read all',
 };
 
 export const extraAr: typeof extraEn = {
@@ -300,4 +304,8 @@ export const extraAr: typeof extraEn = {
   obRepairing: 'جاري الإصلاح',
   obRepairingNote: 'فاضل حوالي ساعة',
   obReady: 'جاهزة للاستلام',
+  today: 'اليوم',
+  yesterday: 'أمس',
+  earlier: 'أقدم',
+  readAll: 'قراءة الكل',
 };

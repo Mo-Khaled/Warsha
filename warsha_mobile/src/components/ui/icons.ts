@@ -85,3 +85,6 @@ export { WarningCircleIcon as WarningCircle } from 'phosphor-react-native/src/ic
 export { WifiSlashIcon as WifiSlash } from 'phosphor-react-native/src/icons/WifiSlash';
 export { WrenchIcon as Wrench } from 'phosphor-react-native/src/icons/Wrench';
 export { XIcon as X } from 'phosphor-react-native/src/icons/X';
+export { AlarmIcon as Alarm } from 'phosphor-react-native/src/icons/Alarm';
+export { ChecksIcon as Checks } from 'phosphor-react-native/src/icons/Checks';
+export { CreditCardIcon as CreditCard } from 'phosphor-react-native/src/icons/CreditCard';

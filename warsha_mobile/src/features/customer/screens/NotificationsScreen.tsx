@@ -1,19 +1,66 @@
-/** Port of notification_screen.dart: list, mark one / all as read. */
+/**
+ * Notifications: large title with "read all", then cards grouped by day
+ * (today / yesterday / earlier). Each row has a tinted icon tile, the title
+ * (bold while unread), the message, and the time with an unread dot. Logic
+ * is the port of notification_screen.dart: tap marks one read, the header
+ * action marks all.
+ */
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMutation } from '@tanstack/react-query';
-import { MaterialIcons } from '@expo/vector-icons';
-import { postNotificationIdRead, postNotificationReadAll, useGetNotification } from '@warsha/api';
-import { Card, PressScale, QueryList, Screen, Text, toast } from '@/components/ui';
+import { postNotificationIdRead, postNotificationReadAll, useGetNotification, type NotificationDto } from '@warsha/api';
+import { Divider, Card, IconTile, LargeTitleHeader, PressScale, QueryList, Text, toast, TopBar, type AppIcon } from '@/components/ui';
+import { Alarm, Bell, CalendarCheck, CreditCard, Star } from '@/components/ui/icons';
 import { errorMessage } from '@/lib/errors';
 import { refresh } from '@/lib/refresh';
 import { useTheme } from '@/theme/ThemeProvider';
 import { notificationIcon } from '../logic/bookings';
-import { timeAgo } from './shared';
+import { formatDate, formatTime, timeAgo } from './shared';
+
+const ICONS: Record<ReturnType<typeof notificationIcon>, AppIcon> = {
+  'calendar-today': CalendarCheck,
+  star: Star,
+  alarm: Alarm,
+  payment: CreditCard,
+  notifications: Bell,
+};
+
+type Day = 'today' | 'yesterday' | 'earlier';
+interface Group {
+  day: Day;
+  items: NotificationDto[];
+}
+
+function dayOf(iso: string | undefined, now = new Date()): Day {
+  if (!iso) return 'earlier';
+  const d = new Date(iso);
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  if (d.getTime() >= start) return 'today';
+  if (d.getTime() >= start - 86_400_000) return 'yesterday';
+  return 'earlier';
+}
+
+function groupByDay(list: NotificationDto[]): Group[] {
+  const order: Day[] = ['today', 'yesterday', 'earlier'];
+  return order.map((day) => ({ day, items: list.filter((n) => dayOf(n.createdAt) === day) })).filter((g) => g.items.length > 0);
+}
+
+/** "5 min ago" today, the clock time yesterday, the date before that. */
+function whenLabel(iso: string | undefined, day: Day): string {
+  if (!iso) return '';
+  if (day === 'today') return timeAgo(iso);
+  if (day === 'yesterday') {
+    const d = new Date(iso);
+    return formatTime(`${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`);
+  }
+  return formatDate(iso);
+}
 
 export function NotificationsScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const notifications = useGetNotification();
   const onError = (e: unknown) => toast.error(errorMessage(e, t));
   const readOne = useMutation({ mutationFn: (id: string) => postNotificationIdRead(id), onSuccess: () => void refresh('notifications'), onError });
@@ -21,34 +68,72 @@ export function NotificationsScreen() {
   const hasUnread = (notifications.data ?? []).some((n) => !n.isRead);
 
   return (
-    <Screen
-      title={t('notifications')}
-      actions={
-        hasUnread ? (
-          <PressScale onPress={() => readAll.mutate()} accessibilityLabel={t('markAllRead')} style={{ padding: 10 }}>
-            <MaterialIcons name="done-all" size={22} color={colors.textPrimary} />
-          </PressScale>
-        ) : undefined
-      }
-    >
+    <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top }}>
+      <TopBar />
+      <LargeTitleHeader
+        title={t('notifications')}
+        actions={
+          hasUnread ? (
+            <PressScale haptic={false} onPress={() => readAll.mutate()} accessibilityRole="button" accessibilityLabel={t('markAllRead')} style={{ paddingVertical: 8 }}>
+              <Text weight={600} style={{ fontSize: 16 }}>
+                {t('readAll')}
+              </Text>
+            </PressScale>
+          ) : undefined
+        }
+      />
       <QueryList
         query={notifications}
-        data={notifications.data}
-        keyExtractor={(n) => n.id!}
-        empty={{ icon: 'notifications-none', message: t('noNotifications') }}
-        renderItem={({ item: n }) => (
-          <Card onPress={n.isRead ? undefined : () => readOne.mutate(n.id!)} style={n.isRead ? undefined : { borderColor: colors.primary }}>
-            <View className="flex-row" style={{ gap: 12 }}>
-              <MaterialIcons name={notificationIcon(n.type)} size={22} color={colors.primary} />
-              <View style={{ flex: 1 }}>
-                <Text weight={n.isRead ? 400 : 700}>{n.title}</Text>
-                {n.message ? <Text style={{ color: colors.textSecondary, marginTop: 2 }}>{n.message}</Text> : null}
-                <Text style={{ color: colors.textTertiary, fontSize: 12, marginTop: 4 }}>{timeAgo(n.createdAt)}</Text>
-              </View>
-            </View>
-          </Card>
+        data={groupByDay(notifications.data ?? [])}
+        keyExtractor={(g) => g.day}
+        contentPadding={20}
+        bottomInset={insets.bottom + 20}
+        itemGap={24}
+        empty={{ icon: Bell, message: t('noNotifications') }}
+        renderItem={({ item: g }) => (
+          <View style={{ gap: 8 }}>
+            <Text variant="subhead" weight={600} style={{ color: colors.textSecondary, paddingHorizontal: 4 }}>
+              {t(g.day)}
+            </Text>
+            <Card padding={0} style={{ paddingHorizontal: 16 }}>
+              {g.items.map((n, i) => (
+                <View key={n.id}>
+                  {i > 0 ? <Divider /> : null}
+                  <NotificationRow notification={n} day={g.day} onRead={() => readOne.mutate(n.id!)} />
+                </View>
+              ))}
+            </Card>
+          </View>
         )}
       />
-    </Screen>
+    </View>
+  );
+}
+
+function NotificationRow({ notification: n, day, onRead }: { notification: NotificationDto; day: Day; onRead: () => void }) {
+  const { colors } = useTheme();
+  const unread = !n.isRead;
+  return (
+    <PressScale haptic={false} profile="card" disabled={!unread} onPress={onRead} accessibilityLabel={n.title ?? undefined} accessibilityHint={n.message ?? undefined}>
+      <View className="flex-row items-center" style={{ gap: 14, paddingVertical: 14 }}>
+        <IconTile icon={ICONS[notificationIcon(n.type)]} color={unread ? colors.accent : undefined} />
+        <View style={{ flex: 1 }}>
+          <Text weight={unread ? 700 : 500} style={{ fontSize: 16, lineHeight: 22 }} numberOfLines={2}>
+            {n.title}
+          </Text>
+          {n.message ? (
+            <Text style={{ color: colors.textSecondary, fontSize: 14, lineHeight: 19, marginTop: 1 }} numberOfLines={2}>
+              {n.message}
+            </Text>
+          ) : null}
+        </View>
+        <View style={{ alignItems: 'flex-end', gap: 6, alignSelf: 'flex-start', paddingTop: 2 }}>
+          <Text style={{ color: colors.textTertiary, fontSize: 13 }} numberOfLines={1}>
+            {whenLabel(n.createdAt, day)}
+          </Text>
+          {unread ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent }} /> : null}
+        </View>
+      </View>
+    </PressScale>
   );
 }
