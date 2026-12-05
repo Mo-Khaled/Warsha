@@ -4,7 +4,7 @@
     "slug": "warsha",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/brand/Warsha-logo-icon.png",
+    "icon": "./assets/brand/warsha-mark-icon.png",
     "scheme": "warsha",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -14,8 +14,8 @@
     "android": {
       "package": "com.warsha.warsha_app",
       "adaptiveIcon": {
-        "backgroundColor": "#0D1117",
-        "foregroundImage": "./assets/brand/Warsha-logo-icon.png"
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/brand/warsha-mark-adaptive.png"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -24,12 +24,12 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F8FAFC",
-          "image": "./assets/brand/Warsha-logo-icon.png",
-          "imageWidth": 160,
+          "backgroundColor": "#F3F3F1",
+          "image": "./assets/brand/warsha-mark-splash.png",
+          "imageWidth": 180,
           "dark": {
-            "backgroundColor": "#0D1117",
-            "image": "./assets/brand/Warsha-logo-icon.png"
+            "backgroundColor": "#000000",
+            "image": "./assets/brand/warsha-mark-splash-dark.png"
           }
         }
       ],
