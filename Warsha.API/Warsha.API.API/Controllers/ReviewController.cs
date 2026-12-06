@@ -1,3 +1,4 @@
+using Warsha.API.Application.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -93,6 +94,7 @@ public class ReviewController : ControllerBase
     [Authorize(Roles = "WORKSHOP_OWNER")]
     public async Task<IActionResult> Reply(Guid id, [FromBody] CreateReviewReplyRequest request)
     {
+        ContactInfoFilter.EnsureNone(request.Content);
         var review = await _context.Reviews.FindAsync(id)
             ?? throw new KeyNotFoundException("Review not found.");
 

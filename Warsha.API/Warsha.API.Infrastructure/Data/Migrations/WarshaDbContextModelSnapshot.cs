@@ -359,6 +359,9 @@ namespace Warsha.API.Infrastructure.Data.Migrations
                     b.Property<Guid>("CustomerId")
                         .HasColumnType("uuid");
 
+                    b.Property<decimal?>("FinalPriceEgp")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<DateTime?>("StartedAt")
                         .HasColumnType("timestamp with time zone");
 

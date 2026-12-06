@@ -45,8 +45,11 @@ internal static class WorkshopDtoMapper
                 .FirstOrDefaultAsync();
         }
 
+        var completedJobs = await context.Jobs.CountAsync(j => j.WorkshopId == id && j.Status == JobStatus.COMPLETED);
+
         return new WorkshopDto
         {
+            CompletedJobsCount = completedJobs,
             Id = w.Id, OwnerId = w.OwnerId, OwnerName = w.Owner.FullName,
             Name = w.Name, Description = w.Description,
             City = w.City, Street = w.Street, PostalCode = w.PostalCode, Landmark = w.Landmark, MapsUrl = w.MapsUrl,
@@ -82,5 +85,15 @@ internal static class WorkshopDtoMapper
             }).ToList(),
             CreatedAt = w.CreatedAt, IsAdminFeatured = w.IsAdminFeatured
         };
+    }
+
+    /// <summary>A copy without phone numbers, marked ContactLocked; the cached original is left alone.</summary>
+    internal static WorkshopDto WithoutContact(WorkshopDto dto)
+    {
+        var copy = System.Text.Json.JsonSerializer.Deserialize<WorkshopDto>(System.Text.Json.JsonSerializer.Serialize(dto))!;
+        copy.PhoneNumbers = new List<WorkshopPhoneNumberDto>();
+        foreach (var branch in copy.Branches) branch.PhoneNumber = null;
+        copy.ContactLocked = true;
+        return copy;
     }
 }

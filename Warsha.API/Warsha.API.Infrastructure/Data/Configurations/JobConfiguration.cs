@@ -11,6 +11,7 @@ public class JobConfiguration : IEntityTypeConfiguration<Job>
         builder.ToTable("jobs");
         builder.HasKey(j => j.Id);
         builder.Property(j => j.Status).IsRequired().HasConversion<string>().HasMaxLength(20);
+        builder.Property(j => j.FinalPriceEgp).HasColumnType("decimal(18,2)");
 
         builder.HasIndex(j => j.BookingId).IsUnique();
 

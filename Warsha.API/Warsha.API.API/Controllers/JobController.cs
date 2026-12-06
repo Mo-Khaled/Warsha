@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Warsha.API.Application.Common;
 using Warsha.API.Application.DTOs.Job;
+using Warsha.API.Application.Exceptions;
 using Warsha.API.Application.Interfaces;
 using Warsha.API.Domain.Entities;
 using Warsha.API.Domain.Enums;
@@ -82,11 +84,17 @@ public class JobController : ControllerBase
         if (!validTransitions.ContainsKey(job.Status) || !validTransitions[job.Status].Contains(newStatus))
             throw new InvalidOperationException($"Cannot transition from {job.Status} to {newStatus}.");
 
+        // Completing a job records what the customer paid: their invoice and
+        // service history, and the record of business done through Warsha.
+        if (newStatus == JobStatus.COMPLETED && request.FinalPriceEgp is not > 0)
+            throw new ApiException(400, ApiErrorCodes.JobPriceRequired, "Enter the final price to complete the job.");
+
         job.Status = newStatus;
         if (newStatus == JobStatus.IN_PROGRESS) job.StartedAt = DateTime.UtcNow;
         if (newStatus == JobStatus.COMPLETED)
         {
             job.CompletedAt = DateTime.UtcNow;
+            job.FinalPriceEgp = decimal.Round(request.FinalPriceEgp!.Value, 2);
             var booking = await _context.Bookings.FindAsync(job.BookingId);
             if (booking != null) booking.Status = BookingStatus.COMPLETED;
         }
@@ -99,6 +107,7 @@ public class JobController : ControllerBase
     [Authorize(Roles = "WORKSHOP_OWNER")]
     public async Task<IActionResult> AddNote(Guid id, [FromBody] AddJobNoteRequest request)
     {
+        ContactInfoFilter.EnsureNone(request.Content);
         var job = await GetJobForWorkshopOwner(id);
 
         _context.JobNotes.Add(new JobNote { JobId = job.Id, Content = request.Content });
@@ -145,6 +154,9 @@ public class JobController : ControllerBase
             CustomerId = j.CustomerId, CustomerName = j.Customer.FullName,
             WorkshopId = j.WorkshopId, Status = j.Status.ToString(),
             StartedAt = j.StartedAt, CompletedAt = j.CompletedAt,
+            FinalPriceEgp = j.FinalPriceEgp,
+            ServiceName = j.Booking.Service.Name,
+            WorkshopName = j.Workshop.Name,
             Notes = j.Notes.Select(n => new JobNoteDto { Id = n.Id, Content = n.Content, CreatedAt = n.CreatedAt }).ToList(),
             Photos = j.Photos.Select(p => p.Url).ToList(),
             CreatedAt = j.CreatedAt

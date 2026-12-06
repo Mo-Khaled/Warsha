@@ -73,6 +73,8 @@ public class WorkshopController : ControllerBase
         if (await _context.Workshops.AnyAsync(w => w.OwnerId == _currentUser.UserId))
             throw new InvalidOperationException("You already have a workshop.");
 
+        ContactInfoFilter.EnsureNone(request.Name, request.Description, request.Landmark);
+
         await ValidatePhoneNumbersAsync(request.PhoneNumbers, currentWorkshopId: null);
         await ValidateBrandsAsync(request.ServesAllBrands, request.BrandIds);
 
@@ -143,7 +145,7 @@ public class WorkshopController : ControllerBase
     {
         var result = await _cache.GetOrSetAsync($"workshop:detail:{id}",
             () => GetWorkshopDto(id), WorkshopCacheDuration);
-        return Ok(result);
+        return Ok(await CanSeeContactAsync(result) ? result : WorkshopDtoMapper.WithoutContact(result));
     }
 
     [HttpGet("my")]
@@ -165,6 +167,8 @@ public class WorkshopController : ControllerBase
 
         if (workshop.OwnerId != _currentUser.UserId)
             throw new UnauthorizedAccessException("Access denied.");
+
+        ContactInfoFilter.EnsureNone(request.Name, request.Description, request.Landmark);
 
         if (request.Name != null)
             AddPendingUpdate(workshop.Id, "Name", workshop.Name, request.Name);
@@ -327,10 +331,10 @@ public class WorkshopController : ControllerBase
                 Id = w.Id, OwnerId = w.OwnerId, OwnerName = w.Owner.FullName,
                 Name = w.Name, Description = w.Description,
                 City = w.City, Street = w.Street, PostalCode = w.PostalCode, Landmark = w.Landmark, MapsUrl = w.MapsUrl,
-                PhoneNumbers = w.PhoneNumbers.Select(p => new WorkshopPhoneNumberDto
-                {
-                    Number = p.Number, Type = p.Type.ToString()
-                }).ToList(),
+                // Lists never carry phone numbers: see GetWorkshop.
+                PhoneNumbers = new List<WorkshopPhoneNumberDto>(),
+                ContactLocked = true,
+                CompletedJobsCount = w.Jobs.Count(j => j.Status == JobStatus.COMPLETED),
                 Latitude = w.Latitude, Longitude = w.Longitude,
                 RatingAverage = w.RatingAverage, ReviewCount = w.ReviewCount,
                 ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive, IsOpen = w.IsOpen,
@@ -340,12 +344,21 @@ public class WorkshopController : ControllerBase
                 BrandIds = w.WorkshopBrands.Select(wb => wb.BrandId).ToList(),
                 ServesAllBrands = w.ServesAllBrands,
                 Photos = w.Photos.Select(p => p.Url).ToList(),
+                // Booking needs the hours to offer real time slots.
+                WorkingHours = w.WorkingHours.OrderBy(wh => wh.DayOfWeek).Select(wh => new WorkingHoursDto
+                {
+                    DayOfWeek = (int)wh.DayOfWeek,
+                    DayName = WorkshopDtoMapper.ClientDayNames[(int)wh.DayOfWeek],
+                    IsClosed = wh.IsClosed,
+                    OpenTime = wh.OpenTime.HasValue ? wh.OpenTime.Value.ToString("HH:mm") : null,
+                    CloseTime = wh.CloseTime.HasValue ? wh.CloseTime.Value.ToString("HH:mm") : null
+                }).ToList(),
                 Branches = w.Branches.Select(b => new WorkshopBranchDto
                 {
                     Id = b.Id, Name = b.Name,
                     City = b.City, Street = b.Street, PostalCode = b.PostalCode, Landmark = b.Landmark, MapsUrl = b.MapsUrl,
                     Latitude = b.Latitude, Longitude = b.Longitude,
-                    PhoneNumber = b.PhoneNumber, IsActive = b.IsActive
+                    PhoneNumber = null, IsActive = b.IsActive
                 }).ToList(),
                 CreatedAt = w.CreatedAt,
                 IsPremium = w.Owner.Subscriptions.Any(s => s.Status == SubscriptionStatus.ACTIVE && s.EndDate > DateTime.UtcNow && s.Plan.Tier == SubscriptionTier.PREMIUM),
@@ -392,10 +405,9 @@ public class WorkshopController : ControllerBase
                 Name = x.Workshop.Name, Description = x.Workshop.Description,
                 City = x.Workshop.City, Street = x.Workshop.Street, PostalCode = x.Workshop.PostalCode,
                 Landmark = x.Workshop.Landmark, MapsUrl = x.Workshop.MapsUrl,
-                PhoneNumbers = x.Workshop.PhoneNumbers.Select(p => new WorkshopPhoneNumberDto
-                {
-                    Number = p.Number, Type = p.Type.ToString()
-                }).ToList(),
+                PhoneNumbers = new List<WorkshopPhoneNumberDto>(),
+                ContactLocked = true,
+                CompletedJobsCount = x.Workshop.Jobs.Count(j => j.Status == JobStatus.COMPLETED),
                 Latitude = x.Workshop.Latitude, Longitude = x.Workshop.Longitude,
                 RatingAverage = x.Workshop.RatingAverage, ReviewCount = x.Workshop.ReviewCount,
                 ApprovalStatus = x.Workshop.ApprovalStatus.ToString(), IsActive = x.Workshop.IsActive, IsOpen = x.Workshop.IsOpen,
@@ -418,7 +430,7 @@ public class WorkshopController : ControllerBase
                     Id = b.Id, Name = b.Name,
                     City = b.City, Street = b.Street, PostalCode = b.PostalCode, Landmark = b.Landmark, MapsUrl = b.MapsUrl,
                     Latitude = b.Latitude, Longitude = b.Longitude,
-                    PhoneNumber = b.PhoneNumber, IsActive = b.IsActive
+                    PhoneNumber = null, IsActive = b.IsActive
                 }).ToList(),
                 CreatedAt = x.Workshop.CreatedAt,
                 IsPremium = x.Workshop.Owner.Subscriptions.Any(s => s.Status == SubscriptionStatus.ACTIVE && s.EndDate > DateTime.UtcNow && s.Plan.Tier == SubscriptionTier.PREMIUM),
@@ -662,6 +674,7 @@ public class WorkshopController : ControllerBase
     {
         var workshop = await GetOwnedWorkshopAsync(id, cancellationToken);
         ValidateBranchPhone(request.PhoneNumber);
+        ContactInfoFilter.EnsureNone(request.Name, request.Landmark);
 
         _context.WorkshopBranches.Add(new WorkshopBranch
         {
@@ -694,6 +707,7 @@ public class WorkshopController : ControllerBase
             ?? throw new KeyNotFoundException("Branch not found.");
 
         if (request.PhoneNumber != null) ValidateBranchPhone(request.PhoneNumber);
+        ContactInfoFilter.EnsureNone(request.Name, request.Landmark);
 
         if (request.Name != null) branch.Name = request.Name;
         if (request.City != null) branch.City = request.City;
@@ -745,6 +759,20 @@ public class WorkshopController : ControllerBase
     }
 
     private Task<WorkshopDto> GetWorkshopDto(Guid id) => WorkshopDtoMapper.MapAsync(_context, id);
+
+    /// <summary>
+    /// Phone numbers are for the workshop's owner, admins, and customers with
+    /// a confirmed (or completed) booking there. Everyone else books first, so
+    /// the first contact is a Warsha booking rather than a phone call.
+    /// </summary>
+    private async Task<bool> CanSeeContactAsync(WorkshopDto workshop)
+    {
+        if (_currentUser.Role == "ADMIN" || workshop.OwnerId == _currentUser.UserId) return true;
+        var customerId = _currentUser.UserId;
+        return await _context.Bookings.IgnoreQueryFilters().AnyAsync(b =>
+            b.WorkshopId == workshop.Id && b.CustomerId == customerId &&
+            (b.Status == BookingStatus.CONFIRMED || b.Status == BookingStatus.COMPLETED));
+    }
 
     private static double GetDistanceKm(double lat1, double lon1, double lat2, double lon2)
     {

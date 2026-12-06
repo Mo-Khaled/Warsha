@@ -33,6 +33,14 @@ public class WorkshopDto
     public bool IsFeatured { get; set; }
     public bool IsAdminFeatured { get; set; }
     public List<WorkshopBranchDto> Branches { get; set; } = new();
+    /// <summary>
+    /// True when the phone numbers were withheld: customers see them once they
+    /// have a confirmed booking with this workshop, so first contact goes
+    /// through a Warsha booking.
+    /// </summary>
+    public bool ContactLocked { get; set; }
+    /// <summary>Jobs this workshop has completed through Warsha.</summary>
+    public int CompletedJobsCount { get; set; }
 
     // Populated only by the "nearby" endpoint, to identify which location
     // (main address or a specific branch) actually matched the search.

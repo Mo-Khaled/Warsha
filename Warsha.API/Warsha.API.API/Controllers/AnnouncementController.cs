@@ -1,3 +1,4 @@
+using Warsha.API.Application.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -79,6 +80,7 @@ public class AnnouncementController : ControllerBase
     [Authorize(Roles = "WORKSHOP_OWNER")]
     public async Task<ActionResult<AnnouncementDto>> CreateMine([FromBody] WorkshopAnnouncementRequest request)
     {
+        ContactInfoFilter.EnsureNone(request.Title, request.Body);
         var workshop = await GetOwnedWorkshopAsync();
 
         var announcement = new Announcement
@@ -103,6 +105,7 @@ public class AnnouncementController : ControllerBase
     public async Task<ActionResult<AnnouncementDto>> UpdateMine(
         Guid id, [FromBody] WorkshopAnnouncementRequest request)
     {
+        ContactInfoFilter.EnsureNone(request.Title, request.Body);
         var workshop = await GetOwnedWorkshopAsync();
         var announcement = await GetOwnedAnnouncementAsync(id, workshop.Id);
 

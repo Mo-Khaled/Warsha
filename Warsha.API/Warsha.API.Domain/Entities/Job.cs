@@ -12,6 +12,8 @@ public class Job : BaseEntity
     public JobStatus Status { get; set; } = JobStatus.WAITING;
     public DateTime? StartedAt { get; set; }
     public DateTime? CompletedAt { get; set; }
+    /// <summary>What the customer paid, entered by the workshop when it completes the job (the invoice).</summary>
+    public decimal? FinalPriceEgp { get; set; }
 
     public Booking Booking { get; set; } = null!;
     public Vehicle? Vehicle { get; set; }

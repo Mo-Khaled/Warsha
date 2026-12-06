@@ -12,6 +12,9 @@ public class JobDto
     public string Status { get; set; } = string.Empty;
     public DateTime? StartedAt { get; set; }
     public DateTime? CompletedAt { get; set; }
+    public decimal? FinalPriceEgp { get; set; }
+    public string? ServiceName { get; set; }
+    public string? WorkshopName { get; set; }
     public List<JobNoteDto> Notes { get; set; } = new();
     public List<string> Photos { get; set; } = new();
     public DateTime CreatedAt { get; set; }
