@@ -183,6 +183,7 @@ export function DateTimeField({
   error,
   minimumDate,
   maximumDate,
+  compact,
 }: {
   mode: 'date' | 'time';
   label: string;
@@ -193,9 +194,11 @@ export function DateTimeField({
   error?: string | null;
   minimumDate?: Date;
   maximumDate?: Date;
+  /** A small pill showing only the value (the label is for accessibility and the sheet title). */
+  compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const { scheme } = useTheme();
+  const { scheme, colors } = useTheme();
   const { t, i18n } = useTranslation();
   const picker = (
     <DateTimePicker
@@ -212,19 +215,25 @@ export function DateTimeField({
       }}
     />
   );
+  const show = () => {
+    if (!value) onChange(minimumDate ?? new Date());
+    setOpen(true);
+  };
   return (
     <>
-      <FieldButton
-        label={label}
-        value={value ? display(value) : null}
-        placeholder={placeholder}
-        error={error}
-        icon={mode === 'date' ? CalendarBlank : Clock}
-        onPress={() => {
-          if (!value) onChange(minimumDate ?? new Date());
-          setOpen(true);
-        }}
-      />
+      {compact ? (
+        <Pressable onPress={show} accessibilityRole="button" accessibilityLabel={`${label}${value ? `, ${display(value)}` : ''}`}>
+          {({ pressed }) => (
+            <View style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: colors.cardHighlight, opacity: pressed ? 0.6 : 1 }}>
+              <Text weight={600} style={{ fontSize: 15, fontVariant: ['tabular-nums'] }} numberOfLines={1}>
+                {value ? display(value) : (placeholder ?? '--:--')}
+              </Text>
+            </View>
+          )}
+        </Pressable>
+      ) : (
+        <FieldButton label={label} value={value ? display(value) : null} placeholder={placeholder} error={error} icon={mode === 'date' ? CalendarBlank : Clock} onPress={show} />
+      )}
       {open && Platform.OS === 'android' ? picker : null}
       {Platform.OS === 'ios' ? (
         <BottomSheet visible={open} onClose={() => setOpen(false)} title={label}>

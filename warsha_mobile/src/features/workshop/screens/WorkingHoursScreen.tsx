@@ -1,15 +1,18 @@
 /**
- * Port of working_hours_screen.dart: open/closed and hours per day,
- * "copy Monday to all days", save. Adds a check Flutter lacked: closing
+ * Working hours: the workshop name, one grouped card with a row per day (day
+ * and open switch, then the opening and closing time pills; "closed" when off), a note
+ * that closed days can't be booked, save in the bottom bar. Logic is the port
+ * of working_hours_screen.dart: "copy the first day to all days", save. Adds a check Flutter lacked: closing
  * time must come after opening time.
  */
 import { useState } from 'react';
-import { ScrollView, Switch, View } from 'react-native';
+import { Switch, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { putWorkshopIdWorkingHours } from '@warsha/api';
-import { AppButton, Card, DateTimeField, ErrorView, FieldError, LoadingView, PressScale, Screen, Text, toast } from '@/components/ui';
+import { AppButton, BottomActionBar, Card, DateTimeField, Divider, ErrorView, FieldError, Icon, LoadingView, PressScale, Screen, Text, toast } from '@/components/ui';
+import { Info } from '@/components/ui/icons';
 import { errorMessage } from '@/lib/errors';
 import { refresh } from '@/lib/refresh';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -33,10 +36,10 @@ export function WorkingHoursScreen() {
     );
   }
   // Keyed so the form starts from the loaded hours.
-  return <HoursForm key={id} workshopId={id} initial={weekFromServer(hours.data)} />;
+  return <HoursForm key={id} workshopId={id} workshopName={workshop.data?.name} initial={weekFromServer(hours.data)} />;
 }
 
-function HoursForm({ workshopId, initial }: { workshopId: string; initial: DaySchedule[] }) {
+function HoursForm({ workshopId, workshopName, initial }: { workshopId: string; workshopName?: string | null; initial: DaySchedule[] }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [week, setWeek] = useState(initial);
@@ -65,37 +68,77 @@ function HoursForm({ workshopId, initial }: { workshopId: string; initial: DaySc
   };
 
   return (
-    <Screen title={t('workingHours')}>
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 24 }}>
-        <PressScale onPress={() => setWeek(copyFirstDayToOpenDays)} accessibilityRole="button" style={{ alignSelf: 'flex-end', padding: 8 }}>
-          <Text weight={700} style={{ color: colors.primary }}>
-            {t('copyDayToAll', { day: dayName(0) })}
+    <Screen
+      title={t('workingHours')}
+      scroll
+      padding={20}
+      footer={
+        <BottomActionBar>
+          <AppButton text={t('save')} loading={save.isPending} onPress={submit} />
+        </BottomActionBar>
+      }
+    >
+      <View style={{ gap: 8 }}>
+        <View className="flex-row items-center" style={{ gap: 12, paddingHorizontal: 4 }}>
+          <Text style={{ flex: 1, color: colors.textSecondary, fontSize: 15 }} numberOfLines={1}>
+            {workshopName ?? ''}
           </Text>
-        </PressScale>
-        {week.map((d, i) => (
-          <Card key={d.dayOfWeek}>
-            <View className="flex-row items-center" style={{ gap: 8 }}>
-              <Text weight={700} style={{ flex: 1 }}>
-                {dayName(i)}
-              </Text>
-              <Text style={{ color: d.isClosed ? colors.error : colors.success, fontSize: 12 }}>{d.isClosed ? t('closed') : t('open')}</Text>
-              <Switch value={!d.isClosed} onValueChange={(open) => update(i, { isClosed: !open })} accessibilityLabel={dayName(i)} />
-            </View>
-            {!d.isClosed ? (
-              <View className="flex-row" style={{ gap: 12, marginTop: 12 }}>
-                <View style={{ flex: 1 }}>
-                  <DateTimeField mode="time" label={t('openTime')} value={timeToDate(d.openTime)} display={(v) => formatTime(dateToTime(v))} onChange={(v) => update(i, { openTime: dateToTime(v) })} />
+          <PressScale haptic={false} onPress={() => setWeek(copyFirstDayToOpenDays)} accessibilityRole="button" style={{ paddingVertical: 6 }}>
+            <Text weight={600} style={{ fontSize: 14, color: colors.accent }}>
+              {t('copyDayToAll', { day: dayName(0) })}
+            </Text>
+          </PressScale>
+        </View>
+
+        <Card padding={0} style={{ paddingHorizontal: 16 }}>
+          {week.map((d, i) => (
+            <View key={d.dayOfWeek}>
+              {i > 0 ? <Divider /> : null}
+              <View style={{ paddingVertical: 12, gap: 10 }}>
+                <View className="flex-row items-center" style={{ gap: 8 }}>
+                  <Text weight={700} style={{ flex: 1, fontSize: 16 }} numberOfLines={1}>
+                    {dayName(i)}
+                  </Text>
+                  {d.isClosed ? <Text style={{ color: colors.textTertiary, fontSize: 15 }}>{t('closed')}</Text> : null}
+                  <Switch
+                    value={!d.isClosed}
+                    onValueChange={(open) => update(i, { isClosed: !open })}
+                    trackColor={{ true: colors.accent, false: colors.cardHighlightStrong }}
+                    accessibilityLabel={dayName(i)}
+                  />
                 </View>
-                <View style={{ flex: 1 }}>
-                  <DateTimeField mode="time" label={t('closeTime')} value={timeToDate(d.closeTime)} display={(v) => formatTime(dateToTime(v))} onChange={(v) => update(i, { closeTime: dateToTime(v) })} />
-                </View>
+                {!d.isClosed ? (
+                  <View className="flex-row items-center" style={{ gap: 8 }}>
+                    <DateTimeField
+                      compact
+                      mode="time"
+                      label={`${dayName(i)} · ${t('openTime')}`}
+                      value={timeToDate(d.openTime)}
+                      display={(v) => formatTime(dateToTime(v))}
+                      onChange={(v) => update(i, { openTime: dateToTime(v) })}
+                    />
+                    <Text style={{ color: colors.textSecondary, fontSize: 14 }}>{t('timeTo')}</Text>
+                    <DateTimeField
+                      compact
+                      mode="time"
+                      label={`${dayName(i)} · ${t('closeTime')}`}
+                      value={timeToDate(d.closeTime)}
+                      display={(v) => formatTime(dateToTime(v))}
+                      onChange={(v) => update(i, { closeTime: dateToTime(v) })}
+                    />
+                  </View>
+                ) : null}
               </View>
-            ) : null}
-          </Card>
-        ))}
+            </View>
+          ))}
+        </Card>
+
+        <View className="flex-row items-center" style={{ gap: 6, paddingHorizontal: 4, marginTop: 4 }}>
+          <Icon icon={Info} size={16} color={colors.textSecondary} />
+          <Text style={{ flex: 1, color: colors.textSecondary, fontSize: 13 }}>{t('closedDaysNote')}</Text>
+        </View>
         <FieldError message={error} />
-        <AppButton text={t('saveHours')} loading={save.isPending} onPress={submit} />
-      </ScrollView>
+      </View>
     </Screen>
   );
 }

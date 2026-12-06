@@ -132,7 +132,7 @@ export function SettingsScreen() {
 }
 
 /** A sheet of mutually exclusive choices with a check on the current one. */
-function OptionSheet({
+export function OptionSheet({
   visible,
   title,
   options,

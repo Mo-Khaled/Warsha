@@ -190,6 +190,8 @@ export const extraEn = {
   noteForCustomer: 'Note for the customer',
   saveAndNotify: 'Save and notify customer',
   acceptingBookings: 'Accepting bookings',
+  closedDaysNote: 'Customers can’t book on closed days.',
+  timeTo: 'to',
 };
 
 export const extraAr: typeof extraEn = {
@@ -376,4 +378,6 @@ export const extraAr: typeof extraEn = {
   noteForCustomer: 'ملاحظة للعميل',
   saveAndNotify: 'حفظ وإبلاغ العميل',
   acceptingBookings: 'استقبال الحجوزات',
+  closedDaysNote: 'لا يمكن للعملاء الحجز في الأيام المغلقة.',
+  timeTo: 'إلى',
 };
