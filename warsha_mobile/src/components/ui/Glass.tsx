@@ -39,25 +39,31 @@ export function Glass({ children, radius, interactive, material = 'chrome', vari
   const dark = scheme === 'dark';
   const edge = clear ? (dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.9)') : dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.7)';
 
+  // Clear glass gets a translucent layer of the background colour: Liquid
+  // Glass's own tint barely hides what is behind, so this sets the frosting.
+  const veil = clear ? (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, backgroundColor: withAlpha(colors.background, tint ?? (dark ? 0.6 : 0.55)) }]} />
+  ) : null;
+
   if (hasLiquidGlass) {
     return (
       <GlassView
         glassEffectStyle={clear ? 'clear' : 'regular'}
-        tintColor={clear ? withAlpha(colors.background, tint ?? (dark ? 0.35 : 0.3)) : undefined}
         isInteractive={interactive}
         colorScheme={scheme}
         style={[{ borderRadius: radius }, style]}
       >
+        {veil}
         {children}
       </GlassView>
     );
   }
 
   if (Platform.OS === 'ios') {
-    const tint = clear
+    const blurTint = clear
       ? dark
-        ? 'systemUltraThinMaterialDark'
-        : 'systemUltraThinMaterialLight'
+        ? 'systemThinMaterialDark'
+        : 'systemThinMaterialLight'
       : material === 'chrome'
         ? dark
           ? 'systemChromeMaterialDark'
@@ -67,7 +73,8 @@ export function Glass({ children, radius, interactive, material = 'chrome', vari
           : 'systemThinMaterialLight';
     return (
       <View style={[{ borderRadius: radius, overflow: 'hidden', borderWidth: clear ? 1 : StyleSheet.hairlineWidth, borderColor: edge }, style]}>
-        <BlurView tint={tint} intensity={clear ? 60 : 80} style={StyleSheet.absoluteFill} />
+        <BlurView tint={blurTint} intensity={clear ? 60 : 80} style={StyleSheet.absoluteFill} />
+        {veil}
         {children}
       </View>
     );
@@ -76,7 +83,7 @@ export function Glass({ children, radius, interactive, material = 'chrome', vari
   return (
     <View
       style={[
-        { borderRadius: radius, overflow: 'hidden', backgroundColor: withAlpha(colors.surface, clear ? 0.82 : 0.94), borderWidth: StyleSheet.hairlineWidth, borderColor: colors.divider },
+        { borderRadius: radius, overflow: 'hidden', backgroundColor: withAlpha(colors.surface, clear ? 0.9 : 0.94), borderWidth: StyleSheet.hairlineWidth, borderColor: colors.divider },
         style,
       ]}
     >

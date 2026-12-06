@@ -45,7 +45,7 @@ export function ToastView({ message, kind = 'info', action, onDismiss }: { messa
   const { colors, scheme } = useTheme();
   return (
     <View style={[{ borderRadius: 22 }, floatShadow(scheme)]}>
-    <Glass radius={22} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingStart: 16, paddingEnd: action ? 8 : 16, minHeight: 56, paddingVertical: 10 }}>
+    <Glass radius={22} variant="clear" tint={0.88} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingStart: 16, paddingEnd: action ? 8 : 16, minHeight: 56, paddingVertical: 10 }}>
       {kind !== 'info' ? <Icon icon={kind === 'error' ? WarningCircle : CheckCircle} size={22} color={kind === 'error' ? colors.error : colors.textPrimary} weight="fill" /> : null}
       <Text style={{ flex: 1, color: colors.textPrimary, fontSize: 15, lineHeight: 21 }} onPress={onDismiss}>
         {message}

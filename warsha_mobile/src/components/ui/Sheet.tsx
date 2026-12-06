@@ -79,7 +79,7 @@ export function BottomSheet({ visible, onClose, title, children, maxHeight = 0.8
           sheet,
         ]}
       >
-        <Glass radius={28} variant="clear" tint={0.6} style={{ borderBottomLeftRadius: 0, borderBottomRightRadius: 0, paddingBottom: Math.max(insets.bottom, 20), flexShrink: 1 }}>
+        <Glass radius={28} variant="clear" tint={0.92} style={{ borderBottomLeftRadius: 0, borderBottomRightRadius: 0, paddingBottom: Math.max(insets.bottom, 20), flexShrink: 1 }}>
         <View style={{ alignItems: 'center', paddingTop: 10, paddingBottom: 6 }}>
           <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: colors.cardHighlightStrong }} />
         </View>
