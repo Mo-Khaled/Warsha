@@ -1,23 +1,33 @@
 /**
- * Port of edit_workshop_screen.dart: create or edit the owner's workshop.
+ * Create or edit the owner's workshop: the photo as a wide card on top, then
+ * name and description, phone numbers, address and location, services
+ * (create only) and car brands as pills, save in the bottom bar. Logic is
+ * the port of edit_workshop_screen.dart.
  * Name, description, phone numbers (with landline area codes), address,
  * location, photo, service categories (create only, the update endpoint
  * has no services field) and car brands.
  */
 import { useMemo, useState } from 'react';
-import { Alert, Switch, View } from 'react-native';
+import { Switch, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
-import { MaterialIcons } from '@expo/vector-icons';
 import { postWorkshop, postWorkshopIdPhotos, putWorkshopId, useGetLookupBrands, useGetLookupLandlineAreaCodes, type WorkshopDto } from '@warsha/api';
 import {
   AppButton,
   AppTextField,
+  Badge,
+  BottomActionBar,
   Card,
   Chip,
+  confirmSheet,
   ErrorView,
+  FieldError,
+  Icon,
+  IconTile,
+  ListGroup,
+  ListRow,
   LoadingView,
   PressScale,
   Screen,
@@ -26,6 +36,7 @@ import {
   Text,
   toast,
 } from '@/components/ui';
+import { Camera, CameraPlus, Car, NavigationArrow, Plus, Trash, X } from '@/components/ui/icons';
 import { originFor } from '@/lib/brandOrigin';
 import { errorMessage } from '@/lib/errors';
 import { captureLocation, reverseGeocode } from '@/lib/location';
@@ -151,10 +162,12 @@ function WorkshopForm({ existing }: { existing: WorkshopDto | null }) {
       if (warning) toast.error(warning);
       else toast.success(t('workshopSaved'));
       if (!isCreate) return router.back();
-      Alert.alert(t('setWorkingHoursPromptTitle'), t('setWorkingHoursPromptMessage'), [
-        { text: t('skip'), style: 'cancel', onPress: () => router.back() },
-        { text: t('setWorkingHoursNow'), onPress: () => router.replace('/workshop/working-hours') },
-      ]);
+      void confirmSheet({
+        title: t('setWorkingHoursPromptTitle'),
+        message: t('setWorkingHoursPromptMessage'),
+        confirmLabel: t('setWorkingHoursNow'),
+        cancelLabel: t('skip'),
+      }).then((ok) => (ok ? router.replace('/workshop/working-hours') : router.back()));
     },
     onError,
   });
@@ -181,14 +194,50 @@ function WorkshopForm({ existing }: { existing: WorkshopDto | null }) {
   const busy = save.isPending;
 
   return (
-    <Screen title={isCreate ? t('createWorkshop') : t('editWorkshop')} scroll padding={16}>
+    <Screen
+      title={isCreate ? t('createWorkshop') : t('editWorkshop')}
+      scroll
+      padding={20}
+      footer={
+        <BottomActionBar>
+          <AppButton text={isCreate ? t('createWorkshop') : t('saveChanges')} loading={busy} onPress={submit} />
+        </BottomActionBar>
+      }
+    >
       <View style={{ gap: 16 }}>
+        <PressScale profile="card" onPress={() => void choosePhoto()} accessibilityRole="button" accessibilityLabel={currentPhoto ? t('changeLabel') : t('addPhoto')}>
+          {currentPhoto ? (
+            <Image source={{ uri: currentPhoto }} style={{ width: '100%', aspectRatio: 2, borderRadius: 22 }} contentFit="cover" accessibilityIgnoresInvertColors />
+          ) : (
+            <View style={{ width: '100%', aspectRatio: 2, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+              <IconTile icon={CameraPlus} size={56} />
+              <Text weight={600} style={{ fontSize: 16 }}>
+                {t('addPhoto')}
+              </Text>
+              <Text style={{ color: colors.textSecondary, fontSize: 13, textAlign: 'center', paddingHorizontal: 24 }}>{t('workshopPhotoHint')}</Text>
+            </View>
+          )}
+        </PressScale>
+        {currentPhoto ? (
+          <View className="flex-row" style={{ gap: 10, marginTop: -4 }}>
+            <View style={{ flex: 1 }}>
+              <AppButton variant="neutral" size="small" icon={Camera} text={t('changeLabel')} onPress={() => void choosePhoto()} />
+            </View>
+            {photo ? (
+              <View style={{ flex: 1 }}>
+                <AppButton variant="destructive" size="small" icon={Trash} text={t('removeLabel')} onPress={() => setPhoto(null)} />
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+
         <AppTextField label={t('workshopName')} value={fields.name} onChangeText={set('name')} error={required(fields.name)} />
         <AppTextField label={t('workshopDescription')} value={fields.description} onChangeText={set('description')} multiline />
 
         <SectionHeader label={t('phoneNumbersLabel')} />
         <PhoneList phones={phones} onChange={setPhones} submitted={submitted} />
 
+        <SectionHeader label={t('address')} />
         <AppTextField label={t('cityLabel')} value={fields.city} onChangeText={set('city')} error={required(fields.city)} />
         <AppTextField label={t('streetLabel')} value={fields.street} onChangeText={set('street')} error={required(fields.street)} />
         <AppTextField label={t('postalCodeOptional')} value={fields.postalCode} onChangeText={set('postalCode')} keyboardType="number-pad" />
@@ -196,54 +245,22 @@ function WorkshopForm({ existing }: { existing: WorkshopDto | null }) {
         <AppTextField label={t('mapsLinkOptional')} value={fields.mapsUrl} onChangeText={set('mapsUrl')} keyboardType="url" autoCapitalize="none" autoCorrect={false} />
 
         {isCreate ? (
-          <View style={{ gap: 4 }}>
+          <View style={{ gap: 6 }}>
             <AppButton
-              outlined
-              icon="my-location"
+              variant="outline"
+              icon={NavigationArrow}
               loading={detect.isPending}
               text={detected ? `${t('locationDetected')}: ${detected.address ?? `${detected.position.latitude.toFixed(5)}, ${detected.position.longitude.toFixed(5)}`}` : t('detectMyLocation')}
               onPress={() => detect.mutate()}
             />
-            {locationError ? <Text style={{ color: colors.error, fontSize: 12 }}>{locationError}</Text> : null}
+            <FieldError message={locationError} />
           </View>
         ) : (
-          <AppButton outlined icon="my-location" loading={updateLocation.isPending} text={t('updateLocation')} onPress={() => updateLocation.mutate()} />
+          <AppButton variant="outline" icon={NavigationArrow} loading={updateLocation.isPending} text={t('updateLocation')} onPress={() => updateLocation.mutate()} />
         )}
-
-        <Card>
-          <View className="flex-row items-center" style={{ gap: 14 }}>
-            {currentPhoto ? (
-              <Image source={{ uri: currentPhoto }} style={{ width: 84, height: 84, borderRadius: 14 }} contentFit="cover" accessibilityIgnoresInvertColors />
-            ) : (
-              <View style={{ width: 84, height: 84, borderRadius: 14, backgroundColor: colors.cardHighlight, alignItems: 'center', justifyContent: 'center' }}>
-                <MaterialIcons name="store" size={32} color={colors.textTertiary} />
-              </View>
-            )}
-            <View style={{ flex: 1, gap: 6 }}>
-              <Text weight={700}>{t('workshopPhoto')}</Text>
-              <Text style={{ color: colors.textMuted, fontSize: 12 }}>{t('workshopPhotoHint')}</Text>
-              <View className="flex-row" style={{ gap: 12 }}>
-                <PressScale onPress={() => void choosePhoto()} accessibilityRole="button" style={{ paddingVertical: 6 }}>
-                  <Text weight={700} style={{ color: colors.primary }}>
-                    {currentPhoto ? t('changeLabel') : t('addPhoto')}
-                  </Text>
-                </PressScale>
-                {photo ? (
-                  <PressScale onPress={() => setPhoto(null)} accessibilityRole="button" style={{ paddingVertical: 6 }}>
-                    <Text weight={700} style={{ color: colors.error }}>
-                      {t('removeLabel')}
-                    </Text>
-                  </PressScale>
-                ) : null}
-              </View>
-            </View>
-          </View>
-        </Card>
 
         {isCreate ? <ServicesPicker selected={serviceIds} onChange={setServiceIds} /> : null}
         <BrandsPicker selected={brandIds} onChange={setBrandIds} servesAll={servesAllBrands} onServesAllChange={setServesAllBrands} />
-
-        <AppButton text={isCreate ? t('createWorkshop') : t('saveChanges')} loading={busy} onPress={submit} />
       </View>
     </Screen>
   );
@@ -259,14 +276,14 @@ function PhoneList({ phones, onChange, submitted }: { phones: PhoneEntry[]; onCh
   return (
     <View style={{ gap: 12 }}>
       {phones.map((p) => (
-        <Card key={p.key} style={{ gap: 10 }}>
+        <Card key={p.key} style={{ gap: 12 }}>
           <View className="flex-row items-center" style={{ gap: 6, flexWrap: 'wrap' }}>
             {PHONE_TYPES.map((type) => (
               <Chip key={type} label={t(`phoneType${type}`)} selected={p.type === type} onPress={() => update(p.key, { type })} />
             ))}
             {phones.length > 1 ? (
-              <PressScale onPress={() => onChange(phones.filter((x) => x.key !== p.key))} accessibilityLabel={t('removeNumber')} style={{ marginStart: 'auto', padding: 6 }}>
-                <MaterialIcons name="close" size={20} color={colors.textMuted} />
+              <PressScale haptic={false} onPress={() => onChange(phones.filter((x) => x.key !== p.key))} accessibilityLabel={t('removeNumber')} hitSlop={8} style={{ marginStart: 'auto', padding: 6 }}>
+                <Icon icon={X} size={20} color={colors.textSecondary} />
               </PressScale>
             ) : null}
           </View>
@@ -288,11 +305,9 @@ function PhoneList({ phones, onChange, submitted }: { phones: PhoneEntry[]; onCh
           </View>
         </Card>
       ))}
-      <PressScale onPress={() => onChange([...phones, newPhoneEntry()])} accessibilityRole="button" style={{ alignSelf: 'flex-start', paddingVertical: 6 }}>
-        <Text weight={700} style={{ color: colors.primary }}>
-          + {t('addAnotherNumber')}
-        </Text>
-      </PressScale>
+      <View style={{ alignSelf: 'flex-start' }}>
+        <AppButton variant="neutral" size="small" icon={Plus} text={t('addAnotherNumber')} onPress={() => onChange([...phones, newPhoneEntry()])} />
+      </View>
     </View>
   );
 }
@@ -307,19 +322,21 @@ function ServicesPicker({ selected, onChange }: { selected: Set<string>; onChang
   return (
     <View style={{ gap: 10 }}>
       <View className="flex-row items-center" style={{ gap: 8 }}>
-        <Text variant="titleMedium" weight={700} style={{ flex: 1 }}>
+        <Text variant="title" weight={700} style={{ flex: 1 }}>
           {t('services')}
         </Text>
         {selectedCount > 0 ? (
           <>
-            <Text style={{ color: colors.primary, fontSize: 12 }}>{t('servicesSelectedCount', { count: selectedCount })}</Text>
-            <PressScale onPress={() => onChange(new Set())} accessibilityRole="button" style={{ padding: 4 }}>
-              <Text style={{ color: colors.textMuted, fontSize: 12 }}>{t('clearSelection')}</Text>
+            <Badge label={localizeDigits(t('servicesSelectedCount', { count: selectedCount }))} tone="filled" size="small" />
+            <PressScale haptic={false} onPress={() => onChange(new Set())} accessibilityRole="button" style={{ padding: 4 }}>
+              <Text weight={600} style={{ color: colors.textSecondary, fontSize: 14, textDecorationLine: 'underline' }}>
+                {t('clearSelection')}
+              </Text>
             </PressScale>
           </>
         ) : null}
       </View>
-      <Text style={{ color: colors.textMuted, fontSize: 12 }}>{t('servicesPickHint')}</Text>
+      <Text style={{ color: colors.textSecondary, fontSize: 14 }}>{t('servicesPickHint')}</Text>
       {isPending ? (
         <LoadingView />
       ) : (
@@ -362,14 +379,24 @@ function BrandsPicker({
 
   return (
     <View style={{ gap: 10 }}>
-      <Text variant="titleMedium" weight={700}>
+      <Text variant="title" weight={700}>
         {t('carBrands')}
       </Text>
-      <Text style={{ color: colors.textMuted, fontSize: 12 }}>{t('carBrandsHint')}</Text>
-      <View className="flex-row items-center" style={{ gap: 12 }}>
-        <Text style={{ flex: 1 }}>{t('generalWorkshop')}</Text>
-        <Switch value={servesAll} onValueChange={onServesAllChange} accessibilityLabel={t('generalWorkshop')} />
-      </View>
+      <Text style={{ color: colors.textSecondary, fontSize: 14 }}>{t('carBrandsHint')}</Text>
+      <ListGroup>
+        <ListRow
+          icon={Car}
+          title={t('generalWorkshop')}
+          right={
+            <Switch
+              value={servesAll}
+              onValueChange={onServesAllChange}
+              trackColor={{ true: colors.accent, false: colors.cardHighlightStrong }}
+              accessibilityLabel={t('generalWorkshop')}
+            />
+          }
+        />
+      </ListGroup>
       {!servesAll ? (
         brands.isPending ? (
           <LoadingView />

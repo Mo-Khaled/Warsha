@@ -1,16 +1,19 @@
 /**
- * Port of manage_branches_screen.dart. The workshop's own address is shown
- * first as the main branch (edited on the workshop form); extra branches can
- * be added, edited and deleted. The bottom-sheet form became its own screen.
+ * Branches: the workshop's own address first as the primary branch (edited
+ * on the workshop form), then the extra branches as cards (tile, name,
+ * badges, address, phone; tap to edit, trash to delete), and a dashed "add
+ * branch" card. The form keeps save in the bottom bar. Logic is the port of
+ * manage_branches_screen.dart.
  */
 import { useState } from 'react';
 import { RefreshControl, ScrollView, Switch, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
-import { MaterialIcons } from '@expo/vector-icons';
 import { deleteWorkshopIdBranchesBranchId, postWorkshopIdBranches, putWorkshopIdBranchesBranchId, type WorkshopBranchDto } from '@warsha/api';
-import { AppButton, AppTextField, Card, DuotoneIconBadge, ErrorView, LoadingView, PressScale, Screen, Text, toast } from '@/components/ui';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AppButton, AppTextField, Badge, BottomActionBar, Card, ErrorView, FieldError, Icon, IconTile, ListGroup, ListRow, LoadingView, PressScale, Screen, Text, toast } from '@/components/ui';
+import { CaretRight, MapPin, NavigationArrow, Plus, Storefront, Trash } from '@/components/ui/icons';
 import { errorMessage } from '@/lib/errors';
 import { captureLocation, reverseGeocode } from '@/lib/location';
 import { refresh } from '@/lib/refresh';
@@ -23,6 +26,7 @@ import { branchAddress, mainBranchOf, optional } from '../logic';
 export function ManageBranchesScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const workshop = useMyWorkshop();
   const remove = useMutation({
     mutationFn: (branchId: string) => deleteWorkshopIdBranchesBranchId(workshop.data!.id!, branchId),
@@ -44,8 +48,8 @@ export function ManageBranchesScreen() {
   return (
     <Screen title={t('branchesTitle')}>
       <ScrollView
-        contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 24 }}
-        refreshControl={<RefreshControl refreshing={workshop.isRefetching} onRefresh={() => void workshop.refetch()} tintColor={colors.primary} />}
+        contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: insets.bottom + 24 }}
+        refreshControl={<RefreshControl refreshing={workshop.isRefetching} onRefresh={() => void workshop.refetch()} tintColor={colors.textSecondary} />}
       >
         {branches.map((b, i) => (
           <BranchCard
@@ -68,7 +72,17 @@ export function ManageBranchesScreen() {
             }
           />
         ))}
-        <AppButton icon="add" text={t('addBranch')} onPress={() => router.push('/workshop/branches/edit')} />
+        <PressScale profile="card" onPress={() => router.push('/workshop/branches/edit')} accessibilityRole="button" accessibilityLabel={t('addBranch')}>
+          <View
+            className="flex-row items-center"
+            style={{ gap: 14, padding: 16, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.textTertiary }}
+          >
+            <IconTile icon={Plus} size={44} />
+            <Text weight={600} style={{ fontSize: 17 }}>
+              {t('addBranch')}
+            </Text>
+          </View>
+        </PressScale>
       </ScrollView>
     </Screen>
   );
@@ -78,26 +92,28 @@ function BranchCard({ branch, isMain, onEdit, onDelete }: { branch: WorkshopBran
   const { t } = useTranslation();
   const { colors } = useTheme();
   return (
-    <Card>
+    <Card onPress={onEdit} accessibilityLabel={branch.name ?? undefined}>
       <View className="flex-row items-center" style={{ gap: 12 }}>
-        <DuotoneIconBadge icon={isMain ? 'storefront' : 'location-on'} color={isMain ? colors.secondary : colors.glowBlue} size={40} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <View className="flex-row items-center" style={{ gap: 6, flexWrap: 'wrap' }}>
-            <Text weight={700}>{branch.name}</Text>
-            {isMain ? <Text style={{ color: colors.amber, fontSize: 11 }}>★ {t('primaryBranch')}</Text> : null}
-            {!branch.isActive ? <Text style={{ color: colors.error, fontSize: 11 }}>{t('inactiveLabel')}</Text> : null}
+        <IconTile icon={isMain ? Storefront : MapPin} color={isMain ? colors.accent : undefined} />
+        <View style={{ flex: 1, gap: 3 }}>
+          <View className="flex-row items-center" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <Text weight={700} style={{ fontSize: 16, flexShrink: 1 }}>
+              {branch.name}
+            </Text>
+            {isMain ? <Badge label={t('primaryBranch')} tone="filled" size="small" /> : null}
+            {!isMain && branch.isActive === false ? <Badge label={t('inactiveLabel')} tone="muted" size="small" /> : null}
           </View>
-          <Text style={{ color: colors.textMuted, fontSize: 13 }}>{branchAddress(branch) ?? t('noAddressSet')}</Text>
-          {branch.phoneNumber ? <Text style={{ color: colors.textTertiary, fontSize: 12 }}>{branch.phoneNumber}</Text> : null}
+          <Text style={{ color: colors.textSecondary, fontSize: 14 }} numberOfLines={2}>
+            {branchAddress(branch) ?? t('noAddressSet')}
+          </Text>
+          {branch.phoneNumber ? <Text style={{ color: colors.textTertiary, fontSize: 13 }}>{`\u2066${branch.phoneNumber}\u2069`}</Text> : null}
         </View>
-        <PressScale onPress={onEdit} accessibilityLabel={t('editLabel')} style={{ padding: 8 }}>
-          <MaterialIcons name="edit" size={18} color={colors.textMuted} />
-        </PressScale>
         {onDelete ? (
-          <PressScale onPress={onDelete} accessibilityLabel={t('deleteBranch')} style={{ padding: 8 }}>
-            <MaterialIcons name="delete-outline" size={18} color={colors.error} />
+          <PressScale haptic={false} onPress={onDelete} accessibilityRole="button" accessibilityLabel={t('deleteBranch')} hitSlop={8} style={{ padding: 6 }}>
+            <Icon icon={Trash} size={20} color={colors.error} />
           </PressScale>
         ) : null}
+        <Icon icon={CaretRight} size={18} color={colors.textTertiary} directional />
       </View>
     </Card>
   );
@@ -179,26 +195,44 @@ function BranchForm({ workshopId, branch }: { workshopId: string; branch?: Works
   const locationLabel = position ? (address ?? `${position.latitude.toFixed(5)}, ${position.longitude.toFixed(5)}`) : t('useMyLocation');
 
   return (
-    <Screen title={branch ? t('editBranch') : t('addBranch')} scroll padding={16}>
+    <Screen
+      title={branch ? t('editBranch') : t('addBranch')}
+      scroll
+      padding={20}
+      footer={
+        <BottomActionBar>
+          <AppButton text={t('saveBranch')} loading={save.isPending} onPress={submit} />
+        </BottomActionBar>
+      }
+    >
       <View style={{ gap: 16 }}>
         <AppTextField label={t('branchName')} value={fields.name} onChangeText={set('name')} error={required(fields.name)} />
+        <AppTextField label={t('phone')} value={fields.phone} onChangeText={set('phone')} keyboardType="phone-pad" error={required(fields.phone)} />
         <AppTextField label={t('cityLabel')} value={fields.city} onChangeText={set('city')} />
         <AppTextField label={t('streetLabel')} value={fields.street} onChangeText={set('street')} />
         <AppTextField label={t('landmarkOptional')} value={fields.landmark} onChangeText={set('landmark')} />
         <AppTextField label={t('mapsLinkOptional')} value={fields.mapsUrl} onChangeText={set('mapsUrl')} keyboardType="url" autoCapitalize="none" autoCorrect={false} />
-        <AppTextField label={t('phone')} value={fields.phone} onChangeText={set('phone')} keyboardType="phone-pad" error={required(fields.phone)} />
-        <View style={{ gap: 4 }}>
-          <AppButton outlined icon="my-location" loading={locate.isPending} text={locationLabel} onPress={() => locate.mutate()} />
-          {locationError ? <Text style={{ color: colors.error, fontSize: 12 }}>{locationError}</Text> : null}
+        <View style={{ gap: 6 }}>
+          <AppButton variant="outline" icon={NavigationArrow} loading={locate.isPending} text={locationLabel} onPress={() => locate.mutate()} />
+          <FieldError message={locationError} />
         </View>
         {branch ? (
           // The update endpoint takes isActive; Flutter never exposed it.
-          <View className="flex-row items-center" style={{ gap: 12 }}>
-            <Text style={{ flex: 1 }}>{t('branchActive')}</Text>
-            <Switch value={isActive} onValueChange={setIsActive} accessibilityLabel={t('branchActive')} />
-          </View>
+          <ListGroup>
+            <ListRow
+              icon={Storefront}
+              title={t('branchActive')}
+              right={
+                <Switch
+                  value={isActive}
+                  onValueChange={setIsActive}
+                  trackColor={{ true: colors.accent, false: colors.cardHighlightStrong }}
+                  accessibilityLabel={t('branchActive')}
+                />
+              }
+            />
+          </ListGroup>
         ) : null}
-        <AppButton text={t('saveBranch')} loading={save.isPending} onPress={submit} />
       </View>
     </Screen>
   );
