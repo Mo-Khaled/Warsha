@@ -20,7 +20,18 @@ async function reloadApp() {
 export async function syncLayoutDirection(lang: string = i18n.language): Promise<boolean> {
   if (Platform.OS === 'web') return false;
   const rtl = isRtlLanguage(lang);
-  if (I18nManager.isRTL === rtl) return false;
+  const target = rtl ? 'rtl' : 'ltr';
+  if (I18nManager.isRTL === rtl) {
+    prefs.remove(PrefKey.directionReloadTarget);
+    return false;
+  }
+  // Already reloaded for this direction and it still didn't apply (Expo Go
+  // doesn't keep forceRTL across reloads): carry on rather than loop forever.
+  if (prefs.get(PrefKey.directionReloadTarget) === target) {
+    prefs.remove(PrefKey.directionReloadTarget);
+    return false;
+  }
+  prefs.set(PrefKey.directionReloadTarget, target);
   I18nManager.allowRTL(rtl);
   I18nManager.forceRTL(rtl);
   // Reloading in place is unreliable in Expo Go, so there the new direction

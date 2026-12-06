@@ -28,6 +28,8 @@ export const PrefKey = {
   rememberedEmail: 'remembered_email',
   primaryVehicleId: 'primary_vehicle_id',
   locationPromptShown: 'location_prompt_shown',
+  /** Direction ("rtl"/"ltr") the last direction reload asked for; stops reload loops. */
+  directionReloadTarget: 'direction_reload_target',
 } as const;
 type PrefKey = (typeof PrefKey)[keyof typeof PrefKey];
 
