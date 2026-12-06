@@ -1,8 +1,8 @@
 /**
  * Floating tab bar: a 62px pill, 14px from the sides and 26px from the
- * bottom, surface fill with a hairline border and the only resting shadow in
- * the app. The active tab is the accent colour on a frosted pill that keeps it readable over any colour. Badges are red
- * counts (pending requests).
+ * bottom, clear glass (the content shows through) and the only resting shadow
+ * in the app. The active tab is the accent colour on a frosted pill that keeps
+ * it readable over any colour. Badges are red counts (pending requests).
  *
  * <Tabs tabBar={floatingTabBar({ index: House, jobs: Wrench })}> wires it to
  * expo-router; FloatingTabBar itself is presentational (used by the gallery).
