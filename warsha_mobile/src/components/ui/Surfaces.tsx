@@ -188,7 +188,7 @@ export function RoundButton({ icon, onPress, accessibilityLabel, directional, do
   const { colors } = useTheme();
   return (
     <PressScale onPress={onPress} accessibilityLabel={accessibilityLabel} haptic={false} style={{ width: size, height: size }}>
-      <Glass radius={size / 2} interactive material="thin" style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Glass radius={size / 2} interactive material="thin" variant="clear" style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
         <Icon icon={icon} size={22} color={colors.textPrimary} directional={directional} />
       </Glass>
       {dot ? <View style={{ position: 'absolute', top: 9, end: 10, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.error }} /> : null}
@@ -258,7 +258,7 @@ export function BottomActionBar({ children, summary }: { children: ReactNode; su
   const insets = useSafeAreaInsets();
   return (
     <View style={[{ marginHorizontal: 12, marginBottom: Math.max(insets.bottom - 6, 12), borderRadius: 32 }, floatShadow(scheme)]}>
-    <Glass radius={32} style={{ padding: 10, paddingTop: summary ? 14 : 10, gap: 12 }}>
+    <Glass radius={32} variant="clear" tint={0.45} style={{ padding: 10, paddingTop: summary ? 14 : 10, gap: 12 }}>
       {summary ? (
         <View className="flex-row items-center" style={{ gap: 12, paddingHorizontal: 10 }}>
           <Text style={{ flex: 1, color: colors.textSecondary, fontSize: 16 }}>{summary.label}</Text>

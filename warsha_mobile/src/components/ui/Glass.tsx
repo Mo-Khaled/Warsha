@@ -28,10 +28,12 @@ export interface GlassProps {
    * see-through fill on Android, plus a brighter rim.
    */
   variant?: 'regular' | 'clear';
+  /** Clear glass only: how much of the background colour is laid over it (0–1). Raise it where text sits on the glass. */
+  tint?: number;
   style?: StyleProp<ViewStyle>;
 }
 
-export function Glass({ children, radius, interactive, material = 'chrome', variant = 'regular', style }: GlassProps) {
+export function Glass({ children, radius, interactive, material = 'chrome', variant = 'regular', tint, style }: GlassProps) {
   const { scheme, colors } = useTheme();
   const clear = variant === 'clear';
   const dark = scheme === 'dark';
@@ -41,7 +43,7 @@ export function Glass({ children, radius, interactive, material = 'chrome', vari
     return (
       <GlassView
         glassEffectStyle={clear ? 'clear' : 'regular'}
-        tintColor={clear ? withAlpha(colors.background, dark ? 0.35 : 0.3) : undefined}
+        tintColor={clear ? withAlpha(colors.background, tint ?? (dark ? 0.35 : 0.3)) : undefined}
         isInteractive={interactive}
         colorScheme={scheme}
         style={[{ borderRadius: radius }, style]}
