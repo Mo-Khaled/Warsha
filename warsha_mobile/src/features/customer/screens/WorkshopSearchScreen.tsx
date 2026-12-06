@@ -28,7 +28,6 @@ import {
   FilterPill,
   FilterRow,
   Icon,
-  IconTile,
   LargeTitleHeader,
   LoadingView,
   PressScale,
@@ -210,19 +209,20 @@ export function WorkshopSearchScreen() {
         {filterCount ? <FilterPill icon={X} label={t('clearAll')} onPress={() => setFilters(NO_FILTERS)} /> : null}
       </FilterRow>
       {locationIssue ? (
-        <Card>
-          <View className="flex-row" style={{ gap: 12 }}>
-            <IconTile icon={MapPin} color={colors.warning} />
-            <Text style={{ flex: 1, fontSize: 15, lineHeight: 21 }}>
+        <Card style={{ borderWidth: 1, borderColor: colors.textPrimary }}>
+          <View className="flex-row" style={{ gap: 10 }}>
+            <Icon icon={MapPin} size={24} color={colors.textPrimary} />
+            <Text style={{ flex: 1, fontSize: 15, lineHeight: 21, color: colors.textSecondary }}>
               {locationIssue === 'servicesDisabled' ? t('locationServicesOffBanner') : t('locationPermissionNeededBanner')}
             </Text>
           </View>
           <View className="flex-row" style={{ gap: 10, marginTop: 14 }}>
             <View style={{ flex: 1 }}>
-              <AppButton variant="neutral" size="small" text={t('openLocationSettingsAction')} onPress={openAppSettings} />
+              <AppButton size="small" text={t('openLocationSettingsAction')} onPress={openAppSettings} />
             </View>
             <View style={{ flex: 1 }}>
               <AppButton
+                variant="neutral"
                 size="small"
                 text={t('retry')}
                 onPress={() => {

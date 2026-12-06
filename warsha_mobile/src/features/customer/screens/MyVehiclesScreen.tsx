@@ -46,7 +46,7 @@ export function MyVehiclesScreen() {
         keyExtractor={(v) => v.id!}
         contentPadding={20}
         bottomInset={TAB_BAR_SPACE + insets.bottom}
-        empty={{ icon: Car, message: t('noVehiclesAddedYet'), actionLabel: t('addVehicle'), onAction: add }}
+        empty={{ icon: Car, message: t('noVehiclesAddedYet'), actionLabel: t('addVehicle'), actionIcon: Plus, onAction: add }}
         footer={<AddVehicleCard onPress={add} />}
         renderItem={({ item: v }) => (
           <VehicleCard

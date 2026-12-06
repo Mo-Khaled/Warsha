@@ -273,7 +273,7 @@ export function QueryList<T>({
   data: T[] | undefined;
   renderItem: ListRenderItem<T>;
   keyExtractor: (item: T) => string;
-  empty: { icon: AppIcon; title?: string; message: string; actionLabel?: string; onAction?: () => void };
+  empty: { icon: AppIcon; title?: string; message: string; actionLabel?: string; actionIcon?: AppIcon; onAction?: () => void };
   header?: ReactNode;
   /** Shown after the items (not when the list is empty). */
   footer?: ReactNode;

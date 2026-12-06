@@ -1,16 +1,15 @@
 /** Small helpers shared by the customer screens. */
-import { Alert } from 'react-native';
 import type { TFunction } from 'i18next';
 import type { BookingDto } from '@warsha/api';
+import { confirmSheet } from '@/components/ui/Sheet';
 import i18n from '@/i18n';
 import { localizeDigits } from '@/lib/locale';
 
-/** Native confirm dialog (ConfirmDialog.show). */
+/** Confirmation bottom sheet (ConfirmDialog.show): the risky action first, red when destructive. */
 export function confirm(opts: { title: string; message: string; confirmText: string; cancelText: string; destructive?: boolean; onConfirm: () => void }) {
-  Alert.alert(opts.title, opts.message, [
-    { text: opts.cancelText, style: 'cancel' },
-    { text: opts.confirmText, style: opts.destructive ? 'destructive' : 'default', onPress: opts.onConfirm },
-  ]);
+  void confirmSheet({ title: opts.title, message: opts.message, confirmLabel: opts.confirmText, cancelLabel: opts.cancelText, destructive: opts.destructive }).then((ok) => {
+    if (ok) opts.onConfirm();
+  });
 }
 
 export function confirmCancelBooking(t: TFunction, onConfirm: () => void) {

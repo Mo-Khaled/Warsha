@@ -4,13 +4,14 @@
  * change_password_screen.dart and delete_account_screen.dart.
  */
 import { useState } from 'react';
-import { Alert, RefreshControl, ScrollView, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { deleteUserAccount, postAuthChangePassword, postUserProfilePhoto, putUserProfile, useGetUserMe, type UserDto } from '@warsha/api';
 import { AppButton, AppTextField, BottomActionBar, ErrorView, Icon, IconTile, InfoRow, ListGroup, ListRow, LoadingView, PressScale, Screen, Text, toast, UserAvatar } from '@/components/ui';
+import { confirm } from './shared';
 import { Camera, Crown, Lock, PencilSimple, Trash, Warning } from '@/components/ui/icons';
 import { PasswordField } from '@/features/auth/components/PasswordField';
 import { PasswordStrength } from '@/features/auth/components/PasswordStrength';
@@ -23,10 +24,14 @@ import { useAuthStore } from '@/stores/auth';
 import { useTheme } from '@/theme/ThemeProvider';
 
 export function confirmSignOut(t: TFunction) {
-  Alert.alert(t('signOutTitle'), t('signOutConfirm'), [
-    { text: t('cancel'), style: 'cancel' },
-    { text: t('signOut'), style: 'destructive', onPress: () => void useAuthStore.getState().logout() },
-  ]);
+  confirm({
+    title: t('signOutTitle'),
+    message: t('signOutConfirm'),
+    confirmText: t('signOut'),
+    cancelText: t('cancel'),
+    destructive: true,
+    onConfirm: () => void useAuthStore.getState().logout(),
+  });
 }
 
 /** Keeps the session's cached user in step with the server copy. */
@@ -255,10 +260,14 @@ export function DeleteAccountScreen() {
     onError: (e) => toast.error(errorMessage(e, t)),
   });
   const ask = () =>
-    Alert.alert(t('confirmAccountClosure'), t('accountClosureNotice'), [
-      { text: t('cancel'), style: 'cancel' },
-      { text: t('confirmAccountClosure'), style: 'destructive', onPress: () => remove.mutate() },
-    ]);
+    confirm({
+      title: t('confirmAccountClosure'),
+      message: t('accountClosureNotice'),
+      confirmText: t('confirmAccountClosure'),
+      cancelText: t('cancel'),
+      destructive: true,
+      onConfirm: () => remove.mutate(),
+    });
 
   return (
     <Screen

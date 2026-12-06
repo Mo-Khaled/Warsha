@@ -6,6 +6,7 @@ jest.mock('@/lib/storage', () => {
   return { ...actual, prefs: { get: () => null, set: () => undefined, remove: () => undefined, getBool: () => false } };
 });
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: {} }));
+jest.mock('@/components/ui/Sheet', () => ({ confirmSheet: jest.fn() }));
 
 describe('timeAgo without Intl.RelativeTimeFormat (Hermes)', () => {
   const original = Intl.RelativeTimeFormat;

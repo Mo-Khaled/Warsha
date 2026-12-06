@@ -2,7 +2,7 @@
  * Empty, error, offline and loading states, plus rating stars. Skeletons are
  * static: motion in this identity only ever answers a touch.
  */
-import { View, type DimensionValue } from 'react-native';
+import { StyleSheet, View, type DimensionValue } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/lib/errors';
 import { haptics } from '@/lib/haptics';
@@ -22,18 +22,20 @@ export function EmptyState({
   title,
   message,
   actionLabel,
+  actionIcon,
   onAction,
 }: {
   icon: AppIcon;
   title?: string;
   message: string;
   actionLabel?: string;
+  actionIcon?: AppIcon;
   onAction?: () => void;
 }) {
   const { colors } = useTheme();
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, paddingVertical: 40 }}>
-      <IconTile icon={icon} size={72} color={colors.textSecondary} />
+      <IconTile icon={icon} size={72} background={colors.card} />
       {title ? (
         <Text variant="title2" style={{ textAlign: 'center', marginTop: 20 }}>
           {title}
@@ -44,7 +46,7 @@ export function EmptyState({
       </Text>
       {actionLabel && onAction ? (
         <View style={{ marginTop: 24, alignSelf: 'stretch' }}>
-          <AppButton text={actionLabel} onPress={onAction} />
+          <AppButton icon={actionIcon} text={actionLabel} onPress={onAction} />
         </View>
       ) : null}
     </View>
@@ -74,14 +76,16 @@ export function ErrorView({ error, message, onRetry }: { error?: unknown; messag
   );
 }
 
-/** Inline notice shown above cached content when the device is offline. */
+/** Inverted pill shown above cached content when the device is offline. */
 export function OfflineBanner({ message }: { message?: string }) {
   const { colors } = useTheme();
   const { t } = useTranslation();
   return (
-    <View accessibilityRole="alert" className="flex-row items-center" style={{ gap: 12, backgroundColor: colors.cardHighlight, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12 }}>
-      <Icon icon={WifiSlash} size={20} color={colors.textPrimary} weight="bold" />
-      <Text style={{ flex: 1, fontSize: 15, lineHeight: 21 }}>{message ?? t('offlineMessage')}</Text>
+    <View accessibilityRole="alert" className="flex-row items-center" style={{ gap: 10, backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 }}>
+      <Icon icon={WifiSlash} size={20} color={colors.onPrimary} weight="bold" />
+      <Text weight={600} style={{ flex: 1, fontSize: 15, lineHeight: 21, color: colors.onPrimary }}>
+        {message ?? t('offlineMessage')}
+      </Text>
     </View>
   );
 }
@@ -92,20 +96,29 @@ export function SkeletonBox({ width = '100%', height, radius = 10 }: { width?: D
   return <View style={{ width, height, borderRadius: radius, backgroundColor: colors.cardHighlight }} />;
 }
 
-/** Placeholder cards shaped like list cards: a tile, two lines, a chip. */
+/** One grouped card of placeholder rows: a square tile and three lines, like the list rows. */
 export function SkeletonList({ count = 4 }: { count?: number; height?: number }) {
   const { colors } = useTheme();
   const { t } = useTranslation();
   return (
-    <View style={{ gap: 10 }} accessible accessibilityLabel={t('loading')} accessibilityState={{ busy: true }}>
+    <View
+      style={{ backgroundColor: colors.card, borderRadius: 22, paddingHorizontal: 16 }}
+      accessible
+      accessibilityLabel={t('loading')}
+      accessibilityState={{ busy: true }}
+    >
       {Array.from({ length: count }, (_, i) => (
-        <View key={i} className="flex-row items-center" style={{ gap: 14, backgroundColor: colors.card, borderRadius: 22, padding: 16 }}>
-          <SkeletonBox width={44} height={44} radius={13} />
+        <View
+          key={i}
+          className="flex-row items-center"
+          style={{ gap: 14, paddingVertical: 14, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderTopColor: colors.divider }}
+        >
+          <SkeletonBox width={64} height={64} radius={16} />
           <View style={{ flex: 1, gap: 8 }}>
-            <SkeletonBox width="60%" height={14} radius={7} />
-            <SkeletonBox width="38%" height={12} radius={6} />
+            <SkeletonBox width="70%" height={14} radius={7} />
+            <SkeletonBox width="48%" height={11} radius={6} />
+            <SkeletonBox width="34%" height={11} radius={6} />
           </View>
-          <SkeletonBox width={64} height={26} radius={13} />
         </View>
       ))}
     </View>
