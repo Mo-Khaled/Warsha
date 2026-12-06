@@ -15,12 +15,14 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getConfig, type PlatformConfigDto } from '@warsha/api';
 import { queryClient } from '@/lib/api';
+import { isRtlLanguage } from '@/i18n';
 import { syncLayoutDirection } from '@/lib/language';
 import { useAuthStore, UserRole } from '@/stores/auth';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { fontAssets } from '@/theme/fonts';
 import { MaintenanceScreen } from '@/features/system/MaintenanceScreen';
 import { ConfirmSheetHost, ToastHost } from '@/components/ui';
+import { DirectionScope } from '@/components/ui/Icon';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -53,26 +55,34 @@ export default function RootLayout() {
 
   if (!ready) return null;
 
+  // The native flag (I18nManager) only changes after a reload, and Expo Go
+  // never keeps it, so the layout direction is also set from the language here:
+  // a style direction mirrors rows, start/end spacing and text alignment the same
+  // way, and DirectionScope tells directional icons.
+  const rtl = isRtlLanguage(i18n.language);
+
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <QueryClientProvider client={queryClient}>
-        <LocaleProvider direction={i18n.language === 'ar' ? 'rtl' : 'ltr'}>
-          <ThemeProvider>
-            {config.isPlatformActive === false ? (
-              <MaintenanceScreen
-                message={config.maintenanceMessage}
-                onRetry={() =>
-                  getConfig()
-                    .then(setConfig)
-                    .catch(() => undefined)
-                }
-              />
-            ) : (
-              <RootStack />
-            )}
-          </ThemeProvider>
-        </LocaleProvider>
-      </QueryClientProvider>
+    <GestureHandlerRootView style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr' }}>
+      <DirectionScope rtl={rtl}>
+        <QueryClientProvider client={queryClient}>
+          <LocaleProvider direction={rtl ? 'rtl' : 'ltr'}>
+            <ThemeProvider>
+              {config.isPlatformActive === false ? (
+                <MaintenanceScreen
+                  message={config.maintenanceMessage}
+                  onRetry={() =>
+                    getConfig()
+                      .then(setConfig)
+                      .catch(() => undefined)
+                  }
+                />
+              ) : (
+                <RootStack />
+              )}
+            </ThemeProvider>
+          </LocaleProvider>
+        </QueryClientProvider>
+      </DirectionScope>
     </GestureHandlerRootView>
   );
 }
