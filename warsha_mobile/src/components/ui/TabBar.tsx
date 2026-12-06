@@ -1,7 +1,7 @@
 /**
  * Floating tab bar: a 62px pill, 14px from the sides and 26px from the
  * bottom, surface fill with a hairline border and the only resting shadow in
- * the app. The active tab is the accent colour on a tinted pill. Badges are red
+ * the app. The active tab is the accent colour on a frosted pill that keeps it readable over any colour. Badges are red
  * counts (pending requests).
  *
  * <Tabs tabBar={floatingTabBar({ index: House, jobs: Wrench })}> wires it to
@@ -34,7 +34,7 @@ export function FloatingTabBar({ items, activeKey, onSelect, floating = true }: 
   const { colors, scheme } = useTheme();
   return (
     <View accessibilityRole="tablist" style={[{ borderRadius: TAB_BAR_HEIGHT / 2 }, floatShadow(scheme), floating ? { position: 'absolute', left: 14, right: 14, bottom: TAB_BAR_BOTTOM } : null]}>
-    <Glass radius={TAB_BAR_HEIGHT / 2} style={{ flexDirection: 'row', height: TAB_BAR_HEIGHT, padding: 4 }}>
+    <Glass radius={TAB_BAR_HEIGHT / 2} variant="clear" style={{ flexDirection: 'row', height: TAB_BAR_HEIGHT, padding: 4 }}>
       {items.map((item) => {
         const active = item.key === activeKey;
         const badge = item.badge && item.badge > 0 ? localizeDigits(item.badge > 99 ? '99+' : String(item.badge)) : null;
@@ -49,7 +49,7 @@ export function FloatingTabBar({ items, activeKey, onSelect, floating = true }: 
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             accessibilityLabel={badge ? `${item.label}, ${badge}` : item.label}
-            style={{ flex: 1, borderRadius: (TAB_BAR_HEIGHT - 8) / 2, backgroundColor: active ? withAlpha(colors.accent, 0.14) : 'transparent', alignItems: 'center', justifyContent: 'center', gap: 2 }}
+            style={{ flex: 1, borderRadius: (TAB_BAR_HEIGHT - 8) / 2, backgroundColor: active ? withAlpha(colors.background, scheme === 'dark' ? 0.6 : 0.7) : 'transparent', alignItems: 'center', justifyContent: 'center', gap: 2 }}
           >
             <View>
               <Icon icon={item.icon} size={24} color={active ? colors.accent : colors.textPrimary} weight="fill" />

@@ -22,33 +22,62 @@ export interface GlassProps {
   interactive?: boolean;
   /** Fallback blur weight: "chrome" for bars, "thin" for small buttons. */
   material?: 'chrome' | 'thin';
+  /**
+   * "clear" lets more of the content behind show through (the tab bar): clear
+   * Liquid Glass with a light tint, an ultra-thin blur on older iOS and a more
+   * see-through fill on Android, plus a brighter rim.
+   */
+  variant?: 'regular' | 'clear';
   style?: StyleProp<ViewStyle>;
 }
 
-export function Glass({ children, radius, interactive, material = 'chrome', style }: GlassProps) {
+export function Glass({ children, radius, interactive, material = 'chrome', variant = 'regular', style }: GlassProps) {
   const { scheme, colors } = useTheme();
-  const edge = scheme === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.7)';
+  const clear = variant === 'clear';
+  const dark = scheme === 'dark';
+  const edge = clear ? (dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.9)') : dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.7)';
 
   if (hasLiquidGlass) {
     return (
-      <GlassView glassEffectStyle="regular" isInteractive={interactive} colorScheme={scheme} style={[{ borderRadius: radius }, style]}>
+      <GlassView
+        glassEffectStyle={clear ? 'clear' : 'regular'}
+        tintColor={clear ? withAlpha(colors.background, dark ? 0.35 : 0.3) : undefined}
+        isInteractive={interactive}
+        colorScheme={scheme}
+        style={[{ borderRadius: radius }, style]}
+      >
         {children}
       </GlassView>
     );
   }
 
   if (Platform.OS === 'ios') {
-    const tint = material === 'chrome' ? (scheme === 'dark' ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight') : scheme === 'dark' ? 'systemThinMaterialDark' : 'systemThinMaterialLight';
+    const tint = clear
+      ? dark
+        ? 'systemUltraThinMaterialDark'
+        : 'systemUltraThinMaterialLight'
+      : material === 'chrome'
+        ? dark
+          ? 'systemChromeMaterialDark'
+          : 'systemChromeMaterialLight'
+        : dark
+          ? 'systemThinMaterialDark'
+          : 'systemThinMaterialLight';
     return (
-      <View style={[{ borderRadius: radius, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: edge }, style]}>
-        <BlurView tint={tint} intensity={80} style={StyleSheet.absoluteFill} />
+      <View style={[{ borderRadius: radius, overflow: 'hidden', borderWidth: clear ? 1 : StyleSheet.hairlineWidth, borderColor: edge }, style]}>
+        <BlurView tint={tint} intensity={clear ? 60 : 80} style={StyleSheet.absoluteFill} />
         {children}
       </View>
     );
   }
 
   return (
-    <View style={[{ borderRadius: radius, overflow: 'hidden', backgroundColor: withAlpha(colors.surface, 0.94), borderWidth: StyleSheet.hairlineWidth, borderColor: colors.divider }, style]}>
+    <View
+      style={[
+        { borderRadius: radius, overflow: 'hidden', backgroundColor: withAlpha(colors.surface, clear ? 0.82 : 0.94), borderWidth: StyleSheet.hairlineWidth, borderColor: colors.divider },
+        style,
+      ]}
+    >
       {children}
     </View>
   );
