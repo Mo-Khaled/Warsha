@@ -3,9 +3,10 @@
  *
  * One action colour: black in light mode, white in dark mode. Red only for
  * errors and destructive actions. "A little colour" (user decision,
- * 2026-12-04): a blue accent, a success green and a warning amber for small
+ * 2026-12-04): an accent, a success green and a warning amber for small
  * marks only (active tab, done steps, completed status, switches, stars,
- * icon tiles); buttons and text stay monochrome. The eight category colours
+ * icon tiles); buttons and text stay monochrome. The accent is the logo's
+ * orange (2026-12-06), a shade darker in light mode so small text stays legible. The eight category colours
  * tint the Services tiles and service icons (`categoryColors`).
  *
  * This file is the single source: ThemeProvider turns every token into a CSS
@@ -31,7 +32,7 @@ const coreLight = {
   onPrimary: '#FFFFFF',
   error: '#C8231B',
   errorBg: '#FBE9E7',
-  accent: '#0A7FAD',
+  accent: '#D64A00',
   onAccent: '#FFFFFF',
   success: '#11854A',
   warning: '#B26A00',
@@ -53,7 +54,7 @@ const coreDark = {
   onPrimary: '#000000',
   error: '#FF6B61',
   errorBg: '#3A1513',
-  accent: '#4CC9F0',
+  accent: '#FF6A1A',
   onAccent: '#000000',
   success: '#3DDC84',
   warning: '#FFB020',
