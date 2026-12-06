@@ -191,6 +191,12 @@ export const extraEn = {
   saveAndNotify: 'Save and notify customer',
   acceptingBookings: 'Accepting bookings',
   closedDaysNote: 'Customers can’t book on closed days.',
+  continueWithGoogle: 'Continue with Google',
+  orDivider: 'or',
+  googleSignInFailed: 'Google sign-in didn’t work. Please try again.',
+  googleSignInUnavailable: 'Google sign-in isn’t available right now. Use your email and password.',
+  googleNotForAdmins: 'Admins sign in with email and password.',
+  googleSignUpAs: 'New accounts made with Google are created as the role you picked above.',
   timeTo: 'to',
 };
 
@@ -379,5 +385,11 @@ export const extraAr: typeof extraEn = {
   saveAndNotify: 'حفظ وإبلاغ العميل',
   acceptingBookings: 'استقبال الحجوزات',
   closedDaysNote: 'لا يمكن للعملاء الحجز في الأيام المغلقة.',
+  continueWithGoogle: 'المتابعة باستخدام \u2068Google\u2069',
+  orDivider: 'أو',
+  googleSignInFailed: 'تعذّر تسجيل الدخول باستخدام \u2068Google\u2069. حاول مرة أخرى.',
+  googleSignInUnavailable: 'تسجيل الدخول باستخدام \u2068Google\u2069 غير متاح الآن. استخدم بريدك الإلكتروني وكلمة المرور.',
+  googleNotForAdmins: 'يسجّل المشرفون الدخول بالبريد الإلكتروني وكلمة المرور.',
+  googleSignUpAs: 'الحسابات الجديدة عبر \u2068Google\u2069 تُنشأ بالدور الذي اخترته بالأعلى.',
   timeTo: 'إلى',
 };

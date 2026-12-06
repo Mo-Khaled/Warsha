@@ -16,6 +16,7 @@ import {
   getUserMe,
   isApiError,
   postAuthForgotPassword,
+  postAuthGoogle,
   postAuthLogin,
   postAuthLogout,
   postAuthRegister,
@@ -27,6 +28,7 @@ import {
   type RegisterRequest,
   type UserDto,
 } from '@warsha/api';
+import { googleIdToken } from '@/lib/googleSignIn';
 import { secure, SecureKey } from '@/lib/storage';
 
 export const UserRole = {
@@ -57,6 +59,11 @@ interface AuthState {
   /** Restore the session on app start (Flutter: AuthCheckRequested). */
   bootstrap(): Promise<void>;
   login(email: string, password: string): Promise<void>;
+  /**
+   * Google's account picker, then the API signs in (linking or creating the
+   * account; new accounts get `role`). Resolves false if the user cancelled.
+   */
+  loginWithGoogle(role?: UserRole): Promise<boolean>;
   register(req: RegisterRequest): Promise<void>;
   verifyOtp(code: string): Promise<void>;
   resendOtp(): Promise<void>;
@@ -183,6 +190,13 @@ export const useAuthStore = create<AuthState>()((set, get) => {
         return;
       }
       await startSession(res);
+    },
+
+    async loginWithGoogle(role) {
+      const idToken = await googleIdToken();
+      if (!idToken) return false;
+      await startSession(await postAuthGoogle({ idToken, role }));
+      return true;
     },
 
     async register(req) {

@@ -46,6 +46,7 @@ export * from './getMediaIdParams';
 export * from './getSubscriptionPlansParams';
 export * from './getWorkshopNearbyParams';
 export * from './getWorkshopSearchParams';
+export * from './googleLoginRequest';
 export * from './jobDto';
 export * from './jobNoteDto';
 export * from './loginRequest';

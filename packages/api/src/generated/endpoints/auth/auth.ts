@@ -19,6 +19,7 @@ import type {
   AuthResponse,
   ChangePasswordRequest,
   ForgotPasswordRequest,
+  GoogleLoginRequest,
   LoginRequest,
   RefreshTokenRequest,
   RegisterRequest,
@@ -280,6 +281,67 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getPostAuthLoginMutationOptions(options), queryClient);
+    }
+    export const postAuthGoogle = (
+    googleLoginRequest?: BodyType<GoogleLoginRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<AuthResponse>(
+      {url: `/Auth/google`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: googleLoginRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPostAuthGoogleMutationKey = () => ['postAuthGoogle'] as const;
+
+export const getPostAuthGoogleMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthGoogle>>, TError,PostAuthGoogleMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAuthGoogle>>, TError,PostAuthGoogleMutationVariables, TContext> => {
+
+const mutationKey = getPostAuthGoogleMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAuthGoogle>>, PostAuthGoogleMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAuthGoogle(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAuthGoogleMutationResult = NonNullable<Awaited<ReturnType<typeof postAuthGoogle>>>
+    export type PostAuthGoogleMutationBody = BodyType<GoogleLoginRequest> | undefined
+    export type PostAuthGoogleMutationError = ErrorType<unknown>
+    export type PostAuthGoogleMutationVariables = {data?: BodyType<GoogleLoginRequest>}
+
+    export const usePostAuthGoogle = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAuthGoogle>>, TError,PostAuthGoogleMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postAuthGoogle>>,
+        TError,
+        PostAuthGoogleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostAuthGoogleMutationOptions(options), queryClient);
     }
     export const postAuthVerifyLoginOtp = (
     verifyOtpRequest?: BodyType<VerifyOtpRequest>,

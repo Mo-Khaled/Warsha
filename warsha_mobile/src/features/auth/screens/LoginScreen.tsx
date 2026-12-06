@@ -18,6 +18,7 @@ import { isAccountDisabled, useAuthStore } from '@/stores/auth';
 import { useTheme } from '@/theme/ThemeProvider';
 import { raised } from '@/theme/elevation';
 import { authErrorTarget } from '../password';
+import { GoogleButton, useGoogleLogin } from '../components/GoogleButton';
 import { PasswordField } from '../components/PasswordField';
 
 export function LoginScreen() {
@@ -27,6 +28,7 @@ export function LoginScreen() {
   const login = useAuthStore((s) => s.login);
   const passwordRef = useRef<TextInputInstance>(null);
 
+  const google = useGoogleLogin();
   const remembered = prefs.get(PrefKey.rememberedEmail);
   const [email, setEmail] = useState(remembered ?? '');
   const [password, setPassword] = useState('');
@@ -148,7 +150,10 @@ export function LoginScreen() {
         </PressScale>
       </View>
 
-      <AppButton text={t('login')} loading={mutation.isPending} onPress={submit} testID="login-submit" />
+      <AppButton text={t('login')} loading={mutation.isPending} disabled={google.isPending} onPress={submit} testID="login-submit" />
+      <View style={{ marginTop: 16 }}>
+        <GoogleButton onPress={() => google.mutate()} loading={google.isPending} disabled={mutation.isPending} />
+      </View>
 
       <View className="flex-row items-center justify-center" style={{ marginTop: 18, gap: 6 }}>
         <Text style={{ color: colors.textSecondary, fontSize: 15 }}>{t('dontHaveAccount')}</Text>

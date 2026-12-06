@@ -13,6 +13,9 @@ export const ApiErrorCode = {
   PhoneAlreadyExists: 'PHONE_ALREADY_EXISTS',
   EmailAlreadyExists: 'EMAIL_ALREADY_EXISTS',
   AccountDisabled: 'ACCOUNT_DISABLED',
+  InvalidGoogleToken: 'INVALID_GOOGLE_TOKEN',
+  GoogleSignInUnavailable: 'GOOGLE_SIGN_IN_UNAVAILABLE',
+  GoogleSignInNotForAdmins: 'GOOGLE_SIGN_IN_NOT_FOR_ADMINS',
   AiDailyLimitReached: 'AI_DAILY_LIMIT_REACHED',
   AiQuotaLockUnavailable: 'AI_QUOTA_LOCK_UNAVAILABLE',
 } as const;

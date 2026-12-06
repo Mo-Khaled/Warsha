@@ -27,6 +27,7 @@ export const DEFAULT_TIMEOUT_MS = 15_000;
 
 export const PUBLIC_AUTH_PATHS = [
   '/Auth/login',
+  '/Auth/google',
   '/Auth/register',
   '/Auth/refresh',
   '/Auth/verify-otp',

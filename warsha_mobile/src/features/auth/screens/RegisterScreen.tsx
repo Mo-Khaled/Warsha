@@ -20,6 +20,8 @@ import { raised } from '@/theme/elevation';
 import { PasswordField } from '../components/PasswordField';
 import { PasswordStrength } from '../components/PasswordStrength';
 import { isValidEgyptianMobile, normalizePhone, validatePassword } from '../password';
+import { GoogleButton, useGoogleLogin } from '../components/GoogleButton';
+import { googleSignInAvailable } from '@/lib/googleSignIn';
 
 type Role = typeof UserRole.Customer | typeof UserRole.WorkshopOwner;
 type Field = 'fullName' | 'email' | 'phone' | 'password' | 'confirm';
@@ -36,6 +38,7 @@ export function RegisterScreen() {
 
   const [form, setForm] = useState({ fullName: '', nameAr: '', email: '', phone: '', password: '', confirm: '' });
   const [role, setRole] = useState<Role>(UserRole.Customer);
+  const google = useGoogleLogin(role);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [rejectedPhone, setRejectedPhone] = useState<string | null>(null);
   const [passwordFocused, setPasswordFocused] = useState(false);
@@ -219,6 +222,13 @@ export function RegisterScreen() {
             onPress={() => setRole(UserRole.WorkshopOwner)}
           />
         </View>
+
+        {googleSignInAvailable ? (
+          <View style={{ gap: 8, marginTop: 4 }}>
+            <GoogleButton onPress={() => google.mutate()} loading={google.isPending} disabled={mutation.isPending} />
+            <Text style={{ color: colors.textTertiary, fontSize: 13, textAlign: 'center' }}>{t('googleSignUpAs')}</Text>
+          </View>
+        ) : null}
 
         <View className="flex-row items-center justify-center" style={{ gap: 6 }}>
           <Text style={{ color: colors.textSecondary, fontSize: 15 }}>{t('alreadyHaveAccount')}</Text>
