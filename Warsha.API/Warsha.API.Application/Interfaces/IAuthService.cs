@@ -8,6 +8,7 @@ public interface IAuthService
     Task<AuthResponse> VerifyOtpAsync(VerifyOtpRequest request);
     Task ResendOtpAsync(ResendOtpRequest request);
     Task<AuthResponse> LoginAsync(LoginRequest request);
+    Task<AuthResponse> GoogleLoginAsync(GoogleLoginRequest request);
     Task<AuthResponse> VerifyLoginOtpAsync(VerifyOtpRequest request);
     Task<TokenResponse> RefreshTokenAsync(RefreshTokenRequest request);
     Task LogoutAsync(Guid userId, string refreshToken);

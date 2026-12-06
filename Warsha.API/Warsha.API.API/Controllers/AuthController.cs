@@ -51,6 +51,18 @@ public class AuthController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Sign in (or sign up) with a Google ID token. Links to an existing
+    /// account with the same verified email, else creates one.
+    /// </summary>
+    [HttpPost("google")]
+    [EnableRateLimiting("auth")]
+    public async Task<ActionResult<AuthResponse>> GoogleLogin([FromBody] GoogleLoginRequest request)
+    {
+        var result = await _authService.GoogleLoginAsync(request);
+        return Ok(result);
+    }
+
     [HttpPost("verify-login-otp")]
     [EnableRateLimiting("otp")]
     public async Task<ActionResult<AuthResponse>> VerifyLoginOtp([FromBody] VerifyOtpRequest request)

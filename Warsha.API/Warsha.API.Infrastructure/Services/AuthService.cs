@@ -21,13 +21,20 @@ public class AuthService : IAuthService
     private readonly IJwtService _jwtService;
     private readonly IEmailService _emailService;
     private readonly IConfiguration _configuration;
+    private readonly IGoogleTokenValidator? _googleTokenValidator;
 
-    public AuthService(WarshaDbContext context, IJwtService jwtService, IEmailService emailService, IConfiguration configuration)
+    public AuthService(
+        WarshaDbContext context,
+        IJwtService jwtService,
+        IEmailService emailService,
+        IConfiguration configuration,
+        IGoogleTokenValidator? googleTokenValidator = null)
     {
         _context = context;
         _jwtService = jwtService;
         _emailService = emailService;
         _configuration = configuration;
+        _googleTokenValidator = googleTokenValidator;
     }
 
     public async Task<RegisterResponse> RegisterAsync(RegisterRequest request)
@@ -156,6 +163,72 @@ public class AuthService : IAuthService
             return new AuthResponse { RequiresOtp = true };
         }
 
+        return await IssueAuthResponseAsync(user);
+    }
+
+    public async Task<AuthResponse> GoogleLoginAsync(GoogleLoginRequest request)
+    {
+        if (_googleTokenValidator is not { IsConfigured: true })
+            throw new ApiException(
+                StatusCodes.Status503ServiceUnavailable,
+                ApiErrorCodes.GoogleSignInUnavailable,
+                "Google sign-in is not available right now.");
+
+        var roleName = string.IsNullOrWhiteSpace(request.Role) ? "CUSTOMER" : request.Role.Trim().ToUpperInvariant();
+        if (roleName is not ("CUSTOMER" or "WORKSHOP_OWNER"))
+            throw new InvalidOperationException("Role must be CUSTOMER or WORKSHOP_OWNER.");
+
+        var identity = await _googleTokenValidator.ValidateAsync(request.IdToken);
+        // An unverified Google email could belong to someone else: never link or create on it.
+        if (identity == null || !identity.EmailVerified || string.IsNullOrWhiteSpace(identity.Email))
+            throw new ApiException(
+                StatusCodes.Status401Unauthorized,
+                ApiErrorCodes.InvalidGoogleToken,
+                "Google sign-in failed. Please try again.");
+
+        var email = NormalizeEmail(identity.Email);
+        var user = await _context.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.GoogleId == identity.Subject)
+            ?? await _context.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Email == email);
+
+        if (user == null)
+        {
+            var role = await _context.Roles.FirstOrDefaultAsync(r => r.Name == roleName)
+                ?? throw new InvalidOperationException("Invalid role.");
+            var name = string.IsNullOrWhiteSpace(identity.Name) ? email.Split('@')[0] : identity.Name.Trim();
+
+            user = new User
+            {
+                Email = email,
+                EmailVerified = true,
+                // No password yet: an unguessable hash. "Forgot password" can set one later.
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))),
+                Provider = AuthProvider.GOOGLE,
+                GoogleId = identity.Subject,
+                FullName = NameFormatter.CapitalizeWords(name),
+                Role = role,
+                RoleId = role.Id,
+                IsActive = true
+            };
+            _context.Users.Add(user);
+        }
+        else
+        {
+            if (!user.IsActive)
+                throw new ApiException(403, ApiErrorCodes.AccountDisabled, "Account is disabled.");
+
+            // Admins keep email + password with the emailed code.
+            if (user.Role.Name == "ADMIN")
+                throw new ApiException(
+                    StatusCodes.Status403Forbidden,
+                    ApiErrorCodes.GoogleSignInNotForAdmins,
+                    "Admins sign in with email and password.");
+
+            user.GoogleId ??= identity.Subject;
+            // Google has verified this address, which also completes a pending email sign-up.
+            user.EmailVerified = true;
+        }
+
+        await _context.SaveChangesAsync();
         return await IssueAuthResponseAsync(user);
     }
 
