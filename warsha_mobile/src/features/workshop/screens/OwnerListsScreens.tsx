@@ -44,7 +44,9 @@ import { localizeServiceName } from '@/lib/lookupLocalizations';
 import { refresh } from '@/lib/refresh';
 import { useTheme } from '@/theme/ThemeProvider';
 import { formatBookingWhen, formatShortDate, formatTime, timeAgo } from '@/features/customer/screens/shared';
+import { InvoiceCard } from '@/features/customer/screens/JobsScreens';
 import { useBookingRequests } from '../api';
+import { parsePrice } from '../logic';
 
 const clock = (iso?: string | null) => {
   if (!iso) return '';
@@ -254,12 +256,15 @@ export function OwnerJobDetailScreen() {
   const job = useGetJobId(id);
   const [note, setNote] = useState('');
   const [picked, setPicked] = useState<JobStatus | null>(null);
+  const [price, setPrice] = useState('');
   const onError = (e: unknown) => toast.error(errorMessage(e, t));
 
   const status = useMutation({
-    mutationFn: (next: JobStatus) => patchJobIdStatus(id, { status: next }),
+    // Completing records the final price: the customer's invoice.
+    mutationFn: (next: JobStatus) => patchJobIdStatus(id, { status: next, finalPriceEgp: next === 'COMPLETED' ? parsePrice(price) : undefined }),
     onSuccess: () => {
       setPicked(null);
+      setPrice('');
       void refresh('jobs');
     },
     onError,
@@ -280,11 +285,13 @@ export function OwnerJobDetailScreen() {
   const open = j.status !== 'COMPLETED' && j.status !== 'CANCELLED';
   const next = NEXT[j.status ?? ''];
   const text = note.trim();
+  const completing = picked === 'COMPLETED' && next === 'COMPLETED';
+  const priceOk = !completing || parsePrice(price) != null;
   const save = () => {
     if (picked && picked === next) status.mutate(picked);
     if (text) addNote.mutate(text);
   };
-  const canSave = (!!picked && picked === next) || !!text;
+  const canSave = ((!!picked && picked === next) || !!text) && priceOk;
 
   return (
     <Screen
@@ -350,6 +357,22 @@ export function OwnerJobDetailScreen() {
             </PressScale>
           );
         })}
+
+        {!open && j.finalPriceEgp != null ? <InvoiceCard job={j} showNote={false} /> : null}
+
+        {completing ? (
+          <View style={{ marginTop: 8 }}>
+            <AppTextField
+              label={t('finalPriceLabel')}
+              hint={t('finalPriceHint')}
+              value={price}
+              onChangeText={setPrice}
+              keyboardType="decimal-pad"
+              placeholder={localizeDigits('0')}
+              error={price.trim() && parsePrice(price) == null ? t('jobPriceRequired') : undefined}
+            />
+          </View>
+        ) : null}
 
         {open ? (
           <View style={{ marginTop: 8 }}>

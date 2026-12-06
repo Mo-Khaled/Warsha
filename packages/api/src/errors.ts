@@ -18,6 +18,8 @@ export const ApiErrorCode = {
   GoogleSignInNotForAdmins: 'GOOGLE_SIGN_IN_NOT_FOR_ADMINS',
   AiDailyLimitReached: 'AI_DAILY_LIMIT_REACHED',
   AiQuotaLockUnavailable: 'AI_QUOTA_LOCK_UNAVAILABLE',
+  ContactInfoNotAllowed: 'CONTACT_INFO_NOT_ALLOWED',
+  JobPriceRequired: 'JOB_PRICE_REQUIRED',
 } as const;
 export type ApiErrorCode = (typeof ApiErrorCode)[keyof typeof ApiErrorCode];
 

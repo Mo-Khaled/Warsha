@@ -67,4 +67,6 @@ export interface WorkshopDto {
   matchedBranchId?: string | null;
   /** @nullable */
   matchedBranchName?: string | null;
+  contactLocked?: boolean;
+  completedJobsCount?: number;
 }

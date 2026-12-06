@@ -12,4 +12,10 @@ export interface UpdateJobStatusRequest {
      * @pattern WAITING|IN_PROGRESS|COMPLETED|CANCELLED
      */
   status: string;
+  /**
+     * @minimum 1
+     * @maximum 1000000
+     * @nullable
+     */
+  finalPriceEgp?: number | null;
 }

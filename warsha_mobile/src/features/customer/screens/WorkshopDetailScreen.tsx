@@ -36,7 +36,7 @@ import {
   Text,
   toast,
 } from '@/components/ui';
-import { CalendarCheck, Camera, Heart, MapPin, NavigationArrow, Phone, ShareNetwork, Star, Tag } from '@/components/ui/icons';
+import { CalendarCheck, Camera, Heart, Lock, MapPin, NavigationArrow, Phone, ShareNetwork, Star, Tag, Wrench } from '@/components/ui/icons';
 import { errorMessage } from '@/lib/errors';
 import { localizeDigits } from '@/lib/locale';
 import { localizeServiceName } from '@/lib/lookupLocalizations';
@@ -136,6 +136,12 @@ export function WorkshopDetailScreen() {
               </Text>
               <Text style={{ fontSize: 15, color: colors.textSecondary }}>({localizeDigits(w.reviewCount ?? 0)})</Text>
             </View>
+            {w.completedJobsCount ? (
+              <View className="flex-row items-center" style={{ gap: 4 }}>
+                <Icon icon={Wrench} size={15} weight="fill" color={colors.accent} />
+                <Text style={{ fontSize: 15, color: colors.textSecondary }}>{localizeDigits(t('jobsViaWarsha', { count: w.completedJobsCount }))}</Text>
+              </View>
+            ) : null}
             {w.distanceKm != null ? (
               <Text style={{ fontSize: 15, color: colors.textSecondary }}>
                 {localizeDigits(w.distanceKm.toFixed(1))} {t('km')}
@@ -151,7 +157,7 @@ export function WorkshopDetailScreen() {
           {w.description ? <Text style={{ color: colors.textSecondary, fontSize: 15, lineHeight: 22, marginTop: 4 }}>{w.description}</Text> : null}
         </View>
 
-        {address || phone || maps ? (
+        {address || phone || maps || w.contactLocked ? (
           <Card>
             {address ? (
               <View className="flex-row items-center" style={{ gap: 12 }}>
@@ -159,8 +165,14 @@ export function WorkshopDetailScreen() {
                 <Text style={{ flex: 1, fontSize: 15, lineHeight: 21 }}>{address}</Text>
               </View>
             ) : null}
+            {!phone && w.contactLocked ? (
+              <View className="flex-row items-center" style={{ gap: 12, marginTop: address ? 14 : 0 }}>
+                <IconTile icon={Lock} />
+                <Text style={{ flex: 1, fontSize: 14, lineHeight: 20, color: colors.textSecondary }}>{t('contactAfterBooking')}</Text>
+              </View>
+            ) : null}
             {phone || maps ? (
-              <View className="flex-row" style={{ gap: 10, marginTop: address ? 14 : 0 }}>
+              <View className="flex-row" style={{ gap: 10, marginTop: address || w.contactLocked ? 14 : 0 }}>
                 {phone ? (
                   <View style={{ flex: 1 }}>
                     <AppButton variant="neutral" size="small" icon={Phone} text={t('callLabel')} onPress={call} />

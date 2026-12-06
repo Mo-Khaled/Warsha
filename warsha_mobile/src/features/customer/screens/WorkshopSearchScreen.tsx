@@ -38,7 +38,7 @@ import {
   TopBar,
   WorkshopAvatar,
 } from '@/components/ui';
-import { Heart, Lightning, MagnifyingGlass, MapPin, SealCheck, Star, Storefront, X } from '@/components/ui/icons';
+import { Heart, Lightning, MagnifyingGlass, MapPin, SealCheck, Star, Storefront, Wrench, X } from '@/components/ui/icons';
 import { errorMessage } from '@/lib/errors';
 import { localizeDigits } from '@/lib/locale';
 import { askLocationRationale, getLocation, hasLocationPermission, openAppSettings, type LocationIssue } from '@/lib/location';
@@ -385,6 +385,12 @@ function WorkshopRow({
               </Text>
               <Text style={{ fontSize: 14, color: colors.textSecondary }}>({localizeDigits(w.reviewCount ?? 0)})</Text>
             </View>
+            {w.completedJobsCount ? (
+              <View className="flex-row items-center" style={{ gap: 4 }}>
+                <Icon icon={Wrench} size={14} weight="fill" color={colors.accent} />
+                <Text style={{ fontSize: 14, color: colors.textSecondary }}>{localizeDigits(w.completedJobsCount)}</Text>
+              </View>
+            ) : null}
             {distance != null ? (
               <Text style={{ fontSize: 14, color: colors.textSecondary }}>
                 {localizeDigits(distance.toFixed(1))} {t('km')}

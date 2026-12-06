@@ -4,7 +4,7 @@
  */
 import type { VehicleDto } from '@warsha/api';
 import i18n from '@/i18n';
-import { localizeDigits } from '@/lib/locale';
+import { latinDigits, localizeDigits } from '@/lib/locale';
 
 export const PLATE_TYPES = ['PRIVATE', 'TAXI', 'COMMERCIAL', 'BUS', 'TOURIST', 'DIPLOMATIC', 'CUSTOMS', 'POLICE'] as const;
 export type PlateType = (typeof PLATE_TYPES)[number];
@@ -85,12 +85,12 @@ export function formatPlateNumber(raw: string | null | undefined): string {
 
 /** Mileage input: digits only, shown with thousands separators. */
 export function formatMileageInput(v: string): string {
-  const digits = v.replace(/\D/g, '');
+  const digits = latinDigits(v).replace(/\D/g, '');
   return digits ? Number(digits).toLocaleString('en-US') : '';
 }
 
 export function parseMileage(v: string): number | null {
-  const digits = v.replace(/\D/g, '');
+  const digits = latinDigits(v).replace(/\D/g, '');
   return digits ? Number(digits) : null;
 }
 

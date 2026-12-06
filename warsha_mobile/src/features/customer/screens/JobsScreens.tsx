@@ -13,7 +13,9 @@ import {
   AppButton,
   BottomActionBar,
   Card,
+  Divider,
   ErrorView,
+  IconTile,
   JobTracker,
   LoadingView,
   QueryList,
@@ -23,7 +25,9 @@ import {
   useStatusLabel,
   type TrackerStep,
 } from '@/components/ui';
-import { Car, FlagCheckered, Star, Wrench } from '@/components/ui/icons';
+import { Car, FlagCheckered, Receipt, Star, Wrench } from '@/components/ui/icons';
+import { localizeDigits } from '@/lib/locale';
+import { localizeServiceName } from '@/lib/lookupLocalizations';
 import { useTheme } from '@/theme/ThemeProvider';
 import { formatDate, formatTime, timeAgo } from './shared';
 
@@ -116,6 +120,7 @@ export function JobDetailScreen() {
         <Card>
           <JobTracker steps={steps} current={current} />
         </Card>
+        {done && j.finalPriceEgp != null ? <InvoiceCard job={j} /> : null}
         {done && hasUpdates(j) ? (
           <Card>
             <Text variant="headline" style={{ marginBottom: 12 }}>
@@ -126,6 +131,56 @@ export function JobDetailScreen() {
         ) : null}
       </View>
     </Screen>
+  );
+}
+
+/** "EGP 1,250.5" / "١٬٢٥٠٫٥ ج.م". */
+export const formatEgp = (n: number) => localizeDigits(n.toLocaleString('en-US', { maximumFractionDigits: 2 }));
+
+/**
+ * The job's invoice: what was done, where, on which car and for how much.
+ * Shown to the customer and the owner once the job is completed.
+ */
+export function InvoiceCard({ job: j, showNote = true }: { job: JobDto; showNote?: boolean }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const rows: [string, string | null | undefined][] = [
+    [t('invoiceWorkshop'), j.workshopName],
+    [t('invoiceService'), j.serviceName ? localizeServiceName(j.serviceName) : null],
+    [t('invoiceVehicle'), j.vehicleInfo],
+    [t('invoiceDate'), j.completedAt ? formatDate(j.completedAt) : null],
+  ];
+  return (
+    <Card>
+      <View className="flex-row items-center" style={{ gap: 10, marginBottom: 12 }}>
+        <IconTile icon={Receipt} color={colors.accent} />
+        <Text variant="headline" style={{ flex: 1 }}>
+          {t('invoice')}
+        </Text>
+      </View>
+      {rows
+        .filter(([, v]) => !!v)
+        .map(([label, value]) => (
+          <View key={label} className="flex-row" style={{ gap: 12, paddingVertical: 6 }}>
+            <Text style={{ fontSize: 15, color: colors.textSecondary }}>{label}</Text>
+            <View style={{ flex: 1, alignItems: 'flex-end' }}>
+              <Text weight={500} style={{ fontSize: 15 }} numberOfLines={2}>
+                {value}
+              </Text>
+            </View>
+          </View>
+        ))}
+      <Divider />
+      <View className="flex-row items-center" style={{ gap: 12, paddingTop: 12 }}>
+        <Text variant="headline" style={{ flex: 1 }}>
+          {t('invoiceTotal')}
+        </Text>
+        <Text weight={700} style={{ fontSize: 22 }}>
+          {t('priceEgp', { n: formatEgp(j.finalPriceEgp ?? 0) })}
+        </Text>
+      </View>
+      {showNote ? <Text style={{ color: colors.textTertiary, fontSize: 13, lineHeight: 18, marginTop: 10 }}>{t('invoiceNote')}</Text> : null}
+    </Card>
   );
 }
 

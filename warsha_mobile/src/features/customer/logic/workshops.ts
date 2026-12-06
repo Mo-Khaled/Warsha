@@ -82,10 +82,17 @@ export function matchesFilters(w: WorkshopDto, ctx: FilterContext): boolean {
 }
 
 /** Featured first, then highest rated (Flutter's fixed default sort). */
+/**
+ * Ranking score: the rating, plus a bonus for jobs completed through Warsha
+ * (log scale: 9 jobs add 1 point, 99 add 2). Workshops that keep their
+ * business in the app rank higher, which is what keeps them doing so.
+ */
+export const workshopScore = (w: WorkshopDto) => (w.ratingAverage ?? 0) + Math.log10(1 + (w.completedJobsCount ?? 0));
+
 export function compareWorkshops(a: WorkshopDto, b: WorkshopDto): number {
   if (a.isFeatured && !b.isFeatured) return -1;
   if (b.isFeatured && !a.isFeatured) return 1;
-  return (b.ratingAverage ?? 0) - (a.ratingAverage ?? 0);
+  return workshopScore(b) - workshopScore(a);
 }
 
 export function filterAndSortWorkshops(list: WorkshopDto[], ctx: FilterContext): WorkshopDto[] {

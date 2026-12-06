@@ -52,8 +52,11 @@ export interface DayHours {
   closeTime?: string | null;
 }
 
-/** The workshop's hours for that date (dayOfWeek 0 = Sunday), if it published them. */
-export const hoursFor = (hours: DayHours[] | null | undefined, date: Date) => hours?.find((h) => h.dayOfWeek === date.getDay());
+/** Server day index for a date: the API counts from Monday (0) to Sunday (6), getDay() from Sunday. */
+export const serverDayOf = (date: Date) => (date.getDay() + 6) % 7;
+
+/** The workshop's hours for that date, if it published them. */
+export const hoursFor = (hours: DayHours[] | null | undefined, date: Date) => hours?.find((h) => h.dayOfWeek === serverDayOf(date));
 
 /**
  * Bookable start times ("HH:mm") on a date, every `step` minutes from opening

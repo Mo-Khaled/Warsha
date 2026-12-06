@@ -5,8 +5,16 @@ import { DEFAULT_ERROR_MESSAGE, isApiError, NO_CONNECTION_MESSAGE, TIMEOUT_MESSA
  * User-facing text for an error. Backend messages are shown as-is (as the
  * Flutter app does); the client's own fallback messages are translated.
  */
+/** Backend codes with their own translated text (the API's messages are English only). */
+const CODE_MESSAGES: Record<string, string> = {
+  CONTACT_INFO_NOT_ALLOWED: 'contactInfoNotAllowed',
+  JOB_PRICE_REQUIRED: 'jobPriceRequired',
+};
+
 export function errorMessage(e: unknown, t: TFunction): string {
   if (isApiError(e)) {
+    const key = e.code ? CODE_MESSAGES[e.code] : undefined;
+    if (key) return t(key);
     if (e.message === NO_CONNECTION_MESSAGE || e.message === TIMEOUT_MESSAGE) return t('noConnection');
     if (e.message === DEFAULT_ERROR_MESSAGE) return t('unexpectedError');
     return e.message;

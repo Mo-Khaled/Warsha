@@ -11,6 +11,7 @@ import {
   isNotFound,
   mainBranchOf,
   newPhoneEntry,
+  parsePrice,
   phoneEntriesFrom,
   servicesByCategory,
   timeToDate,
@@ -20,6 +21,12 @@ import {
   weekFromServer,
 } from '../logic';
 import { hasActiveSubscription, premiumPlan, yearlySavings } from '@/features/subscription/logic';
+
+// The digit helpers load i18n, which reads saved prefs from native storage.
+jest.mock('expo-sqlite/kv-store', () => ({
+  __esModule: true,
+  default: { getItemSync: jest.fn(() => null), setItemSync: jest.fn(), removeItemSync: jest.fn() },
+}));
 
 describe('dashboard', () => {
   it('maps approval status to a banner', () => {
@@ -123,5 +130,21 @@ describe('branches and subscription', () => {
     expect(yearlySavings({ monthlyPriceEgp: 100, yearlyPriceEgp: 1000 })).toEqual({ price: 83, percent: 17 });
     expect(yearlySavings({ monthlyPriceEgp: 100, yearlyPriceEgp: 1200 })).toBeNull();
     expect(yearlySavings({ monthlyPriceEgp: 0, yearlyPriceEgp: 0 })).toBeNull();
+  });
+});
+
+describe('parsePrice', () => {
+  it('reads Latin and Arabic digits with separators', () => {
+    expect(parsePrice('1500')).toBe(1500);
+    expect(parsePrice(' 1,250.50 ')).toBe(1250.5);
+    expect(parsePrice('١٢٥٠')).toBe(1250);
+    expect(parsePrice('٢٬٥٠٠٫٧٥')).toBe(2500.75);
+  });
+  it('rejects empty, zero, too large or malformed amounts', () => {
+    expect(parsePrice('')).toBeNull();
+    expect(parsePrice('0')).toBeNull();
+    expect(parsePrice('2000000')).toBeNull();
+    expect(parsePrice('12.345')).toBeNull();
+    expect(parsePrice('abc')).toBeNull();
   });
 });

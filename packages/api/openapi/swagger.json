@@ -6885,6 +6885,19 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "finalPriceEgp": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "serviceName": {
+            "type": "string",
+            "nullable": true
+          },
+          "workshopName": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -7518,6 +7531,13 @@
             "minLength": 1,
             "pattern": "WAITING|IN_PROGRESS|COMPLETED|CANCELLED",
             "type": "string"
+          },
+          "finalPriceEgp": {
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "number",
+            "format": "double",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -8260,6 +8280,13 @@
           "matchedBranchName": {
             "type": "string",
             "nullable": true
+          },
+          "contactLocked": {
+            "type": "boolean"
+          },
+          "completedJobsCount": {
+            "type": "integer",
+            "format": "int32"
           }
         },
         "additionalProperties": false

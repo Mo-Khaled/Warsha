@@ -12,6 +12,7 @@ import {
   type WorkshopDto,
   type WorkshopPhoneNumberRequest,
 } from '@warsha/api';
+import { latinDigits } from '@/lib/locale';
 
 // ── Errors ───────────────────────────────────────────────────────────────
 
@@ -184,4 +185,16 @@ export function mainBranchOf(w: WorkshopDto): WorkshopBranchDto {
 export function branchAddress(b: Pick<WorkshopBranchDto, 'street' | 'city'>): string | null {
   if (b.street && b.city) return `${b.street}, ${b.city}`;
   return b.street ?? b.city ?? null;
+}
+
+/**
+ * The final price an owner types when completing a job: Arabic or Latin
+ * digits, optional thousands separators and decimals. Null unless it's a
+ * positive amount the API accepts (1 to 1,000,000 EGP).
+ */
+export function parsePrice(text: string): number | null {
+  const s = latinDigits(text).replace(/[\s,،٬]/g, '').replace('٫', '.');
+  if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
+  const n = Number(s);
+  return n >= 1 && n <= 1_000_000 ? n : null;
 }

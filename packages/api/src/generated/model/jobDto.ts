@@ -29,4 +29,10 @@ export interface JobDto {
   /** @nullable */
   photos?: string[] | null;
   createdAt?: string;
+  /** @nullable */
+  finalPriceEgp?: number | null;
+  /** @nullable */
+  serviceName?: string | null;
+  /** @nullable */
+  workshopName?: string | null;
 }

@@ -4,6 +4,8 @@ import {
   bookingDateRange,
   canCancelBooking,
   filterBookings,
+  hoursFor,
+  serverDayOf,
   timeSlots,
   toApiDate,
   toApiTime,
@@ -86,6 +88,11 @@ describe('workshops', () => {
   it('pins featured first, then sorts by rating', () => {
     const list = [ws({ name: 'a', ratingAverage: 3 }), ws({ name: 'b', ratingAverage: 5 }), ws({ name: 'c', ratingAverage: 2, isFeatured: true })];
     expect(filterAndSortWorkshops(list, ctx()).map((w) => w.name)).toEqual(['c', 'b', 'a']);
+  });
+
+  it('ranks workshops that finish jobs through Warsha above equally rated ones', () => {
+    const list = [ws({ name: 'off-app', ratingAverage: 4.5 }), ws({ name: 'busy', ratingAverage: 4.5, completedJobsCount: 40 }), ws({ name: 'top', ratingAverage: 4.9, completedJobsCount: 0 })];
+    expect(filterAndSortWorkshops(list, ctx()).map((w) => w.name)).toEqual(['busy', 'top', 'off-app']);
   });
 
   it('applies each filter', () => {
@@ -171,9 +178,10 @@ describe('bookings, reviews, AI', () => {
 });
 
 describe('time slots', () => {
+  // Server days run Monday (0) to Sunday (6).
   const hours = [
-    { dayOfWeek: 1, openTime: '09:00:00', closeTime: '11:00:00' },
-    { dayOfWeek: 5, isClosed: true },
+    { dayOfWeek: 0, openTime: '09:00:00', closeTime: '11:00:00' },
+    { dayOfWeek: 4, isClosed: true },
   ];
   const monday = new Date(2026, 11, 7); // a Monday
   it('lists half-hour starts until the last one that fits', () => {
@@ -186,5 +194,10 @@ describe('time slots', () => {
     expect(timeSlots(hours, new Date(2026, 11, 11), monday)).toEqual([]);
     expect(timeSlots(hours, new Date(2026, 11, 8), monday)).toBeNull();
     expect(timeSlots(undefined, monday, monday)).toBeNull();
+  });
+  it('maps calendar days to the server week', () => {
+    expect(serverDayOf(monday)).toBe(0);
+    expect(serverDayOf(new Date(2026, 11, 13))).toBe(6); // Sunday
+    expect(hoursFor([{ dayOfWeek: 6, isClosed: true }], new Date(2026, 11, 13))?.isClosed).toBe(true);
   });
 });
