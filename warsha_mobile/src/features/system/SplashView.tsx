@@ -1,6 +1,6 @@
 /**
- * Brand splash: the W + turbo mark at the native launch screen's size and
- * position (180pt wide, centred), so the hand-off is seamless; the tagline
+ * Brand splash: the logo at the native launch screen's size and position
+ * (220pt wide, centred), so the hand-off is seamless; the tagline
  * sits under it without moving it, and the version at the bottom. Static:
  * motion in this identity only answers a touch. Shown for at least one
  * second after the native splash hides, as in the Flutter app.
@@ -9,13 +9,13 @@ import { View } from 'react-native';
 import Constants from 'expo-constants';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Text, WarshaMark } from '@/components/ui';
+import { MARK_ASPECT, Text, WarshaMark } from '@/components/ui';
 import { localizeDigits } from '@/lib/locale';
 import { useTheme } from '@/theme/ThemeProvider';
 
 /** Matches expo-splash-screen's imageWidth in app.json. */
-const MARK_WIDTH = 180;
-const MARK_HEIGHT = (MARK_WIDTH * 92) / 150;
+const MARK_WIDTH = 220;
+const MARK_HEIGHT = MARK_WIDTH * MARK_ASPECT;
 
 export function SplashView() {
   const { colors } = useTheme();

@@ -71,7 +71,7 @@ export function LoginScreen() {
   return (
     <Screen showBack={false} scroll padding={20}>
       <View style={{ alignItems: 'flex-start', marginTop: 36 }}>
-        <WarshaMark size={96} />
+        <WarshaMark size={160} />
       </View>
       <Text accessibilityRole="header" variant="title" style={{ fontSize: 32, lineHeight: 42, marginTop: 28 }}>
         {t('welcome')}

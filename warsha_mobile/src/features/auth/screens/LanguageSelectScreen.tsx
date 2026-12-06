@@ -36,7 +36,7 @@ export function LanguageSelectScreen() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: insets.top + 56, paddingBottom: 140 }}>
         <View style={{ alignItems: 'flex-start' }}>
-          <WarshaMark size={104} />
+          <WarshaMark size={168} />
         </View>
         <Text accessibilityRole="header" variant="title" style={{ fontSize: 32, lineHeight: 42, marginTop: 28 }}>
           {t('selectLanguage')}
