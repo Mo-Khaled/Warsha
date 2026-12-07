@@ -9,6 +9,12 @@ import { DEFAULT_ERROR_MESSAGE, isApiError, NO_CONNECTION_MESSAGE, TIMEOUT_MESSA
 const CODE_MESSAGES: Record<string, string> = {
   CONTACT_INFO_NOT_ALLOWED: 'contactInfoNotAllowed',
   JOB_PRICE_REQUIRED: 'jobPriceRequired',
+  BOOKING_TIME_INVALID: 'bookingTimeInvalid',
+  BOOKING_IN_PAST: 'pickFutureTime',
+  BOOKING_TOO_FAR_AHEAD: 'bookingTooFarAhead',
+  WORKSHOP_CLOSED_THAT_DAY: 'workshopClosedThatDay',
+  OUTSIDE_WORKING_HOURS: 'outsideWorkingHours',
+  SERVICE_NOT_OFFERED: 'serviceNotOffered',
 };
 
 export function errorMessage(e: unknown, t: TFunction): string {

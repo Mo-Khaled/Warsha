@@ -125,14 +125,16 @@ describe('workshops', () => {
     expect(pickFeaturedWorkshop([ws({ name: 'a', ratingAverage: 3 }), ws({ name: 'b', ratingAverage: 4 })])?.name).toBe('b');
     const rec = recommendWorkshops(
       [
-        ws({ name: 'x', approvalStatus: 'APPROVED', services: ['Brakes'] }),
-        ws({ name: 'y', approvalStatus: 'PENDING' }),
-        ws({ name: 'z', approvalStatus: 'approved', services: ['Tires'] }),
+        ws({ name: 'x', approvalStatus: 'APPROVED', serviceIds: ['brakes'], ratingAverage: 4 }),
+        ws({ name: 'y', approvalStatus: 'PENDING', serviceIds: ['brakes'] }),
+        ws({ name: 'z', approvalStatus: 'approved', serviceIds: ['tires'] }),
         ws({ name: 'w', approvalStatus: 'APPROVED' }),
+        ws({ name: 'v', approvalStatus: 'approved', serviceIds: ['tires', 'pads'], ratingAverage: 4.5 }),
       ],
-      'brakes',
+      new Set(['brakes', 'pads']),
     );
-    expect(rec.map((w) => w.name)).toEqual(['x', 'w']);
+    // Only workshops that offer a wanted service: the API rejects the rest.
+    expect(rec.map((w) => w.name)).toEqual(['v', 'x']);
   });
 
   it('builds directions links', () => {
@@ -147,7 +149,11 @@ describe('bookings, reviews, AI', () => {
 
   it('finds the upcoming booking and filters', () => {
     const list = [b('COMPLETED', '2026-01-01'), b('CONFIRMED', '2026-03-01'), b('PENDING', '2026-02-01'), b('REJECTED', '2025-01-01')];
-    expect(upcomingBooking(list)?.bookingDate).toBe('2026-02-01');
+    const jan = new Date(2026, 0, 15);
+    expect(upcomingBooking(list, jan)?.bookingDate).toBe('2026-02-01');
+    // A request whose day has passed isn't upcoming.
+    expect(upcomingBooking(list, new Date(2026, 1, 2))?.bookingDate).toBe('2026-03-01');
+    expect(upcomingBooking(list, new Date(2026, 5, 1))).toBeNull();
     expect(upcomingBooking([b('CANCELLED', '2026-01-01')])).toBeNull();
     expect(filterBookings(list, 'PENDING')).toHaveLength(1);
     expect(filterBookings(list, null)).toHaveLength(4);

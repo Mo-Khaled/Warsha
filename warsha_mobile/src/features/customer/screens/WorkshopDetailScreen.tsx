@@ -30,6 +30,7 @@ import {
   Icon,
   IconTile,
   LoadingView,
+  PressScale,
   RatingStars,
   RoundButton,
   Screen,
@@ -49,7 +50,8 @@ import { directionsUrl, workshopAddress } from '../logic/workshops';
 import { startBooking } from './bookingLaunch';
 import { formatDate, formatTime } from './shared';
 
-const DAY_KEYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
+/** The API's week runs Monday (0) to Sunday (6). */
+const DAY_KEYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
 const REVIEWS_SHOWN = 3;
 const HERO_MARGIN = 12;
 
@@ -66,6 +68,7 @@ export function WorkshopDetailScreen() {
   const favoriteIds = useFavoriteIds();
   const isFavorite = favoriteIds.has(id);
   const [tab, setTab] = useState<Tab | null>(null);
+  const [allReviews, setAllReviews] = useState(false);
 
   const favorite = useMutation({
     mutationFn: async () => {
@@ -118,7 +121,7 @@ export function WorkshopDetailScreen() {
         actions={
           <>
             <RoundButton icon={ShareNetwork} onPress={share} accessibilityLabel={t('shareWorkshopIntro')} />
-            <PressHeart active={isFavorite} onPress={() => favorite.mutate()} label={t('filterFavoritesOnly')} />
+            <PressHeart active={isFavorite} onPress={() => !favorite.isPending && favorite.mutate()} label={t('filterFavoritesOnly')} />
           </>
         }
       />
@@ -263,7 +266,7 @@ export function WorkshopDetailScreen() {
               <Text style={{ color: colors.textSecondary, fontSize: 15 }}>{t('noReviewsYet')}</Text>
             ) : (
               <View style={{ gap: 10 }}>
-                {reviewList.slice(0, REVIEWS_SHOWN).map((r) => (
+                {(allReviews ? reviewList : reviewList.slice(0, REVIEWS_SHOWN)).map((r) => (
                   <Card key={r.id}>
                     <View className="flex-row items-center" style={{ gap: 8 }}>
                       <Text variant="headline" style={{ flex: 1 }} numberOfLines={1}>
@@ -282,8 +285,12 @@ export function WorkshopDetailScreen() {
                     ) : null}
                   </Card>
                 ))}
-                {reviewList.length > REVIEWS_SHOWN ? (
-                  <Text style={{ color: colors.textSecondary, fontSize: 14 }}>{t('andMoreReviews', { count: reviewList.length - REVIEWS_SHOWN })}</Text>
+                {!allReviews && reviewList.length > REVIEWS_SHOWN ? (
+                  <PressScale haptic={false} accessibilityRole="button" onPress={() => setAllReviews(true)} style={{ alignSelf: 'flex-start', paddingVertical: 6 }}>
+                    <Text weight={600} style={{ fontSize: 15, textDecorationLine: 'underline' }}>
+                      {localizeDigits(t('andMoreReviews', { count: reviewList.length - REVIEWS_SHOWN }))}
+                    </Text>
+                  </PressScale>
                 ) : null}
               </View>
             )

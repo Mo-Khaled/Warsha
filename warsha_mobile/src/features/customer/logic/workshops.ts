@@ -20,7 +20,8 @@ export interface WorkshopFilters {
 }
 
 export const NO_FILTERS: WorkshopFilters = { minRating: false, openNow: false, premium: false, nearby: false, favoritesOnly: false };
-export const NEARBY_RADIUS_KM = 5;
+/** Same radius as the API's nearby search, so nothing it returns is hidden. */
+export const NEARBY_RADIUS_KM = 10;
 export const MIN_RATING = 4.5;
 /** Live search starts at 3 characters, 300 ms after typing stops. */
 export const MIN_LIVE_SEARCH_LENGTH = 3;
@@ -107,18 +108,14 @@ export function pickFeaturedWorkshop(list: WorkshopDto[]): WorkshopDto | null {
 
 /**
  * Workshops suggested on Create Booking when none was preselected: approved,
- * offering something that matches the category name, best rated, top 4.
+ * offering one of the wanted services (the chosen one, or any in the chosen
+ * category), best ranked, top 4. The API rejects a booking for a service the
+ * workshop doesn't offer, so this matches by service id, not by name.
  */
-export function recommendWorkshops(list: WorkshopDto[], categoryName: string): WorkshopDto[] {
-  const cat = categoryName.toLowerCase();
+export function recommendWorkshops(list: WorkshopDto[], wantedServiceIds: ReadonlySet<string>): WorkshopDto[] {
   return list
-    .filter((w) => {
-      if ((w.approvalStatus ?? '').toUpperCase() !== 'APPROVED') return false;
-      const services = w.services ?? [];
-      if (services.length === 0) return true;
-      return services.some((s) => s.toLowerCase().includes(cat) || cat.includes(s.toLowerCase()));
-    })
-    .sort((a, b) => (b.ratingAverage ?? 0) - (a.ratingAverage ?? 0))
+    .filter((w) => (w.approvalStatus ?? '').toUpperCase() === 'APPROVED' && (w.serviceIds ?? []).some((id) => wantedServiceIds.has(id)))
+    .sort((a, b) => workshopScore(b) - workshopScore(a))
     .slice(0, 4);
 }
 

@@ -5,9 +5,9 @@
  * Warsha news follow. Data and actions are unchanged from the port of
  * customer_dashboard_screen.dart and dashboard_extra_sections.dart.
  */
-import type { ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMutation } from '@tanstack/react-query';
@@ -76,7 +76,10 @@ export function HomeScreen() {
   const news = useGetAnnouncement({ type: 'NEWS' });
   const palette = categoryColors[scheme];
 
-  const primaryId = prefs.get(PrefKey.primaryVehicleId);
+  // Re-read on focus: the main car is changed on the My cars tab.
+  const [primaryId, setPrimaryId] = useState(() => prefs.get(PrefKey.primaryVehicleId));
+  useFocusEffect(useCallback(() => setPrimaryId(prefs.get(PrefKey.primaryVehicleId)), []));
+  const [refreshing, setRefreshing] = useState(false);
   const vehicleList = vehicles.data ?? [];
   const primary = vehicleList.find((v) => v.id === primaryId) ?? vehicleList[0];
   const upcoming = upcomingBooking(bookings.data ?? []);
@@ -86,14 +89,20 @@ export function HomeScreen() {
   const hello = t(greetingKey());
   const greeting = `${hello}${/[,،]$/.test(hello) ? ' ' : listComma(i18n.language)}${name.split(' ')[0] ?? ''}`;
 
-  const refetchAll = () =>
-    Promise.all([dashboard.refetch(), vehicles.refetch(), bookings.refetch(), workshops.refetch(), promotions.refetch(), news.refetch()]);
+  const refetchAll = async () => {
+    setRefreshing(true);
+    try {
+      await Promise.all([dashboard.refetch(), vehicles.refetch(), bookings.refetch(), workshops.refetch(), promotions.refetch(), news.refetch()]);
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top }}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom }}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={() => void refetchAll()} tintColor={colors.textPrimary} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refetchAll()} tintColor={colors.textPrimary} />}
       >
         <LargeTitleHeader
           eyebrow={greeting}

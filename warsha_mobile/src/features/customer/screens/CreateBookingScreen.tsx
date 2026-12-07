@@ -11,7 +11,7 @@ import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
-import { patchVehicleIdMileage, postBooking, useGetVehicle, useGetWorkshopId, useGetWorkshopSearch } from '@warsha/api';
+import { patchVehicleIdMileage, postBooking, useGetVehicle, useGetWorkshopId, useGetWorkshopSearch, type WorkshopDto } from '@warsha/api';
 import {
   AppButton,
   AppTextField,
@@ -65,14 +65,22 @@ export function CreateBookingScreen() {
   const [notes, setNotes] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  const categoryServices = useMemo(() => services.filter((s) => s.categoryId === categoryId), [services, categoryId]);
+  // With a workshop chosen up front, only what it offers (the API rejects the rest).
+  const offered = useMemo(() => {
+    const ids = presetWorkshop.data?.serviceIds;
+    return presetWorkshopId && ids ? new Set(ids) : null;
+  }, [presetWorkshopId, presetWorkshop.data]);
+  const bookable = useMemo(() => (offered ? services.filter((s) => offered.has(s.id!)) : services), [services, offered]);
+  const shownCategories = useMemo(() => categories.filter((c) => bookable.some((s) => s.categoryId === c.id)), [categories, bookable]);
+  const categoryServices = useMemo(() => bookable.filter((s) => s.categoryId === categoryId), [bookable, categoryId]);
   const service = services.find((s) => s.id === serviceId);
   const needsMileage = !!service?.requiresMileage;
   const category = categories.find((c) => c.id === categoryId);
-  const recommended = useMemo(
-    () => (category ? recommendWorkshops(allWorkshops.data ?? [], category.name ?? '') : []),
-    [allWorkshops.data, category],
-  );
+  const recommended = useMemo(() => {
+    if (!category) return [];
+    const wanted = new Set(serviceId ? [serviceId] : categoryServices.map((s) => s.id!));
+    return recommendWorkshops(allWorkshops.data ?? [], wanted);
+  }, [allWorkshops.data, category, serviceId, categoryServices]);
   const range = useMemo(() => bookingDateRange(), []);
 
   const book = useMutation({
@@ -117,6 +125,12 @@ export function CreateBookingScreen() {
       toast.show(t('fillAllRequired'));
       return;
     }
+    // The free time picker (no published hours) can still land in the past today.
+    const at = new Date(date.getFullYear(), date.getMonth(), date.getDate(), time.getHours(), time.getMinutes());
+    if (at.getTime() <= Date.now()) {
+      toast.show(t('pickFutureTime'));
+      return;
+    }
     if (needsMileage && parseMileage(mileage) == null) {
       toast.show(t('pleaseEnterCurrentMileage'));
       return;
@@ -134,6 +148,13 @@ export function CreateBookingScreen() {
     // Keep the time only if it is still offered on the new day.
     const next = timeSlots(workshopHours, d);
     if (next && pickedTime && !next.includes(pickedTime)) setTime(null);
+  };
+  // Another workshop has other hours: keep the day only if it's open, and pick the time again.
+  const pickWorkshop = (w: WorkshopDto) => {
+    if (w.id === workshopId) return;
+    setWorkshopId(w.id!);
+    setTime(null);
+    if (date && hoursFor(w.workingHours, date)?.isClosed) setDate(null);
   };
   const pickSlot = (hhmm: string) => {
     const [h, m] = hhmm.split(':').map(Number);
@@ -170,14 +191,14 @@ export function CreateBookingScreen() {
           <View style={{ gap: 8 }}>
             <FieldLabel>{t('selectServiceCategory')}</FieldLabel>
             <FilterRow>
-              {categories.map((c) => (
+              {shownCategories.map((c) => (
                 <CategoryPill
                   key={c.id}
                   name={c.name}
                   selected={c.id === categoryId}
                   onPress={() => {
                     setCategoryId(c.id!);
-                    const inCategory = services.filter((s) => s.categoryId === c.id);
+                    const inCategory = bookable.filter((s) => s.categoryId === c.id);
                     // A single service is chosen for the user; otherwise they pick.
                     setServiceId(inCategory.length === 1 ? inCategory[0]!.id! : null);
                     if (!presetWorkshopId) setWorkshopId(null);
@@ -193,7 +214,11 @@ export function CreateBookingScreen() {
               value={serviceId}
               error={err(serviceId, 'pleaseSelectService')}
               options={categoryServices.map((s) => ({ value: s.id!, label: localizeServiceName(s.name), subtitle: s.description ?? undefined }))}
-              onChange={setServiceId}
+              onChange={(id) => {
+                setServiceId(id);
+                // A workshop picked for another service may not offer this one.
+                if (!presetWorkshopId) setWorkshopId(null);
+              }}
             />
           ) : null}
           {needsMileage ? (
@@ -239,7 +264,7 @@ export function CreateBookingScreen() {
                         {i > 0 ? <Divider /> : null}
                         <PressScale
                           haptic={false}
-                          onPress={() => setWorkshopId(w.id!)}
+                          onPress={() => pickWorkshop(w)}
                           accessibilityRole="radio"
                           accessibilityState={{ selected }}
                           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 }}

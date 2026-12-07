@@ -9,7 +9,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
-import { deleteUserAccount, postAuthChangePassword, postUserProfilePhoto, putUserProfile, useGetUserMe, type UserDto } from '@warsha/api';
+import { deleteUserAccount, postAuthChangePassword, postUserProfilePhoto, putUserProfile, useGetSubscriptionMy, useGetUserMe, type UserDto } from '@warsha/api';
 import { AppButton, AppTextField, BottomActionBar, ErrorView, Icon, IconTile, InfoRow, ListGroup, ListRow, LoadingView, PressScale, Screen, Text, toast, UserAvatar } from '@/components/ui';
 import { confirm } from './shared';
 import { Camera, Crown, Lock, PencilSimple, Trash, Warning } from '@/components/ui/icons';
@@ -21,6 +21,7 @@ import { displayName } from '@/lib/locale';
 import { asBlob, pickPhoto } from '@/lib/photo';
 import { refresh } from '@/lib/refresh';
 import { useAuthStore } from '@/stores/auth';
+import { hasActiveSubscription } from '@/features/subscription/logic';
 import { useTheme } from '@/theme/ThemeProvider';
 
 export function confirmSignOut(t: TFunction) {
@@ -93,6 +94,8 @@ export function ProfileScreen() {
   const { me, sync } = useSyncedMe();
   const photo = usePhotoUpload(sync);
 
+  const subscription = useGetSubscriptionMy();
+  const subscribed = subscription.isSuccess && hasActiveSubscription(subscription.data);
   if (me.isPending) return <Screen title={t('profile')}><LoadingView /></Screen>;
   if (me.isError) return <Screen title={t('profile')}><ErrorView error={me.error} onRetry={() => void me.refetch()} /></Screen>;
   const u = me.data;
@@ -119,7 +122,7 @@ export function ProfileScreen() {
         <ListGroup>
           <ListRow icon={PencilSimple} title={t('editProfile')} onPress={() => router.push('/account/edit-profile')} />
           <ListRow icon={Lock} title={t('changePassword')} onPress={() => router.push('/account/change-password')} />
-          <ListRow icon={Crown} title={t('mySubscription')} onPress={() => router.push('/subscription/my')} />
+          {subscribed ? <ListRow icon={Crown} title={t('mySubscription')} onPress={() => router.push('/subscription/my')} /> : null}
           <ListRow icon={Trash} title={t('deleteAccount')} danger onPress={() => router.push('/account/delete-account')} />
         </ListGroup>
       </ScrollView>

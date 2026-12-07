@@ -166,7 +166,9 @@ function ChatView({
       void refresh('ai');
       if (!conversationId) onFirstAnswer?.(res.conversationId!);
     },
-    onError: (e) => {
+    onError: (e, question) => {
+      // Give the question back so it can be sent again without retyping.
+      setText((current) => current || question);
       const limit = aiDailyLimit(e);
       if (limit != null) setLimitError(limit);
       else toast.error(errorMessage(e, t));

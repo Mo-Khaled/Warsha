@@ -9,7 +9,7 @@ import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
-import { postBookingIdCancel, useGetBookingId } from '@warsha/api';
+import { postBookingIdCancel, useGetBookingId, useGetJobMy, useGetReviewMy } from '@warsha/api';
 import {
   AppButton,
   BottomActionBar,
@@ -25,7 +25,7 @@ import {
   toast,
   useStatusLabel,
 } from '@/components/ui';
-import { CaretRight, Check, CheckCircle, FlagCheckered, Prohibit, Wrench, X, type PhosphorIcon } from '@/components/ui/icons';
+import { CaretRight, Check, CheckCircle, FlagCheckered, Prohibit, Star, Wrench, X, type PhosphorIcon } from '@/components/ui/icons';
 import { errorMessage } from '@/lib/errors';
 import { localizeServiceName } from '@/lib/lookupLocalizations';
 import { refresh } from '@/lib/refresh';
@@ -39,6 +39,9 @@ export function BookingDetailScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const booking = useGetBookingId(id);
+  // The job the workshop opened for this booking (progress, invoice) and whether it was reviewed.
+  const jobs = useGetJobMy();
+  const myReviews = useGetReviewMy();
   const cancel = useMutation({
     mutationFn: () => postBookingIdCancel(id),
     onSuccess: () => {
@@ -52,6 +55,9 @@ export function BookingDetailScreen() {
   if (booking.isError) return <Screen title={t('bookingDetails')}><ErrorView error={booking.error} onRetry={() => void booking.refetch()} /></Screen>;
   const b = booking.data;
   const status = (b.status ?? '').toUpperCase();
+  const job = (jobs.data ?? []).find((j) => j.bookingId === b.id);
+  const canReview = status === 'COMPLETED' && !(myReviews.data ?? []).some((r) => r.bookingId === b.id);
+  const openJob = job?.id ? () => router.push({ pathname: '/customer/jobs/[id]', params: { id: job.id! } }) : undefined;
   const openWorkshop = b.workshopId ? () => router.push({ pathname: '/customer/workshops/[id]', params: { id: b.workshopId! } }) : undefined;
 
   return (
@@ -61,7 +67,11 @@ export function BookingDetailScreen() {
       padding={20}
       footer={
         <BottomActionBar>
-          <AppButton text={t('backToHome')} onPress={() => router.dismissTo('/customer')} />
+          {canReview ? (
+            <AppButton icon={Star} text={t('writeAReview')} onPress={() => router.push({ pathname: '/customer/reviews/write', params: { bookingId: b.id! } })} />
+          ) : null}
+          {openJob ? <AppButton variant={canReview ? 'neutral' : 'primary'} icon={Wrench} text={t('jobDetails')} onPress={openJob} /> : null}
+          {!openJob && !canReview ? <AppButton text={t('backToHome')} onPress={() => router.dismissTo('/customer')} /> : null}
           {canCancelBooking(b) ? (
             <AppButton variant="destructive" text={t('cancel')} loading={cancel.isPending} onPress={() => confirmCancelBooking(t, () => cancel.mutate())} />
           ) : null}

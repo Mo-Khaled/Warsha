@@ -6,7 +6,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import { configureApiClient, isApiError, DEFAULT_BASE_URL } from '@warsha/api';
 import i18n from '@/i18n';
-import { tokenStore } from '@/lib/storage';
+import { prefs, PrefKey, tokenStore } from '@/lib/storage';
 import { useAuthStore } from '@/stores/auth';
 
 export const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || DEFAULT_BASE_URL;
@@ -32,4 +32,15 @@ export const queryClient = new QueryClient({
       },
     },
   },
+});
+
+// Signing out (or into another account) drops everything cached for the
+// previous one, so the next person on this phone never sees their data.
+useAuthStore.subscribe((state, prev) => {
+  const signedOut = prev.status === 'authenticated' && state.status !== 'authenticated';
+  const switched = !!prev.user && !!state.user && prev.user.id !== state.user.id;
+  if (signedOut || switched) {
+    queryClient.clear();
+    prefs.remove(PrefKey.primaryVehicleId);
+  }
 });

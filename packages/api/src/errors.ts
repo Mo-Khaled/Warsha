@@ -20,6 +20,12 @@ export const ApiErrorCode = {
   AiQuotaLockUnavailable: 'AI_QUOTA_LOCK_UNAVAILABLE',
   ContactInfoNotAllowed: 'CONTACT_INFO_NOT_ALLOWED',
   JobPriceRequired: 'JOB_PRICE_REQUIRED',
+  BookingTimeInvalid: 'BOOKING_TIME_INVALID',
+  BookingInPast: 'BOOKING_IN_PAST',
+  BookingTooFarAhead: 'BOOKING_TOO_FAR_AHEAD',
+  WorkshopClosedThatDay: 'WORKSHOP_CLOSED_THAT_DAY',
+  OutsideWorkingHours: 'OUTSIDE_WORKING_HOURS',
+  ServiceNotOffered: 'SERVICE_NOT_OFFERED',
 } as const;
 export type ApiErrorCode = (typeof ApiErrorCode)[keyof typeof ApiErrorCode];
 

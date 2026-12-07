@@ -11,10 +11,13 @@ export const BOOKING_STATUS_FILTERS = [null, 'PENDING', 'CONFIRMED', 'IN_PROGRES
 const CLOSED = new Set(['cancelled', 'canceled', 'completed', 'rejected']);
 
 /** The soonest booking that isn't finished, for the Home card. */
-export function upcomingBooking(bookings: BookingDto[]): BookingDto | null {
+export function upcomingBooking(bookings: BookingDto[], now = new Date()): BookingDto | null {
+  const today = toApiDate(now);
+  const when = (b: BookingDto) => `${b.bookingDate ?? ''} ${b.bookingTime ?? ''}`;
   const open = bookings
-    .filter((b) => !CLOSED.has((b.status ?? '').toLowerCase()))
-    .sort((a, b) => (a.bookingDate ?? '').localeCompare(b.bookingDate ?? ''));
+    // Still open, and today or later: a request whose day passed isn't "upcoming".
+    .filter((b) => !CLOSED.has((b.status ?? '').toLowerCase()) && (b.bookingDate ?? '') >= today)
+    .sort((a, b) => when(a).localeCompare(when(b)));
   return open[0] ?? null;
 }
 

@@ -131,7 +131,11 @@ export function WorkshopSearchScreen() {
   const onQueryChange = (v: string) => {
     setQuery(v);
     clearTimeout(debounce.current);
-    if (v.trim().length < MIN_LIVE_SEARCH_LENGTH) return;
+    if (v.trim().length < MIN_LIVE_SEARCH_LENGTH) {
+      // Cleared (or too short): drop the previous server search so its results don't linger.
+      if (source.kind === 'search' && source.query) setSource({ kind: 'search', query: '' });
+      return;
+    }
     debounce.current = setTimeout(() => setSource({ kind: 'search', query: v.trim() }), LIVE_SEARCH_DEBOUNCE_MS);
   };
 
@@ -168,10 +172,12 @@ export function WorkshopSearchScreen() {
     () => (categoryId ? new Set(services.filter((s) => s.categoryId === categoryId).map((s) => s.id!)) : null),
     [categoryId, services],
   );
-  const visible = useMemo(
-    () => filterAndSortWorkshops(results.data?.list ?? [], { query, categoryServiceIds, filters, favoriteIds, user: position }),
-    [results.data, query, categoryServiceIds, filters, favoriteIds, position],
-  );
+  // When nothing is nearby the API's fallback is the full list; the radius
+  // filter would hide all of it again.
+  const visible = useMemo(() => {
+    const effective = results.data?.fallback ? { ...filters, nearby: false } : filters;
+    return filterAndSortWorkshops(results.data?.list ?? [], { query, categoryServiceIds, filters: effective, favoriteIds, user: position });
+  }, [results.data, query, categoryServiceIds, filters, favoriteIds, position]);
 
   // Landing (reference 14) is the category grid; a category, a search or
   // "all workshops" switches to the results (reference 15). Same screen, same
@@ -201,7 +207,7 @@ export function WorkshopSearchScreen() {
   const resultsHeader = (
     <View style={{ gap: 12, marginBottom: 12 }}>
       <FilterRow>
-        <FilterPill label={t('filterWithin5km')} selected={filters.nearby} onPress={() => void toggleNearbyFilter(!filters.nearby)} />
+        <FilterPill label={t('filterNearby')} selected={filters.nearby} onPress={() => void toggleNearbyFilter(!filters.nearby)} />
         <FilterPill label={t('filterOpenNow')} selected={filters.openNow} onPress={() => setFilters((f) => ({ ...f, openNow: !f.openNow }))} />
         <FilterPill label={t('filterRatingHigh')} selected={filters.minRating} onPress={() => setFilters((f) => ({ ...f, minRating: !f.minRating }))} />
         <FilterPill label={t('premiumLabel')} selected={filters.premium} onPress={() => setFilters((f) => ({ ...f, premium: !f.premium }))} />
