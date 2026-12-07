@@ -7,6 +7,12 @@ public static class ApiErrorCodes
     public const string AccountDisabled = "ACCOUNT_DISABLED";
     public const string ContactInfoNotAllowed = "CONTACT_INFO_NOT_ALLOWED";
     public const string JobPriceRequired = "JOB_PRICE_REQUIRED";
+    public const string BookingTimeInvalid = "BOOKING_TIME_INVALID";
+    public const string BookingInPast = "BOOKING_IN_PAST";
+    public const string BookingTooFarAhead = "BOOKING_TOO_FAR_AHEAD";
+    public const string WorkshopClosedThatDay = "WORKSHOP_CLOSED_THAT_DAY";
+    public const string OutsideWorkingHours = "OUTSIDE_WORKING_HOURS";
+    public const string ServiceNotOffered = "SERVICE_NOT_OFFERED";
     public const string InvalidGoogleToken = "INVALID_GOOGLE_TOKEN";
     public const string GoogleSignInUnavailable = "GOOGLE_SIGN_IN_UNAVAILABLE";
     public const string GoogleSignInNotForAdmins = "GOOGLE_SIGN_IN_NOT_FOR_ADMINS";

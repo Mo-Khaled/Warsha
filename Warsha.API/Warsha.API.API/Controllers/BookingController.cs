@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Warsha.API.Application.Common;
 using Warsha.API.Application.DTOs.Booking;
+using Warsha.API.Application.Exceptions;
 using Warsha.API.Application.Interfaces;
 using Warsha.API.Domain.Entities;
 using Warsha.API.Domain.Enums;
@@ -44,7 +46,12 @@ public class BookingController : ControllerBase
         var workshopHasService = await _context.WorkshopServices
             .AnyAsync(ws => ws.WorkshopId == request.WorkshopId && ws.ServiceId == request.ServiceId);
         if (!workshopHasService)
-            throw new InvalidOperationException("Service is not offered by this workshop.");
+            throw new ApiException(400, ApiErrorCodes.ServiceNotOffered, "This workshop doesn't offer that service.");
+
+        var hours = await _context.WorkshopWorkingHours
+            .Where(h => h.WorkshopId == request.WorkshopId)
+            .ToListAsync();
+        var (bookingDate, bookingTime) = BookingTimeRules.Validate(request.BookingDate, request.BookingTime, hours, DateTime.UtcNow);
 
         var booking = new Booking
         {
@@ -52,8 +59,8 @@ public class BookingController : ControllerBase
             VehicleId = request.VehicleId,
             WorkshopId = request.WorkshopId,
             ServiceId = request.ServiceId,
-            BookingDate = DateOnly.Parse(request.BookingDate),
-            BookingTime = TimeOnly.Parse(request.BookingTime),
+            BookingDate = bookingDate,
+            BookingTime = bookingTime,
             Status = BookingStatus.PENDING,
             Notes = request.Notes,
             VehicleInfoSnapshot = $"{vehicle.Brand.Name} {vehicle.Model.Name} {vehicle.Year}"
