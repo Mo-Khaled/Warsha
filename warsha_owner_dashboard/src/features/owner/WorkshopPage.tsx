@@ -208,6 +208,7 @@ export function WorkshopPage() {
         </Card>
       </div>
       <WorkingHoursEditor
+        key={workshopQuery.dataUpdatedAt}
         initialHours={workshop.workingHours}
         isSaving={hours.isPending}
         onSave={(values) => hours.mutate(values)}
@@ -314,6 +315,18 @@ function BrandsField({
   );
 }
 
+const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+function defaultHours(): WorkingHours[] {
+  return DAY_NAMES.map((dayName, i) => ({
+    dayOfWeek: i,
+    dayName,
+    isClosed: i >= 5,
+    openTime: '09:00',
+    closeTime: '17:00',
+  }));
+}
+
 function WorkingHoursEditor({
   initialHours,
   isSaving,
@@ -323,7 +336,7 @@ function WorkingHoursEditor({
   isSaving: boolean;
   onSave(hours: WorkingHours[]): void;
 }) {
-  const [hours, setHours] = useState(initialHours);
+  const [hours, setHours] = useState(() => initialHours.length > 0 ? initialHours : defaultHours());
 
   function update(day: WorkingHours, values: Partial<WorkingHours>) {
     setHours((current) =>
