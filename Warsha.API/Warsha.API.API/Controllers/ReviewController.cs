@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Warsha.API.Application.DTOs.Review;
+using Warsha.API.Application.Exceptions;
 using Warsha.API.Application.Interfaces;
 using Warsha.API.Domain.Entities;
 using Warsha.API.Domain.Enums;
@@ -39,8 +40,9 @@ public class ReviewController : ControllerBase
         if (booking.CustomerId != _currentUser.UserId)
             throw new UnauthorizedAccessException("You can only review your own bookings.");
 
-        if (booking.Status != BookingStatus.COMPLETED)
-            throw new InvalidOperationException("Booking must be completed before reviewing.");
+        if (!await CanReviewAsync(booking))
+            throw new ApiException(400, ApiErrorCodes.ReviewNotAllowedYet,
+                "You can review once the job is done, or a few days after the booking date.");
 
         if (await _context.Reviews.AnyAsync(r => r.BookingId == request.BookingId))
             throw new InvalidOperationException("This booking already has a review.");
@@ -114,14 +116,35 @@ public class ReviewController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>Days after the booking date a confirmed booking can be reviewed without being completed.</summary>
+    public const int ReviewGraceDays = 3;
+
+    // Completed jobs can be reviewed. So can a confirmed booking a few days
+    // past its date that the workshop never closed: otherwise a workshop
+    // could block a bad review by leaving the job open.
+    private async Task<bool> CanReviewAsync(Booking booking)
+    {
+        if (booking.Status == BookingStatus.COMPLETED) return true;
+        if (booking.Status != BookingStatus.CONFIRMED) return false;
+        var cutoff = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-ReviewGraceDays);
+        if (booking.BookingDate > cutoff) return false;
+        return !await _context.Jobs.AnyAsync(j => j.BookingId == booking.Id && j.Status == JobStatus.CANCELLED);
+    }
+
+    // One voice per customer: only each customer's latest review counts
+    // towards the average, so a second account booking the same workshop
+    // again and again can't pile up five-star ratings.
     private async Task RecalculateWorkshopRating(Guid workshopId)
     {
         var workshop = await _context.Workshops.FindAsync(workshopId);
         if (workshop == null) return;
 
-        var reviews = await _context.Reviews.Where(r => r.WorkshopId == workshopId).ToListAsync();
+        var reviews = await _context.Reviews.Where(r => r.WorkshopId == workshopId)
+            .Select(r => new { r.CustomerId, r.Rating, r.CreatedAt }).ToListAsync();
+        var latest = reviews.GroupBy(r => r.CustomerId)
+            .Select(g => g.OrderByDescending(r => r.CreatedAt).First().Rating).ToList();
         workshop.ReviewCount = reviews.Count;
-        workshop.RatingAverage = reviews.Count > 0 ? reviews.Average(r => r.Rating) : 0;
+        workshop.RatingAverage = latest.Count > 0 ? latest.Average() : 0;
         await _context.SaveChangesAsync();
     }
 

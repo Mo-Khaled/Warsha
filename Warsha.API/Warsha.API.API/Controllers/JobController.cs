@@ -18,11 +18,13 @@ public class JobController : ControllerBase
 {
     private readonly WarshaDbContext _context;
     private readonly ICurrentUserService _currentUser;
+    private readonly ICacheService _cache;
 
-    public JobController(WarshaDbContext context, ICurrentUserService currentUser)
+    public JobController(WarshaDbContext context, ICurrentUserService currentUser, ICacheService cache)
     {
         _context = context;
         _currentUser = currentUser;
+        _cache = cache;
     }
 
     [HttpGet("workshop")]
@@ -89,17 +91,40 @@ public class JobController : ControllerBase
         if (newStatus == JobStatus.COMPLETED && request.FinalPriceEgp is not > 0)
             throw new ApiException(400, ApiErrorCodes.JobPriceRequired, "Enter the final price to complete the job.");
 
+        var booking = await _context.Bookings.FindAsync(job.BookingId)
+            ?? throw new KeyNotFoundException("Booking not found.");
+        var workshopName = await _context.Workshops.Where(w => w.Id == job.WorkshopId)
+            .Select(w => w.Name).FirstAsync();
+
         job.Status = newStatus;
-        if (newStatus == JobStatus.IN_PROGRESS) job.StartedAt = DateTime.UtcNow;
-        if (newStatus == JobStatus.COMPLETED)
+        switch (newStatus)
         {
-            job.CompletedAt = DateTime.UtcNow;
-            job.FinalPriceEgp = decimal.Round(request.FinalPriceEgp!.Value, 2);
-            var booking = await _context.Bookings.FindAsync(job.BookingId);
-            if (booking != null) booking.Status = BookingStatus.COMPLETED;
+            case JobStatus.IN_PROGRESS:
+                job.StartedAt = DateTime.UtcNow;
+                BookingNotifier.Notify(_context, job.CustomerId, BookingNotifier.JobStarted, booking.Id,
+                    "عربيتك دخلت الشغل", $"{workshopName} بدأت تشتغل على عربيتك.");
+                break;
+            case JobStatus.COMPLETED:
+                job.CompletedAt = DateTime.UtcNow;
+                job.FinalPriceEgp = decimal.Round(request.FinalPriceEgp!.Value, 2);
+                booking.Status = BookingStatus.COMPLETED;
+                BookingNotifier.Notify(_context, job.CustomerId, BookingNotifier.JobCompleted, booking.Id,
+                    "عربيتك جاهزة",
+                    $"{workshopName} خلصت الشغل بـ {job.FinalPriceEgp:0.##} ج.م. قيّم تجربتك عشان تساعد غيرك.");
+                break;
+            case JobStatus.CANCELLED:
+                // The customer didn't come, or the visit fell through: the
+                // booking ends with the job, so it stops counting against the
+                // workshop's active-booking limit.
+                booking.Status = BookingStatus.CANCELLED;
+                BookingNotifier.Notify(_context, job.CustomerId, BookingNotifier.JobCancelled, booking.Id,
+                    "الحجز اتلغى", $"{workshopName} لغت حجز يوم {BookingNotifier.When(booking)}.");
+                break;
         }
 
         await _context.SaveChangesAsync();
+        if (newStatus == JobStatus.COMPLETED)
+            await _cache.RemoveAsync($"workshop:detail:{job.WorkshopId}");
         return NoContent();
     }
 

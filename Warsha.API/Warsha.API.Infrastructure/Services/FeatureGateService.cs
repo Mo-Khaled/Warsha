@@ -82,9 +82,11 @@ public class FeatureGateService : IFeatureGateService
         var workshop = await _context.Workshops.FirstOrDefaultAsync(w => w.OwnerId == userId);
         if (workshop is null) return false;
 
+        // Only bookings the workshop accepted count. Counting requests too
+        // would let anyone fill a free workshop's quota with requests and
+        // stop it from accepting real customers.
         var activeCount = await _context.Bookings
-            .CountAsync(b => b.WorkshopId == workshop.Id
-                && (b.Status == BookingStatus.CONFIRMED || b.Status == BookingStatus.PENDING));
+            .CountAsync(b => b.WorkshopId == workshop.Id && b.Status == BookingStatus.CONFIRMED);
 
         return activeCount < maxBookings;
     }

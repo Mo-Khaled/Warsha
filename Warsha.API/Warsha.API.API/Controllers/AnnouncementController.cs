@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Warsha.API.Application.DTOs.Announcement;
+using Warsha.API.Application.Exceptions;
 using Warsha.API.Application.Interfaces;
 using Warsha.API.Domain.Entities;
 using Warsha.API.Domain.Enums;
@@ -19,6 +20,9 @@ public class AnnouncementController : ControllerBase
     private readonly ICurrentUserService _currentUser;
     private readonly ICustomerVehicleBrandService _brandVisibility;
 
+    /// <summary>Promotions a workshop can have running at the same time.</summary>
+    public const int MaxActivePromotions = 3;
+
     public AnnouncementController(
         WarshaDbContext context,
         ICurrentUserService currentUser,
@@ -33,7 +37,8 @@ public class AnnouncementController : ControllerBase
     public async Task<ActionResult<List<AnnouncementDto>>> List(
         [FromQuery] string? type, [FromQuery] Guid? workshopId)
     {
-        var query = _context.Announcements.Where(a => a.IsActive);
+        var now = DateTime.UtcNow;
+        var query = _context.Announcements.Where(a => a.IsActive && (a.ValidUntil == null || a.ValidUntil >= now));
 
         if (workshopId.HasValue)
         {
@@ -55,8 +60,13 @@ public class AnnouncementController : ControllerBase
         if (!string.IsNullOrWhiteSpace(type) && Enum.TryParse<AnnouncementType>(type, out var parsedType))
             query = query.Where(a => a.Type == parsedType);
 
+        // Warsha's own announcements first, in the admin's order. Workshop
+        // promotions follow, newest first: an owner sets DisplayOrder for his
+        // own list only, never to jump above everyone else on Home.
         var announcements = await query
-            .OrderBy(a => a.DisplayOrder).ThenByDescending(a => a.CreatedAt)
+            .OrderBy(a => a.WorkshopId != null)
+            .ThenBy(a => a.WorkshopId == null ? a.DisplayOrder : 0)
+            .ThenByDescending(a => a.CreatedAt)
             .ToListAsync();
 
         return Ok(announcements.Select(ToDto).ToList());
@@ -82,6 +92,8 @@ public class AnnouncementController : ControllerBase
     {
         ContactInfoFilter.EnsureNone(request.Title, request.Body);
         var workshop = await GetOwnedWorkshopAsync();
+        if (request.IsActive)
+            await EnsurePromotionRoomAsync(workshop.Id, exceptId: null);
 
         var announcement = new Announcement
         {
@@ -108,6 +120,8 @@ public class AnnouncementController : ControllerBase
         ContactInfoFilter.EnsureNone(request.Title, request.Body);
         var workshop = await GetOwnedWorkshopAsync();
         var announcement = await GetOwnedAnnouncementAsync(id, workshop.Id);
+        if (request.IsActive && !announcement.IsActive)
+            await EnsurePromotionRoomAsync(workshop.Id, exceptId: id);
 
         announcement.Title = request.Title;
         announcement.Body = request.Body;
@@ -129,6 +143,16 @@ public class AnnouncementController : ControllerBase
         _context.Announcements.Remove(announcement);
         await _context.SaveChangesAsync();
         return NoContent();
+    }
+
+    private async Task EnsurePromotionRoomAsync(Guid workshopId, Guid? exceptId)
+    {
+        var now = DateTime.UtcNow;
+        var running = await _context.Announcements.CountAsync(a => a.WorkshopId == workshopId && a.IsActive
+            && a.Id != exceptId && (a.ValidUntil == null || a.ValidUntil >= now));
+        if (running >= MaxActivePromotions)
+            throw new ApiException(409, ApiErrorCodes.PromotionLimitReached,
+                $"You can run up to {MaxActivePromotions} offers at once. Turn one off first.");
     }
 
     private async Task<Workshop> GetOwnedWorkshopAsync() =>

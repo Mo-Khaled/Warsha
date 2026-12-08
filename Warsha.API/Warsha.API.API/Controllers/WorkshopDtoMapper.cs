@@ -45,7 +45,10 @@ internal static class WorkshopDtoMapper
                 .FirstOrDefaultAsync();
         }
 
-        var completedJobs = await context.Jobs.CountAsync(j => j.WorkshopId == id && j.Status == JobStatus.COMPLETED);
+        // Distinct customers served, not jobs: repeat jobs from one (possibly
+        // the owner's own) account shouldn't inflate the workshop's ranking.
+        var completedJobs = await context.Jobs.Where(j => j.WorkshopId == id && j.Status == JobStatus.COMPLETED)
+            .Select(j => j.CustomerId).Distinct().CountAsync();
 
         return new WorkshopDto
         {

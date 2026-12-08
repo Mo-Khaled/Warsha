@@ -74,6 +74,7 @@ public class WorkshopController : ControllerBase
             throw new InvalidOperationException("You already have a workshop.");
 
         ContactInfoFilter.EnsureNone(request.Name, request.Description, request.Landmark);
+        MapsLinkRule.Ensure(request.MapsUrl);
 
         await ValidatePhoneNumbersAsync(request.PhoneNumbers, currentWorkshopId: null);
         await ValidateBrandsAsync(request.ServesAllBrands, request.BrandIds);
@@ -169,6 +170,7 @@ public class WorkshopController : ControllerBase
             throw new UnauthorizedAccessException("Access denied.");
 
         ContactInfoFilter.EnsureNone(request.Name, request.Description, request.Landmark);
+        MapsLinkRule.Ensure(request.MapsUrl);
 
         if (request.Name != null)
             AddPendingUpdate(workshop.Id, "Name", workshop.Name, request.Name);
@@ -334,7 +336,7 @@ public class WorkshopController : ControllerBase
                 // Lists never carry phone numbers: see GetWorkshop.
                 PhoneNumbers = new List<WorkshopPhoneNumberDto>(),
                 ContactLocked = true,
-                CompletedJobsCount = w.Jobs.Count(j => j.Status == JobStatus.COMPLETED),
+                CompletedJobsCount = w.Jobs.Where(j => j.Status == JobStatus.COMPLETED).Select(j => j.CustomerId).Distinct().Count(),
                 Latitude = w.Latitude, Longitude = w.Longitude,
                 RatingAverage = w.RatingAverage, ReviewCount = w.ReviewCount,
                 ApprovalStatus = w.ApprovalStatus.ToString(), IsActive = w.IsActive, IsOpen = w.IsOpen,
@@ -407,7 +409,7 @@ public class WorkshopController : ControllerBase
                 Landmark = x.Workshop.Landmark, MapsUrl = x.Workshop.MapsUrl,
                 PhoneNumbers = new List<WorkshopPhoneNumberDto>(),
                 ContactLocked = true,
-                CompletedJobsCount = x.Workshop.Jobs.Count(j => j.Status == JobStatus.COMPLETED),
+                CompletedJobsCount = x.Workshop.Jobs.Where(j => j.Status == JobStatus.COMPLETED).Select(j => j.CustomerId).Distinct().Count(),
                 Latitude = x.Workshop.Latitude, Longitude = x.Workshop.Longitude,
                 RatingAverage = x.Workshop.RatingAverage, ReviewCount = x.Workshop.ReviewCount,
                 ApprovalStatus = x.Workshop.ApprovalStatus.ToString(), IsActive = x.Workshop.IsActive, IsOpen = x.Workshop.IsOpen,
@@ -675,6 +677,7 @@ public class WorkshopController : ControllerBase
         var workshop = await GetOwnedWorkshopAsync(id, cancellationToken);
         ValidateBranchPhone(request.PhoneNumber);
         ContactInfoFilter.EnsureNone(request.Name, request.Landmark);
+        MapsLinkRule.Ensure(request.MapsUrl);
 
         _context.WorkshopBranches.Add(new WorkshopBranch
         {
@@ -708,6 +711,7 @@ public class WorkshopController : ControllerBase
 
         if (request.PhoneNumber != null) ValidateBranchPhone(request.PhoneNumber);
         ContactInfoFilter.EnsureNone(request.Name, request.Landmark);
+        MapsLinkRule.Ensure(request.MapsUrl);
 
         if (request.Name != null) branch.Name = request.Name;
         if (request.City != null) branch.City = request.City;

@@ -39,7 +39,7 @@ public class WorkshopDto
     /// through a Warsha booking.
     /// </summary>
     public bool ContactLocked { get; set; }
-    /// <summary>Jobs this workshop has completed through Warsha.</summary>
+    /// <summary>Distinct customers whose job this workshop completed through Warsha.</summary>
     public int CompletedJobsCount { get; set; }
 
     // Populated only by the "nearby" endpoint, to identify which location

@@ -13,6 +13,13 @@ public static class ApiErrorCodes
     public const string WorkshopClosedThatDay = "WORKSHOP_CLOSED_THAT_DAY";
     public const string OutsideWorkingHours = "OUTSIDE_WORKING_HOURS";
     public const string ServiceNotOffered = "SERVICE_NOT_OFFERED";
+    public const string MapsLinkInvalid = "MAPS_LINK_INVALID";
+    public const string TooManyPendingBookings = "TOO_MANY_PENDING_BOOKINGS";
+    public const string DuplicatePendingBooking = "DUPLICATE_PENDING_BOOKING";
+    public const string BookingCannotCancel = "BOOKING_CANNOT_CANCEL";
+    public const string BookingLimitReached = "BOOKING_LIMIT_REACHED";
+    public const string ReviewNotAllowedYet = "REVIEW_NOT_ALLOWED_YET";
+    public const string PromotionLimitReached = "PROMOTION_LIMIT_REACHED";
     public const string InvalidGoogleToken = "INVALID_GOOGLE_TOKEN";
     public const string GoogleSignInUnavailable = "GOOGLE_SIGN_IN_UNAVAILABLE";
     public const string GoogleSignInNotForAdmins = "GOOGLE_SIGN_IN_NOT_FOR_ADMINS";

@@ -20,6 +20,10 @@ public class BookingController : ControllerBase
     private readonly ICurrentUserService _currentUser;
     private readonly IFeatureGateService _featureGate;
 
+    // Open requests a customer can have waiting at once. Stops one account
+    // from flooding workshops with requests nobody intends to keep.
+    public const int MaxPendingPerCustomer = 3;
+
     public BookingController(WarshaDbContext context, ICurrentUserService currentUser, IFeatureGateService featureGate)
     {
         _context = context;
@@ -53,6 +57,19 @@ public class BookingController : ControllerBase
             .ToListAsync();
         var (bookingDate, bookingTime) = BookingTimeRules.Validate(request.BookingDate, request.BookingTime, hours, DateTime.UtcNow);
 
+        var today = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-1));
+        var openRequests = await _context.Bookings
+            .Where(b => b.CustomerId == _currentUser.UserId
+                && b.Status == BookingStatus.PENDING && b.BookingDate >= today)
+            .Select(b => b.WorkshopId)
+            .ToListAsync();
+        if (openRequests.Contains(request.WorkshopId))
+            throw new ApiException(409, ApiErrorCodes.DuplicatePendingBooking,
+                "You already have a request waiting at this workshop.");
+        if (openRequests.Count >= MaxPendingPerCustomer)
+            throw new ApiException(409, ApiErrorCodes.TooManyPendingBookings,
+                $"You can have up to {MaxPendingPerCustomer} requests waiting at once.");
+
         var booking = new Booking
         {
             CustomerId = _currentUser.UserId,
@@ -67,6 +84,15 @@ public class BookingController : ControllerBase
         };
 
         _context.Bookings.Add(booking);
+
+        var serviceName = await _context.Services.Where(sv => sv.Id == request.ServiceId)
+            .Select(sv => sv.Name).FirstOrDefaultAsync() ?? "";
+        var customerName = await _context.Users.Where(u => u.Id == _currentUser.UserId)
+            .Select(u => u.NameAr ?? u.FullName).FirstOrDefaultAsync() ?? "";
+        BookingNotifier.Notify(_context, workshop.OwnerId, BookingNotifier.BookingNew, booking.Id,
+            "طلب حجز جديد",
+            $"{customerName} طلب {serviceName} يوم {BookingNotifier.When(booking)}. افتح الطلبات للرد عليه.");
+
         await _context.SaveChangesAsync();
         return Ok(await GetBookingDto(booking.Id));
     }
@@ -102,10 +128,24 @@ public class BookingController : ControllerBase
             ?? throw new KeyNotFoundException("Booking not found.");
         if (booking.CustomerId != _currentUser.UserId)
             throw new UnauthorizedAccessException("Access denied.");
-        if (booking.Status == BookingStatus.COMPLETED)
-            throw new InvalidOperationException("Cannot cancel a completed booking.");
+        // A request can be withdrawn, and a confirmed booking until the car
+        // is in the workshop. After that the workshop has started work.
+        var job = await _context.Jobs.FirstOrDefaultAsync(j => j.BookingId == booking.Id);
+        var cancellable = booking.Status == BookingStatus.PENDING
+            || (booking.Status == BookingStatus.CONFIRMED && (job == null || job.Status == JobStatus.WAITING));
+        if (!cancellable)
+            throw new ApiException(409, ApiErrorCodes.BookingCannotCancel, "This booking can no longer be cancelled.");
 
+        var wasConfirmed = booking.Status == BookingStatus.CONFIRMED;
         booking.Status = BookingStatus.CANCELLED;
+        if (job != null) job.Status = JobStatus.CANCELLED;
+
+        var ownerId = await _context.Workshops.Where(w => w.Id == booking.WorkshopId)
+            .Select(w => w.OwnerId).FirstAsync();
+        BookingNotifier.Notify(_context, ownerId, BookingNotifier.BookingCancelled, booking.Id,
+            wasConfirmed ? "العميل ألغى حجزًا مؤكدًا" : "العميل سحب طلب الحجز",
+            $"الحجز يوم {BookingNotifier.When(booking)} اتلغى من العميل.");
+
         await _context.SaveChangesAsync();
         return NoContent();
     }
@@ -128,7 +168,8 @@ public class BookingController : ControllerBase
     public async Task<IActionResult> Confirm(Guid id)
     {
         if (!await _featureGate.CanAcceptBookingAsync(_currentUser.UserId))
-            throw new InvalidOperationException("Active booking limit reached. Upgrade to Premium for unlimited bookings.");
+            throw new ApiException(403, ApiErrorCodes.BookingLimitReached,
+                "Active booking limit reached. Upgrade to Premium for unlimited bookings.");
 
         var booking = await GetBookingForWorkshopOwner(id);
         if (booking.Status != BookingStatus.PENDING)
@@ -146,6 +187,12 @@ public class BookingController : ControllerBase
         };
         _context.Jobs.Add(job);
 
+        var workshopName = await _context.Workshops.Where(w => w.Id == booking.WorkshopId)
+            .Select(w => w.Name).FirstAsync();
+        BookingNotifier.Notify(_context, booking.CustomerId, BookingNotifier.BookingConfirmed, booking.Id,
+            "تم تأكيد حجزك",
+            $"{workshopName} أكدت حجزك يوم {BookingNotifier.When(booking)}.");
+
         await _context.SaveChangesAsync();
         return NoContent();
     }
@@ -159,6 +206,13 @@ public class BookingController : ControllerBase
             throw new InvalidOperationException("Only pending bookings can be rejected.");
 
         booking.Status = BookingStatus.REJECTED;
+
+        var workshopName = await _context.Workshops.Where(w => w.Id == booking.WorkshopId)
+            .Select(w => w.Name).FirstAsync();
+        BookingNotifier.Notify(_context, booking.CustomerId, BookingNotifier.BookingRejected, booking.Id,
+            "الورشة اعتذرت عن الحجز",
+            $"{workshopName} مش هتقدر تستقبل حجزك يوم {BookingNotifier.When(booking)}. جرّب موعد تاني أو ورشة تانية.");
+
         await _context.SaveChangesAsync();
         return NoContent();
     }

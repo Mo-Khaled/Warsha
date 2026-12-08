@@ -13,6 +13,7 @@ public class NotificationConfiguration : IEntityTypeConfiguration<Notification>
         builder.Property(n => n.Type).IsRequired().HasConversion<string>().HasMaxLength(20);
         builder.Property(n => n.Title).IsRequired().HasMaxLength(200);
         builder.Property(n => n.Message).IsRequired().HasMaxLength(1000);
+        builder.Property(n => n.EventKey).HasMaxLength(50);
 
         builder.HasOne(n => n.User)
             .WithMany(u => u.Notifications)

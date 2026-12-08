@@ -30,7 +30,8 @@ public class NotificationController : ControllerBase
             .Select(n => new NotificationDto
             {
                 Id = n.Id, Type = n.Type.ToString(), Title = n.Title,
-                Message = n.Message, IsRead = n.IsRead, CreatedAt = n.CreatedAt
+                Message = n.Message, IsRead = n.IsRead, CreatedAt = n.CreatedAt,
+                EventKey = n.EventKey, ReferenceId = n.ReferenceId
             }).ToListAsync();
         return Ok(notifications);
     }
@@ -44,7 +45,8 @@ public class NotificationController : ControllerBase
         return Ok(new NotificationDto
         {
             Id = n.Id, Type = n.Type.ToString(), Title = n.Title,
-            Message = n.Message, IsRead = n.IsRead, CreatedAt = n.CreatedAt
+            Message = n.Message, IsRead = n.IsRead, CreatedAt = n.CreatedAt,
+                EventKey = n.EventKey, ReferenceId = n.ReferenceId
         });
     }
 
