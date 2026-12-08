@@ -31,7 +31,7 @@ import { localizeServiceName } from '@/lib/lookupLocalizations';
 import { refresh } from '@/lib/refresh';
 import { withAlpha } from '@/theme/color';
 import { useTheme } from '@/theme/ThemeProvider';
-import { canCancelBooking } from '../logic/bookings';
+import { canCancelBooking, canReviewBooking } from '../logic/bookings';
 import { confirmCancelBooking, formatBookingWhen } from './shared';
 
 export function BookingDetailScreen() {
@@ -56,7 +56,7 @@ export function BookingDetailScreen() {
   const b = booking.data;
   const status = (b.status ?? '').toUpperCase();
   const job = (jobs.data ?? []).find((j) => j.bookingId === b.id);
-  const canReview = status === 'COMPLETED' && !(myReviews.data ?? []).some((r) => r.bookingId === b.id);
+  const canReview = canReviewBooking(b, job) && !(myReviews.data ?? []).some((r) => r.bookingId === b.id);
   const openJob = job?.id ? () => router.push({ pathname: '/customer/jobs/[id]', params: { id: job.id! } }) : undefined;
   const openWorkshop = b.workshopId ? () => router.push({ pathname: '/customer/workshops/[id]', params: { id: b.workshopId! } }) : undefined;
 
@@ -72,7 +72,7 @@ export function BookingDetailScreen() {
           ) : null}
           {openJob ? <AppButton variant={canReview ? 'neutral' : 'primary'} icon={Wrench} text={t('jobDetails')} onPress={openJob} /> : null}
           {!openJob && !canReview ? <AppButton text={t('backToHome')} onPress={() => router.dismissTo('/customer')} /> : null}
-          {canCancelBooking(b) ? (
+          {canCancelBooking(b, job) ? (
             <AppButton variant="destructive" text={t('cancel')} loading={cancel.isPending} onPress={() => confirmCancelBooking(t, () => cancel.mutate())} />
           ) : null}
         </BottomActionBar>

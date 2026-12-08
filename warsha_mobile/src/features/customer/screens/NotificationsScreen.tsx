@@ -3,9 +3,12 @@
  * (today / yesterday / earlier). Each row has a tinted icon tile, the title
  * (bold while unread), the message, and the time with an unread dot. Logic
  * is the port of notification_screen.dart: tap marks one read, the header
- * action marks all.
+ * action marks all. Booking and job notifications open their booking (or,
+ * for an owner, the requests); outside Arabic their text is the app's own
+ * translation, since the server writes it in Arabic.
  */
 import { View } from 'react-native';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMutation } from '@tanstack/react-query';
@@ -15,7 +18,8 @@ import { Alarm, Bell, CalendarCheck, CreditCard, Star } from '@/components/ui/ic
 import { errorMessage } from '@/lib/errors';
 import { refresh } from '@/lib/refresh';
 import { useTheme } from '@/theme/ThemeProvider';
-import { notificationIcon } from '../logic/bookings';
+import { notificationEvent, notificationIcon, notificationTarget } from '../logic/bookings';
+import { UserRole, useAuthStore } from '@/stores/auth';
 import { formatShortDate, formatTime, timeAgo } from './shared';
 
 const ICONS: Record<ReturnType<typeof notificationIcon>, AppIcon> = {
@@ -66,6 +70,12 @@ export function NotificationsScreen() {
   const readOne = useMutation({ mutationFn: (id: string) => postNotificationIdRead(id), onSuccess: () => void refresh('notifications'), onError });
   const readAll = useMutation({ mutationFn: () => postNotificationReadAll(), onSuccess: () => void refresh('notifications'), onError });
   const hasUnread = (notifications.data ?? []).some((n) => !n.isRead);
+  const isOwner = useAuthStore((s) => s.user?.role) === UserRole.WorkshopOwner;
+  const open = (n: NotificationDto) => {
+    if (!n.isRead) readOne.mutate(n.id!);
+    const target = notificationTarget(n, isOwner);
+    if (target) router.push(target);
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top }}>
@@ -99,7 +109,7 @@ export function NotificationsScreen() {
               {g.items.map((n, i) => (
                 <View key={n.id}>
                   {i > 0 ? <Divider /> : null}
-                  <NotificationRow notification={n} day={g.day} onRead={() => readOne.mutate(n.id!)} />
+                  <NotificationRow notification={n} day={g.day} tappable={!!notificationTarget(n, isOwner)} onPress={() => open(n)} />
                 </View>
               ))}
             </Card>
@@ -110,20 +120,25 @@ export function NotificationsScreen() {
   );
 }
 
-function NotificationRow({ notification: n, day, onRead }: { notification: NotificationDto; day: Day; onRead: () => void }) {
+function NotificationRow({ notification: n, day, tappable, onPress }: { notification: NotificationDto; day: Day; tappable: boolean; onPress: () => void }) {
+  const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const unread = !n.isRead;
+  const event = notificationEvent(n);
+  const translate = event && !i18n.language.startsWith('ar');
+  const title = translate ? t(`notif_${event}_title`) : n.title;
+  const message = translate ? t(`notif_${event}_body`) : n.message;
   return (
-    <PressScale haptic={false} profile="card" disabled={!unread} onPress={onRead} accessibilityLabel={n.title ?? undefined} accessibilityHint={n.message ?? undefined}>
+    <PressScale haptic={false} profile="card" disabled={!unread && !tappable} onPress={onPress} accessibilityLabel={title ?? undefined} accessibilityHint={message ?? undefined}>
       <View className="flex-row items-center" style={{ gap: 14, paddingVertical: 14 }}>
         <IconTile icon={ICONS[notificationIcon(n.type)]} color={unread ? colors.accent : undefined} />
         <View style={{ flex: 1 }}>
           <Text weight={unread ? 700 : 500} style={{ fontSize: 16, lineHeight: 22 }} numberOfLines={2}>
-            {n.title}
+            {title}
           </Text>
-          {n.message ? (
+          {message ? (
             <Text style={{ color: colors.textSecondary, fontSize: 14, lineHeight: 19, marginTop: 1 }} numberOfLines={2}>
-              {n.message}
+              {message}
             </Text>
           ) : null}
         </View>

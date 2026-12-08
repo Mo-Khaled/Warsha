@@ -15,5 +15,9 @@ export interface NotificationDto {
   /** @nullable */
   message?: string | null;
   isRead?: boolean;
+  /** @nullable */
+  eventKey?: string | null;
+  /** @nullable */
+  referenceId?: string | null;
   createdAt?: string;
 }

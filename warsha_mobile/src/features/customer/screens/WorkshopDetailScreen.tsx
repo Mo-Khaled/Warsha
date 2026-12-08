@@ -142,7 +142,7 @@ export function WorkshopDetailScreen() {
             {w.completedJobsCount ? (
               <View className="flex-row items-center" style={{ gap: 4 }}>
                 <Icon icon={Wrench} size={15} weight="fill" color={colors.accent} />
-                <Text style={{ fontSize: 15, color: colors.textSecondary }}>{localizeDigits(t('jobsViaWarsha', { count: w.completedJobsCount }))}</Text>
+                <Text style={{ fontSize: 15, color: colors.textSecondary }}>{localizeDigits(t('customersViaWarsha', { count: w.completedJobsCount }))}</Text>
               </View>
             ) : null}
             {w.distanceKm != null ? (

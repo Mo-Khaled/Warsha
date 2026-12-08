@@ -26,6 +26,13 @@ export const ApiErrorCode = {
   WorkshopClosedThatDay: 'WORKSHOP_CLOSED_THAT_DAY',
   OutsideWorkingHours: 'OUTSIDE_WORKING_HOURS',
   ServiceNotOffered: 'SERVICE_NOT_OFFERED',
+  MapsLinkInvalid: 'MAPS_LINK_INVALID',
+  TooManyPendingBookings: 'TOO_MANY_PENDING_BOOKINGS',
+  DuplicatePendingBooking: 'DUPLICATE_PENDING_BOOKING',
+  BookingCannotCancel: 'BOOKING_CANNOT_CANCEL',
+  BookingLimitReached: 'BOOKING_LIMIT_REACHED',
+  ReviewNotAllowedYet: 'REVIEW_NOT_ALLOWED_YET',
+  PromotionLimitReached: 'PROMOTION_LIMIT_REACHED',
 } as const;
 export type ApiErrorCode = (typeof ApiErrorCode)[keyof typeof ApiErrorCode];
 

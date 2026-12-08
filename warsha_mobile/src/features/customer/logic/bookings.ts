@@ -3,7 +3,7 @@
  * customer_dashboard_screen.dart, create_booking_screen.dart,
  * ValidateReviewUseCase and ai_chat_screen.dart.
  */
-import { ApiErrorCode, isApiError, type BookingDto, type NotificationDto } from '@warsha/api';
+import { ApiErrorCode, isApiError, type BookingDto, type JobDto, type NotificationDto } from '@warsha/api';
 
 /** Status filter chips on My Bookings (null = all). */
 export const BOOKING_STATUS_FILTERS = [null, 'PENDING', 'CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const;
@@ -22,7 +22,28 @@ export function upcomingBooking(bookings: BookingDto[], now = new Date()): Booki
 }
 
 /** Only pending bookings can be cancelled by the customer. */
-export const canCancelBooking = (b: BookingDto) => (b.status ?? '').toUpperCase() === 'PENDING';
+/**
+ * A request can always be withdrawn; a confirmed booking only while its job
+ * is still waiting (the car isn't in the workshop yet). Lists don't load the
+ * job, so there only requests show a cancel action.
+ */
+export const canCancelBooking = (b: BookingDto, job?: Pick<JobDto, 'status'>) => {
+  const status = (b.status ?? '').toUpperCase();
+  if (status === 'PENDING') return true;
+  return status === 'CONFIRMED' && (job?.status ?? '').toUpperCase() === 'WAITING';
+};
+
+/** Days after the booking date a confirmed booking can be reviewed even if the workshop never closed the job. Mirrors the server. */
+export const REVIEW_GRACE_DAYS = 3;
+
+/** Completed bookings can be reviewed, and confirmed ones a few days past their date the workshop left open. */
+export const canReviewBooking = (b: BookingDto, job?: Pick<JobDto, 'status'>, now = new Date()) => {
+  const status = (b.status ?? '').toUpperCase();
+  if (status === 'COMPLETED') return true;
+  if (status !== 'CONFIRMED' || !b.bookingDate || (job?.status ?? '').toUpperCase() === 'CANCELLED') return false;
+  const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - REVIEW_GRACE_DAYS);
+  return b.bookingDate.slice(0, 10) <= toApiDate(cutoff);
+};
 
 export const filterBookings = (bookings: BookingDto[], status: string | null) =>
   status ? bookings.filter((b) => (b.status ?? '').toUpperCase() === status) : bookings;
@@ -118,4 +139,32 @@ export function notificationIcon(type: NotificationDto['type']): 'calendar-today
     default:
       return 'notifications';
   }
+}
+
+/** Booking and job events the server attaches to a notification (Notification.EventKey). */
+export const NOTIFICATION_EVENTS = [
+  'booking_new',
+  'booking_confirmed',
+  'booking_rejected',
+  'booking_cancelled',
+  'job_started',
+  'job_completed',
+  'job_cancelled',
+] as const;
+export type NotificationEvent = (typeof NOTIFICATION_EVENTS)[number];
+
+export const notificationEvent = (n: Pick<NotificationDto, 'eventKey'>): NotificationEvent | null =>
+  (NOTIFICATION_EVENTS as readonly string[]).includes(n.eventKey ?? '') ? (n.eventKey as NotificationEvent) : null;
+
+/**
+ * Where tapping a notification goes: the customer's booking, or the owner's
+ * requests (new or withdrawn requests are the only events an owner gets).
+ */
+export function notificationTarget(
+  n: Pick<NotificationDto, 'eventKey' | 'referenceId'>,
+  isOwner: boolean,
+): { pathname: '/customer/bookings/[id]'; params: { id: string } } | '/workshop/requests' | null {
+  if (!notificationEvent(n)) return null;
+  if (isOwner) return '/workshop/requests';
+  return n.referenceId ? { pathname: '/customer/bookings/[id]', params: { id: n.referenceId } } : null;
 }

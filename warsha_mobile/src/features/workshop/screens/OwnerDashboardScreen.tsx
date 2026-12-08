@@ -19,6 +19,7 @@ import {
   postWorkshopIdToggleOpen,
   useGetJobWorkshop,
   useGetNotification,
+  useGetSubscriptionFeatures,
   type BookingDto,
   type WorkshopDto,
 } from '@warsha/api';
@@ -147,6 +148,9 @@ function Dashboard({ w, bell }: { w: WorkshopDto; bell: ReactNode }) {
   const requests = useBookingRequests();
   const jobs = useGetJobWorkshop();
   const [exportOpen, setExportOpen] = useState(false);
+  // Export is a paid feature: free owners see it, but it leads to the plans.
+  const features = useGetSubscriptionFeatures();
+  const canExport = features.data?.canExportData === true;
   const onError = (e: unknown) => toast.error(errorMessage(e, t));
 
   const toggleOpen = useMutation({ mutationFn: () => postWorkshopIdToggleOpen(w.id!), onSuccess: () => void refresh('workshop'), onError });
@@ -267,8 +271,13 @@ function Dashboard({ w, bell }: { w: WorkshopDto; bell: ReactNode }) {
         {actions.map((a) => (
           <ListRow key={a.label} icon={a.icon} title={a.label} onPress={() => router.push(a.href)} />
         ))}
-        <ListRow icon={Export} title={t('exportData')} onPress={() => setExportOpen((o) => !o)} />
-        {exportOpen
+        <ListRow
+          icon={Export}
+          title={t('exportData')}
+          subtitle={canExport ? undefined : t('exportProOnly')}
+          onPress={() => (canExport ? setExportOpen((o) => !o) : router.push('/subscription/plans'))}
+        />
+        {exportOpen && canExport
           ? EXPORTS.map((item) => (
               <ListRow
                 key={item.key}

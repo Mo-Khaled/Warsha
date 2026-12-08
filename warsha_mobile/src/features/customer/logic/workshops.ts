@@ -125,9 +125,29 @@ export function workshopAddress(w: Pick<WorkshopDto, 'street' | 'city' | 'landma
 }
 
 /** Google Maps link: the stored mapsUrl, else coordinates, else the address. */
+/**
+ * Whether a link opens a map (Google Maps, Apple Maps, Waze). Mirrors the
+ * server's MapsLinkRule: workshops can't set anything else, and links saved
+ * before that rule are ignored rather than opened from "Directions".
+ */
+export function isMapsLink(url: string | null | undefined): boolean {
+  const text = url?.trim();
+  if (!text) return true;
+  const m = /^https?:\/\/([^/?#@]+)([^?#]*)/i.exec(text);
+  if (!m) return false;
+  const host = m[1].toLowerCase().replace(/:\d+$/, '');
+  const path = m[2].toLowerCase();
+  if (host === 'maps.app.goo.gl' || host === 'maps.apple.com') return true;
+  if (host === 'goo.gl' && path.startsWith('/maps')) return true;
+  if (host === 'waze.com' || host === 'www.waze.com' || host === 'ul.waze.com') return true;
+  const g = /^(?:(maps|www)\.)?google\.(?:[a-z]{2,3}|(?:com|co)\.[a-z]{2})$/.exec(host);
+  if (!g) return false;
+  return g[1] === 'maps' || path === '/maps' || path.startsWith('/maps/');
+}
+
 export function directionsUrl(w: WorkshopDto): string | null {
   const maps = w.mapsUrl?.trim();
-  if (maps) return maps;
+  if (maps && isMapsLink(maps)) return maps;
   if (w.latitude != null && w.longitude != null) {
     return `https://www.google.com/maps/search/?api=1&query=${w.latitude},${w.longitude}`;
   }

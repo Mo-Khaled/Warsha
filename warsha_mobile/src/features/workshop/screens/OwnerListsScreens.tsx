@@ -43,7 +43,7 @@ import { localizeDigits } from '@/lib/locale';
 import { localizeServiceName } from '@/lib/lookupLocalizations';
 import { refresh } from '@/lib/refresh';
 import { useTheme } from '@/theme/ThemeProvider';
-import { formatBookingWhen, formatShortDate, formatTime, timeAgo } from '@/features/customer/screens/shared';
+import { confirm as confirmAction, formatBookingWhen, formatShortDate, formatTime, timeAgo } from '@/features/customer/screens/shared';
 import { InvoiceCard } from '@/features/customer/screens/JobsScreens';
 import { useBookingRequests } from '../api';
 import { parsePrice } from '../logic';
@@ -111,7 +111,16 @@ export function BookingRequestsScreen() {
           <RequestCard
             booking={b}
             busy={busy}
-            onReject={() => reject.mutate(b.id!)}
+            onReject={() =>
+              confirmAction({
+                title: t('rejectBookingTitle'),
+                message: t('rejectBookingWarning'),
+                confirmText: t('reject'),
+                cancelText: t('keepLabel'),
+                destructive: true,
+                onConfirm: () => reject.mutate(b.id!),
+              })
+            }
             onConfirm={() => confirm.mutate(b.id!)}
             rejecting={reject.isPending && reject.variables === b.id}
             confirming={confirm.isPending && confirm.variables === b.id}
@@ -259,6 +268,16 @@ export function OwnerJobDetailScreen() {
   const [price, setPrice] = useState('');
   const onError = (e: unknown) => toast.error(errorMessage(e, t));
 
+  // The customer didn't come (or the visit fell through) before work began.
+  const cancelJob = useMutation({
+    mutationFn: () => patchJobIdStatus(id, { status: 'CANCELLED' }),
+    onSuccess: () => {
+      toast.success(t('jobCancelledToast'));
+      void refresh('jobs');
+      void refresh('bookings');
+    },
+    onError,
+  });
   const status = useMutation({
     // Completing records the final price: the customer's invoice.
     mutationFn: (next: JobStatus) => patchJobIdStatus(id, { status: next, finalPriceEgp: next === 'COMPLETED' ? parsePrice(price) : undefined }),
@@ -357,6 +376,26 @@ export function OwnerJobDetailScreen() {
             </PressScale>
           );
         })}
+
+        {j.status === 'WAITING' ? (
+          <AppButton
+            variant="destructive"
+            icon={X}
+            text={t('customerNoShow')}
+            loading={cancelJob.isPending}
+            onPress={() =>
+              confirmAction({
+                title: t('cancelJobTitle'),
+                message: t('cancelJobWarning'),
+                confirmText: t('cancelJobConfirm'),
+                cancelText: t('keepLabel'),
+                destructive: true,
+                onConfirm: () => cancelJob.mutate(),
+              })
+            }
+            style={{ marginTop: 8 }}
+          />
+        ) : null}
 
         {!open && j.finalPriceEgp != null ? <InvoiceCard job={j} showNote={false} /> : null}
 

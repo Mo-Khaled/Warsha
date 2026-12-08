@@ -7015,6 +7015,15 @@
           "isRead": {
             "type": "boolean"
           },
+          "eventKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "referenceId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"

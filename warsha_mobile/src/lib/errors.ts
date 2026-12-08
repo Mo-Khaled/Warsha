@@ -15,6 +15,13 @@ const CODE_MESSAGES: Record<string, string> = {
   WORKSHOP_CLOSED_THAT_DAY: 'workshopClosedThatDay',
   OUTSIDE_WORKING_HOURS: 'outsideWorkingHours',
   SERVICE_NOT_OFFERED: 'serviceNotOffered',
+  MAPS_LINK_INVALID: 'mapsLinkInvalid',
+  TOO_MANY_PENDING_BOOKINGS: 'tooManyPendingBookings',
+  DUPLICATE_PENDING_BOOKING: 'duplicatePendingBooking',
+  BOOKING_CANNOT_CANCEL: 'bookingCannotCancel',
+  BOOKING_LIMIT_REACHED: 'bookingLimitReached',
+  REVIEW_NOT_ALLOWED_YET: 'reviewNotAllowedYet',
+  PROMOTION_LIMIT_REACHED: 'promotionLimitReached',
 };
 
 export function errorMessage(e: unknown, t: TFunction): string {

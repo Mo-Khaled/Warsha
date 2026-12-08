@@ -3,6 +3,7 @@ import {
   aiDailyLimit,
   bookingDateRange,
   canCancelBooking,
+  canReviewBooking,
   filterBookings,
   hoursFor,
   serverDayOf,
@@ -26,6 +27,7 @@ import {
 } from '../vehicles';
 import {
   directionsUrl,
+  isMapsLink,
   filterAndSortWorkshops,
   NO_FILTERS,
   pickFeaturedWorkshop,
@@ -138,9 +140,20 @@ describe('workshops', () => {
   });
 
   it('builds directions links', () => {
-    expect(directionsUrl(ws({ mapsUrl: ' https://maps.app/x ' }))).toBe('https://maps.app/x');
+    expect(directionsUrl(ws({ mapsUrl: ' https://maps.app.goo.gl/x ' }))).toBe('https://maps.app.goo.gl/x');
+    // A non-map link (e.g. a WhatsApp chat) is never opened from Directions.
+    expect(directionsUrl(ws({ mapsUrl: 'https://wa.me/2010', latitude: 1, longitude: 2 }))).toContain('query=1,2');
     expect(directionsUrl(ws({ latitude: 1, longitude: 2 }))).toContain('query=1,2');
     expect(directionsUrl(ws({}))).toBeNull();
+  });
+
+  it('accepts only map links', () => {
+    for (const ok of ['https://www.google.com/maps/place/x', 'https://maps.google.com.eg/?q=1', 'https://maps.apple.com/?ll=1', 'https://waze.com/ul', '', null]) {
+      expect(isMapsLink(ok)).toBe(true);
+    }
+    for (const bad of ['https://wa.me/2010', 'https://www.google.com/search?q=1', 'https://maps.google.com.evil.io/', 'maps.google.com', 'tel:0100']) {
+      expect(isMapsLink(bad)).toBe(false);
+    }
   });
 });
 
@@ -159,6 +172,18 @@ describe('bookings, reviews, AI', () => {
     expect(filterBookings(list, null)).toHaveLength(4);
     expect(canCancelBooking(b('pending', ''))).toBe(true);
     expect(canCancelBooking(b('CONFIRMED', ''))).toBe(false);
+    expect(canCancelBooking(b('CONFIRMED', ''), { status: 'WAITING' })).toBe(true);
+    expect(canCancelBooking(b('CONFIRMED', ''), { status: 'IN_PROGRESS' })).toBe(false);
+  });
+
+  it('lets a customer review a stalled confirmed booking after the grace days', () => {
+    const now = new Date(2026, 11, 8, 12);
+    const at = (status: string, bookingDate: string): BookingDto => ({ id: 'x', status, bookingDate });
+    expect(canReviewBooking(at('COMPLETED', '2026-12-08'), undefined, now)).toBe(true);
+    expect(canReviewBooking(at('CONFIRMED', '2026-12-05'), { status: 'WAITING' }, now)).toBe(true);
+    expect(canReviewBooking(at('CONFIRMED', '2026-12-06'), { status: 'WAITING' }, now)).toBe(false);
+    expect(canReviewBooking(at('CONFIRMED', '2026-12-01'), { status: 'CANCELLED' }, now)).toBe(false);
+    expect(canReviewBooking(at('PENDING', '2026-12-01'), undefined, now)).toBe(false);
   });
 
   it('formats API dates and the booking window', () => {
